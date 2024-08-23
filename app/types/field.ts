@@ -1,0 +1,29 @@
+export type Field = {
+  label?: string;
+  iconClass?: string;
+  errorMessage?: string;
+  inputFieldAttributes?: Record<string, any>;
+  inputAttributes?: Record<string, any>;
+};
+
+export type DynamicFieldType =
+  | "string"
+  | "number"
+  | "date"
+  | "selector"
+  | "textarea"
+  | "password"
+  | "sort";
+
+export interface DynamicField {
+  name: string;
+  label: string;
+  type: DynamicFieldType;
+  value: any;
+  options?: any[];
+  required?: boolean;
+  disabled?: boolean;
+  errorMessage?: string;
+  fieldControllerAttributes?: Record<string, any>;
+  inputAttributes?: Record<string, any>;
+}

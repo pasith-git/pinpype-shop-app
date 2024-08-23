@@ -1,0 +1,13 @@
+@import "./base.css";
+@import "./font.css";
+@import "./popper.css";
+@import "./scrollbar.css";
+
+body {
+  font-family: "Noto Sans", "Noto Sans Lao", sans-serif;
+}
+
+#app {
+  overflow: hidden;
+  height: 100%;
+}

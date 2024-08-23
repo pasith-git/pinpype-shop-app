@@ -1,0 +1,125 @@
+@font-face {
+    font-family: "Noto Sans";
+    font-style: normal;
+    font-weight: 100;
+    src: url("./fonts/notoSans/NotoSans-Thin.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    font-style: normal;
+    font-weight: 200;
+    src: url("./fonts/notoSans/NotoSans-ExtraLight.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    font-style: normal;
+    font-weight: 300;
+    src: url("./fonts/notoSans/NotoSans-Light.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    font-style: normal;
+    font-weight: 400;
+    src: url("./fonts/notoSans/NotoSans-Regular.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    font-style: normal;
+    font-weight: 500;
+    src: url("./fonts/notoSans/NotoSans-Medium.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    font-style: normal;
+    font-weight: 600;
+    src: url("./fonts/notoSans/NotoSans-SemiBold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    font-style: normal;
+    font-weight: 700;
+    src: url("./fonts/notoSans/NotoSans-Bold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    font-style: normal;
+    font-weight: 800;
+    src: url("./fonts/notoSans/NotoSans-ExtraBold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    font-style: normal;
+    font-weight: 900;
+    src: url("./fonts/notoSans/NotoSans-Black.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: 100;
+    src: url("./fonts/notoSansLao/NotoSansLao-Thin.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: 200;
+    src: url("./fonts/notoSansLao/NotoSansLao-ExtraLight.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: 300;
+    src: url("./fonts/notoSansLao/NotoSansLao-Light.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: 400;
+    src: url("./fonts/notoSansLao/NotoSansLao-Regular.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: 500;
+    src: url("./fonts/notoSansLao/NotoSansLao-Medium.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: 600;
+    src: url("./fonts/notoSansLao/NotoSansLao-SemiBold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: 700;
+    src: url("./fonts/notoSansLao/NotoSansLao-Bold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: 800;
+    src: url("./fonts/notoSansLao/NotoSansLao-ExtraBold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: 900;
+    src: url("./fonts/notoSansLao/NotoSansLao-Black.ttf") format("truetype");
+}

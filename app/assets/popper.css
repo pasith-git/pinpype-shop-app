@@ -1,0 +1,41 @@
+    /* default tool tip */
+
+    .v-popper--theme-customized {
+        display: inline-block;
+    }
+
+    .v-popper--theme-customized .v-popper__inner {
+        font-size: 0.8rem;
+        max-width: 300px;
+    }
+
+
+    .v-popper--theme-customized .v-popper__inner::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+        transition: background-color 200ms;
+    }
+
+    .v-popper--theme-customized .v-popper__inner::-webkit-scrollbar-track {
+        background-color: #f1f1f1;
+    }
+
+    .v-popper--theme-customized .v-popper__inner::-webkit-scrollbar-thumb {
+        background-color: rgba(156, 163, 175, 0.3);
+        border-radius: 999px;
+    }
+
+    .v-popper--theme-customized .v-popper__inner::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(156, 163, 175, 0.5);
+    }
+
+    /* tool tip for left side bar's menu items */
+
+    .v-popper--theme-customized-left-side-bar {
+        width: 100%;
+    }
+
+    .v-popper--theme-customized-left-side-bar .v-popper__inner {
+        display: inline-block;
+        font-weight: bold;
+    }

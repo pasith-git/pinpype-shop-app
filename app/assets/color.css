@@ -1,0 +1,8 @@
+:root {
+    --default-blue: #2864F6;
+    --default-disabled: #707070;
+    --default-starting: #0746CF;
+    --default-success: #3DC13C;
+    --default-warning: #F3BB1B;
+    --default-failed: #F13637;
+}
