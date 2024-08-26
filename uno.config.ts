@@ -1,8 +1,21 @@
 // uno.config.ts
-import { defineConfig, presetAttributify, presetUno } from "unocss";
+import {
+  defineConfig,
+  presetAttributify,
+  presetUno,
+  type Preset,
+} from "unocss";
+import presetIcons from "@unocss/preset-icons";
 
 export default defineConfig({
   presets: [
+    presetIcons({
+      extraProperties: {
+        display: "inline-block",
+        width: "1em",
+        height: "1em",
+      },
+    }) as Preset<object>,
     presetAttributify({
       /* preset options */
     }),

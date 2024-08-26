@@ -13,9 +13,9 @@ defineOptions({
 
 <template>
     <template v-if="to">
-        <router-link :to v-slot="routerLinkSlots">
+        <NuxtLink :to v-slot="routerLinkSlots">
             <slot v-bind="{ ...$attrs, ...routerLinkSlots }"></slot>
-        </router-link>
+        </NuxtLink>
     </template>
     <template v-else>
         <slot />

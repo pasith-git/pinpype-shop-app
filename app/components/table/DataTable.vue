@@ -441,7 +441,7 @@ const handlingAction = (action: string) => {
                             <div class="flex justify-end grow">
                                 <Select v-model="selectedPageNumber" :options="pageNumbers" style="width: 80px;"
                                     optionLabel="name" optionValue="code" placehoder="page"
-                                    labelStyle="overflow: unset" />
+                                    :labelStyle="{ overflow: 'unset' }" />
                             </div>
                         </div>
                     </td>
