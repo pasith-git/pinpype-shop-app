@@ -5,6 +5,7 @@ import { createColumnHelper } from '@tanstack/vue-table';
 import Checkbox from 'primevue/checkbox';
 import { h } from 'vue';
 import type User from '~/interfaces/models/user.model';
+import { useAuthStore } from '~/store/auth';
 
 function createUser() {
     return {
@@ -72,6 +73,8 @@ const userColumns = [
         footer: props => props.column.id,
     }),
 ]
+
+
 
 </script>
 <template>

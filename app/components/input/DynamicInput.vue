@@ -8,7 +8,7 @@ import Password from 'primevue/password';
 import Textarea from 'primevue/textarea';
 import { useField } from 'vee-validate';
 import { ref, toRef } from 'vue';
-import type { DynamicField } from '~/types/field';
+import type { DynamicField } from "~/types/field";
 
 const allProps = defineProps<Omit<DynamicField, "fieldControllerAttributes">>();
 

@@ -7,7 +7,7 @@ export default defineNuxtConfig({
     compatibilityVersion: 4,
   },
   devtools: { enabled: true },
-  modules: ["@unocss/nuxt", "@primevue/nuxt-module"],
+  modules: ["@unocss/nuxt", "@primevue/nuxt-module", "@pinia/nuxt"],
   primevue: {
     importTheme: { from: "@/themes.ts" },
   },
