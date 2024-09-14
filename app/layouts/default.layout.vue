@@ -2,7 +2,11 @@
 import LeftSideBar from '~/components/sections/LeftSideBar.vue';
 import NavBar from '~/components/sections/NavBar.vue';
 
+const nuxtApp = useNuxtApp()
 
+// Access the data set in middleware
+const user = nuxtApp.ssrContext?.event.context.tset || {}
+console.log(user);
 </script>
 
 <template>
@@ -13,7 +17,7 @@ import NavBar from '~/components/sections/NavBar.vue';
         <div class="right-panel grow flex flex-col overflow-hidden">
             <NavBar />
             <div class="main-content p-2 overflow-auto grow">
-                <slot />
+                <router-view></router-view>
             </div>
         </div>
     </div>
