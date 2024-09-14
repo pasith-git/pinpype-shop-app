@@ -1,24 +1,30 @@
 <script setup lang="ts">
 import LeftSideBar from '~/components/sections/LeftSideBar.vue';
 import NavBar from '~/components/sections/NavBar.vue';
-
-const nuxtApp = useNuxtApp()
+import { useAuthStore } from '~/store/auth';
 
 // Access the data set in middleware
-const user = nuxtApp.ssrContext?.event.context.tset || {}
-console.log(user);
+const authStore = useAuthStore();
+
 </script>
 
 <template>
+
     <div class="pinpype-base h-full flex">
-        <div class="left-panel">
-            <LeftSideBar />
+        <div v-if="authStore.loading">
+            <router-view name="loading">
+            </router-view>
         </div>
-        <div class="right-panel grow flex flex-col overflow-hidden">
-            <NavBar />
-            <div class="main-content p-2 overflow-auto grow">
-                <router-view></router-view>
+        <template v-if="!authStore.loading && authStore.isAuthenticated">
+            <div class="left-panel">
+                <LeftSideBar />
             </div>
-        </div>
+            <div class="right-panel grow flex flex-col overflow-hidden">
+                <NavBar />
+                <div class="main-content p-2 overflow-auto grow">
+                    <router-view></router-view>
+                </div>
+            </div>
+        </template>
     </div>
 </template>
