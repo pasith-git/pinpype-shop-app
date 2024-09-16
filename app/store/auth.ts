@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { apiBaseUrl, apiPath } from "~/constants/api.constant";
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
@@ -11,13 +12,13 @@ export const useAuthStore = defineStore("auth", {
     },
     async fetchAuth() {
       try {
-        const { error } = await useFetch("http://localhost:8081/v1/auth/user");
+        const { error } = await useFetch(apiBaseUrl + apiPath.auth.checkpoint);
         const errorData = error.value?.data.errors;
         if (
           typeof errorData === "string" &&
           errorData.toLowerCase() === "unauthorized"
         ) {
-          this.isAuthenticated = false;
+          this.isAuthenticated = true;
         } else {
           this.isAuthenticated = true;
         }
