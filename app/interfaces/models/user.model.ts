@@ -1,11 +1,9 @@
-import DataTable from "./dataTable.model";
+import type DataTable from "./dataTable.model";
 
-interface User extends DataTable {
+export default interface User extends DataTable {
   id: number;
   name: string;
   email: string;
   role: string;
   department: string;
 }
-
-export default User;

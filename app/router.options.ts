@@ -1,11 +1,10 @@
 import type { RouterConfig } from "@nuxt/schema";
+import { RouterView } from "vue-router";
+import Protected from "./components/Protected.vue";
+import Login from "./pages/auth/login.vue";
 import Home from "./pages/home.vue";
 import DefaultLayout from "./layouts/default.layout.vue";
 import Staff from "./pages/management/staff.vue";
-import { RouterView } from "vue-router";
-import Login from "./pages/auth/login.vue";
-import Loading from "./components/Loading.vue";
-import Loading from "./components/Loading.vue";
 
 export default {
   routes: (_routes) => [
@@ -28,21 +27,24 @@ export default {
       ],
     },
     {
-      name: "default-layout",
+      name: "protected",
       path: "/",
-      components: {
-        default: DefaultLayout,
-        loading: Loading,
-      },
+      component: Protected,
       meta: {
-        middleware: ["auth-middleware"],
+        middleware: ["auth"],
       },
       children: [
         {
-          path: "/management/staff",
-          components: {
-            default: Staff,
-          },
+          name: "default-layout",
+          path: "/",
+          component: DefaultLayout,
+          children: [
+            {
+              name: "management-staff",
+              path: "/management/staff",
+              component: Staff,
+            },
+          ],
         },
       ],
     },
