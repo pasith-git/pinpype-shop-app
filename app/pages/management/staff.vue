@@ -24,14 +24,14 @@ const userColumns = [
     columnHelper.accessor("expand", {
         header: ({ table }) => {
             return (
-                <button onClick={table.getToggleAllRowsExpandedHandler()}>
+                <button onClick={table.getToggleAllRowsExpandedHandler()} class={{"flex items-center": true}}>
                     <Icon icon={"fa-solid:angle-right"} class={{ "rotate-90": table.getIsAllRowsExpanded(), "flex items-center": true }} />
                 </button >
             )
         },
         cell: ({ row }) => {
             return (
-                <button onClick={row.getToggleExpandedHandler()}>
+                <button onClick={row.getToggleExpandedHandler()} class={{"flex items-center": true}}>
                     <Icon icon={"fa-solid:angle-right"} class={{ "rotate-90": row.getIsExpanded(), "flex items-center": true }} />
                 </button >
             )

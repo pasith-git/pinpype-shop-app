@@ -16,7 +16,7 @@ import InputIcon from 'primevue/inputicon';
 import InputText from 'primevue/inputtext';
 import Menu from 'primevue/menu';
 import Popover from 'primevue/popover';
-import { computed, ref } from 'vue';
+import { computed, ref, Transition } from 'vue';
 import DynamicForm from '../form/DynamicForm.vue';
 import EllipsisPagination from '../pagination/EllipsisPagination.vue';
 import Tooltip from '../tooltips/Tooltip.vue';
@@ -347,7 +347,7 @@ const handlingAction = (action: string) => {
     <div
         class="customized-scrollbar table-layout overflow-auto bg-white st-shadow border border-solid border-[#d8d8d8] rounded-md h-full">
         <table
-            class="customized-scrollbar table overflow-auto data-table min-w-full border-collapse overflow-auto whitespace-nowrap flex flex-col">
+            class="customized-scrollbar table overflow-auto data-table min-w-full border-collapse overflow-auto whitespace-nowrap ">
             <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
                 <tr>
                     <th :colspan="100" class="bg-white border-solid">
@@ -396,8 +396,8 @@ const handlingAction = (action: string) => {
                 </tr>
             </thead>
             <tbody class="dynamic-table-tbody">
-                <tr v-for="(row, index) in table.getRowModel().rows" :key="row.id"
-                    :class="{ 'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index }">
+                <template v-for="(row, index) in table.getRowModel().rows" :key="row.id">
+                    <tr :class="{ 'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index }">
 
                     <td v-for="cell in row.getVisibleCells()" :key="cell.id"
                         class="border-solid border-b border-[#d8d8d8]" :class="[cell.column.id]">
@@ -444,8 +444,9 @@ const handlingAction = (action: string) => {
                     </td>
                 </tr>
                 <tr>
-                    <td colspan="100">
-                        <table class="child-table st-shadow">
+                    <Transition name="child-table">
+                        <td colspan="100" v-if="row.getIsExpanded()">
+                                <table class="st-shadow rounded overflow-hidden">
                             <thead>
                                 <tr>
                                     <th>No</th>
@@ -463,8 +464,12 @@ const handlingAction = (action: string) => {
                                 </tr>
                             </tbody>
                         </table>
+                        
                     </td>
+                    </Transition>
                 </tr>
+                </template>
+                
             </tbody>
             <tfoot>
                 <tr>
@@ -492,25 +497,21 @@ const handlingAction = (action: string) => {
 
 <style scoped>
 .data-table {
-    height: 100%;
     width: 100%;
     position: relative;
 }
 
-.data-table thead {
+.data-table > thead {
     position: sticky;
     top: 0;
-    background-color: #E6E6E6;
     z-index: 50;
+}
+
+.data-table thead {
+    background-color: #E6E6E6;
     font-weight: 500;
     width: 100%;
     height: 15%;
-}
-
-.data-table tbody {
-    position: absolute;
-    width: 100%;
-    height: 70%;
 }
 
 .data-table tfoot {
@@ -537,32 +538,32 @@ td {
 
 th:not(:first-child),
 td:not(:first-child) {
-    /* padding-left: 1.5rem;
+    padding-left: 1.5rem;
     padding-right: 1.5rem;
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
-    text-align: left; */
+    text-align: left;
 }
 
 th:first-of-type,
 td:first-of-type {
-    /* padding-left: 1rem;
+    padding-left: 1rem;
     padding-right: 1rem;
     padding-top: 0.75rem;
-    padding-bottom: 0.75rem; */
+    padding-bottom: 0.75rem;
 }
 
 .table>thead>tr>th:first-of-type,
 .table>tbody>tr>td:first-of-type {
-  /*   min-width: 0.5%; */
+    min-width: 0.5%;
 }
 
 .table>thead>tr>th:first-of-type,
 .table>tbody>tr>td:first-of-type {
- /*    padding-left: 1rem;
+    padding-left: 1rem;
     padding-right: 1rem;
     padding-top: 0.75rem;
-    padding-bottom: 0.75rem; */
+    padding-bottom: 0.75rem;
 }
 
 .shadow-inner-top {
@@ -592,5 +593,22 @@ td.actions,
 th.select,
 td.delete,
 td.check {
+    padding: 0 1rem !important;
+    text-align: center !important;
+    width: 0.5%;
+    min-width: 0.5%;
+}
+
+.child-table-enter-active,
+.child-table-leave-active {
+    transition: all 0.5s ease;
+    max-height: 500px;
+}
+
+.child-table-enter-from,
+.child-table-leave-to {
+    transition: all 0.5s ease;
+    opacity: 0;
+    max-height: 0px;
 }
 </style>
