@@ -5,16 +5,39 @@ import { createColumnHelper } from '@tanstack/vue-table';
 import Checkbox from 'primevue/checkbox';
 import { h } from 'vue';
 import { apiBaseUrl, apiPath } from '~/constants/api.constant';
+import type Response from '~/interfaces/models/response.model';
 import type User from '~/interfaces/models/user.model';
+import { Icon } from "@iconify/vue";
 
+const totalCountUsers = ref("");
+const { data: userData, status } = await useFetch<Response<User[]>>(apiBaseUrl + apiPath.user.getAll, {
+    onResponse(context) {
+        totalCountUsers.value = context.response.headers.get("X-total-length") || "";
+    }
+});
 
-const fetchUser: any = await useFetch(apiBaseUrl + apiPath.user.getAll)
-
-const data = fetchUser.data.value.data;
+const data = userData.value?.data;
 
 const columnHelper = createColumnHelper<User>()
 
 const userColumns = [
+    columnHelper.accessor("expand", {
+        header: ({ table }) => {
+            return (
+                <button onClick={table.getToggleAllRowsExpandedHandler()}>
+                    <Icon icon={"fa-solid:angle-right"} class={{ "rotate-90": table.getIsAllRowsExpanded(), "flex items-center": true }} />
+                </button >
+            )
+        },
+        cell: ({ row }) => {
+            return (
+                <button onClick={row.getToggleExpandedHandler()}>
+                    <Icon icon={"fa-solid:angle-right"} class={{ "rotate-90": row.getIsExpanded(), "flex items-center": true }} />
+                </button >
+            )
+        },
+        footer: props => props.column.id,
+    }),
     columnHelper.accessor("select", {
         header: ({ table }: { table: any }) => {
             return (
@@ -44,7 +67,7 @@ const userColumns = [
         header: () => "No",
         footer: props => props.column.id,
     }),
-    columnHelper.accessor("name", {
+    columnHelper.accessor("username", {
         id: "user",
         cell: info => info.getValue(),
         header: () => "User",
@@ -55,21 +78,11 @@ const userColumns = [
         header: () => "Text",
         footer: props => props.column.id,
     }),
-    columnHelper.accessor("role", {
-        id: 'type', cell: info => info.getValue(),
-        header: () => "Role type",
-        footer: props => props.column.id,
-    }),
-    columnHelper.accessor("department", {
-        id: 'type', cell: info => info.getValue(),
-        header: () => "Department type",
-        footer: props => props.column.id,
-    }),
 ]
 
 </script>
 <template>
     <div class="staff-management h-full">
-        <DataTable :rows="data" :columns="userColumns" />
+        <DataTable :rows="data" :columns="userColumns" :totalCount="totalCountUsers" />
     </div>
 </template>

@@ -26,6 +26,7 @@ import type { DynamicField } from '~/types/field';
 type DataTableProps = {
     columns: AccessorKeyColumnDef<any, any>[]
     rows: any[]
+    totalCount?: string
 }
 
 const props = defineProps<DataTableProps>()
@@ -230,12 +231,7 @@ const handlingAction = (action: string) => {
     }
 }
 
-
-
-
 </script>
-
-
 
 <template>
     <!-- filter phrase -->
@@ -259,7 +255,7 @@ const handlingAction = (action: string) => {
             <DynamicForm :fieldList="sortFields"
                 :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-y-1 md-grid-cols-1 md:gap-1` }">
                 <template #btn-submit>
-                    <Button label="Submit" type="submit" size="small" class="mt-2 w-full">Find</Button>
+                    <Button label="Submit" type="submit" size="small" class="mt-2 w-full">Execute</Button>
                 </template>
             </DynamicForm>
         </div>
@@ -336,8 +332,7 @@ const handlingAction = (action: string) => {
 
     <div
         class="customized-scrollbar table-layout overflow-auto bg-white st-shadow border border-solid border-[#d8d8d8] rounded-md h-full">
-        <table
-            class="customized-scrollbar table overflow-auto data-table min-w-full border-collapse overflow-auto whitespace-nowrap flex flex-col">
+        <table class="customized-scrollbar data-table min-w-full border-collapse overflow-auto whitespace-nowrap">
             <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
                 <tr>
                     <th :colspan="100" class="bg-white border-solid">
@@ -388,20 +383,24 @@ const handlingAction = (action: string) => {
             <tbody class="dynamic-table-tbody">
                 <tr v-for="(row, index) in table.getRowModel().rows" :key="row.id"
                     :class="{ 'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index }">
+
                     <td v-for="cell in row.getVisibleCells()" :key="cell.id"
                         class="border-solid border-b border-[#d8d8d8]" :class="[cell.column.id]">
-                        <template v-if="cell.getContext().getValue()">
-                            <Tooltip :content="cell.getContext().getValue() as string" theme="customized">
+                        <div>
+                            <template v-if="cell.getContext().getValue()">
+                                <Tooltip :content="cell.getContext().getValue() as string" theme="customized">
+                                    <span class="overflow-hidden text-ellipsis">
+                                        <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
+                                    </span>
+                                </Tooltip>
+                            </template>
+                            <template v-else>
                                 <span class="overflow-hidden text-ellipsis">
                                     <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
                                 </span>
-                            </Tooltip>
-                        </template>
-                        <template v-else>
-                            <span class="overflow-hidden text-ellipsis">
-                                <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
-                            </span>
-                        </template>
+                            </template>
+                        </div>
+
 
                     </td>
                     <td class="border-solid border-b border-[#d8d8d8] actions">
@@ -429,11 +428,36 @@ const handlingAction = (action: string) => {
                         </div>
                     </td>
                 </tr>
+                <tr>
+                    <td colspan="100">
+                        <table class="child-table st-shadow">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Name</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>test</td>
+                                    <td>test</td>
+                                </tr>
+                                <tr>
+                                    <td>test</td>
+                                    <td>test</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
             </tbody>
             <tfoot>
                 <tr>
                     <td colspan="100">
                         <div class="card flex">
+                            <div class="flex items-center">Display 1-{{ selectedPageNumber }} of total {{ totalCount }}
+                                rows
+                            </div>
                             <div class="flex justify-end grow">
                                 <EllipsisPagination :currentPage @on-page-change="handleOnCurrentPageChange"
                                     :totalPages="Math.ceil(100 / 10)" />
@@ -458,7 +482,6 @@ const handlingAction = (action: string) => {
 }
 
 .data-table thead {
-    height: 15%;
     position: sticky;
     top: 0;
     background-color: #E6E6E6;
@@ -467,7 +490,6 @@ const handlingAction = (action: string) => {
 }
 
 .data-table tfoot {
-    height: 15%;
     box-shadow: rgba(50, 50, 93, 0.25) 0px -2px 1px -1px, rgba(0, 0, 0, 0.3) 0px -1px 1px -1px;
     position: sticky;
     bottom: 0;
@@ -476,12 +498,10 @@ const handlingAction = (action: string) => {
     font-weight: 500;
 }
 
+
 th,
 td {
     text-align: left;
-    height: 50px;
-    max-width: 300px;
-    overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
