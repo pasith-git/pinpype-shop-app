@@ -40,24 +40,19 @@ const userColumns = [
     }),
     columnHelper.accessor("select", {
         header: ({ table }: { table: any }) => {
-            return (
-                <Checkbox
-                    binary
-                    modelValue={table.getIsAllRowsSelected()}
-                    indeterminate={table.getIsSomeRowsSelected()}
-                    onChange={table.getToggleAllRowsSelectedHandler()}
-                />
-
-            )
+            return h(Checkbox, {
+                binary: true,
+                modelValue: table.getIsAllRowsSelected(),
+                indeterminate: table.getIsSomeRowsSelected(),
+                onChange: table.getToggleAllRowsSelectedHandler()
+            })
         },
         cell: ({ row }) => {
-            return (
-                <Checkbox
-                    binary
-                    modelValue={row.getIsSelected()}
-                    onChange={row.getToggleSelectedHandler()}
-                />
-            )
+            return h(Checkbox, {
+                binary: true,
+                modelValue: row.getIsSelected(),
+                onChange: row.getToggleSelectedHandler()
+            })
         },
         footer: props => props.column.id,
     }),
