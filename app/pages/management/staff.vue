@@ -16,7 +16,7 @@ const { data: userData, status } = await useFetch<Response<User[]>>(apiBaseUrl +
     }
 });
 
-const data = userData.value?.data;
+const data = userData.value?.data || [];
 
 const columnHelper = createColumnHelper<User>()
 

@@ -3,8 +3,10 @@ import { Icon } from '@iconify/vue';
 import {
     FlexRender,
     getCoreRowModel,
+    getExpandedRowModel,
     useVueTable,
     type AccessorKeyColumnDef,
+    type ExpandedState,
     type RowSelectionState
 } from '@tanstack/vue-table';
 import Button from 'primevue/button';
@@ -32,6 +34,8 @@ type DataTableProps = {
 const props = defineProps<DataTableProps>()
 const rowSelection = ref<RowSelectionState>({})
 
+const expandedState = ref<ExpandedState>({});
+
 const canDeleteMultiple = computed(() => Object.keys(rowSelection.value).length > 1);
 
 const table = useVueTable({
@@ -42,8 +46,16 @@ const table = useVueTable({
         get rowSelection() {
             return rowSelection.value
         },
+        get expanded() {
+            return expandedState.value
+        }
     },
-    enableRowSelection: true,
+    onExpandedChange: (updateOrValue: any) => {
+        expandedState.value =
+            typeof updateOrValue === 'function'
+                ? updateOrValue(expandedState.value)
+                : updateOrValue
+    },
     onRowSelectionChange: (updateOrValue: any) => {
         rowSelection.value =
             typeof updateOrValue === 'function'
@@ -51,7 +63,9 @@ const table = useVueTable({
                 : updateOrValue
     },
     columns: props.columns,
+    getRowCanExpand: () => true,
     getCoreRowModel: getCoreRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
 })
 
 const menu = ref();
