@@ -335,9 +335,9 @@ const handlingAction = (action: string) => {
 
 
     <div
-        class="customized-scrollbar table-layout overflow-auto bg-white st-shadow border border-solid border-[#d8d8d8] rounded-md h-full">
+        class="customized-scrollbar overflow-auto bg-white st-shadow border border-solid border-[#d8d8d8] rounded-md h-full">
         <table
-            class="customized-scrollbar table overflow-auto data-table min-w-full border-collapse overflow-auto whitespace-nowrap flex flex-col">
+            class="customized-scrollbar overflow-auto data-table min-w-full border-collapse overflow-auto whitespace-nowrap">
             <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
                 <tr>
                     <th :colspan="100" class="bg-white border-solid">
@@ -453,34 +453,43 @@ const handlingAction = (action: string) => {
 
 <style scoped>
 .data-table {
+    height: 100%;
     width: 100%;
     position: relative;
 }
 
 .data-table thead {
-    height: 15%;
     position: sticky;
     top: 0;
     background-color: #E6E6E6;
     z-index: 50;
     font-weight: 500;
+    width: 100%;
+    height: 15%;
+}
+
+.data-table tbody {
+    position: absolute;
+    width: 100%;
+    height: 70%;
 }
 
 .data-table tfoot {
-    height: 15%;
     box-shadow: rgba(50, 50, 93, 0.25) 0px -2px 1px -1px, rgba(0, 0, 0, 0.3) 0px -1px 1px -1px;
     position: sticky;
     bottom: 0;
     background-color: white;
     z-index: 50;
     font-weight: 500;
+    height: 15%;
 }
 
 th,
 td {
+    vertical-align: middle;
     text-align: left;
     height: 50px;
-    max-width: 300px;
+    max-height: 50px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -488,32 +497,32 @@ td {
 
 th:not(:first-child),
 td:not(:first-child) {
-    padding-left: 1.5rem;
+    /* padding-left: 1.5rem;
     padding-right: 1.5rem;
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
-    text-align: left;
+    text-align: left; */
 }
 
 th:first-of-type,
 td:first-of-type {
-    padding-left: 1rem;
+    /* padding-left: 1rem;
     padding-right: 1rem;
     padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
+    padding-bottom: 0.75rem; */
 }
 
 .table>thead>tr>th:first-of-type,
 .table>tbody>tr>td:first-of-type {
-    min-width: 0.5%;
+  /*   min-width: 0.5%; */
 }
 
 .table>thead>tr>th:first-of-type,
 .table>tbody>tr>td:first-of-type {
-    padding-left: 1rem;
+ /*    padding-left: 1rem;
     padding-right: 1rem;
     padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
+    padding-bottom: 0.75rem; */
 }
 
 .shadow-inner-top {
@@ -535,7 +544,6 @@ th.select,
 th.delete,
 th.check {
     text-align: center !important;
-    padding: 0 1rem !important;
 }
 
 .table td.update,
@@ -544,9 +552,5 @@ td.actions,
 th.select,
 td.delete,
 td.check {
-    padding: 0 1rem !important;
-    text-align: center !important;
-    width: 0.5%;
-    min-width: 0.5%;
 }
 </style>

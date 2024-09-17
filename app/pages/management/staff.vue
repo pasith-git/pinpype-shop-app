@@ -4,14 +4,19 @@ import { faker } from '@faker-js/faker';
 import { createColumnHelper } from '@tanstack/vue-table';
 import Checkbox from 'primevue/checkbox';
 import { h } from 'vue';
-import { apiBaseUrl, apiPath } from '~/constants/api.constant';
 import type User from '~/interfaces/models/user.model';
 
+function createUser() {
+    return {
+        id: faker.number.int(100),
+        name: faker.person.fullName(),
+        email: faker.internet.email(),
+        role: faker.helpers.arrayElement(['Admin', 'Manager', 'Employee']),
+        department: faker.helpers.arrayElement(['HR', 'Finance', 'Marketing', 'IT']),
+    }
+}
 
-const fetchUser: any = await useFetch(apiBaseUrl + apiPath.user.getAll)
-
-const data = fetchUser.data.value.data;
-
+const data = faker.helpers.multiple(createUser, { count: 1})
 const columnHelper = createColumnHelper<User>()
 
 const userColumns = [
