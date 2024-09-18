@@ -10,6 +10,8 @@ import { useField } from 'vee-validate';
 import { ref, toRef } from 'vue';
 import type { DynamicField } from "~/types/field";
 
+const emit = defineEmits(["inputChange"]);
+
 const allProps = defineProps<Omit<DynamicField, "fieldControllerAttributes">>();
 
 const { inputAttributes, options, ...restProps } = allProps;
@@ -42,6 +44,10 @@ function handleSort(inputSortValue: string) {
     }
 }
 
+const handleInputChange = (e: any) => {
+    handleChange(e);
+    emit("inputChange", { name: name.value, value: e.target.value });
+}
 
 </script>
 
@@ -50,7 +56,7 @@ function handleSort(inputSortValue: string) {
         <div v-if="type === 'string'">
             <label :for="name" class="mb-1 block font-bold text-sm" v-if="type === 'string'">{{ label }}</label>
             <IconField>
-                <InputText :id="name" fluid v-bind="{ ...restProps, ...inputAttributes }" @input="handleChange"
+                <InputText :id="name" fluid v-bind="{ ...restProps, ...inputAttributes }" @input="handleInputChange"
                     @blur="handleBlur" :invalid="!!errorMessage"
                     :class="{ 'p-success': !errorMessage && inputValue }" />
             </IconField>
@@ -59,21 +65,22 @@ function handleSort(inputSortValue: string) {
             <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
             <IconField>
                 <InputNumber :id="name" fluid :format="true" :minFractionDigits="2" :maxFractionDigits="2"
-                    v-bind="{ ...restProps, ...inputAttributes }" @input="handleChange" @blur="handleBlur"
+                    v-bind="{ ...restProps, ...inputAttributes }" @input="handleInputChange" @blur="handleBlur"
                     :invalid="!!errorMessage" :class="{ 'p-success': !errorMessage && inputValue }" />
             </IconField>
         </template>
         <template v-if="type === 'textarea'">
             <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
             <Textarea :id="name" class="resize-none" fluid v-bind="{ ...restProps, ...inputAttributes }"
-                @input="handleChange" @blur="handleBlur" :invalid="!!errorMessage"
+                @input="handleInputChange" @blur="handleBlur" :invalid="!!errorMessage"
                 :class="{ 'p-success': !errorMessage && inputValue }" />
         </template>
         <template v-if="type === 'password'">
             <IconField>
                 <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
                 <Password :id="name" fluid v-bind="{ ...restProps, ...inputAttributes }" :feedback="false" toggle-mask
-                    @input="handleChange" @blur="handleBlur" :class="{ 'p-success': !errorMessage && inputValue }" />
+                    @input="handleInputChange" @blur="handleBlur"
+                    :class="{ 'p-success': !errorMessage && inputValue }" />
             </IconField>
         </template>
         <template v-if="type === 'date'">

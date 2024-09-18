@@ -1,13 +1,13 @@
 <script setup lang="tsx">
 import DataTable from '@/components/table/DataTable.vue';
-import { faker } from '@faker-js/faker';
+import { Icon } from "@iconify/vue";
 import { createColumnHelper } from '@tanstack/vue-table';
 import Checkbox from 'primevue/checkbox';
 import { h } from 'vue';
 import { apiBaseUrl, apiPath } from '~/constants/api.constant';
 import type Response from '~/interfaces/models/response.model';
 import type User from '~/interfaces/models/user.model';
-import { Icon } from "@iconify/vue";
+import type { DynamicField } from '~/types/field';
 
 const totalCountUsers = ref("");
 const { data: userData, status } = await useFetch<Response<User[]>>(apiBaseUrl + apiPath.user.getAll, {
@@ -24,14 +24,14 @@ const userColumns = [
     columnHelper.accessor("expand", {
         header: ({ table }) => {
             return (
-                <button onClick={table.getToggleAllRowsExpandedHandler()} class={{"flex items-center": true}}>
+                <button onClick={table.getToggleAllRowsExpandedHandler()} class={{ "flex items-center": true }}>
                     <Icon icon={"fa-solid:angle-right"} class={{ "rotate-90": table.getIsAllRowsExpanded(), "flex items-center": true }} />
                 </button >
             )
         },
         cell: ({ row }) => {
             return (
-                <button onClick={row.getToggleExpandedHandler()} class={{"flex items-center": true}}>
+                <button onClick={row.getToggleExpandedHandler()} class={{ "flex items-center": true }}>
                     <Icon icon={"fa-solid:angle-right"} class={{ "rotate-90": row.getIsExpanded(), "flex items-center": true }} />
                 </button >
             )
@@ -75,9 +75,61 @@ const userColumns = [
     }),
 ]
 
+const usernamefieldFilter = ref<DynamicField>(
+    {
+        name: "username",
+        type: "string",
+        label: "Username",
+        value: "",
+        inputAttributes: {
+            placeholder: "Username",
+            class: "h-[40]",
+        }
+    },
+);
+
+const emailFieldFilter = ref<DynamicField>({
+    name: "email",
+    type: "string",
+    label: "Text",
+    value: "",
+    inputAttributes: {
+        placeholder: "Text",
+        class: "h-[40]",
+    }
+})
+
+const fieldsSort = ref<DynamicField[]>([
+    {
+        name: "username",
+        type: "sort",
+        label: "Username",
+        value: "",
+    },
+    {
+        name: "text",
+        type: "sort",
+        label: "Text",
+        value: "",
+    }
+]);
+
+function handleFieldFilterChange(e: any) {
+    switch (e.name) {
+        case "username": {
+            usernamefieldFilter.value.value = e.value;
+        } break;
+        case "email": {
+            emailFieldFilter.value.value = e.value;
+        } break;
+    }
+}
+
 </script>
 <template>
     <div class="staff-management h-full">
-        <DataTable :rows="data" :columns="userColumns" :totalCount="totalCountUsers" />
+        <DataTable :rows="data" :columns="userColumns" :totalCount="totalCountUsers"
+            :fieldsFilter="[usernamefieldFilter, emailFieldFilter]" :fieldsSort
+            @fieldFilterChange="handleFieldFilterChange" @filterSubmit="values => console.log(values)" />
     </div>
 </template>

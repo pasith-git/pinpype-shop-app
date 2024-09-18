@@ -10,6 +10,8 @@ type DynamicFormProps = {
     fieldList: DynamicField[]
 }
 
+const emit = defineEmits(["inputChange", "submit"]);
+
 const props = defineProps<DynamicFormProps>()
 
 const { handleSubmit } = useForm({
@@ -19,8 +21,13 @@ const { handleSubmit } = useForm({
 });
 
 const onSubmit = handleSubmit(values => {
-    alert(JSON.stringify(values, null, 2));
+    emit("submit", values);
 });
+
+function handleInputChange(e: any) {
+    emit("inputChange", e);
+}
+
 
 </script>
 <template>
@@ -29,12 +36,10 @@ const onSubmit = handleSubmit(values => {
             <div class="dynamic-form-wrapper" v-bind="dynamicFormLayoutAttrs">
                 <div class="field-controller" v-for="({ fieldControllerAttributes, ...field }, index) in fieldList"
                     :key="index" v-bind="fieldControllerAttributes">
-                    <DynamicInput v-bind="field" />
+                    <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange" />
                 </div>
             </div>
-            <slot name="btn-submit">
-
-            </slot>
+            <slot name="btn-submit" />
         </form>
     </div>
 </template>

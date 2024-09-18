@@ -16,6 +16,7 @@ export type DynamicFieldType =
   | "sort";
 
 export interface DynamicField {
+  index?: number;
   name: string;
   label: string;
   type: DynamicFieldType;

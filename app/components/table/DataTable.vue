@@ -29,7 +29,12 @@ type DataTableProps = {
     columns: AccessorKeyColumnDef<any, any>[]
     rows: any[]
     totalCount?: string
+    fieldsFilter: DynamicField[],
+    fieldsSort: DynamicField[],
+
 }
+
+const emit = defineEmits(["fieldFilterChange", "filterSubmit"]);
 
 const props = defineProps<DataTableProps>()
 const rowSelection = ref<RowSelectionState>({})
@@ -103,29 +108,6 @@ function handleOnCurrentPageChange(pageNumber: number) {
 
 const isFilterDialogOpen = ref();
 
-const filterFields = ref<DynamicField[]>([
-    {
-        name: "username",
-        type: "string",
-        label: "Username",
-        value: "",
-        inputAttributes: {
-            placeholder: "Username",
-            class: "h-[40]",
-        }
-    },
-    {
-        name: "text",
-        type: "string",
-        label: "Text",
-        value: "",
-        inputAttributes: {
-            placeholder: "Text",
-            class: "h-[40]",
-        }
-    }
-]);
-
 const filterDialogToggle = (event: any) => {
     isFilterDialogOpen.value.toggle(event);
 }
@@ -133,21 +115,6 @@ const filterDialogToggle = (event: any) => {
 /* handling sorting dialog */
 
 const isSortDialogOpen = ref();
-
-const sortFields = ref<DynamicField[]>([
-    {
-        name: "username",
-        type: "sort",
-        label: "Username",
-        value: "",
-    },
-    {
-        name: "text",
-        type: "sort",
-        label: "Text",
-        value: "",
-    }
-]);
 
 const sortDialogToggle = (event: any) => {
     isSortDialogOpen.value.toggle(event);
@@ -245,7 +212,14 @@ const handlingAction = (action: string) => {
     }
 }
 
-const show = ref(false);
+function handleFieldFilterChange(e: any) {
+    emit("fieldFilterChange", e)
+}
+
+function handleFilterSubmit(e: any) {
+    console.log(e);
+    emit("filterSubmit", e)
+}
 
 </script>
 
@@ -254,7 +228,7 @@ const show = ref(false);
     <Popover ref="isFilterDialogOpen">
         <div class="w-[25rem]">
             <span class="font-medium block mb-2">Filters</span>
-            <DynamicForm :fieldList="filterFields"
+            <DynamicForm :fieldList="fieldsFilter" @input-change="handleFieldFilterChange" @submit="handleFilterSubmit"
                 :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-y-2 md-grid-cols-2 md:gap-2` }">
                 <template #btn-submit>
                     <Button label="Submit" type="submit" size="small" class="mt-2 w-full">Find</Button>
@@ -268,7 +242,7 @@ const show = ref(false);
     <Popover ref="isSortDialogOpen">
         <div class="w-[10rem]">
             <span class="font-medium block mb-2">Sorts</span>
-            <DynamicForm :fieldList="sortFields"
+            <DynamicForm :fieldList="fieldsSort"
                 :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-y-1 md-grid-cols-1 md:gap-1` }">
                 <template #btn-submit>
                     <Button label="Submit" type="submit" size="small" class="mt-2 w-full">Execute</Button>
