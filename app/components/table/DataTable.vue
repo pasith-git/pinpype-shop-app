@@ -245,6 +245,8 @@ const handlingAction = (action: string) => {
     }
 }
 
+const show = ref(false);
+
 </script>
 
 <template>
@@ -345,9 +347,8 @@ const handlingAction = (action: string) => {
 
 
     <div
-        class="customized-scrollbar table-layout overflow-auto bg-white st-shadow border border-solid border-[#d8d8d8] rounded-md h-full">
-        <table
-            class="customized-scrollbar table overflow-auto data-table min-w-full border-collapse overflow-auto whitespace-nowrap ">
+        class="customized-scrollbar table-layout overflow-auto bg-white st-shadow border border-solid border-[#d8d8d8] rounded-md">
+        <table class="customized-scrollbar table data-table min-w-full border-collapse overflow-auto whitespace-nowrap">
             <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
                 <tr>
                     <th :colspan="100" class="bg-white border-solid">
@@ -399,77 +400,81 @@ const handlingAction = (action: string) => {
                 <template v-for="(row, index) in table.getRowModel().rows" :key="row.id">
                     <tr :class="{ 'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index }">
 
-                    <td v-for="cell in row.getVisibleCells()" :key="cell.id"
-                        class="border-solid border-b border-[#d8d8d8]" :class="[cell.column.id]">
-                        <div>
-                            <template v-if="cell.getContext().getValue()">
-                                <Tooltip :content="cell.getContext().getValue() as string" theme="customized">
+                        <td v-for="cell in row.getVisibleCells()" :key="cell.id"
+                            class="border-solid border-b border-[#d8d8d8]" :class="[cell.column.id]">
+                            <div>
+                                <template v-if="cell.getContext().getValue()">
+                                    <Tooltip :content="cell.getContext().getValue() as string" theme="customized">
+                                        <span class="overflow-hidden text-ellipsis">
+                                            <FlexRender :render="cell.column.columnDef.cell"
+                                                :props="cell.getContext()" />
+                                        </span>
+                                    </Tooltip>
+                                </template>
+                                <template v-else>
                                     <span class="overflow-hidden text-ellipsis">
                                         <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
                                     </span>
-                                </Tooltip>
-                            </template>
-                            <template v-else>
-                                <span class="overflow-hidden text-ellipsis">
-                                    <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
-                                </span>
-                            </template>
-                        </div>
+                                </template>
+                            </div>
 
 
-                    </td>
-                    <td class="border-solid border-b border-[#d8d8d8] actions">
-                        <div class="card flex justify-center">
-                            <button type="button" @click="toggle($event, index)" aria-haspopup="true"
-                                aria-controls="overlay_menu"
-                                class="flex rounded bg-gray-400 text-white p-1.5 transition-[background-color] hover:bg-gray-500">
-                                <Icon icon="fa-solid:ellipsis-v" />
-                            </button>
-                            <Menu ref="menu" id="overlay_menu" :model="items" :popup="true"
-                                @hide="menuIndexFocused = null"
-                                :pt="{ submenuLabel: { class: `!p-0` }, list: { class: `!p-[12px]` } }">
-                                <template #submenulabel="{ item }">
-                                    <span class="font-medium block">{{ item.label }}</span>
-                                </template>
-                                <template #item="{ item, props }">
-                                    <button
-                                        class="flex items-center w-full transition-[background-color] hover:bg-gray-400 hover:text-white rounded"
-                                        v-bind="props.action" @click="handlingAction(item.action)">
-                                        <Icon :icon="item.icon" />
-                                        <span>{{ item.label }}</span>
-                                    </button>
-                                </template>
-                            </Menu>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <Transition name="child-table">
-                        <td colspan="100" v-if="row.getIsExpanded()">
-                                <table class="st-shadow rounded overflow-hidden">
-                            <thead>
-                                <tr>
-                                    <th>No</th>
-                                    <th>Name</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>test</td>
-                                    <td>test</td>
-                                </tr>
-                                <tr>
-                                    <td>test</td>
-                                    <td>test</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        
-                    </td>
-                    </Transition>
-                </tr>
+                        </td>
+                        <td class="border-solid border-b border-[#d8d8d8] actions">
+                            <div class="card flex justify-center">
+                                <button type="button" @click="toggle($event, index)" aria-haspopup="true"
+                                    aria-controls="overlay_menu"
+                                    class="flex rounded bg-gray-400 text-white p-1.5 transition-[background-color] hover:bg-gray-500">
+                                    <Icon icon="fa-solid:ellipsis-v" />
+                                </button>
+                                <Menu ref="menu" id="overlay_menu" :model="items" :popup="true"
+                                    @hide="menuIndexFocused = null"
+                                    :pt="{ submenuLabel: { class: `!p-0` }, list: { class: `!p-[12px]` } }">
+                                    <template #submenulabel="{ item }">
+                                        <span class="font-medium block">{{ item.label }}</span>
+                                    </template>
+                                    <template #item="{ item, props }">
+                                        <button
+                                            class="flex items-center w-full transition-[background-color] hover:bg-gray-400 hover:text-white rounded"
+                                            v-bind="props.action" @click="handlingAction(item.action)">
+                                            <Icon :icon="item.icon" />
+                                            <span>{{ item.label }}</span>
+                                        </button>
+                                    </template>
+                                </Menu>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="100" class="!h-0 !p-0">
+                            <Transition name="child-table">
+                                <div v-if="row.getIsExpanded()">
+                                    <div class="p-5">
+                                        <table class="st-shadow rounded">
+                                            <thead>
+                                                <tr>
+                                                    <th>No</th>
+                                                    <th>Name</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>test</td>
+                                                    <td>test</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>test</td>
+                                                    <td>test</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </Transition>
+                        </td>
+                    </tr>
                 </template>
-                
+
             </tbody>
             <tfoot>
                 <tr>
@@ -501,7 +506,7 @@ const handlingAction = (action: string) => {
     position: relative;
 }
 
-.data-table > thead {
+.data-table>thead {
     position: sticky;
     top: 0;
     z-index: 50;
@@ -511,7 +516,6 @@ const handlingAction = (action: string) => {
     background-color: #E6E6E6;
     font-weight: 500;
     width: 100%;
-    height: 15%;
 }
 
 .data-table tfoot {
@@ -521,16 +525,13 @@ const handlingAction = (action: string) => {
     background-color: white;
     z-index: 50;
     font-weight: 500;
-    height: 15%;
 }
-
 
 th,
 td {
     vertical-align: middle;
     text-align: left;
     height: 50px;
-    max-width: 300px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
