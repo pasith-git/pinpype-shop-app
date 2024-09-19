@@ -7,7 +7,22 @@ import { h } from "vue";
 import { apiBaseUrl, apiPath } from "~/constants/api.constant";
 import type Response from "~/interfaces/models/response.model";
 import type User from "~/interfaces/models/user.model";
+import type DataTableFilter from "~/types/dataTableFilter";
 import type { DynamicField } from "~/types/field";
+import qs from "qs"
+import _ from "lodash";
+
+const dataTableFilters = ref<DataTableFilter>({
+  filters: "",
+  sorts: "",
+  limit: null,
+  offset: null
+});
+
+const dataTableFilterQs = computed(() => {
+  return qs.stringify({
+    ...dataTableFilters.value})
+})
 
 const totalCountUsers = ref("");
 const { data: userData, status } = await useFetch<Response<User[]>>(
@@ -153,19 +168,32 @@ function handleFieldSortChange(e: any) {
       break;
   }
 }
+
+function handleFilterSubmit(e: any){
+
+  dataTableFilters.value.filters = e;
+}
+
+function handleSortSubmit(e: any){
+  dataTableFilters.value.sorts = e;
+}
+
 </script>
 <template>
+  {{dataTableFilterQs}}
+  {{ JSON.stringify(dataTableFilters, null, 2) }}
   <div class="staff-management h-full">
     <DataTable
+      :childTables="[{accessor: 'roles', type: 'array', columns: ['name']}]"
       :rows="data"
       :columns="userColumns"
       :totalCount="totalCountUsers"
       :fieldsFilter="[usernamefieldFilter, emailFieldFilter]"
       :fieldsSort="[usernameFieldSort, emailFieldSort]"
       @fieldFilterChange="handleFieldFilterChange"
-      @filterSubmit="(values) => console.log(values)"
+      @filterSubmit="handleFilterSubmit"
       @fieldSortChange="handleFieldSortChange"
-      @sortSubmit="(values) => console.log(values)"
+      @sortSubmit="handleSortSubmit"
     />
   </div>
 </template>

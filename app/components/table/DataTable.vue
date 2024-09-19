@@ -10,20 +10,26 @@ import {
   type RowSelectionState,
 } from "@tanstack/vue-table";
 import Button from "primevue/button";
+import ConfirmDialog from "primevue/confirmdialog";
 import Dialog from "primevue/dialog";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 import InputText from "primevue/inputtext";
 import Menu from "primevue/menu";
 import Popover from "primevue/popover";
+import Select from "primevue/select";
+import { useConfirm } from "primevue/useconfirm";
 import { computed, ref, Transition } from "vue";
+import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 import Tooltip from "../tooltips/Tooltip.vue";
-import { useConfirm } from "primevue/useconfirm";
-import ConfirmDialog from "primevue/confirmdialog";
-import Select from "primevue/select";
-import type { DynamicField } from "~/types/field";
+
+interface ChildTable {
+  type: "object" | "array"
+  accessor: string,
+  columns: string[],
+}
 
 type DataTableProps = {
   columns: AccessorKeyColumnDef<any, any>[];
@@ -31,6 +37,7 @@ type DataTableProps = {
   totalCount?: string;
   fieldsFilter: DynamicField[];
   fieldsSort: DynamicField[];
+  childTables?: ChildTable[]
 };
 
 const emit = defineEmits(["fieldFilterChange", "filterSubmit", "fieldSortChange", "sortSubmit"]);
@@ -220,12 +227,16 @@ function handleFilterSubmit(e: any) {
 }
 
 function handleFieldSortChange(e: any) {
-  console.log(e);
   emit("fieldSortChange", e);
 }
 
 function handleSortSubmit(e: any) {
   emit("sortSubmit", e);
+}
+
+function checkChildRow(row: any, childTable: ChildTable){
+  const nestedRowValue = getNestedValue(row, childTable.accessor);
+    return childTable.type === "object" ? [nestedRowValue] : nestedRowValue;
 }
 </script>
 
@@ -475,26 +486,27 @@ function handleSortSubmit(e: any) {
               </div>
             </td>
           </tr>
-          <tr>
+          <template v-if="childTables && childTables.length > 0">
+            <tr>
             <td colspan="100" class="!h-0 !p-0">
               <Transition name="child-table">
                 <div v-if="row.getIsExpanded()">
                   <div class="p-5">
-                    <table class="st-shadow rounded">
+                    <table v-for="(childTable, index) in childTables" class="w-auto st-shadow rounded" :key="index">
                       <thead>
                         <tr>
                           <th>No</th>
-                          <th>Name</th>
+                          <th v-for="(column, index) in childTable.columns" :key="index">
+                            {{ column }}
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
-                        <tr>
-                          <td>test</td>
-                          <td>test</td>
-                        </tr>
-                        <tr>
-                          <td>test</td>
-                          <td>test</td>
+                        <tr v-for="(childRow, index) in checkChildRow(row.original, childTable)" :key="index">
+                          <td>{{ index + 1 }}</td>
+                          <td v-for="(column, index) in childTable.columns" :key="index">
+                            {{childRow[column]}}
+                          </td>
                         </tr>
                       </tbody>
                     </table>
@@ -503,6 +515,8 @@ function handleSortSubmit(e: any) {
               </Transition>
             </td>
           </tr>
+          </template>
+         
         </template>
       </tbody>
       <tfoot>
