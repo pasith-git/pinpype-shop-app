@@ -9,32 +9,28 @@ import type Response from "~/interfaces/models/response.model";
 import type User from "~/interfaces/models/user.model";
 import type DataTableFilter from "~/types/dataTableFilter";
 import type { DynamicField } from "~/types/field";
-import qs from "qs"
+import qs from "qs";
 import _ from "lodash";
 
 const dataTableFilters = ref<DataTableFilter>({
-  filters: "",
-  sorts: "",
-  limit: null,
-  offset: null
+  limit: 10,
 });
 
-const dataTableFilterQs = computed(() => {
-  return qs.stringify({
-    ...dataTableFilters.value})
-})
-
 const totalCountUsers = ref("");
+const numberOfRowPerPage = ref(10);
 const { data: userData, status } = await useFetch<Response<User[]>>(
   apiBaseUrl + apiPath.user.getAll,
   {
+    query: dataTableFilters,
     onResponse(context) {
       totalCountUsers.value = context.response.headers.get("X-total-length") || "";
     },
-  }
+  },
 );
 
-const data = userData.value?.data || [];
+const currentPage = ref(1);
+
+const data = computed(() => userData.value?.data || []);
 
 const columnHelper = createColumnHelper<User>();
 
@@ -104,7 +100,7 @@ const userColumns = [
 ];
 
 const usernamefieldFilter = ref<DynamicField>({
-  name: "username",
+  name: "filter_like_by_username",
   type: "string",
   label: "Username",
   value: "",
@@ -115,7 +111,7 @@ const usernamefieldFilter = ref<DynamicField>({
 });
 
 const emailFieldFilter = ref<DynamicField>({
-  name: "email",
+  name: "filter_like_by_email",
   type: "string",
   label: "Text",
   value: "",
@@ -126,14 +122,14 @@ const emailFieldFilter = ref<DynamicField>({
 });
 
 const usernameFieldSort = ref<DynamicField>({
-  name: "username",
+  name: "sort_by_username",
   type: "sort",
   label: "username",
   value: "",
 });
 
 const emailFieldSort = ref<DynamicField>({
-  name: "email",
+  name: "sort_by_email",
   type: "sort",
   label: "email",
   value: "",
@@ -141,12 +137,12 @@ const emailFieldSort = ref<DynamicField>({
 
 function handleFieldFilterChange(e: any) {
   switch (e.name) {
-    case "username":
+    case "filter_like_by_username":
       {
         usernamefieldFilter.value.value = e.value;
       }
       break;
-    case "email":
+    case "filter_like_by_email":
       {
         emailFieldFilter.value.value = e.value;
       }
@@ -156,12 +152,12 @@ function handleFieldFilterChange(e: any) {
 
 function handleFieldSortChange(e: any) {
   switch (e.name) {
-    case "username":
+    case "sort_by_username":
       {
         usernameFieldSort.value.value = e.value;
       }
       break;
-    case "email":
+    case "sort_by_email":
       {
         emailFieldSort.value.value = e.value;
       }
@@ -169,27 +165,52 @@ function handleFieldSortChange(e: any) {
   }
 }
 
-function handleFilterSubmit(e: any){
-
-  dataTableFilters.value.filters = e;
+function handleFilterSubmit(e: any) {
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    ...e,
+  }) as any;
 }
 
-function handleSortSubmit(e: any){
-  dataTableFilters.value.sorts = e;
+function handleSortSubmit(e: any) {
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    ...e,
+  }) as any;
 }
 
+function handlePageSelectionChange(e: any) {
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    limit: e,
+  }) as any;
+}
+
+function handlePaginationChange(e: any) {
+  const offsetValue = e * dataTableFilters.value.limit;
+  if (e > 1) {
+    dataTableFilters.value = removeObjectKeysWithFalsyValues({
+      ...dataTableFilters.value,
+      offset: (dataTableFilters.value.offset = e > 1 ? offsetValue : e),
+    }) as any;
+  }
+  currentPage.value = e;
+}
 </script>
 <template>
-  {{dataTableFilterQs}}
-  {{ JSON.stringify(dataTableFilters, null, 2) }}
+  <div v-if="status === 'pending'">loading...</div>
   <div class="staff-management h-full">
     <DataTable
-      :childTables="[{accessor: 'roles', type: 'array', columns: ['name']}]"
+      :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]"
       :rows="data"
       :columns="userColumns"
       :totalCount="totalCountUsers"
       :fieldsFilter="[usernamefieldFilter, emailFieldFilter]"
       :fieldsSort="[usernameFieldSort, emailFieldSort]"
+      :numberOfRowPerPage
+      :currentPage
+      @pageSelectionChange="handlePageSelectionChange"
+      @paginationChange="handlePaginationChange"
       @fieldFilterChange="handleFieldFilterChange"
       @filterSubmit="handleFilterSubmit"
       @fieldSortChange="handleFieldSortChange"

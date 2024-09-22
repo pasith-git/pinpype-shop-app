@@ -14,23 +14,22 @@ const emit = defineEmits(["inputChange"]);
 
 const allProps = defineProps<Omit<DynamicField, "fieldControllerAttributes">>();
 
-const { inputAttributes, options, ...restProps } = allProps;
+const { inputAttributes, options, value, ...restProps } = allProps;
 
 const name = toRef(restProps, "name");
 
 const {
   value: inputValue,
   errorMessage,
-  handleBlur,
   handleChange,
+  handleBlur,
   meta,
 } = useField(name, undefined, {
-  initialValue: restProps.value,
+  initialValue: value,
 });
+
 const isFocus = ref(false);
-
 /* handling input sort type */
-
 function handleSort(inputSortValue: string) {
   switch (inputSortValue) {
     case "asc":
@@ -46,8 +45,8 @@ function handleSort(inputSortValue: string) {
 }
 
 const handleInputChange = (e: any) => {
-  handleChange(e);
-  emit("inputChange", { name: name.value, value: e.target.value });
+  inputValue.value = e;
+  emit("inputChange", { name: name.value, value: e });
 };
 </script>
 
@@ -61,8 +60,9 @@ const handleInputChange = (e: any) => {
         <InputText
           :id="name"
           fluid
+          :model-value="inputValue"
           v-bind="{ ...restProps, ...inputAttributes }"
-          @input="handleInputChange"
+          @update:model-value="handleInputChange"
           @blur="handleBlur"
           :invalid="!!errorMessage"
           :class="{ 'p-success': !errorMessage && inputValue }"
@@ -78,8 +78,9 @@ const handleInputChange = (e: any) => {
           :format="true"
           :minFractionDigits="2"
           :maxFractionDigits="2"
+          :model-value="inputValue"
           v-bind="{ ...restProps, ...inputAttributes }"
-          @input="handleInputChange"
+          @update:model-value="handleInputChange"
           @blur="handleBlur"
           :invalid="!!errorMessage"
           :class="{ 'p-success': !errorMessage && inputValue }"
@@ -92,8 +93,9 @@ const handleInputChange = (e: any) => {
         :id="name"
         class="resize-none"
         fluid
+        :model-value="inputValue"
         v-bind="{ ...restProps, ...inputAttributes }"
-        @input="handleInputChange"
+        @update:model-value="handleInputChange"
         @blur="handleBlur"
         :invalid="!!errorMessage"
         :class="{ 'p-success': !errorMessage && inputValue }"
@@ -105,10 +107,11 @@ const handleInputChange = (e: any) => {
         <Password
           :id="name"
           fluid
-          v-bind="{ ...restProps, ...inputAttributes }"
           :feedback="false"
           toggle-mask
-          @input="handleInputChange"
+          :model-value="inputValue"
+          v-bind="{ ...restProps, ...inputAttributes }"
+          @update:model-value="handleInputChange"
           @blur="handleBlur"
           :class="{ 'p-success': !errorMessage && inputValue }"
         />
@@ -120,10 +123,11 @@ const handleInputChange = (e: any) => {
         showButtonBar
         :id="name"
         fluid
-        v-bind="{ ...restProps, ...inputAttributes }"
         :feedback="false"
         toggle-mask
-        v-model="inputValue"
+        :model-value="inputValue"
+        v-bind="{ ...restProps, ...inputAttributes }"
+        @update:model-value="handleInputChange"
         :inputClass="{ 'p-success': !errorMessage && inputValue }"
       />
     </template>
@@ -131,6 +135,7 @@ const handleInputChange = (e: any) => {
       <v-select
         :options="['Canada', 'United States']"
         v-model="inputValue"
+        @input="(e: any) => handleChange(e.target.value)"
         class="customized-selector"
         @search:focus="isFocus = true"
         @search:blur="isFocus = false"

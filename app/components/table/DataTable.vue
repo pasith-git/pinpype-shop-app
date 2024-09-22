@@ -26,21 +26,30 @@ import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 import Tooltip from "../tooltips/Tooltip.vue";
 
 interface ChildTable {
-  type: "object" | "array"
-  accessor: string,
-  columns: string[],
+  type: "object" | "array";
+  accessor: string;
+  columns: string[];
 }
 
 type DataTableProps = {
   columns: AccessorKeyColumnDef<any, any>[];
   rows: any[];
   totalCount?: string;
+  currentPage: number;
+  numberOfRowPerPage: number;
   fieldsFilter: DynamicField[];
   fieldsSort: DynamicField[];
-  childTables?: ChildTable[]
+  childTables?: ChildTable[];
 };
 
-const emit = defineEmits(["fieldFilterChange", "filterSubmit", "fieldSortChange", "sortSubmit"]);
+const emit = defineEmits([
+  "fieldFilterChange",
+  "filterSubmit",
+  "fieldSortChange",
+  "sortSubmit",
+  "paginationChange",
+  "pageSelectionChange",
+]);
 
 const props = defineProps<DataTableProps>();
 const rowSelection = ref<RowSelectionState>({});
@@ -100,10 +109,13 @@ const toggle = (event: any, index: number) => {
   menu.value[index].toggle(event);
 };
 
-const currentPage = ref(1);
+function handlePaginationChange(pageNumber: number) {
+  emit("paginationChange", pageNumber);
+}
 
-function handleOnCurrentPageChange(pageNumber: number) {
-  currentPage.value = pageNumber;
+function handlePageSelectionChange(pageNumber: number) {
+  console.log(pageNumber);
+  emit("pageSelectionChange", pageNumber);
 }
 
 /* handling filter dialog */
@@ -234,9 +246,9 @@ function handleSortSubmit(e: any) {
   emit("sortSubmit", e);
 }
 
-function checkChildRow(row: any, childTable: ChildTable){
+function checkChildRow(row: any, childTable: ChildTable) {
   const nestedRowValue = getNestedValue(row, childTable.accessor);
-    return childTable.type === "object" ? [nestedRowValue] : nestedRowValue;
+  return childTable.type === "object" ? [nestedRowValue] : nestedRowValue;
 }
 </script>
 
@@ -488,35 +500,41 @@ function checkChildRow(row: any, childTable: ChildTable){
           </tr>
           <template v-if="childTables && childTables.length > 0">
             <tr>
-            <td colspan="100" class="!h-0 !p-0">
-              <Transition name="child-table">
-                <div v-if="row.getIsExpanded()">
-                  <div class="p-5">
-                    <table v-for="(childTable, index) in childTables" class="w-auto st-shadow rounded" :key="index">
-                      <thead>
-                        <tr>
-                          <th>No</th>
-                          <th v-for="(column, index) in childTable.columns" :key="index">
-                            {{ column }}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr v-for="(childRow, index) in checkChildRow(row.original, childTable)" :key="index">
-                          <td>{{ index + 1 }}</td>
-                          <td v-for="(column, index) in childTable.columns" :key="index">
-                            {{childRow[column]}}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+              <td colspan="100" class="!h-0 !p-0">
+                <Transition name="child-table">
+                  <div v-if="row.getIsExpanded()">
+                    <div class="p-5">
+                      <table
+                        v-for="(childTable, index) in childTables"
+                        class="w-auto st-shadow rounded"
+                        :key="index"
+                      >
+                        <thead>
+                          <tr>
+                            <th>No</th>
+                            <th v-for="(column, index) in childTable.columns" :key="index">
+                              {{ column }}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr
+                            v-for="(childRow, index) in checkChildRow(row.original, childTable)"
+                            :key="index"
+                          >
+                            <td>{{ index + 1 }}</td>
+                            <td v-for="(column, index) in childTable.columns" :key="index">
+                              {{ childRow[column] }}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
-              </Transition>
-            </td>
-          </tr>
+                </Transition>
+              </td>
+            </tr>
           </template>
-         
         </template>
       </tbody>
       <tfoot>
@@ -530,13 +548,16 @@ function checkChildRow(row: any, childTable: ChildTable){
               <div class="flex justify-end grow">
                 <EllipsisPagination
                   :currentPage
-                  @on-page-change="handleOnCurrentPageChange"
-                  :totalPages="Math.ceil(100 / 10)"
+                  @on-page-change="handlePaginationChange"
+                  :totalPages="
+                    Math.ceil(totalCount ? parseInt(totalCount) : 0 / props.numberOfRowPerPage)
+                  "
                 />
               </div>
               <div class="flex justify-end grow">
                 <Select
                   v-model="selectedPageNumber"
+                  @update:model-value="handlePageSelectionChange"
                   :options="pageNumbers"
                   style="width: 80px"
                   optionLabel="name"

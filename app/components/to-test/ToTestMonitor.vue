@@ -1,15 +1,12 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch } from "vue";
 
-const awesome = ref(true)
+const awesome = ref(true);
 
-function warn(message: string, event: MouseEvent) {
-  console.log(message, event)
-}
+function warn(message: string, event: MouseEvent) {}
 
-import ToTestBox from './ToTestBox.vue';
-const count = ref(0)
-
+import ToTestBox from "./ToTestBox.vue";
+const count = ref(0);
 </script>
 
 <template>
@@ -18,9 +15,7 @@ const count = ref(0)
   <h1 v-if="awesome">Vue is awesome!</h1>
   <h1 v-else>Oh no 😢</h1>
 
-  <button @click.self="(event) => warn('Form cannot be submitted yet.', event)">
-    Submit
-  </button>
+  <button @click.self="(event) => warn('Form cannot be submitted yet.', event)">Submit</button>
 
   <form novalidate>
     <input type="email" name="email" />

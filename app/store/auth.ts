@@ -11,19 +11,19 @@ export const useAuthStore = defineStore("auth", {
       this.isAuthenticated = isAuthenticated;
     },
     async fetchAuth() {
+      this.loading = true;
       try {
         const { error } = await useFetch(apiBaseUrl + apiPath.auth.checkpoint);
         const errorData = error.value?.data.errors;
-        if (
-          typeof errorData === "string" &&
-          errorData.toLowerCase() === "unauthorized"
-        ) {
+        if (typeof errorData === "string" && errorData.toLowerCase() === "unauthorized") {
           this.isAuthenticated = true;
         } else {
           this.isAuthenticated = true;
         }
       } catch (error) {
         this.isAuthenticated = false;
+      } finally {
+        this.loading = false;
       }
     },
   },
