@@ -1,5 +1,5 @@
 <script setup lang="tsx">
-import DataTable from "@/components/table/DataTable.vue";
+import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
@@ -16,12 +16,17 @@ const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
 
+const rowStatus = ref<RowStatus>("idle");
+
 const totalCountUsers = ref("");
 const numberOfRowPerPage = ref(10);
 const { data: userData, status } = await useFetch<Response<User[]>>(
   apiBaseUrl + apiPath.user.getAll,
   {
     query: dataTableFilters,
+    onRequest() {
+      rowStatus.value = "loading";
+    },
     onResponse(context) {
       totalCountUsers.value = context.response.headers.get("X-total-length") || "";
     },
@@ -30,55 +35,65 @@ const { data: userData, status } = await useFetch<Response<User[]>>(
 
 const currentPage = ref(1);
 
-const data = computed(() => userData.value?.data || []);
+const data = computed(() => {
+  const result = userData.value?.data || [];
+  if (result.length > 0) {
+    rowStatus.value = "found";
+  } else {
+    rowStatus.value = "not found";
+  }
+  return result;
+});
 
 const columnHelper = createColumnHelper<User>();
 
-const userColumns = [
-  columnHelper.accessor("expand", {
-    header: ({ table }) => {
-      return (
-        <button
-          onClick={table.getToggleAllRowsExpandedHandler()}
-          class={{ "flex items-center": true }}
-        >
-          <Icon
-            icon={"fa-solid:angle-right"}
-            class={{ "rotate-90": table.getIsAllRowsExpanded(), "flex items-center": true }}
-          />
-        </button>
-      );
-    },
-    cell: ({ row }) => {
-      return (
-        <button onClick={row.getToggleExpandedHandler()} class={{ "flex items-center": true }}>
-          <Icon
-            icon={"fa-solid:angle-right"}
-            class={{ "rotate-90": row.getIsExpanded(), "flex items-center": true }}
-          />
-        </button>
-      );
-    },
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("select", {
-    header: ({ table }: { table: any }) => {
-      return h(Checkbox, {
-        binary: true,
-        modelValue: table.getIsAllRowsSelected(),
-        indeterminate: table.getIsSomeRowsSelected(),
-        onChange: table.getToggleAllRowsSelectedHandler(),
-      });
-    },
-    cell: ({ row }) => {
-      return h(Checkbox, {
-        binary: true,
-        modelValue: row.getIsSelected(),
-        onChange: row.getToggleSelectedHandler(),
-      });
-    },
-    footer: (props) => props.column.id,
-  }),
+const expandColumn = columnHelper.accessor("expand", {
+  header: ({ table }) => {
+    return (
+      <button
+        onClick={table.getToggleAllRowsExpandedHandler()}
+        class={{ "flex items-center": true }}
+      >
+        <Icon
+          icon={"fa-solid:angle-right"}
+          class={{ "rotate-90": table.getIsAllRowsExpanded(), "flex items-center": true }}
+        />
+      </button>
+    );
+  },
+  cell: ({ row }) => {
+    return (
+      <button onClick={row.getToggleExpandedHandler()} class={{ "flex items-center": true }}>
+        <Icon
+          icon={"fa-solid:angle-right"}
+          class={{ "rotate-90": row.getIsExpanded(), "flex items-center": true }}
+        />
+      </button>
+    );
+  },
+  footer: (props) => props.column.id,
+});
+
+const selectColumn = columnHelper.accessor("select", {
+  header: ({ table }: { table: any }) => {
+    return h(Checkbox, {
+      binary: true,
+      modelValue: table.getIsAllRowsSelected(),
+      indeterminate: table.getIsSomeRowsSelected(),
+      onChange: table.getToggleAllRowsSelectedHandler(),
+    });
+  },
+  cell: ({ row }) => {
+    return h(Checkbox, {
+      binary: true,
+      modelValue: row.getIsSelected(),
+      onChange: row.getToggleSelectedHandler(),
+    });
+  },
+  footer: (props) => props.column.id,
+});
+
+const mainColumns = [
   columnHelper.accessor("no", {
     id: "no",
     cell: (info) => h("span", {}, info.row.index + 1),
@@ -98,6 +113,16 @@ const userColumns = [
     footer: (props) => props.column.id,
   }),
 ];
+
+const userColumns = ref([...mainColumns]);
+
+watch(rowStatus, () => {
+  userColumns.value = [
+    ...(rowStatus.value === "found" ? [expandColumn] : []),
+    ...(rowStatus.value === "found" ? [selectColumn] : []),
+    ...mainColumns,
+  ];
+});
 
 const usernamefieldFilter = ref<DynamicField>({
   name: "filter_like_by_username",
@@ -198,11 +223,11 @@ function handlePaginationChange(e: any) {
 }
 </script>
 <template>
-  <div v-if="status === 'pending'">loading...</div>
   <div class="staff-management h-full">
     <DataTable
       :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]"
       :rows="data"
+      :rowStatus
       :columns="userColumns"
       :totalCount="totalCountUsers"
       :fieldsFilter="[usernamefieldFilter, emailFieldFilter]"

@@ -24,6 +24,8 @@ import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 import Tooltip from "../tooltips/Tooltip.vue";
+import _ from "lodash";
+import Spinner01 from "../loaders/Spinner01.vue";
 
 interface ChildTable {
   type: "object" | "array";
@@ -31,9 +33,12 @@ interface ChildTable {
   columns: string[];
 }
 
+export type RowStatus = "idle" | "loading" | "not found" | "found";
+
 type DataTableProps = {
   columns: AccessorKeyColumnDef<any, any>[];
   rows: any[];
+  rowStatus: RowStatus;
   totalCount?: string;
   currentPage: number;
   numberOfRowPerPage: number;
@@ -58,7 +63,7 @@ const expandedState = ref<ExpandedState>({});
 
 const canDeleteMultiple = computed(() => Object.keys(rowSelection.value).length > 1);
 
-const table = useVueTable({
+const tableOptions = ref({
   get data() {
     return props.rows;
   },
@@ -83,6 +88,15 @@ const table = useVueTable({
   getCoreRowModel: getCoreRowModel(),
   getExpandedRowModel: getExpandedRowModel(),
 });
+
+watch(
+  () => props.columns,
+  (newColumns) => {
+    tableOptions.value.columns = newColumns;
+  },
+);
+
+const table = useVueTable(tableOptions.value);
 
 const menu = ref();
 const menuIndexFocused = ref();
@@ -246,7 +260,7 @@ function handleSortSubmit(e: any) {
   emit("sortSubmit", e);
 }
 
-function checkChildRow(row: any, childTable: ChildTable) {
+function checkChildRow(row: any, childTable: ChildTable): any[] {
   const nestedRowValue = getNestedValue(row, childTable.accessor);
   return childTable.type === "object" ? [nestedRowValue] : nestedRowValue;
 }
@@ -435,7 +449,18 @@ function checkChildRow(row: any, childTable: ChildTable) {
         </tr>
       </thead>
       <tbody class="dynamic-table-tbody">
-        <template v-for="(row, index) in table.getRowModel().rows" :key="row.id">
+        <template v-if="rowStatus === 'loading'">
+          <tr>
+            <td colspan="100">
+              <Spinner01 />
+            </td>
+          </tr>
+        </template>
+        <template
+          v-for="(row, index) in table.getRowModel().rows"
+          :key="row.id"
+          v-if="rowStatus === 'found'"
+        >
           <tr
             :class="{
               'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index,
@@ -513,20 +538,29 @@ function checkChildRow(row: any, childTable: ChildTable) {
                           <tr>
                             <th>No</th>
                             <th v-for="(column, index) in childTable.columns" :key="index">
-                              {{ column }}
+                              {{ _.capitalize(column) }}
                             </th>
                           </tr>
                         </thead>
                         <tbody>
-                          <tr
-                            v-for="(childRow, index) in checkChildRow(row.original, childTable)"
-                            :key="index"
-                          >
-                            <td>{{ index + 1 }}</td>
-                            <td v-for="(column, index) in childTable.columns" :key="index">
-                              {{ childRow[column] }}
-                            </td>
-                          </tr>
+                          <template v-if="checkChildRow(row.original, childTable).length > 0">
+                            <tr
+                              v-for="(childRow, index) in checkChildRow(row.original, childTable)"
+                              :key="index"
+                            >
+                              <td>{{ index + 1 }}</td>
+                              <td v-for="(column, index) in childTable.columns" :key="index">
+                                {{ childRow[column] }}
+                              </td>
+                            </tr>
+                          </template>
+                          <template v-else>
+                            <tr>
+                              <td colspan="100">
+                                <DataNotFound />
+                              </td>
+                            </tr>
+                          </template>
                         </tbody>
                       </table>
                     </div>
@@ -535,6 +569,13 @@ function checkChildRow(row: any, childTable: ChildTable) {
               </td>
             </tr>
           </template>
+        </template>
+        <template v-if="rowStatus === 'not found'">
+          <tr>
+            <td colspan="100">
+              <DataNotFound />
+            </td>
+          </tr>
         </template>
       </tbody>
       <tfoot>
