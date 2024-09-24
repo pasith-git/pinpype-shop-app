@@ -14,7 +14,7 @@ const emit = defineEmits(["inputChange"]);
 
 const allProps = defineProps<Omit<DynamicField, "fieldControllerAttributes">>();
 
-const { inputAttributes, options, value, ...restProps } = allProps;
+const { inputAttributes, options, value, rule, ...restProps } = allProps;
 
 const name = toRef(restProps, "name");
 
@@ -24,7 +24,7 @@ const {
   handleChange,
   handleBlur,
   meta,
-} = useField(name, undefined, {
+} = useField(name, rule, {
   initialValue: value,
 });
 
@@ -52,7 +52,7 @@ const handleInputChange = (e: any) => {
 
 <template>
   <div class="field">
-    <div v-if="type === 'string'">
+    <template v-if="type === 'string'">
       <label :for="name" class="mb-1 block font-bold text-sm" v-if="type === 'string'">{{
         label
       }}</label>
@@ -68,7 +68,7 @@ const handleInputChange = (e: any) => {
           :class="{ 'p-success': !errorMessage && inputValue }"
         />
       </IconField>
-    </div>
+    </template>
     <template v-if="type === 'number'">
       <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
       <IconField>
@@ -110,9 +110,12 @@ const handleInputChange = (e: any) => {
           :feedback="false"
           toggle-mask
           :model-value="inputValue"
+          :pt="{ maskIcon: { class: 'cursor-pointer' }, unmaskIcon: { class: 'cursor-pointer' } }"
           v-bind="{ ...restProps, ...inputAttributes }"
           @update:model-value="handleInputChange"
           @blur="handleBlur"
+          :invalid="!!errorMessage"
+          :input-class="{ 'p-success': !errorMessage && inputValue }"
           :class="{ 'p-success': !errorMessage && inputValue }"
         />
       </IconField>

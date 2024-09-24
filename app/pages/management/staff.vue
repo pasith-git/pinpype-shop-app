@@ -9,8 +9,7 @@ import type Response from "~/interfaces/models/response.model";
 import type User from "~/interfaces/models/user.model";
 import type DataTableFilter from "~/types/dataTableFilter";
 import type { DynamicField } from "~/types/field";
-import qs from "qs";
-import _ from "lodash";
+import * as zod from "zod";
 
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
@@ -103,13 +102,13 @@ const mainColumns = [
   columnHelper.accessor("username", {
     id: "user",
     cell: (info) => info.getValue(),
-    header: () => "User",
+    header: () => "Username",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("email", {
     id: "text",
     cell: (info) => info.getValue(),
-    header: () => "Text",
+    header: () => "Email",
     footer: (props) => props.column.id,
   }),
 ];
@@ -204,6 +203,16 @@ function handleSortSubmit(e: any) {
   }) as any;
 }
 
+function handleResetFilters(e: any) {
+  usernameFieldSort.value.value = "";
+  usernamefieldFilter.value.value = "";
+  emailFieldFilter.value.value = "";
+  emailFieldSort.value.value = "";
+  dataTableFilters.value = {
+    limit: 10,
+  };
+}
+
 function handlePageSelectionChange(e: any) {
   dataTableFilters.value = removeObjectKeysWithFalsyValues({
     ...dataTableFilters.value,
@@ -221,6 +230,143 @@ function handlePaginationChange(e: any) {
   }
   currentPage.value = e;
 }
+
+const usernameCreatedField = ref<DynamicField>({
+  name: "username",
+  type: "string",
+  label: "Username",
+  value: "",
+  inputAttributes: {
+    placeholder: "Username",
+    class: "h-[40]",
+  },
+});
+
+const emailCreatedField = ref<DynamicField>({
+  name: "email",
+  type: "string",
+  label: "Email",
+  value: "",
+  inputAttributes: {
+    placeholder: "Email",
+    class: "h-[40]",
+  },
+});
+
+const passwordCreatedField = ref<DynamicField>({
+  name: "password",
+  type: "password",
+  label: "Password",
+  value: "",
+  inputAttributes: {
+    placeholder: "Password",
+    class: "h-[40]",
+  },
+});
+
+const rePasswordCreatedField = ref<DynamicField>({
+  name: "re-password",
+  type: "password",
+  label: "Re-password",
+  value: "",
+  inputAttributes: {
+    placeholder: "Re-password",
+    class: "h-[40]",
+  },
+});
+
+const createdFormSchema = zod
+  .object({
+    email: zod.string().min(1).trim(),
+    username: zod.string().min(1).trim(),
+    password: zod.string().min(1).trim(),
+    "re-password": zod.string(),
+  })
+  .refine((data) => data.password === data["re-password"], {
+    message: "Passwords don't match",
+    path: ["re-password"],
+  });
+
+const usernameUpdatedField = ref<DynamicField>({
+  name: "username",
+  type: "string",
+  label: "Username",
+  value: "",
+  inputAttributes: {
+    placeholder: "Username",
+    class: "h-[40]",
+  },
+});
+
+const emailUpdatedField = ref<DynamicField>({
+  name: "email",
+  type: "string",
+  label: "Email",
+  value: "",
+  inputAttributes: {
+    placeholder: "Text",
+    class: "h-[40]",
+  },
+});
+
+function handleCreatedFormFieldsChange(e: any) {
+  switch (e.name) {
+    case "username":
+      {
+        usernameCreatedField.value.value = e.value;
+      }
+      break;
+    case "email":
+      {
+        emailCreatedField.value.value = e.value;
+      }
+      break;
+  }
+}
+
+async function handleCreatedFormFieldsSubmit(e: any) {
+  const { data } = await useFetch(apiBaseUrl + apiPath.user.createOne, {
+    method: "post",
+    body: {
+      username: e.username,
+      email: e.email,
+      password: e.password,
+    },
+  });
+
+  dataTableFilters.value = {
+    ...dataTableFilters.value,
+  };
+}
+
+function handleCreatedFormOnHidden(e: any) {
+  usernameCreatedField.value.value = "";
+  emailCreatedField.value.value = "";
+}
+
+function handleUpdatedFormFieldsChange(e: any) {
+  switch (e.name) {
+    case "username":
+      {
+        usernameUpdatedField.value.value = e.value;
+      }
+      break;
+    case "email":
+      {
+        emailUpdatedField.value.value = e.value;
+      }
+      break;
+  }
+}
+
+function handleUpdatedFormFieldsSubmit(e: any) {}
+
+function handleUpdatedFormOnUpdatingData(e: any) {
+  usernameUpdatedField.value.value = data.value[e]?.username || "";
+  emailUpdatedField.value.value = data.value[e]?.email || "";
+}
+
+function handleUpdatedFormOnHidden(e: any) {}
 </script>
 <template>
   <div class="staff-management h-full">
@@ -234,9 +380,25 @@ function handlePaginationChange(e: any) {
       :fieldsSort="[usernameFieldSort, emailFieldSort]"
       :numberOfRowPerPage
       :currentPage
+      :createdFormFields="[
+        usernameCreatedField,
+        emailCreatedField,
+        passwordCreatedField,
+        rePasswordCreatedField,
+      ]"
+      :updatedFormFields="[usernameUpdatedField, emailUpdatedField]"
+      :createdFormSchema
+      @createdFormFieldsChange="handleCreatedFormFieldsChange"
+      @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+      @createdFormOnHidden="handleCreatedFormOnHidden"
+      @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
+      @updatedFormOnHidden="handleUpdatedFormOnHidden"
+      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
       @pageSelectionChange="handlePageSelectionChange"
       @paginationChange="handlePaginationChange"
       @fieldFilterChange="handleFieldFilterChange"
+      @resetFilters="handleResetFilters"
       @filterSubmit="handleFilterSubmit"
       @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit"

@@ -40,6 +40,10 @@ type DataTableProps = {
   rows: any[];
   rowStatus: RowStatus;
   totalCount?: string;
+  createdFormFields: DynamicField[];
+  createdFormSchema?: any;
+  updatedFormFields: DynamicField[];
+  updatedFormSchema?: any;
   currentPage: number;
   numberOfRowPerPage: number;
   fieldsFilter: DynamicField[];
@@ -54,6 +58,14 @@ const emit = defineEmits([
   "sortSubmit",
   "paginationChange",
   "pageSelectionChange",
+  "resetFilters",
+  "createdFormFieldsChange",
+  "createdFormFieldsSubmit",
+  "createdFormOnHidden",
+  "updatedFormFieldsChange",
+  "updatedFormFieldsSubmit",
+  "updatedFormOnHidden",
+  "updatedFormOnUpdatingData",
 ]);
 
 const props = defineProps<DataTableProps>();
@@ -118,7 +130,10 @@ const items = ref([
   },
 ]);
 
+const activeRowIndex = ref();
+
 const toggle = (event: any, index: number) => {
+  activeRowIndex.value = index;
   menuIndexFocused.value = index;
   menu.value[index].toggle(event);
 };
@@ -128,7 +143,6 @@ function handlePaginationChange(pageNumber: number) {
 }
 
 function handlePageSelectionChange(pageNumber: number) {
-  console.log(pageNumber);
   emit("pageSelectionChange", pageNumber);
 }
 
@@ -148,64 +162,37 @@ const sortDialogToggle = (event: any) => {
   isSortDialogOpen.value.toggle(event);
 };
 
-/* handling creating dialog */
+/* handling reset popper */
+
+const isResetPopperOpen = ref();
+
+const resetPopperToggle = (event: any) => {
+  isResetPopperOpen.value.toggle(event);
+};
+
 const isCreatingDialogOpen = ref(false);
-
-const creatingDialogFields = ref<DynamicField[]>([
-  {
-    name: "username",
-    type: "string",
-    label: "Username",
-    value: "",
-    inputAttributes: {
-      placeholder: "Username",
-      class: "h-[40]",
-    },
-  },
-  {
-    name: "text",
-    type: "string",
-    label: "Text",
-    value: "",
-    inputAttributes: {
-      placeholder: "Text",
-      class: "h-[40]",
-    },
-  },
-]);
-
-/* handling update dialog form */
-
 const isUpdatingDialogOpen = ref(false);
 
-const updatingDialogFields = ref<DynamicField[]>([
-  {
-    name: "username",
-    type: "string",
-    label: "Username",
-    value: "",
-    inputAttributes: {
-      placeholder: "Username",
-      class: "h-[40]",
-    },
-  },
-  {
-    name: "text",
-    type: "string",
-    label: "Text",
-    value: "",
-    inputAttributes: {
-      placeholder: "Text",
-      class: "h-[40]",
-    },
-  },
-]);
-
 /* handling delete confirm dialog */
-const confirm = useConfirm();
+const deleteOneConfirm = useConfirm();
+const deleteAllConfirm = useConfirm();
 
-const requireConfirmation = () => {
-  confirm.require({
+const requireDeleteOneConfirmation = () => {
+  deleteOneConfirm.require({
+    group: "headless",
+    header: "Are you sure?",
+    message: "Please confirm to proceed.",
+    accept: () => {
+      /*  */
+    },
+    reject: () => {
+      /*  */
+    },
+  });
+};
+
+const requireDeleteAllConfirmation = () => {
+  deleteAllConfirm.require({
     group: "headless",
     header: "Are you sure?",
     message: "Please confirm to proceed.",
@@ -229,16 +216,17 @@ const pageNumbers = ref([
 
 /* handling actions */
 
-const handlingAction = (action: string) => {
+const handleAction = (action: string) => {
   switch (action) {
     case "update":
       {
+        emit("updatedFormOnUpdatingData", activeRowIndex.value);
         isUpdatingDialogOpen.value = true;
       }
       break;
     case "delete":
       {
-        requireConfirmation();
+        requireDeleteOneConfirmation();
       }
       break;
   }
@@ -258,6 +246,35 @@ function handleFieldSortChange(e: any) {
 
 function handleSortSubmit(e: any) {
   emit("sortSubmit", e);
+}
+
+function handleResetFilters() {
+  isResetPopperOpen.value.hide();
+  emit("resetFilters", true);
+}
+
+function handleCreatedFormFieldsChange(e: any) {
+  emit("createdFormFieldsChange", e);
+}
+
+function handleCreatedFormFieldsSubmit(e: any) {
+  emit("createdFormFieldsSubmit", e);
+}
+
+function handleUpdatedFormFieldsChange(e: any) {
+  emit("updatedFormFieldsChange", e);
+}
+
+function handleUpdatedFormFieldsSubmit(e: any) {
+  emit("updatedFormFieldsSubmit", e);
+}
+
+function handleCreatedFormOnHidden(e: any) {
+  emit("createdFormOnHidden", true);
+}
+
+function handleUpdatedFormOnHidden(e: any) {
+  emit("updatedFormOnHidden", true);
 }
 
 function checkChildRow(row: any, childTable: ChildTable): any[] {
@@ -302,8 +319,23 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </div>
   </Popover>
 
+  <!-- reset phrase -->
+  <Popover ref="isResetPopperOpen">
+    <div class="w-[7rem] text-sm font-bold">
+      <div class="title">Are you sure?</div>
+      <Button
+        size="small"
+        class="mt-2 !p-[4px] w-auto !color-[var(--default-failed)]"
+        severity="secondary"
+        @click="handleResetFilters"
+        >Confirm</Button
+      >
+    </div>
+  </Popover>
+
   <!-- creating dialog phrase -->
   <Dialog
+    @hide="handleCreatedFormOnHidden"
     v-model:visible="isCreatingDialogOpen"
     :dismissableMask="true"
     :style="{ width: `550px` }"
@@ -315,7 +347,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     }"
   >
     <template #closeicon>
-      <Icon icon="fa-solid:times" />
+      <Icon icon="fa-solid:times" :autofocus="false" />
     </template>
     <template #header>
       <div class="title font-bold text-lg">Create form</div>
@@ -331,7 +363,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </template>
     <template #default>
       <DynamicForm
-        :fieldList="creatingDialogFields"
+        :schema="createdFormSchema"
+        :fieldList="createdFormFields"
+        @input-change="handleCreatedFormFieldsChange"
+        @submit="handleCreatedFormFieldsSubmit"
         :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-1 md-grid-cols-2 md:gap-1` }"
       >
         <template #btn-submit>
@@ -343,6 +378,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
 
   <!-- updating dialog phrase -->
   <Dialog
+    @hide="handleUpdatedFormOnHidden"
     v-model:visible="isUpdatingDialogOpen"
     :dismissableMask="true"
     :style="{ width: `550px` }"
@@ -354,7 +390,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     }"
   >
     <template #closeicon>
-      <Icon icon="fa-solid:times" />
+      <Icon icon="fa-solid:times" :autofocus="false" />
     </template>
     <template #header>
       <div class="title font-bold text-lg">Update form</div>
@@ -370,7 +406,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </template>
     <template #default>
       <DynamicForm
-        :fieldList="updatingDialogFields"
+        :schema="updatedFormSchema"
+        :fieldList="updatedFormFields"
+        @input-change="handleUpdatedFormFieldsChange"
+        @submit="handleUpdatedFormFieldsSubmit"
         :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-1 md-grid-cols-2 md:gap-1` }"
       >
         <template #btn-submit>
@@ -413,7 +452,12 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                   <Icon icon="fa-solid:file"></Icon>
                   <span>Export</span>
                 </Button>
-                <Button size="small" severity="danger" v-if="canDeleteMultiple">
+                <Button
+                  size="small"
+                  severity="danger"
+                  v-if="canDeleteMultiple"
+                  @click="requireDeleteAllConfirmation"
+                >
                   <Icon icon="fa-solid:trash"></Icon>
                   <span>Delete</span>
                 </Button>
@@ -432,6 +476,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 <Button size="small" severity="info" @click="sortDialogToggle">
                   <Icon icon="fa-solid:sort"></Icon>
                   <span>Sort</span>
+                </Button>
+                <Button size="small" severity="danger" @click="resetPopperToggle">
+                  <Icon icon="fa:refresh"></Icon>
+                  <span>Reset</span>
                 </Button>
               </div>
             </div>
@@ -513,7 +561,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                     <button
                       class="flex items-center w-full transition-[background-color] hover:bg-gray-400 hover:text-white rounded"
                       v-bind="props.action"
-                      @click="handlingAction(item.action)"
+                      @click="handleAction(item.action)"
                     >
                       <Icon :icon="item.icon" />
                       <span>{{ item.label }}</span>

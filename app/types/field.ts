@@ -17,6 +17,7 @@ export type DynamicFieldType =
 
 export interface DynamicField {
   index?: number;
+  rule?: any;
   name: string;
   label: string;
   type: DynamicFieldType;
