@@ -3,13 +3,21 @@ import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
+import qs from "qs";
 import { h } from "vue";
 import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { dateStr } from "~/constants/feature.constant";
+import message from "~/constants/message.constant";
+import dayjs from "~/helpers/dayjs.helper";
 import type Response from "~/interfaces/models/response.model";
+import type Role from "~/interfaces/models/role.model";
 import type User from "~/interfaces/models/user.model";
+import { useToast } from "~/lib/toast/useToast";
+import { createdUserchema, updatedUserSchema } from "~/schemas/user.schema";
 import type DataTableFilter from "~/types/dataTableFilter";
 import type { DynamicField } from "~/types/field";
-import * as zod from "zod";
+
+const { addToast } = useToast();
 
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
@@ -32,10 +40,23 @@ const { data: userData, status } = await useFetch<Response<User[]>>(
   },
 );
 
+const { data: roleSelectors } = await useFetch<Response<Role[]>>(
+  apiBaseUrl + apiPath.role.selector,
+  {
+    ignoreResponseError: true,
+    method: "get",
+  },
+);
+
 const currentPage = ref(1);
 
 const data = computed(() => {
-  const result = userData.value?.data || [];
+  const result = (userData.value?.data || []).map((value, index) => ({
+    no: (index + 1).toString(),
+    readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
+    readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
+    ...value,
+  }));
   if (result.length > 0) {
     rowStatus.value = "found";
   } else {
@@ -95,20 +116,32 @@ const selectColumn = columnHelper.accessor("select", {
 const mainColumns = [
   columnHelper.accessor("no", {
     id: "no",
-    cell: (info) => h("span", {}, info.row.index + 1),
+    cell: (info) => info.getValue(),
     header: () => "No",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("username", {
-    id: "user",
+    id: "username",
     cell: (info) => info.getValue(),
     header: () => "Username",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("email", {
-    id: "text",
+    id: "email",
     cell: (info) => info.getValue(),
     header: () => "Email",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("readable_created_at", {
+    id: "readable_created_at",
+    cell: (info) => info.getValue(),
+    header: () => "Created at",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("readable_updated_at", {
+    id: "readable_updated_at",
+    cell: (info) => info.getValue(),
+    header: () => "Updated at",
     footer: (props) => props.column.id,
   }),
 ];
@@ -130,18 +163,35 @@ const usernamefieldFilter = ref<DynamicField>({
   value: "",
   inputAttributes: {
     placeholder: "Username",
-    class: "h-[40]",
+    class: "h-[40px]",
   },
 });
 
 const emailFieldFilter = ref<DynamicField>({
   name: "filter_like_by_email",
   type: "string",
-  label: "Text",
+  label: "Email",
   value: "",
   inputAttributes: {
-    placeholder: "Text",
-    class: "h-[40]",
+    placeholder: "Email",
+    class: "h-[40px]",
+  },
+});
+
+const createdAtBetweenFieldFilter = ref<DynamicField>({
+  name: "filter_date_time_between_by_created_at",
+  type: "date",
+  label: "Created at",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    showTime: true,
+    panelClass: "flex !p-1 bottom-0 !top-unset",
+    selectionMode: "range",
+    placeholder: "Created at (between)",
+    class: "h-[40px]",
   },
 });
 
@@ -159,6 +209,20 @@ const emailFieldSort = ref<DynamicField>({
   value: "",
 });
 
+const createdAtFieldSort = ref<DynamicField>({
+  name: "sort_by_created_at",
+  type: "sort",
+  label: "created_at",
+  value: "",
+});
+
+const updatedAtFieldSort = ref<DynamicField>({
+  name: "sort_by_updated_at",
+  type: "sort",
+  label: "updated_at",
+  value: "",
+});
+
 function handleFieldFilterChange(e: any) {
   switch (e.name) {
     case "filter_like_by_username":
@@ -169,6 +233,11 @@ function handleFieldFilterChange(e: any) {
     case "filter_like_by_email":
       {
         emailFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_date_time_between_by_created_at":
+      {
+        createdAtBetweenFieldFilter.value.value = e.value;
       }
       break;
   }
@@ -190,9 +259,27 @@ function handleFieldSortChange(e: any) {
 }
 
 function handleFilterSubmit(e: any) {
+  const createdAtBetween =
+    e.filter_date_time_between_by_created_at &&
+    e.filter_date_time_between_by_created_at.length === 2
+      ? [
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[1])
+            .second(0)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
+      : "";
+
   dataTableFilters.value = removeObjectKeysWithFalsyValues({
     ...dataTableFilters.value,
     ...e,
+    ...(createdAtBetween && {
+      filter_date_time_between_by_created_at: createdAtBetween,
+    }),
   }) as any;
 }
 
@@ -221,15 +308,15 @@ function handlePageSelectionChange(e: any) {
 }
 
 function handlePaginationChange(e: any) {
-  const offsetValue = e * dataTableFilters.value.limit;
-  if (e > 1) {
-    dataTableFilters.value = removeObjectKeysWithFalsyValues({
-      ...dataTableFilters.value,
-      offset: (dataTableFilters.value.offset = e > 1 ? offsetValue : e),
-    }) as any;
-  }
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    offset: (e - 1) * numberOfRowPerPage.value,
+  }) as any;
   currentPage.value = e;
 }
+
+const isCreatedDialogOpen = ref(false);
+const isUpdatedDialogOpen = ref(false);
 
 const usernameCreatedField = ref<DynamicField>({
   name: "username",
@@ -238,7 +325,7 @@ const usernameCreatedField = ref<DynamicField>({
   value: "",
   inputAttributes: {
     placeholder: "Username",
-    class: "h-[40]",
+    class: "h-[40px]",
   },
 });
 
@@ -249,7 +336,25 @@ const emailCreatedField = ref<DynamicField>({
   value: "",
   inputAttributes: {
     placeholder: "Email",
-    class: "h-[40]",
+    class: "h-[40px]",
+  },
+});
+
+const rolesCreatedField = ref<DynamicField>({
+  name: "roles",
+  type: "selector",
+  label: "Roles",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  options: roleSelectors.value?.data || [],
+  inputAttributes: {
+    multiple: true,
+    appendToBody: true,
+    placeholder: "Roles",
+    label: "name",
+    class: "h-[40px]",
   },
 });
 
@@ -260,7 +365,7 @@ const passwordCreatedField = ref<DynamicField>({
   value: "",
   inputAttributes: {
     placeholder: "Password",
-    class: "h-[40]",
+    class: "h-[40px]",
   },
 });
 
@@ -271,21 +376,11 @@ const rePasswordCreatedField = ref<DynamicField>({
   value: "",
   inputAttributes: {
     placeholder: "Re-password",
-    class: "h-[40]",
+    class: "h-[40px]",
   },
 });
 
-const createdFormSchema = zod
-  .object({
-    email: zod.string().min(1).trim(),
-    username: zod.string().min(1).trim(),
-    password: zod.string().min(1).trim(),
-    "re-password": zod.string(),
-  })
-  .refine((data) => data.password === data["re-password"], {
-    message: "Passwords don't match",
-    path: ["re-password"],
-  });
+const idActiveUpdated = ref();
 
 const usernameUpdatedField = ref<DynamicField>({
   name: "username",
@@ -294,7 +389,7 @@ const usernameUpdatedField = ref<DynamicField>({
   value: "",
   inputAttributes: {
     placeholder: "Username",
-    class: "h-[40]",
+    class: "h-[40px]",
   },
 });
 
@@ -305,7 +400,60 @@ const emailUpdatedField = ref<DynamicField>({
   value: "",
   inputAttributes: {
     placeholder: "Text",
-    class: "h-[40]",
+    class: "h-[40px]",
+  },
+});
+
+const rolesUpdatedField = ref<DynamicField>({
+  name: "roles",
+  type: "selector",
+  label: "Roles",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  options: roleSelectors.value?.data || [],
+  inputAttributes: {
+    multiple: true,
+    appendToBody: true,
+    placeholder: "Roles",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const clearRolesUpdatedField = ref<DynamicField>({
+  name: "clear-roles",
+  type: "checkbox",
+  label: "Do you would like to clear roles?",
+  value: false,
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    class: "h-[40px]",
+  },
+});
+
+const passwordUpdatedField = ref<DynamicField>({
+  name: "password",
+  type: "password",
+  label: "Password",
+  value: "",
+  inputAttributes: {
+    placeholder: "Password",
+    class: "h-[40px]",
+  },
+});
+
+const rePasswordUpdatedField = ref<DynamicField>({
+  name: "re-password",
+  type: "password",
+  label: "Re-password",
+  value: "",
+  inputAttributes: {
+    placeholder: "Re-password",
+    class: "h-[40px]",
   },
 });
 
@@ -321,27 +469,47 @@ function handleCreatedFormFieldsChange(e: any) {
         emailCreatedField.value.value = e.value;
       }
       break;
+    case "roles":
+      {
+        rolesCreatedField.value.value = e.value;
+      }
+      break;
   }
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const { data } = await useFetch(apiBaseUrl + apiPath.user.createOne, {
+  const res = await $fetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
+    ignoreResponseError: true,
     method: "post",
     body: {
       username: e.username,
       email: e.email,
       password: e.password,
+      ...(e.roles && {
+        role_names: e.roles.map((role: any) => role.name),
+      }),
     },
   });
 
-  dataTableFilters.value = {
-    ...dataTableFilters.value,
-  };
+  if (!res.errors) {
+    addToast(message.created, "success");
+    isCreatedDialogOpen.value = false;
+    const dataTableFiltersCurrent = dataTableFilters.value;
+    if (currentPage.value > 1) {
+      delete dataTableFiltersCurrent["offset"];
+    }
+    dataTableFilters.value = {
+      ...dataTableFiltersCurrent,
+    };
+  } else {
+    addToast(JSON.stringify(res.errors), "error");
+  }
 }
 
 function handleCreatedFormOnHidden(e: any) {
   usernameCreatedField.value.value = "";
   emailCreatedField.value.value = "";
+  rolesCreatedField.value.value = "";
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -356,17 +524,138 @@ function handleUpdatedFormFieldsChange(e: any) {
         emailUpdatedField.value.value = e.value;
       }
       break;
+    case "roles":
+      {
+        rolesUpdatedField.value.value = e.value.length > 0 ? e.value : "";
+      }
+      break;
   }
 }
 
-function handleUpdatedFormFieldsSubmit(e: any) {}
+async function handleUpdatedFormFieldsSubmit(e: any) {
+  /* const userRoles = data.value.find((value) => value.id === idActiveUpdated.value)?.roles; */
+  const res = await $fetch<Response<any>>(
+    apiBaseUrl + apiPath.user.updateOne + "/" + idActiveUpdated.value,
+    {
+      ignoreResponseError: true,
+      method: "PUT",
+      body: {
+        username: e.username,
+        email: e.email,
+        ...(e.password && {
+          password: e.password,
+        }),
+        ...(e["clear-roles"]
+          ? {
+              clear_roles: true,
+            }
+          : {
+              ...(e.roles && {
+                role_names: e.roles.map((role: any) => role.name),
+              }),
+            }),
 
-function handleUpdatedFormOnUpdatingData(e: any) {
-  usernameUpdatedField.value.value = data.value[e]?.username || "";
-  emailUpdatedField.value.value = data.value[e]?.email || "";
+        /* ...(userRoles && userRoles.length > 0 && e.roles.length === 0
+          ? {
+              clear_roles: true,
+            }
+          : {
+              ...(e.roles && {
+                role_names: e.roles.map((role: any) => role.name),
+              }),
+            }), */
+      },
+    },
+  );
+
+  if (!res.errors) {
+    addToast(message.updated, "success");
+    isUpdatedDialogOpen.value = false;
+
+    dataTableFilters.value = {
+      ...dataTableFilters.value,
+    };
+  } else {
+    addToast(JSON.stringify(res.errors), "error");
+  }
 }
 
-function handleUpdatedFormOnHidden(e: any) {}
+function handleUpdatedFormOnUpdatingData(e: any) {
+  const userRoles = filterArrayObjectByKey(
+    roleSelectors.value?.data || [],
+    data.value[e]?.roles || [],
+    "id",
+  ).map((role) => ({ id: role.id, name: role.name }));
+  idActiveUpdated.value = data.value[e]?.id || "";
+  usernameUpdatedField.value.value = data.value[e]?.username || "";
+  emailUpdatedField.value.value = data.value[e]?.email || "";
+  rolesUpdatedField.value.value = userRoles.length > 0 ? userRoles : "";
+  passwordUpdatedField.value.value = "";
+  rePasswordUpdatedField.value.value = "";
+}
+
+function handleUpdatedFormOnHidden(e: any) {
+  usernameCreatedField.value.value = "";
+  emailCreatedField.value.value = "";
+  rolesCreatedField.value.value = "";
+}
+
+async function handleDeleteOne(index: number) {
+  const res = await $fetch<Response<any>>(
+    apiBaseUrl + apiPath.user.delete + "/" + data.value[index]?.id,
+    {
+      ignoreResponseError: true,
+      method: "DELETE",
+    },
+  );
+
+  if (!res.errors) {
+    addToast(message.deleted, "success");
+    const dataTableFiltersCurrent = dataTableFilters.value;
+    if (currentPage.value > 1) {
+      delete dataTableFiltersCurrent["offset"];
+    }
+    dataTableFilters.value = {
+      ...dataTableFiltersCurrent,
+    };
+
+    dataTableFilters.value = {
+      ...dataTableFilters.value,
+    };
+  } else {
+    addToast(JSON.stringify(res.errors), "error");
+  }
+}
+
+async function handleDeleteAll(indexes: number[]) {
+  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
+  const res = await $fetch<Response<any>>(
+    apiBaseUrl +
+      apiPath.user.delete +
+      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+    {
+      ignoreResponseError: true,
+      method: "DELETE",
+    },
+  );
+
+  if (!res.errors) {
+    addToast(message.deleted, "success");
+    const dataTableFiltersCurrent = dataTableFilters.value;
+    if (currentPage.value > 1) {
+      delete dataTableFiltersCurrent["offset"];
+    }
+    dataTableFilters.value = {
+      ...dataTableFiltersCurrent,
+    };
+
+    dataTableFilters.value = {
+      ...dataTableFilters.value,
+    };
+  } else {
+    addToast(JSON.stringify(res.errors), "error");
+  }
+}
 </script>
 <template>
   <div class="staff-management h-full">
@@ -376,18 +665,29 @@ function handleUpdatedFormOnHidden(e: any) {}
       :rowStatus
       :columns="userColumns"
       :totalCount="totalCountUsers"
-      :fieldsFilter="[usernamefieldFilter, emailFieldFilter]"
-      :fieldsSort="[usernameFieldSort, emailFieldSort]"
+      :fieldsFilter="[usernamefieldFilter, emailFieldFilter, createdAtBetweenFieldFilter]"
+      :fieldsSort="[usernameFieldSort, emailFieldSort, createdAtFieldSort, updatedAtFieldSort]"
       :numberOfRowPerPage
       :currentPage
+      v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
       :createdFormFields="[
         usernameCreatedField,
         emailCreatedField,
+        rolesCreatedField,
         passwordCreatedField,
         rePasswordCreatedField,
       ]"
-      :updatedFormFields="[usernameUpdatedField, emailUpdatedField]"
-      :createdFormSchema
+      :updatedFormFields="[
+        usernameUpdatedField,
+        emailUpdatedField,
+        rolesUpdatedField,
+        clearRolesUpdatedField,
+        passwordUpdatedField,
+        rePasswordUpdatedField,
+      ]"
+      :createdFormSchema="createdUserchema"
+      :updatedFormSchema="updatedUserSchema"
       @createdFormFieldsChange="handleCreatedFormFieldsChange"
       @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
       @createdFormOnHidden="handleCreatedFormOnHidden"
@@ -395,6 +695,8 @@ function handleUpdatedFormOnHidden(e: any) {}
       @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
       @updatedFormOnHidden="handleUpdatedFormOnHidden"
       @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
+      @deleteAll="handleDeleteAll"
+      @deleteOne="handleDeleteOne"
       @pageSelectionChange="handlePageSelectionChange"
       @paginationChange="handlePaginationChange"
       @fieldFilterChange="handleFieldFilterChange"

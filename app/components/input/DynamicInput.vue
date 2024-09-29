@@ -21,7 +21,6 @@ const name = toRef(restProps, "name");
 const {
   value: inputValue,
   errorMessage,
-  handleChange,
   handleBlur,
   meta,
 } = useField(name, rule, {
@@ -48,6 +47,15 @@ const handleInputChange = (e: any) => {
   inputValue.value = e;
   emit("inputChange", { name: name.value, value: e });
 };
+
+/* const selectable = (options: any[]) => {
+  const labelKey = inputAttributes?.label || "label";
+  return inputValue.value
+    ? !options.includes((option: any) => option[labelKey] === inputValue.value[labelKey])
+    : true;
+}; */
+
+const selectorLabel = computed(() => inputAttributes?.label || "label");
 </script>
 
 <template>
@@ -120,6 +128,19 @@ const handleInputChange = (e: any) => {
         />
       </IconField>
     </template>
+    <template v-if="type === 'checkbox'">
+      <Checkbox
+        :input-id="label"
+        :model-value="inputValue"
+        @update:model-value="handleInputChange"
+        binary
+        variant="filled"
+        v-bind="{ ...restProps, ...inputAttributes }"
+        :invalid="!!errorMessage"
+        :class="{ 'p-success': !errorMessage && inputValue }"
+      />
+      <label :for="name" class="ml-2 font-bold text-sm">{{ label }}</label>
+    </template>
     <template v-if="type === 'date'">
       <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
       <DatePicker
@@ -135,10 +156,18 @@ const handleInputChange = (e: any) => {
       />
     </template>
     <template v-if="type === 'selector'">
+      <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
       <v-select
-        :options="['Canada', 'United States']"
-        v-model="inputValue"
-        @input="(e: any) => handleChange(e.target.value)"
+        :options="
+          options?.filter((option) => {
+            return inputValue
+              ? !inputValue.some((value: any) => value[selectorLabel] === option[selectorLabel])
+              : true;
+          })
+        "
+        :deselectFromDropdown="true"
+        :model-value="inputValue"
+        @update:model-value="handleInputChange"
         class="customized-selector"
         @search:focus="isFocus = true"
         @search:blur="isFocus = false"
@@ -148,7 +177,26 @@ const handleInputChange = (e: any) => {
           'p-focus': isFocus,
         }"
         v-bind="{ ...restProps, ...inputAttributes }"
-      ></v-select>
+      >
+        <template #open-indicator="{ attributes }">
+          <span v-bind="attributes" class="flex">
+            <Icon icon="fa-solid:angle-down" />
+          </span>
+        </template>
+        <template #selected-option-container="{ option, deselect, multiple, disabled }">
+          <div class="vs__selected flex items-center !bg-transparent">
+            <span>{{ option.name }}</span>
+            <button
+              v-if="multiple"
+              type="button"
+              class="flex p-1 text-[var(--default-failed)] text-xs z-10"
+              @click="deselect(option)"
+            >
+              <Icon icon="fa-solid:times" />
+            </button>
+          </div>
+        </template>
+      </v-select>
     </template>
     <template v-if="type === 'sort'">
       <div class="flex items-end">
@@ -190,7 +238,41 @@ const handleInputChange = (e: any) => {
   border-color: var(--default-success) !important;
 }
 
+.customized-selector .vs__search {
+  margin: 0;
+}
+
+.customized-selector .vs__actions {
+  padding-top: 0;
+  cursor: pointer;
+}
+
+.customized-selector .vs__actions .vs__clear svg {
+  width: unset;
+  height: unset;
+}
+
+.customized-selector .vs__clear {
+  display: flex;
+}
+
+.customized-selector .vs__selected-options {
+  padding: 4px;
+  display: flex;
+  column-gap: 3px;
+}
+
+.customized-selector .vs__selected {
+  margin: 0;
+}
+
+.customized-selector .vs__selected svg {
+  width: unset;
+  height: unset;
+}
+
 .customized-selector .vs__dropdown-toggle {
+  padding: 0;
   height: 100%;
   border: 1px solid var(--p-inputtext-border-color);
   box-shadow: var(--p-inputtext-shadow);
@@ -218,13 +300,27 @@ const handleInputChange = (e: any) => {
   border-color: var(--default-success) !important;
 }
 
-.customized-selector .vs__dropdown-menu {
+.customized-selector {
   margin-top: 5px;
   font-size: 0.9rem;
+}
+
+.vs__dropdown-menu {
+  z-index: 99999 !important;
 }
 
 :root,
 :host {
   --vs-dropdown-option--active-bg: var(--default-blue);
+}
+
+.p-datepicker-time-picker {
+  border: unset !important;
+  border-left: 1px solid #e2e8f0 !important;
+}
+
+.p-datepicker-buttonbar {
+  border: unset !important;
+  border-left: 1px solid #e2e8f0 !important;
 }
 </style>

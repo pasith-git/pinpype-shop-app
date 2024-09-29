@@ -13,6 +13,7 @@ export type DynamicFieldType =
   | "selector"
   | "textarea"
   | "password"
+  | "checkbox"
   | "sort";
 
 export interface DynamicField {

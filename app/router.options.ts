@@ -5,6 +5,7 @@ import Login from "./pages/auth/login.vue";
 import Home from "./pages/home.vue";
 import DefaultLayout from "./layouts/default.layout.vue";
 import Staff from "./pages/management/staff.vue";
+import Role from "./pages/management/role.vue";
 
 export default {
   routes: (_routes) => [
@@ -41,8 +42,13 @@ export default {
           children: [
             {
               name: "management-staff",
-              path: "/management/staff",
+              path: "/management/staffs",
               component: Staff,
+            },
+            {
+              name: "management-role",
+              path: "/management/roles",
+              component: Role,
             },
           ],
         },

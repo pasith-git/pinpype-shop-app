@@ -66,7 +66,12 @@ const emit = defineEmits([
   "updatedFormFieldsSubmit",
   "updatedFormOnHidden",
   "updatedFormOnUpdatingData",
+  "deleteAll",
+  "deleteOne",
 ]);
+
+const isCreatedDialogOpen = defineModel("isCreatedDialogOpen");
+const isUpdatedDialogOpen = defineModel("isUpdatedDialogOpen");
 
 const props = defineProps<DataTableProps>();
 const rowSelection = ref<RowSelectionState>({});
@@ -101,14 +106,17 @@ const tableOptions = ref({
   getExpandedRowModel: getExpandedRowModel(),
 });
 
+const table = useVueTable(tableOptions.value);
+
 watch(
   () => props.columns,
   (newColumns) => {
     tableOptions.value.columns = newColumns;
+    if (Object.keys(rowSelection.value).length > 0) {
+      table.resetRowSelection();
+    }
   },
 );
-
-const table = useVueTable(tableOptions.value);
 
 const menu = ref();
 const menuIndexFocused = ref();
@@ -170,9 +178,6 @@ const resetPopperToggle = (event: any) => {
   isResetPopperOpen.value.toggle(event);
 };
 
-const isCreatingDialogOpen = ref(false);
-const isUpdatingDialogOpen = ref(false);
-
 /* handling delete confirm dialog */
 const deleteOneConfirm = useConfirm();
 const deleteAllConfirm = useConfirm();
@@ -183,7 +188,7 @@ const requireDeleteOneConfirmation = () => {
     header: "Are you sure?",
     message: "Please confirm to proceed.",
     accept: () => {
-      /*  */
+      emit("deleteOne", activeRowIndex.value);
     },
     reject: () => {
       /*  */
@@ -197,7 +202,10 @@ const requireDeleteAllConfirmation = () => {
     header: "Are you sure?",
     message: "Please confirm to proceed.",
     accept: () => {
-      /*  */
+      emit(
+        "deleteAll",
+        Object.keys(rowSelection.value).map((data) => parseInt(data)),
+      );
     },
     reject: () => {
       /*  */
@@ -221,7 +229,7 @@ const handleAction = (action: string) => {
     case "update":
       {
         emit("updatedFormOnUpdatingData", activeRowIndex.value);
-        isUpdatingDialogOpen.value = true;
+        isUpdatedDialogOpen.value = true;
       }
       break;
     case "delete":
@@ -253,11 +261,16 @@ function handleResetFilters() {
   emit("resetFilters", true);
 }
 
+function handleCreatedDialogOpen() {
+  isCreatedDialogOpen.value = true;
+}
+
 function handleCreatedFormFieldsChange(e: any) {
   emit("createdFormFieldsChange", e);
 }
 
 function handleCreatedFormFieldsSubmit(e: any) {
+  console.log(e);
   emit("createdFormFieldsSubmit", e);
 }
 
@@ -336,7 +349,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   <!-- creating dialog phrase -->
   <Dialog
     @hide="handleCreatedFormOnHidden"
-    v-model:visible="isCreatingDialogOpen"
+    v-model:visible="isCreatedDialogOpen"
     :dismissableMask="true"
     :style="{ width: `550px` }"
     :modal="true"
@@ -379,7 +392,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   <!-- updating dialog phrase -->
   <Dialog
     @hide="handleUpdatedFormOnHidden"
-    v-model:visible="isUpdatingDialogOpen"
+    v-model:visible="isUpdatedDialogOpen"
     :dismissableMask="true"
     :style="{ width: `550px` }"
     :modal="true"
@@ -444,7 +457,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
           <th :colspan="100" class="bg-white border-solid">
             <div class="table-tools flex justify-between">
               <div class="panel-left flex gap-x-1">
-                <Button size="small" @click="isCreatingDialogOpen = !isCreatingDialogOpen">
+                <Button size="small" @click="handleCreatedDialogOpen">
                   <Icon icon="fa-solid:plus"></Icon>
                   <span>Add</span>
                 </Button>
@@ -634,12 +647,12 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 Display 1-{{ selectedPageNumber }} of total {{ totalCount }}
                 rows
               </div>
-              <div class="flex justify-end grow">
+              <div class="flex justify-end grow" v-if="totalCount">
                 <EllipsisPagination
                   :currentPage
                   @on-page-change="handlePaginationChange"
                   :totalPages="
-                    Math.ceil(totalCount ? parseInt(totalCount) : 0 / props.numberOfRowPerPage)
+                    Math.ceil((totalCount ? parseInt(totalCount) : 0) / props.numberOfRowPerPage)
                   "
                 />
               </div>

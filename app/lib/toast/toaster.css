@@ -1,0 +1,73 @@
+/* Add this CSS to your global stylesheet */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  color: #333;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid #dbdbdb;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  opacity: 1;
+}
+
+
+.toast-success {
+  border-left: 5px solid #28a745;
+}
+
+.toast-error {
+  border-left: 5px solid #dc3545;
+}
+
+.toast-icon {
+  font-size: 20px;
+  margin-right: 10px;
+}
+
+.toast-message {
+  max-width: 300px;
+  word-break: break-all;
+}
+
+.toast-close {
+  cursor: pointer;
+  padding: 5px;
+  font-size: 16px;
+  color: #999;
+  transition: color 0.2s;
+}
+
+.toast-close:hover {
+  color: #333;
+}
+
+/* Slide in from the right */
+.slide-in {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* Initially off-screen to the right */
+.toast-offscreen {
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+/* Slide out to the right */
+.slide-out {
+  transform: translateX(100%);
+  opacity: 0;
+}

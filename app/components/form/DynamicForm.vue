@@ -30,7 +30,7 @@ function handleInputChange(e: any) {
 </script>
 <template>
   <div class="dynamic-form-layout">
-    <form @submit="onSubmit" class="dynamic-form">
+    <form @submit.prevent="onSubmit" class="dynamic-form">
       <div class="dynamic-form-wrapper" v-bind="dynamicFormLayoutAttrs">
         <div
           class="field-controller"
