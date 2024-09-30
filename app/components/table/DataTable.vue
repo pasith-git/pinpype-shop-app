@@ -66,9 +66,12 @@ const emit = defineEmits([
   "updatedFormFieldsSubmit",
   "updatedFormOnHidden",
   "updatedFormOnUpdatingData",
+  "globalSearchSubmit",
   "deleteAll",
   "deleteOne",
 ]);
+
+const globalSearch = defineModel("globalSearch");
 
 const isCreatedDialogOpen = defineModel("isCreatedDialogOpen");
 const isUpdatedDialogOpen = defineModel("isUpdatedDialogOpen");
@@ -270,7 +273,6 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 function handleCreatedFormFieldsSubmit(e: any) {
-  console.log(e);
   emit("createdFormFieldsSubmit", e);
 }
 
@@ -288,6 +290,10 @@ function handleCreatedFormOnHidden(e: any) {
 
 function handleUpdatedFormOnHidden(e: any) {
   emit("updatedFormOnHidden", true);
+}
+
+function handleGlobalSearchSubmit() {
+  emit("globalSearchSubmit", true);
 }
 
 function checkChildRow(row: any, childTable: ChildTable): any[] {
@@ -308,7 +314,9 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
         :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-y-2 md-grid-cols-2 md:gap-2` }"
       >
         <template #btn-submit>
-          <Button label="Submit" type="submit" size="small" class="mt-2 w-full">Find</Button>
+          <Button label="Submit" type="submit" size="small" class="mt-2 w-full !p-[0.5rem]"
+            >Find</Button
+          >
         </template>
       </DynamicForm>
     </div>
@@ -326,7 +334,9 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
         :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-y-1 md-grid-cols-1 md:gap-1` }"
       >
         <template #btn-submit>
-          <Button label="Submit" type="submit" size="small" class="mt-2 w-full">Execute</Button>
+          <Button label="Submit" type="submit" size="small" class="mt-2 w-full !p-[0.5rem]"
+            >Execute</Button
+          >
         </template>
       </DynamicForm>
     </div>
@@ -454,8 +464,28 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     >
       <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
         <tr>
+          <th :colspan="100" class="bg-white border-solid !pb-0">
+            <InputGroup class="max-h-[40px] max-w-[50%]">
+              <InputText
+                placeholder="Global search... (Hit the enter key)"
+                v-model:model-value="globalSearch"
+                @keyup.enter="handleGlobalSearchSubmit"
+              />
+              <InputGroupAddon
+                class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all"
+              >
+                <button
+                  class="flex w-full h-full items-center justify-center text-white"
+                  @click="handleGlobalSearchSubmit"
+                >
+                  <Icon icon="fa-solid:search" /></button
+              ></InputGroupAddon>
+            </InputGroup>
+          </th>
+        </tr>
+        <tr>
           <th :colspan="100" class="bg-white border-solid">
-            <div class="table-tools flex justify-between">
+            <div class="table-tools flex justify-between min-h-[40px]">
               <div class="panel-left flex gap-x-1">
                 <Button size="small" @click="handleCreatedDialogOpen">
                   <Icon icon="fa-solid:plus"></Icon>
@@ -476,12 +506,6 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 </Button>
               </div>
               <div class="panel-right flex gap-x-1">
-                <IconField class="mr-2">
-                  <InputIcon>
-                    <Icon icon="fa-solid:search" />
-                  </InputIcon>
-                  <InputText placeholder="Global search..." />
-                </IconField>
                 <Button size="small" severity="info" @click="filterDialogToggle">
                   <Icon icon="fa-solid:filter"></Icon>
                   <span>Filter</span>

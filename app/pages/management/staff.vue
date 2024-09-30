@@ -25,6 +25,8 @@ const dataTableFilters = ref<DataTableFilter>({
 
 const rowStatus = ref<RowStatus>("idle");
 
+const globalSearch = ref("");
+
 const totalCountUsers = ref("");
 const numberOfRowPerPage = ref(10);
 const { data: userData, status } = await useFetch<Response<User[]>>(
@@ -35,7 +37,8 @@ const { data: userData, status } = await useFetch<Response<User[]>>(
       rowStatus.value = "loading";
     },
     onResponse(context) {
-      totalCountUsers.value = context.response.headers.get("X-total-length") || "";
+      const xTotalLength = context.response.headers.get("X-total-length");
+      totalCountUsers.value = xTotalLength !== "0" ? xTotalLength || "" : "";
     },
   },
 );
@@ -188,9 +191,24 @@ const createdAtBetweenFieldFilter = ref<DynamicField>({
   },
   inputAttributes: {
     showTime: true,
-    panelClass: "flex !p-1 bottom-0 !top-unset",
     selectionMode: "range",
     placeholder: "Created at (between)",
+    class: "h-[40px]",
+  },
+});
+
+const updatedAtBetweenFieldFilter = ref<DynamicField>({
+  name: "filter_date_time_between_by_updated_at",
+  type: "date",
+  label: "Updated at",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    showTime: true,
+    selectionMode: "range",
+    placeholder: "Updated at (between)",
     class: "h-[40px]",
   },
 });
@@ -240,7 +258,19 @@ function handleFieldFilterChange(e: any) {
         createdAtBetweenFieldFilter.value.value = e.value;
       }
       break;
+    case "filter_date_time_between_by_updated_at":
+      {
+        updatedAtBetweenFieldFilter.value.value = e.value;
+      }
+      break;
   }
+}
+
+function handleGlobalSearchSubmit() {
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    filter_global: globalSearch.value,
+  });
 }
 
 function handleFieldSortChange(e: any) {
@@ -253,6 +283,16 @@ function handleFieldSortChange(e: any) {
     case "sort_by_email":
       {
         emailFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_created_at":
+      {
+        createdAtFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_updated_at":
+      {
+        updatedAtFieldSort.value.value = e.value;
       }
       break;
   }
@@ -269,7 +309,22 @@ function handleFilterSubmit(e: any) {
             .format(dateStr.dbDatetime),
           dayjs
             .utc(e.filter_date_time_between_by_created_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
+      : "";
+
+  const updatedAtBetween =
+    e.filter_date_time_between_by_updated_at &&
+    e.filter_date_time_between_by_updated_at.length === 2
+      ? [
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[0])
             .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[1])
+            .second(59)
             .format(dateStr.dbDatetime),
         ].join(", ")
       : "";
@@ -279,6 +334,9 @@ function handleFilterSubmit(e: any) {
     ...e,
     ...(createdAtBetween && {
       filter_date_time_between_by_created_at: createdAtBetween,
+    }),
+    ...(updatedAtBetween && {
+      filter_date_time_between_by_updated_at: updatedAtBetween,
     }),
   }) as any;
 }
@@ -291,10 +349,18 @@ function handleSortSubmit(e: any) {
 }
 
 function handleResetFilters(e: any) {
-  usernameFieldSort.value.value = "";
   usernamefieldFilter.value.value = "";
   emailFieldFilter.value.value = "";
+  createdAtBetweenFieldFilter.value.value = "";
+  updatedAtBetweenFieldFilter.value.value = "";
+
+  usernameFieldSort.value.value = "";
   emailFieldSort.value.value = "";
+  createdAtFieldSort.value.value = "";
+  updatedAtFieldSort.value.value = "";
+
+  globalSearch.value = "";
+
   dataTableFilters.value = {
     limit: 10,
   };
@@ -595,9 +661,10 @@ function handleUpdatedFormOnUpdatingData(e: any) {
 }
 
 function handleUpdatedFormOnHidden(e: any) {
-  usernameCreatedField.value.value = "";
-  emailCreatedField.value.value = "";
-  rolesCreatedField.value.value = "";
+  usernameUpdatedField.value.value = "";
+  emailUpdatedField.value.value = "";
+  rolesUpdatedField.value.value = "";
+  clearRolesUpdatedField.value.value = false;
 }
 
 async function handleDeleteOne(index: number) {
@@ -665,7 +732,14 @@ async function handleDeleteAll(indexes: number[]) {
       :rowStatus
       :columns="userColumns"
       :totalCount="totalCountUsers"
-      :fieldsFilter="[usernamefieldFilter, emailFieldFilter, createdAtBetweenFieldFilter]"
+      v-model:globalSearch="globalSearch"
+      @globalSearchSubmit="handleGlobalSearchSubmit"
+      :fieldsFilter="[
+        usernamefieldFilter,
+        emailFieldFilter,
+        createdAtBetweenFieldFilter,
+        updatedAtBetweenFieldFilter,
+      ]"
       :fieldsSort="[usernameFieldSort, emailFieldSort, createdAtFieldSort, updatedAtFieldSort]"
       :numberOfRowPerPage
       :currentPage

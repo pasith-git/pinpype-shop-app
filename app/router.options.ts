@@ -6,6 +6,7 @@ import Home from "./pages/home.vue";
 import DefaultLayout from "./layouts/default.layout.vue";
 import Staff from "./pages/management/staff.vue";
 import Role from "./pages/management/role.vue";
+import Group from "./pages/management/group.vue";
 
 export default {
   routes: (_routes) => [
@@ -49,6 +50,11 @@ export default {
               name: "management-role",
               path: "/management/roles",
               component: Role,
+            },
+            {
+              name: "management-group",
+              path: "/management/groups",
+              component: Group,
             },
           ],
         },

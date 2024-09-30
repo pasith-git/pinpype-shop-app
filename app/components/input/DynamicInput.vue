@@ -129,17 +129,19 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
       </IconField>
     </template>
     <template v-if="type === 'checkbox'">
-      <Checkbox
-        :input-id="label"
-        :model-value="inputValue"
-        @update:model-value="handleInputChange"
-        binary
-        variant="filled"
-        v-bind="{ ...restProps, ...inputAttributes }"
-        :invalid="!!errorMessage"
-        :class="{ 'p-success': !errorMessage && inputValue }"
-      />
-      <label :for="name" class="ml-2 font-bold text-sm">{{ label }}</label>
+      <div class="flex items-center">
+        <Checkbox
+          :input-id="label"
+          :model-value="inputValue"
+          @update:model-value="handleInputChange"
+          binary
+          variant="filled"
+          v-bind="{ ...restProps, ...inputAttributes }"
+          :invalid="!!errorMessage"
+          :class="{ 'p-success': !errorMessage && inputValue, 'items-center': true }"
+        />
+        <label :for="name" class="ml-2 font-bold text-sm">{{ label }}</label>
+      </div>
     </template>
     <template v-if="type === 'date'">
       <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
@@ -314,7 +316,8 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
   --vs-dropdown-option--active-bg: var(--default-blue);
 }
 
-.p-datepicker-time-picker {
+/*
+  .p-datepicker-time-picker {
   border: unset !important;
   border-left: 1px solid #e2e8f0 !important;
 }
@@ -323,4 +326,5 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
   border: unset !important;
   border-left: 1px solid #e2e8f0 !important;
 }
+*/
 </style>

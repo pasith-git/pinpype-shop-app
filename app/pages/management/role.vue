@@ -26,6 +26,8 @@ const dataTableFilters = ref<DataTableFilter>({
 
 const rowStatus = ref<RowStatus>("idle");
 
+const globalSearch = ref("");
+
 const totalCountRoles = ref("");
 const numberOfRowPerPage = ref(10);
 const { data: roleData, status } = await useFetch<Response<Role[]>>(
@@ -160,11 +162,43 @@ const namefieldFilter = ref<DynamicField>({
 const descriptionFieldFilter = ref<DynamicField>({
   name: "filter_like_by_description",
   type: "string",
-  label: "Text",
+  label: "Description",
   value: "",
   inputAttributes: {
-    placeholder: "Text",
+    placeholder: "Description",
     class: "h-[40]",
+  },
+});
+
+const createdAtBetweenFieldFilter = ref<DynamicField>({
+  name: "filter_date_time_between_by_created_at",
+  type: "date",
+  label: "Created at",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    showTime: true,
+    selectionMode: "range",
+    placeholder: "Created at (between)",
+    class: "h-[40px]",
+  },
+});
+
+const updatedAtBetweenFieldFilter = ref<DynamicField>({
+  name: "filter_date_time_between_by_updated_at",
+  type: "date",
+  label: "Updated at",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    showTime: true,
+    selectionMode: "range",
+    placeholder: "Updated at (between)",
+    class: "h-[40px]",
   },
 });
 
@@ -182,6 +216,20 @@ const descriptionFieldSort = ref<DynamicField>({
   value: "",
 });
 
+const createdAtFieldSort = ref<DynamicField>({
+  name: "sort_by_created_at",
+  type: "sort",
+  label: "created_at",
+  value: "",
+});
+
+const updatedAtFieldSort = ref<DynamicField>({
+  name: "sort_by_updated_at",
+  type: "sort",
+  label: "updated_at",
+  value: "",
+});
+
 function handleFieldFilterChange(e: any) {
   switch (e.name) {
     case "filter_like_by_name":
@@ -194,7 +242,24 @@ function handleFieldFilterChange(e: any) {
         descriptionFieldFilter.value.value = e.value;
       }
       break;
+    case "filter_date_time_between_by_created_at":
+      {
+        createdAtBetweenFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_date_time_between_by_updated_at":
+      {
+        updatedAtBetweenFieldFilter.value.value = e.value;
+      }
+      break;
   }
+}
+
+function handleGlobalSearchSubmit() {
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    filter_global: globalSearch.value,
+  });
 }
 
 function handleFieldSortChange(e: any) {
@@ -209,13 +274,58 @@ function handleFieldSortChange(e: any) {
         descriptionFieldSort.value.value = e.value;
       }
       break;
+    case "sort_by_created_at":
+      {
+        createdAtFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_updated_at":
+      {
+        updatedAtFieldSort.value.value = e.value;
+      }
+      break;
   }
 }
 
 function handleFilterSubmit(e: any) {
+  const createdAtBetween =
+    e.filter_date_time_between_by_created_at &&
+    e.filter_date_time_between_by_created_at.length === 2
+      ? [
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
+      : "";
+  const updatedAtBetween =
+    e.filter_date_time_between_by_updated_at &&
+    e.filter_date_time_between_by_updated_at.length === 2
+      ? [
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
+      : "";
+
   dataTableFilters.value = removeObjectKeysWithFalsyValues({
     ...dataTableFilters.value,
     ...e,
+    ...(createdAtBetween && {
+      filter_date_time_between_by_created_at: createdAtBetween,
+    }),
+    ...(updatedAtBetween && {
+      filter_date_time_between_by_updated_at: updatedAtBetween,
+    }),
   }) as any;
 }
 
@@ -227,10 +337,18 @@ function handleSortSubmit(e: any) {
 }
 
 function handleResetFilters(e: any) {
-  nameFieldSort.value.value = "";
   namefieldFilter.value.value = "";
   descriptionFieldFilter.value.value = "";
+  createdAtBetweenFieldFilter.value.value = "";
+  updatedAtBetweenFieldFilter.value.value = "";
+
+  nameFieldSort.value.value = "";
   descriptionFieldSort.value.value = "";
+  createdAtFieldSort.value.value = "";
+  updatedAtFieldSort.value.value = "";
+
+  globalSearch.value = "";
+
   dataTableFilters.value = {
     limit: 10,
   };
@@ -473,8 +591,15 @@ async function handleDeleteAll(indexes: number[]) {
       :rowStatus
       :columns="roleColumns"
       :totalCount="totalCountRoles"
-      :fieldsFilter="[namefieldFilter, descriptionFieldFilter]"
-      :fieldsSort="[nameFieldSort, descriptionFieldSort]"
+      v-model:globalSearch="globalSearch"
+      @globalSearchSubmit="handleGlobalSearchSubmit"
+      :fieldsFilter="[
+        namefieldFilter,
+        descriptionFieldFilter,
+        createdAtBetweenFieldFilter,
+        updatedAtBetweenFieldFilter,
+      ]"
+      :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
       :numberOfRowPerPage
       :currentPage
       v-model:isCreatedDialogOpen="isCreatedDialogOpen"
