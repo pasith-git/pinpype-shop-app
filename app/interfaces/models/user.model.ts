@@ -1,4 +1,5 @@
 import type DataTable from "./dataTable.model";
+import type Group from "./group.model";
 import type Role from "./role.model";
 
 export default interface User extends DataTable {
@@ -11,4 +12,5 @@ export default interface User extends DataTable {
   readable_created_at?: string;
   readable_updated_at?: string;
   roles?: Role[];
+  groups?: Group[];
 }

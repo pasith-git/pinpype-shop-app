@@ -261,6 +261,7 @@ function handleSortSubmit(e: any) {
 
 function handleResetFilters() {
   isResetPopperOpen.value.hide();
+  table.resetExpanded();
   emit("resetFilters", true);
 }
 

@@ -3,20 +3,20 @@ import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
+import qs from "qs";
 import { h } from "vue";
+import Null from "~/components/feature/Null.vue";
 import { apiBaseUrl, apiPath } from "~/constants/api.constant";
-import type Response from "~/interfaces/models/response.model";
-import type Role from "~/interfaces/models/role.model";
-import type DataTableFilter from "~/types/dataTableFilter";
-import type { DynamicField } from "~/types/field";
-import { useToast } from "~/lib/toast/useToast";
-import * as zod from "zod";
+import { dateStr } from "~/constants/feature.constant";
 import message from "~/constants/message.constant";
 import dayjs from "~/helpers/dayjs.helper";
-import { dateStr } from "~/constants/feature.constant";
-import Null from "~/components/feature/Null.vue";
-import qs from "qs";
+import type Permission from "~/interfaces/models/permission.model";
+import type Response from "~/interfaces/models/response.model";
+import type Role from "~/interfaces/models/role.model";
+import { useToast } from "~/lib/toast/useToast";
 import { createRoleSchema, updateRoleSchema } from "~/schemas/role.schema";
+import type DataTableFilter from "~/types/dataTableFilter";
+import type { DynamicField } from "~/types/field";
 
 const { addToast } = useToast();
 
@@ -43,13 +43,21 @@ const { data: roleData, status } = await useFetch<Response<Role[]>>(
   },
 );
 
+const { data: permissionSelectors } = await useFetch<Response<Permission[]>>(
+  apiBaseUrl + apiPath.permission.selector,
+  {
+    ignoreResponseError: true,
+    method: "get",
+  },
+);
+
 const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (roleData.value?.data || []).map((value, index) => ({
     no: (index + 1).toString(),
     ...value,
-    readable_created_at: value.created_at,
+    readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
   }));
 
@@ -145,7 +153,11 @@ const mainColumns = [
 const roleColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
-  roleColumns.value = [...(rowStatus.value === "found" ? [selectColumn] : []), ...mainColumns];
+  roleColumns.value = [
+    ...(rowStatus.value === "found" ? [expandColumn] : []),
+    ...(rowStatus.value === "found" ? [selectColumn] : []),
+    ...mainColumns,
+  ];
 });
 
 const namefieldFilter = ref<DynamicField>({
@@ -400,6 +412,24 @@ const descriptionCreatedField = ref<DynamicField>({
   },
 });
 
+const permissionsCreatedField = ref<DynamicField>({
+  name: "permissions",
+  type: "selector",
+  label: "Permissions",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  options: permissionSelectors.value?.data || [],
+  inputAttributes: {
+    multiple: true,
+    appendToBody: true,
+    placeholder: "Permissions",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
 const idActiveUpdated = ref();
 
 const nameUpdatedField = ref<DynamicField>({
@@ -430,6 +460,37 @@ const descriptionUpdatedField = ref<DynamicField>({
   },
 });
 
+const permissionsUpdatedField = ref<DynamicField>({
+  name: "permissions",
+  type: "selector",
+  label: "Permissions",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  options: permissionSelectors.value?.data || [],
+  inputAttributes: {
+    multiple: true,
+    appendToBody: true,
+    placeholder: "Permissions",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const clearPermissionsUpdatedField = ref<DynamicField>({
+  name: "clear-permissions",
+  type: "checkbox",
+  label: "Do you would like to clear permissions?",
+  value: false,
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    class: "h-[40px]",
+  },
+});
+
 function handleCreatedFormFieldsChange(e: any) {
   switch (e.name) {
     case "name":
@@ -442,6 +503,11 @@ function handleCreatedFormFieldsChange(e: any) {
         descriptionCreatedField.value.value = e.value;
       }
       break;
+    case "permissions":
+      {
+        permissionsCreatedField.value.value = e.value;
+      }
+      break;
   }
 }
 
@@ -452,7 +518,9 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     body: {
       name: e.name,
       description: e.description || undefined,
-      password: e.password,
+      ...(e.permissions && {
+        permission_names: e.permissions.map((permission: any) => permission.name),
+      }),
     },
   });
 
@@ -474,6 +542,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 function handleCreatedFormOnHidden(e: any) {
   nameCreatedField.value.value = "";
   descriptionCreatedField.value.value = "";
+  permissionsCreatedField.value.value = "";
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -488,6 +557,11 @@ function handleUpdatedFormFieldsChange(e: any) {
         descriptionUpdatedField.value.value = e.value;
       }
       break;
+    case "permissions":
+      {
+        permissionsUpdatedField.value.value = e.value.length > 0 ? e.value : "";
+      }
+      break;
   }
 }
 
@@ -500,9 +574,15 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       body: {
         name: e.name,
         description: e.description || undefined,
-        ...(e.password && {
-          password: e.password,
-        }),
+        ...(e["clear-permissions"]
+          ? {
+              clear_permissions: true,
+            }
+          : {
+              ...(e.permissions && {
+                permission_names: e.permissions.map((permission: any) => permission.name),
+              }),
+            }),
       },
     },
   );
@@ -520,12 +600,23 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 }
 
 function handleUpdatedFormOnUpdatingData(e: any) {
+  const rolePermissions = filterArrayObjectByKey(
+    permissionSelectors.value?.data || [],
+    data.value[e]?.permissions || [],
+    "id",
+  ).map((permisson) => ({ id: permisson.id, name: permisson.name }));
   idActiveUpdated.value = data.value[e]?.id || "";
   nameUpdatedField.value.value = data.value[e]?.name || "";
   descriptionUpdatedField.value.value = data.value[e]?.description || "";
+  permissionsUpdatedField.value.value = rolePermissions.length > 0 ? rolePermissions : "";
 }
 
-function handleUpdatedFormOnHidden(e: any) {}
+function handleUpdatedFormOnHidden(e: any) {
+  nameUpdatedField.value.value = "";
+  descriptionUpdatedField.value.value = "";
+  permissionsUpdatedField.value.value = "";
+  clearPermissionsUpdatedField.value.value = false;
+}
 
 async function handleDeleteOne(index: number) {
   const res = await $fetch<Response<any>>(
@@ -585,8 +676,9 @@ async function handleDeleteAll(indexes: number[]) {
 }
 </script>
 <template>
-  <div class="staff-management h-full">
+  <div class="role-management h-full">
     <DataTable
+      :childTables="[{ accessor: 'permissions', type: 'array', columns: ['name'] }]"
       :rows="data"
       :rowStatus
       :columns="roleColumns"
@@ -604,8 +696,13 @@ async function handleDeleteAll(indexes: number[]) {
       :currentPage
       v-model:isCreatedDialogOpen="isCreatedDialogOpen"
       v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-      :createdFormFields="[nameCreatedField, descriptionCreatedField]"
-      :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]"
+      :createdFormFields="[nameCreatedField, descriptionCreatedField, permissionsCreatedField]"
+      :updatedFormFields="[
+        nameUpdatedField,
+        descriptionUpdatedField,
+        permissionsUpdatedField,
+        clearPermissionsUpdatedField,
+      ]"
       :createdFormSchema="createRoleSchema"
       :updatedFormSchema="updateRoleSchema"
       @createdFormFieldsChange="handleCreatedFormFieldsChange"

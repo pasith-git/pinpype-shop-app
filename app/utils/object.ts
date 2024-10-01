@@ -1,6 +1,6 @@
 export function getNestedValue(obj: any, path: string) {
   const keys = path.split(".");
-  return keys.reduce((acc, key) => acc && acc[key], obj);
+  return keys.reduce((acc, key) => acc && acc[key], obj) || [];
 }
 
 type Falsy = false | 0 | "" | null | undefined | typeof NaN;

@@ -15,6 +15,13 @@ const apiPath = {
     selector: "/roles/selectors",
     delete: "/roles",
   },
+  permission: {
+    getAll: "/permissions",
+    createOne: "/permissions",
+    updateOne: "/permissions",
+    selector: "/permissions/selectors",
+    delete: "/permissions",
+  },
   group: {
     getAll: "/groups",
     createOne: "/groups",

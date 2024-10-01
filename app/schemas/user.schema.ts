@@ -6,7 +6,7 @@ export const createdUserchema = zod
     email: zod.string().email().min(1).trim(),
     username: zod.string().min(1).trim(),
     password: zodPasswordSchema,
-    roles: zod.array(zod.record(zod.any())).or(zod.literal("")),
+    groups: zod.array(zod.record(zod.any())).or(zod.literal("")),
     "re-password": zod.string(),
   })
   .strict()
@@ -20,8 +20,8 @@ export const updatedUserSchema = zod
     email: zod.string().email().min(1).trim(),
     username: zod.string().min(1).trim(),
     password: zodPasswordSchema.or(zod.literal("")),
-    roles: zod.array(zod.record(zod.any())).or(zod.literal("")),
-    "clear-roles": zod.boolean(),
+    groups: zod.array(zod.record(zod.any())).or(zod.literal("")),
+    "clear-groups": zod.boolean(),
     "re-password": zod.string(),
   })
   .strict()

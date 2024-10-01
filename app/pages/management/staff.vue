@@ -10,7 +10,7 @@ import { dateStr } from "~/constants/feature.constant";
 import message from "~/constants/message.constant";
 import dayjs from "~/helpers/dayjs.helper";
 import type Response from "~/interfaces/models/response.model";
-import type Role from "~/interfaces/models/role.model";
+import type Group from "~/interfaces/models/group.model";
 import type User from "~/interfaces/models/user.model";
 import { useToast } from "~/lib/toast/useToast";
 import { createdUserchema, updatedUserSchema } from "~/schemas/user.schema";
@@ -43,8 +43,8 @@ const { data: userData, status } = await useFetch<Response<User[]>>(
   },
 );
 
-const { data: roleSelectors } = await useFetch<Response<Role[]>>(
-  apiBaseUrl + apiPath.role.selector,
+const { data: groupSelectors } = await useFetch<Response<Group[]>>(
+  apiBaseUrl + apiPath.group.selector,
   {
     ignoreResponseError: true,
     method: "get",
@@ -406,19 +406,19 @@ const emailCreatedField = ref<DynamicField>({
   },
 });
 
-const rolesCreatedField = ref<DynamicField>({
-  name: "roles",
+const groupsCreatedField = ref<DynamicField>({
+  name: "groups",
   type: "selector",
-  label: "Roles",
+  label: "Groups",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
   },
-  options: roleSelectors.value?.data || [],
+  options: groupSelectors.value?.data || [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
-    placeholder: "Roles",
+    placeholder: "Groups",
     label: "name",
     class: "h-[40px]",
   },
@@ -470,28 +470,28 @@ const emailUpdatedField = ref<DynamicField>({
   },
 });
 
-const rolesUpdatedField = ref<DynamicField>({
-  name: "roles",
+const groupsUpdatedField = ref<DynamicField>({
+  name: "groups",
   type: "selector",
-  label: "Roles",
+  label: "Groups",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
   },
-  options: roleSelectors.value?.data || [],
+  options: groupSelectors.value?.data || [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
-    placeholder: "Roles",
+    placeholder: "Groups",
     label: "name",
     class: "h-[40px]",
   },
 });
 
-const clearRolesUpdatedField = ref<DynamicField>({
-  name: "clear-roles",
+const clearGroupsUpdatedField = ref<DynamicField>({
+  name: "clear-groups",
   type: "checkbox",
-  label: "Do you would like to clear roles?",
+  label: "Do you would like to clear groups?",
   value: false,
   fieldControllerAttributes: {
     class: "col-span-full",
@@ -535,9 +535,9 @@ function handleCreatedFormFieldsChange(e: any) {
         emailCreatedField.value.value = e.value;
       }
       break;
-    case "roles":
+    case "groups":
       {
-        rolesCreatedField.value.value = e.value;
+        groupsCreatedField.value.value = e.value;
       }
       break;
   }
@@ -551,8 +551,8 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       username: e.username,
       email: e.email,
       password: e.password,
-      ...(e.roles && {
-        role_names: e.roles.map((role: any) => role.name),
+      ...(e.groups && {
+        group_names: e.groups.map((group: any) => group.name),
       }),
     },
   });
@@ -575,7 +575,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 function handleCreatedFormOnHidden(e: any) {
   usernameCreatedField.value.value = "";
   emailCreatedField.value.value = "";
-  rolesCreatedField.value.value = "";
+  groupsCreatedField.value.value = "";
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -590,16 +590,16 @@ function handleUpdatedFormFieldsChange(e: any) {
         emailUpdatedField.value.value = e.value;
       }
       break;
-    case "roles":
+    case "groups":
       {
-        rolesUpdatedField.value.value = e.value.length > 0 ? e.value : "";
+        groupsUpdatedField.value.value = e.value.length > 0 ? e.value : "";
       }
       break;
   }
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  /* const userRoles = data.value.find((value) => value.id === idActiveUpdated.value)?.roles; */
+  /* const userGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
   const res = await $fetch<Response<any>>(
     apiBaseUrl + apiPath.user.updateOne + "/" + idActiveUpdated.value,
     {
@@ -611,23 +611,23 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         ...(e.password && {
           password: e.password,
         }),
-        ...(e["clear-roles"]
+        ...(e["clear-groups"]
           ? {
-              clear_roles: true,
+              clear_groups: true,
             }
           : {
-              ...(e.roles && {
-                role_names: e.roles.map((role: any) => role.name),
+              ...(e.groups && {
+                group_names: e.groups.map((group: any) => group.name),
               }),
             }),
 
-        /* ...(userRoles && userRoles.length > 0 && e.roles.length === 0
+        /* ...(userGroups && userGroups.length > 0 && e.groups.length === 0
           ? {
-              clear_roles: true,
+              clear_groups: true,
             }
           : {
-              ...(e.roles && {
-                role_names: e.roles.map((role: any) => role.name),
+              ...(e.groups && {
+                group_names: e.groups.map((group: any) => group.name),
               }),
             }), */
       },
@@ -647,15 +647,15 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 }
 
 function handleUpdatedFormOnUpdatingData(e: any) {
-  const userRoles = filterArrayObjectByKey(
-    roleSelectors.value?.data || [],
-    data.value[e]?.roles || [],
+  const userGroups = filterArrayObjectByKey(
+    groupSelectors.value?.data || [],
+    data.value[e]?.groups || [],
     "id",
-  ).map((role) => ({ id: role.id, name: role.name }));
+  ).map((group) => ({ id: group.id, name: group.name }));
   idActiveUpdated.value = data.value[e]?.id || "";
   usernameUpdatedField.value.value = data.value[e]?.username || "";
   emailUpdatedField.value.value = data.value[e]?.email || "";
-  rolesUpdatedField.value.value = userRoles.length > 0 ? userRoles : "";
+  groupsUpdatedField.value.value = userGroups.length > 0 ? userGroups : "";
   passwordUpdatedField.value.value = "";
   rePasswordUpdatedField.value.value = "";
 }
@@ -663,8 +663,8 @@ function handleUpdatedFormOnUpdatingData(e: any) {
 function handleUpdatedFormOnHidden(e: any) {
   usernameUpdatedField.value.value = "";
   emailUpdatedField.value.value = "";
-  rolesUpdatedField.value.value = "";
-  clearRolesUpdatedField.value.value = false;
+  groupsUpdatedField.value.value = "";
+  clearGroupsUpdatedField.value.value = false;
 }
 
 async function handleDeleteOne(index: number) {
@@ -727,7 +727,7 @@ async function handleDeleteAll(indexes: number[]) {
 <template>
   <div class="staff-management h-full">
     <DataTable
-      :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]"
+      :childTables="[{ accessor: 'groups', type: 'array', columns: ['name'] }]"
       :rows="data"
       :rowStatus
       :columns="userColumns"
@@ -748,15 +748,15 @@ async function handleDeleteAll(indexes: number[]) {
       :createdFormFields="[
         usernameCreatedField,
         emailCreatedField,
-        rolesCreatedField,
+        groupsCreatedField,
         passwordCreatedField,
         rePasswordCreatedField,
       ]"
       :updatedFormFields="[
         usernameUpdatedField,
         emailUpdatedField,
-        rolesUpdatedField,
-        clearRolesUpdatedField,
+        groupsUpdatedField,
+        clearGroupsUpdatedField,
         passwordUpdatedField,
         rePasswordUpdatedField,
       ]"

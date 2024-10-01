@@ -676,7 +676,7 @@ async function handleDeleteAll(indexes: number[]) {
 }
 </script>
 <template>
-  <div class="staff-management h-full">
+  <div class="group-management h-full">
     <DataTable
       :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]"
       :rows="data"
