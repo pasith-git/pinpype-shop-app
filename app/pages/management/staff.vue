@@ -16,6 +16,7 @@ import { useToast } from "~/lib/toast/useToast";
 import { createdUserchema, updatedUserSchema } from "~/schemas/user.schema";
 import type DataTableFilter from "~/types/dataTableFilter";
 import type { DynamicField } from "~/types/field";
+import type Role from "~/interfaces/models/role.model";
 
 const { addToast } = useToast();
 
@@ -45,6 +46,14 @@ const { data: userData, status } = await useFetch<Response<User[]>>(
 
 const { data: groupSelectors } = await useFetch<Response<Group[]>>(
   apiBaseUrl + apiPath.group.selector,
+  {
+    ignoreResponseError: true,
+    method: "get",
+  },
+);
+
+const { data: roleSelectors } = await useFetch<Response<Role[]>>(
+  apiBaseUrl + apiPath.role.selector,
   {
     ignoreResponseError: true,
     method: "get",
@@ -411,14 +420,26 @@ const groupsCreatedField = ref<DynamicField>({
   type: "selector",
   label: "Groups",
   value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
   options: groupSelectors.value?.data || [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
     placeholder: "Groups",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const rolesCreatedField = ref<DynamicField>({
+  name: "roles",
+  type: "selector",
+  label: "Roles",
+  value: "",
+  options: roleSelectors.value?.data || [],
+  inputAttributes: {
+    multiple: true,
+    appendToBody: true,
+    placeholder: "Roles",
     label: "name",
     class: "h-[40px]",
   },
@@ -475,9 +496,7 @@ const groupsUpdatedField = ref<DynamicField>({
   type: "selector",
   label: "Groups",
   value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
+
   options: groupSelectors.value?.data || [],
   inputAttributes: {
     multiple: true,
@@ -493,9 +512,34 @@ const clearGroupsUpdatedField = ref<DynamicField>({
   type: "checkbox",
   label: "Do you would like to clear groups?",
   value: false,
-  fieldControllerAttributes: {
-    class: "col-span-full",
+
+  inputAttributes: {
+    class: "h-[40px]",
   },
+});
+
+const rolesUpdatedField = ref<DynamicField>({
+  name: "roles",
+  type: "selector",
+  label: "Roles",
+  value: "",
+
+  options: roleSelectors.value?.data || [],
+  inputAttributes: {
+    multiple: true,
+    appendToBody: true,
+    placeholder: "Roles",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const clearRolesUpdatedField = ref<DynamicField>({
+  name: "clear-roles",
+  type: "checkbox",
+  label: "Do you would like to clear roles?",
+  value: false,
+
   inputAttributes: {
     class: "h-[40px]",
   },
@@ -540,6 +584,11 @@ function handleCreatedFormFieldsChange(e: any) {
         groupsCreatedField.value.value = e.value;
       }
       break;
+    case "roles":
+      {
+        rolesCreatedField.value.value = e.value;
+      }
+      break;
   }
 }
 
@@ -553,6 +602,9 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       password: e.password,
       ...(e.groups && {
         group_names: e.groups.map((group: any) => group.name),
+      }),
+      ...(e.roles && {
+        role_names: e.roles.map((role: any) => role.name),
       }),
     },
   });
@@ -595,6 +647,11 @@ function handleUpdatedFormFieldsChange(e: any) {
         groupsUpdatedField.value.value = e.value.length > 0 ? e.value : "";
       }
       break;
+    case "roles":
+      {
+        rolesUpdatedField.value.value = e.value.length > 0 ? e.value : "";
+      }
+      break;
   }
 }
 
@@ -618,6 +675,15 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
           : {
               ...(e.groups && {
                 group_names: e.groups.map((group: any) => group.name),
+              }),
+            }),
+        ...(e["clear-roles"]
+          ? {
+              clear_roles: true,
+            }
+          : {
+              ...(e.roles && {
+                role_names: e.roles.map((role: any) => role.name),
               }),
             }),
 
@@ -652,10 +718,16 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     data.value[e]?.groups || [],
     "id",
   ).map((group) => ({ id: group.id, name: group.name }));
+  const userRoles = filterArrayObjectByKey(
+    roleSelectors.value?.data || [],
+    data.value[e]?.roles || [],
+    "id",
+  ).map((role) => ({ id: role.id, name: role.name }));
   idActiveUpdated.value = data.value[e]?.id || "";
   usernameUpdatedField.value.value = data.value[e]?.username || "";
   emailUpdatedField.value.value = data.value[e]?.email || "";
   groupsUpdatedField.value.value = userGroups.length > 0 ? userGroups : "";
+  rolesUpdatedField.value.value = userRoles.length > 0 ? userRoles : "";
   passwordUpdatedField.value.value = "";
   rePasswordUpdatedField.value.value = "";
 }
@@ -665,6 +737,8 @@ function handleUpdatedFormOnHidden(e: any) {
   emailUpdatedField.value.value = "";
   groupsUpdatedField.value.value = "";
   clearGroupsUpdatedField.value.value = false;
+  rolesUpdatedField.value.value = "";
+  clearRolesUpdatedField.value.value = false;
 }
 
 async function handleDeleteOne(index: number) {
@@ -727,7 +801,10 @@ async function handleDeleteAll(indexes: number[]) {
 <template>
   <div class="staff-management h-full">
     <DataTable
-      :childTables="[{ accessor: 'groups', type: 'array', columns: ['name'] }]"
+      :childTables="[
+        { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
+        { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },
+      ]"
       :rows="data"
       :rowStatus
       :columns="userColumns"
@@ -749,6 +826,7 @@ async function handleDeleteAll(indexes: number[]) {
         usernameCreatedField,
         emailCreatedField,
         groupsCreatedField,
+        rolesCreatedField,
         passwordCreatedField,
         rePasswordCreatedField,
       ]"
@@ -756,7 +834,9 @@ async function handleDeleteAll(indexes: number[]) {
         usernameUpdatedField,
         emailUpdatedField,
         groupsUpdatedField,
+        rolesUpdatedField,
         clearGroupsUpdatedField,
+        clearRolesUpdatedField,
         passwordUpdatedField,
         rePasswordUpdatedField,
       ]"

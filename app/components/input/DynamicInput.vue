@@ -261,11 +261,13 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
 .customized-selector .vs__selected-options {
   padding: 4px;
   display: flex;
-  column-gap: 3px;
+  overflow: auto;
+  gap: 3px;
 }
 
 .customized-selector .vs__selected {
   margin: 0;
+  min-height: 30px;
 }
 
 .customized-selector .vs__selected svg {

@@ -28,6 +28,7 @@ import _ from "lodash";
 import Spinner01 from "../loaders/Spinner01.vue";
 
 interface ChildTable {
+  title?: string;
   type: "object" | "array";
   accessor: string;
   columns: string[];
@@ -615,40 +616,63 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 <Transition name="child-table">
                   <div v-if="row.getIsExpanded()">
                     <div class="p-5">
-                      <table
+                      <div
+                        class="wrapper"
                         v-for="(childTable, index) in childTables"
-                        class="w-auto st-shadow rounded"
                         :key="index"
+                        :class="{
+                          ...(index !== 0 && { 'mt-5': true }),
+                        }"
                       >
-                        <thead>
-                          <tr>
-                            <th>No</th>
-                            <th v-for="(column, index) in childTable.columns" :key="index">
-                              {{ _.capitalize(column) }}
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <template v-if="checkChildRow(row.original, childTable).length > 0">
-                            <tr
-                              v-for="(childRow, index) in checkChildRow(row.original, childTable)"
-                              :key="index"
-                            >
-                              <td>{{ index + 1 }}</td>
-                              <td v-for="(column, index) in childTable.columns" :key="index">
-                                {{ childRow[column] }}
-                              </td>
-                            </tr>
-                          </template>
-                          <template v-else>
+                        <table class="w-auto st-shadow rounded">
+                          <thead class="!bg-transparent">
                             <tr>
-                              <td colspan="100">
-                                <DataNotFound />
-                              </td>
+                              <th
+                                colspan="100"
+                                class="rounded-t !bg-[var(--default-blue)] font-bold !h-[40px] !py-0 underline text-white"
+                              >
+                                {{ _.capitalize(childTable.title) }}
+                              </th>
                             </tr>
-                          </template>
-                        </tbody>
-                      </table>
+                            <tr class="![&>th]:py-0 ![&>th]:h-[35px]">
+                              <th>No</th>
+                              <th v-for="(column, index) in childTable.columns" :key="index">
+                                {{ _.capitalize(column) }}
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <template v-if="checkChildRow(row.original, childTable).length > 0">
+                              <tr
+                                v-for="(childRow, index) in checkChildRow(row.original, childTable)"
+                                :key="index"
+                              >
+                                <td>
+                                  <Tooltip :content="(index + 1) as string" theme="customized">
+                                    <span class="overflow-hidden text-ellipsis">
+                                      {{ index + 1 }}
+                                    </span>
+                                  </Tooltip>
+                                </td>
+                                <td v-for="(column, index) in childTable.columns" :key="index">
+                                  <Tooltip :content="childRow[column] as string" theme="customized">
+                                    <span class="overflow-hidden text-ellipsis">
+                                      {{ childRow[column] }}
+                                    </span>
+                                  </Tooltip>
+                                </td>
+                              </tr>
+                            </template>
+                            <template v-else>
+                              <tr>
+                                <td colspan="100">
+                                  <DataNotFound />
+                                </td>
+                              </tr>
+                            </template>
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </div>
                 </Transition>
