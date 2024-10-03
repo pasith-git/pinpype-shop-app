@@ -5,3 +5,7 @@ export const dateStr = {
   dbDatetime: "YYYY-MM-DD HH:mm:ss",
   dbDate: "YYYY-MM-DD",
 };
+
+export const acceptedMimeTypes = ["image/jpeg", "image/png", "image/jpg"];
+
+export const maxSize = 2 * 1024 * 1024;

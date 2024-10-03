@@ -29,6 +29,11 @@ const apiPath = {
     selector: "/groups/selectors",
     delete: "/groups",
   },
+  image: {
+    read: "/images",
+    upload: "/images",
+    delete: "/images",
+  },
   auth: {
     checkpoint: "/auth/checkpoint",
   },

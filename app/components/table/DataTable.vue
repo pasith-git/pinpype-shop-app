@@ -392,7 +392,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
         :fieldList="createdFormFields"
         @input-change="handleCreatedFormFieldsChange"
         @submit="handleCreatedFormFieldsSubmit"
-        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-1 md-grid-cols-2 md:gap-1` }"
+        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-x-3` }"
       >
         <template #btn-submit>
           <Button label="Submit" type="submit" class="mt-3 w-full">Create</Button>
@@ -435,7 +435,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
         :fieldList="updatedFormFields"
         @input-change="handleUpdatedFormFieldsChange"
         @submit="handleUpdatedFormFieldsSubmit"
-        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-1 md-grid-cols-2 md:gap-1` }"
+        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3` }"
       >
         <template #btn-submit>
           <Button label="Submit" type="submit" class="mt-3 w-full">Update</Button>
@@ -648,7 +648,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                                 :key="index"
                               >
                                 <td>
-                                  <Tooltip :content="(index + 1) as string" theme="customized">
+                                  <Tooltip :content="(index + 1).toString()" theme="customized">
                                     <span class="overflow-hidden text-ellipsis">
                                       {{ index + 1 }}
                                     </span>

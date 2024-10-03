@@ -9,6 +9,7 @@ import Textarea from "primevue/textarea";
 import { useField } from "vee-validate";
 import { ref, toRef } from "vue";
 import type { DynamicField } from "~/types/field";
+import ImageInput from "./ImageInput.vue";
 
 const emit = defineEmits(["inputChange"]);
 
@@ -108,6 +109,12 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
         :invalid="!!errorMessage"
         :class="{ 'p-success': !errorMessage && inputValue }"
       />
+    </template>
+    <template v-if="type === 'image'">
+      <div class="flex flex-col">
+        <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
+        <ImageInput v-on:on-select="handleInputChange" />
+      </div>
     </template>
     <template v-if="type === 'password'">
       <IconField>

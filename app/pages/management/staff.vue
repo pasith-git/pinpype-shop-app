@@ -467,6 +467,20 @@ const rePasswordCreatedField = ref<DynamicField>({
   },
 });
 
+const profileImageCreatedField = ref<DynamicField>({
+  name: "profile-image",
+  type: "image",
+  label: "Profile image",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Profile image",
+    class: "h-[40px]",
+  },
+});
+
 const idActiveUpdated = ref();
 
 const usernameUpdatedField = ref<DynamicField>({
@@ -567,6 +581,20 @@ const rePasswordUpdatedField = ref<DynamicField>({
   },
 });
 
+const profileImageUpdatedField = ref<DynamicField>({
+  name: "profile-image",
+  type: "image",
+  label: "Profile image",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Profile image",
+    class: "h-[40px]",
+  },
+});
+
 function handleCreatedFormFieldsChange(e: any) {
   switch (e.name) {
     case "username":
@@ -589,11 +617,16 @@ function handleCreatedFormFieldsChange(e: any) {
         rolesCreatedField.value.value = e.value;
       }
       break;
+    case "profile-image":
+      {
+        profileImageCreatedField.value.value = e.value;
+      }
+      break;
   }
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const res = await $fetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
+  const resCreated = await $fetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
     ignoreResponseError: true,
     method: "post",
     body: {
@@ -609,7 +642,23 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     },
   });
 
-  if (!res.errors) {
+  if (e["profile-image"]) {
+    const formData = new FormData();
+    formData.append("image", e["profile-image"]);
+    const resUploaded = await $fetch<Response<any>>(
+      apiBaseUrl + apiPath.image.upload + "/" + resCreated.data.id + "/profile-image/upload",
+      {
+        ignoreResponseError: true,
+        method: "post",
+        body: formData,
+      },
+    );
+    if (resUploaded.errors) {
+      return addToast(JSON.stringify(resUploaded.errors), "error");
+    }
+  }
+
+  if (!resCreated.errors) {
     addToast(message.created, "success");
     isCreatedDialogOpen.value = false;
     const dataTableFiltersCurrent = dataTableFilters.value;
@@ -620,7 +669,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       ...dataTableFiltersCurrent,
     };
   } else {
-    addToast(JSON.stringify(res.errors), "error");
+    addToast(JSON.stringify(resCreated.errors), "error");
   }
 }
 
@@ -652,12 +701,17 @@ function handleUpdatedFormFieldsChange(e: any) {
         rolesUpdatedField.value.value = e.value.length > 0 ? e.value : "";
       }
       break;
+    case "profile-image":
+      {
+        profileImageUpdatedField.value.value = e.value;
+      }
+      break;
   }
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
   /* const userGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
-  const res = await $fetch<Response<any>>(
+  const resUpdated = await $fetch<Response<any>>(
     apiBaseUrl + apiPath.user.updateOne + "/" + idActiveUpdated.value,
     {
       ignoreResponseError: true,
@@ -700,7 +754,23 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     },
   );
 
-  if (!res.errors) {
+  if (e["profile-image"]) {
+    const formData = new FormData();
+    formData.append("image", e["profile-image"]);
+    const resUploaded = await $fetch<Response<any>>(
+      apiBaseUrl + apiPath.image.upload + "/" + idActiveUpdated.value + "/profile-image/upload",
+      {
+        ignoreResponseError: true,
+        method: "post",
+        body: formData,
+      },
+    );
+    if (resUploaded.errors) {
+      return addToast(JSON.stringify(resUploaded.errors), "error");
+    }
+  }
+
+  if (!resUpdated.errors) {
     addToast(message.updated, "success");
     isUpdatedDialogOpen.value = false;
 
@@ -708,7 +778,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       ...dataTableFilters.value,
     };
   } else {
-    addToast(JSON.stringify(res.errors), "error");
+    addToast(JSON.stringify(resUpdated.errors), "error");
   }
 }
 
@@ -829,6 +899,7 @@ async function handleDeleteAll(indexes: number[]) {
         rolesCreatedField,
         passwordCreatedField,
         rePasswordCreatedField,
+        profileImageCreatedField,
       ]"
       :updatedFormFields="[
         usernameUpdatedField,
@@ -839,6 +910,7 @@ async function handleDeleteAll(indexes: number[]) {
         clearRolesUpdatedField,
         passwordUpdatedField,
         rePasswordUpdatedField,
+        profileImageUpdatedField,
       ]"
       :createdFormSchema="createdUserchema"
       :updatedFormSchema="updatedUserSchema"
