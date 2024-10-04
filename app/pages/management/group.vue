@@ -574,7 +574,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       method: "PUT",
       body: {
         name: e.name,
-        description: e.description,
+        description: e.description || null,
         ...(e["clear-roles"]
           ? {
               clear_roles: true,

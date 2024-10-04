@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-const src = ref<any>(null);
+type ImageInputProps = {
+  defaultSrc?: string;
+};
 
+const src = ref<any>(null);
+defineProps<ImageInputProps>();
 const emit = defineEmits(["onSelect"]);
 
 function onFileSelect(event: any) {
@@ -28,6 +32,11 @@ function onFileSelect(event: any) {
     class="p-button-outlined"
   />
   <div class="image-cover flex justify-center w-full">
-    <img v-if="src" :src="src" alt="Image" class="mt-2 shadow-md rounded-xl w-55" />
+    <img
+      v-if="src || defaultSrc"
+      :src="src || defaultSrc"
+      alt="Image"
+      class="mt-2 shadow-md rounded-xl w-55"
+    />
   </div>
 </template>

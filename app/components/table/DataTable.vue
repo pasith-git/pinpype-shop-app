@@ -839,4 +839,16 @@ td.check {
   opacity: 0;
   max-height: 0px;
 }
+
+.flag_image_path > div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.flag_image_path .p-image.p-component.p-image-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 </style>

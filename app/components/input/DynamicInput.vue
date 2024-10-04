@@ -15,7 +15,7 @@ const emit = defineEmits(["inputChange"]);
 
 const allProps = defineProps<Omit<DynamicField, "fieldControllerAttributes">>();
 
-const { inputAttributes, options, value, rule, ...restProps } = allProps;
+const { inputAttributes, options, value, rule, defaultValue, ...restProps } = allProps;
 
 const name = toRef(restProps, "name");
 
@@ -113,7 +113,7 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
     <template v-if="type === 'image'">
       <div class="flex flex-col">
         <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
-        <ImageInput v-on:on-select="handleInputChange" />
+        <ImageInput v-on:on-select="handleInputChange" :default-src="defaultValue" />
       </div>
     </template>
     <template v-if="type === 'password'">

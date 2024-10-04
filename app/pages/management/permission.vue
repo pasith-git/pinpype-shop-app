@@ -501,7 +501,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       method: "PUT",
       body: {
         name: e.name,
-        description: e.description || undefined,
+        description: e.description || null,
         ...(e.password && {
           password: e.password,
         }),
