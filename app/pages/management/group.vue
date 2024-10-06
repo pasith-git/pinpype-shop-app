@@ -9,15 +9,17 @@ import { apiBaseUrl, apiPath } from "~/constants/api.constant";
 import { dateStr } from "~/constants/feature.constant";
 import message from "~/constants/message.constant";
 import dayjs from "~/helpers/dayjs.helper";
+import type Group from "~/interfaces/models/group.model";
 import type Response from "~/interfaces/models/response.model";
 import type Role from "~/interfaces/models/role.model";
-import type Group from "~/interfaces/models/group.model";
 import { useToast } from "~/lib/toast/useToast";
 import { createdGroupchema, updatedGroupSchema } from "~/schemas/group.schema";
 import type DataTableFilter from "~/types/dataTableFilter";
 import type { DynamicField } from "~/types/field";
 
 const { addToast } = useToast();
+
+const { $ppFetch } = useNuxtApp();
 
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
@@ -29,18 +31,20 @@ const globalSearch = ref("");
 
 const totalCountGroups = ref("");
 const numberOfRowPerPage = ref(10);
-const { data: groupData, status } = await useFetch<Response<Group[]>>(
-  apiBaseUrl + apiPath.group.getAll,
-  {
+const { data: groupData, status, refresh: groupRefresh } = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+  $ppFetch<Response<Group[]>>(apiPath.group.getAll, {
     query: dataTableFilters,
     onRequest() {
       rowStatus.value = "loading";
     },
-    onResponse(context) {
+    onResponse(context: any) {
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountGroups.value = xTotalLength !== "0" ? xTotalLength || "" : "";
     },
-  },
+    onRefresh(){
+      groupRefresh();
+    }
+  }),
 );
 
 const { data: roleSelectors } = await useFetch<Response<Role[]>>(
@@ -267,10 +271,17 @@ function handleFieldFilterChange(e: any) {
 }
 
 function handleGlobalSearchSubmit() {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     filter_global: globalSearch.value,
-  });
+  } as any;
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handleFieldSortChange(e: any) {
@@ -329,7 +340,7 @@ function handleFilterSubmit(e: any) {
         ].join(", ")
       : "";
 
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     ...e,
     ...(createdAtBetween && {
@@ -338,7 +349,14 @@ function handleFilterSubmit(e: any) {
     ...(updatedAtBetween && {
       filter_date_time_between_by_updated_at: updatedAtBetween,
     }),
-  }) as any;
+  };
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
 }
 
 function handleSortSubmit(e: any) {
@@ -512,7 +530,7 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const res = await $fetch<Response<any>>(apiBaseUrl + apiPath.group.createOne, {
+  const res = await $ppFetch<Response<any>>(apiPath.group.createOne, {
     ignoreResponseError: true,
     method: "post",
     body: {
@@ -567,26 +585,23 @@ function handleUpdatedFormFieldsChange(e: any) {
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
   /* const groupRoles = data.value.find((value) => value.id === idActiveUpdated.value)?.roles; */
-  const res = await $fetch<Response<any>>(
-    apiBaseUrl + apiPath.group.updateOne + "/" + idActiveUpdated.value,
-    {
-      ignoreResponseError: true,
-      method: "PUT",
-      body: {
-        name: e.name,
-        description: e.description || null,
-        ...(e["clear-roles"]
-          ? {
-              clear_roles: true,
-            }
-          : {
-              ...(e.roles && {
-                role_names: e.roles.map((role: any) => role.name),
-              }),
+  const res = await $ppFetch<Response<any>>(apiPath.group.updateOne + "/" + idActiveUpdated.value, {
+    ignoreResponseError: true,
+    method: "PUT",
+    body: {
+      name: e.name,
+      description: e.description || null,
+      ...(e["clear-roles"]
+        ? {
+            clear_roles: true,
+          }
+        : {
+            ...(e.roles && {
+              role_names: e.roles.map((role: any) => role.name),
             }),
-      },
+          }),
     },
-  );
+  });
 
   if (!res.errors) {
     addToast(message.updated, "success");
@@ -619,13 +634,10 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $fetch<Response<any>>(
-    apiBaseUrl + apiPath.group.delete + "/" + data.value[index]?.id,
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  const res = await $ppFetch<Response<any>>(apiPath.group.delete + "/" + data.value[index]?.id, {
+    ignoreResponseError: true,
+    method: "DELETE",
+  });
 
   if (!res.errors) {
     addToast(message.deleted, "success");
@@ -647,9 +659,8 @@ async function handleDeleteOne(index: number) {
 
 async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $fetch<Response<any>>(
-    apiBaseUrl +
-      apiPath.group.delete +
+  const res = await $ppFetch<Response<any>>(
+    apiPath.group.delete +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,

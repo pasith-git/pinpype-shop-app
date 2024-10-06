@@ -6,7 +6,7 @@ import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
 import Null from "~/components/feature/Null.vue";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { apiPath } from "~/constants/api.constant";
 import { dateStr } from "~/constants/feature.constant";
 import message from "~/constants/message.constant";
 import dayjs from "~/helpers/dayjs.helper";
@@ -20,6 +20,8 @@ import type { DynamicField } from "~/types/field";
 
 const { addToast } = useToast();
 
+const { $ppFetch } = useNuxtApp();
+
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
@@ -30,21 +32,28 @@ const globalSearch = ref("");
 
 const totalCountRoles = ref("");
 const numberOfRowPerPage = ref(10);
-const { data: roleData, status } = await useFetch<Response<Role[]>>(
-  apiBaseUrl + apiPath.role.getAll,
-  {
+const {
+  data: roleData,
+  status,
+  refresh: roleRefresh,
+} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+  $ppFetch<Response<Role[]>>(apiPath.role.getAll, {
     query: dataTableFilters,
     onRequest() {
       rowStatus.value = "loading";
     },
-    onResponse(context) {
-      totalCountRoles.value = context.response.headers.get("X-total-length") || "";
+    onResponse(context: any) {
+      const xTotalLength = context.response.headers.get("X-total-length");
+      totalCountRoles.value = xTotalLength !== "0" ? xTotalLength || "" : "";
     },
-  },
+    onRefresh() {
+      roleRefresh();
+    },
+  }),
 );
 
 const { data: permissionSelectors } = await useFetch<Response<Permission[]>>(
-  apiBaseUrl + apiPath.permission.selector,
+  apiPath.permission.selector,
   {
     ignoreResponseError: true,
     method: "get",
@@ -268,10 +277,17 @@ function handleFieldFilterChange(e: any) {
 }
 
 function handleGlobalSearchSubmit() {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     filter_global: globalSearch.value,
-  });
+  } as any;
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handleFieldSortChange(e: any) {
@@ -329,7 +345,7 @@ function handleFilterSubmit(e: any) {
         ].join(", ")
       : "";
 
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     ...e,
     ...(createdAtBetween && {
@@ -338,7 +354,14 @@ function handleFilterSubmit(e: any) {
     ...(updatedAtBetween && {
       filter_date_time_between_by_updated_at: updatedAtBetween,
     }),
-  }) as any;
+  };
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
 }
 
 function handleSortSubmit(e: any) {
@@ -512,7 +535,7 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const res = await $fetch<Response<any>>(apiBaseUrl + apiPath.role.createOne, {
+  const res = await $ppFetch<Response<any>>(apiPath.role.createOne, {
     ignoreResponseError: true,
     method: "post",
     body: {
@@ -566,26 +589,23 @@ function handleUpdatedFormFieldsChange(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  const res = await $fetch<Response<any>>(
-    apiBaseUrl + apiPath.role.updateOne + "/" + idActiveUpdated.value,
-    {
-      ignoreResponseError: true,
-      method: "PUT",
-      body: {
-        name: e.name,
-        description: e.description || null,
-        ...(e["clear-permissions"]
-          ? {
-              clear_permissions: true,
-            }
-          : {
-              ...(e.permissions && {
-                permission_names: e.permissions.map((permission: any) => permission.name),
-              }),
+  const res = await $ppFetch<Response<any>>(apiPath.role.updateOne + "/" + idActiveUpdated.value, {
+    ignoreResponseError: true,
+    method: "PUT",
+    body: {
+      name: e.name,
+      description: e.description || null,
+      ...(e["clear-permissions"]
+        ? {
+            clear_permissions: true,
+          }
+        : {
+            ...(e.permissions && {
+              permission_names: e.permissions.map((permission: any) => permission.name),
             }),
-      },
+          }),
     },
-  );
+  });
 
   if (!res.errors) {
     addToast(message.updated, "success");
@@ -619,13 +639,10 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $fetch<Response<any>>(
-    apiBaseUrl + apiPath.role.delete + "/" + data.value[index]?.id,
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  const res = await $ppFetch<Response<any>>(apiPath.role.delete + "/" + data.value[index]?.id, {
+    ignoreResponseError: true,
+    method: "DELETE",
+  });
 
   if (!res.errors) {
     addToast(message.deleted, "success");
@@ -647,9 +664,8 @@ async function handleDeleteOne(index: number) {
 
 async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $fetch<Response<any>>(
-    apiBaseUrl +
-      apiPath.role.delete +
+  const res = await $ppFetch<Response<any>>(
+    apiPath.role.delete +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,

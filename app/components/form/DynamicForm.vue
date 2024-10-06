@@ -41,6 +41,7 @@ function handleInputChange(e: any) {
           <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange" />
         </div>
       </div>
+      <slot name="under-form" />
       <slot name="btn-submit" />
     </form>
   </div>

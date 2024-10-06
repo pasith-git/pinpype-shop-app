@@ -1,0 +1,72 @@
+import { ofetch } from "ofetch";
+import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { useAuthStore } from "~/store/auth";
+import { useRouter } from "vue-router";
+
+export default defineNuxtPlugin((nuxtApp) => {
+  const router = useRouter();
+  const instance = ofetch.create({
+    baseURL: apiBaseUrl,
+    credentials: "include",
+    onRequest({ request }) {
+      console.log(request);
+    },
+    onResponseError(error) {
+      console.log(error.response);
+    },
+    onRequestError({ error }) {
+      console.error(error);
+    },
+  });
+
+  const refreshSessionCookie = async (): Promise<boolean> => {
+    const response = await ofetch(apiPath.auth.refreshToken, {
+      ignoreResponseError: true,
+      baseURL: apiBaseUrl,
+      method: "POST",
+      credentials: "include", // Include cookies in the request
+    });
+
+    return response && response.status === 200; // Adjust based on your API response
+  };
+
+  const ppFetch = async <T>(url: string, options: any = {}): Promise<T> => {
+    const fetchWithRetry = async (): Promise<T> => {
+      return instance(url, {
+        ...options,
+        onRequest({ request }) {
+          console.log("Request override:", request);
+          options.onRequest?.(request); // Call custom onRequest if provided
+        },
+        onResponseError: async (error) => {
+          console.error("Error response received:", error);
+
+          // Check if the error is related to authentication (adjust based on your error structure)
+          if (error.response.status === 401) {
+            console.log("Session cookie expired. Refreshing...");
+
+            const refreshSuccess = await refreshSessionCookie(); // Attempt to refresh the session
+
+            if (refreshSuccess) {
+              console.log("Session cookie refreshed. Retrying original request...");
+              return options.onRefresh?.(); // Retry the original request after refreshing
+            } else {
+              router.push("/sign-in");
+              throw new Error("Unable to refresh session cookie");
+            }
+          }
+          throw error; // Rethrow the error if not 401
+        },
+      });
+    };
+
+    return fetchWithRetry(); // Call the fetch function with retry logic
+  };
+
+  return {
+    provide: {
+      ofetch: instance,
+      ppFetch,
+    },
+  };
+});

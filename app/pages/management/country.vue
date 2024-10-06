@@ -20,6 +20,8 @@ import type { DynamicField } from "~/types/field";
 
 const { addToast } = useToast();
 
+const { $ppFetch } = useNuxtApp();
+
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
@@ -30,19 +32,26 @@ const globalSearch = ref("");
 
 const totalCountCountries = ref("");
 const numberOfRowPerPage = ref(10);
-const { data: countryData, status } = await useFetch<Response<Country[]>>(
-  apiBaseUrl + apiPath.country.getAll,
-  {
-    query: dataTableFilters,
+const {
+  data: countryData,
+  status,
+  refresh: countryRefresh,
+} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+  $ppFetch<Response<Country[]>>(apiPath.country.getAll, {
+    query: dataTableFilters.value,
     onRequest() {
       rowStatus.value = "loading";
     },
-    onResponse(context) {
+    onResponse(context: any) {
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountCountries.value = xTotalLength !== "0" ? xTotalLength || "" : "";
     },
-  },
+  }),
 );
+
+watch(dataTableFilters, () => {
+  countryRefresh();
+});
 
 const currentPage = ref(1);
 
@@ -333,10 +342,17 @@ function handleFieldFilterChange(e: any) {
 }
 
 function handleGlobalSearchSubmit() {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     filter_global: globalSearch.value,
-  });
+  } as any;
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handleFieldSortChange(e: any) {
@@ -410,7 +426,7 @@ function handleFilterSubmit(e: any) {
         ].join(", ")
       : "";
 
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     ...e,
     ...(createdAtBetween && {
@@ -419,7 +435,14 @@ function handleFilterSubmit(e: any) {
     ...(updatedAtBetween && {
       filter_date_time_between_by_updated_at: updatedAtBetween,
     }),
-  }) as any;
+  };
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
 }
 
 function handleSortSubmit(e: any) {
@@ -454,10 +477,17 @@ function handleResetFilters(e: any) {
 }
 
 function handlePageSelectionChange(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     limit: e,
-  }) as any;
+  } as any;
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+  numberOfRowPerPage.value = e;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handlePaginationChange(e: any) {
@@ -667,7 +697,7 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const resCreated = await $fetch<Response<any>>(apiBaseUrl + apiPath.country.createOne, {
+  const resCreated = await $fetch<Response<any>>(apiPath.country.createOne, {
     ignoreResponseError: true,
     method: "post",
     body: {
@@ -683,7 +713,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     const formData = new FormData();
     formData.append("image", e["country-flag-image"]);
     const resUploaded = await $fetch<Response<any>>(
-      apiBaseUrl + apiPath.image.upload + "/upload/" + resCreated.data.id + "/country-flag-image",
+      apiPath.image.upload + "/upload/" + resCreated.data.id + "/country-flag-image",
       {
         ignoreResponseError: true,
         method: "post",
@@ -764,7 +794,7 @@ function handleUpdatedFormFieldsChange(e: any) {
 async function handleUpdatedFormFieldsSubmit(e: any) {
   /* const countryGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
   const resUpdated = await $fetch<Response<any>>(
-    apiBaseUrl + apiPath.country.updateOne + "/" + idActiveUpdated.value,
+    apiPath.country.updateOne + "/" + idActiveUpdated.value,
     {
       ignoreResponseError: true,
       method: "PUT",
@@ -780,7 +810,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 
   if (e["delete-flag-image"]) {
     const resDeleted = await $fetch<Response<any>>(
-      apiBaseUrl + apiPath.image.upload + "/" + idActiveUpdated.value + "/country-flag-image",
+      apiPath.image.upload + "/" + idActiveUpdated.value + "/country-flag-image",
       {
         ignoreResponseError: true,
         method: "delete",
@@ -794,11 +824,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       const formData = new FormData();
       formData.append("image", e["country-flag-image"]);
       const resUploaded = await $fetch<Response<any>>(
-        apiBaseUrl +
-          apiPath.image.upload +
-          "/upload/" +
-          idActiveUpdated.value +
-          "/country-flag-image",
+        apiPath.image.upload + "/upload/" + idActiveUpdated.value + "/country-flag-image",
         {
           ignoreResponseError: true,
           method: "post",
@@ -846,13 +872,10 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $fetch<Response<any>>(
-    apiBaseUrl + apiPath.country.delete + "/" + data.value[index]?.id,
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  const res = await $fetch<Response<any>>(apiPath.country.delete + "/" + data.value[index]?.id, {
+    ignoreResponseError: true,
+    method: "DELETE",
+  });
 
   if (!res.errors) {
     addToast(message.deleted, "success");
@@ -875,8 +898,7 @@ async function handleDeleteOne(index: number) {
 async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $fetch<Response<any>>(
-    apiBaseUrl +
-      apiPath.country.delete +
+    apiPath.country.delete +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
@@ -948,7 +970,7 @@ async function handleDeleteAll(indexes: number[]) {
         officialLanguageUpdatedField,
         currencyUpdatedField,
         flagImageUpdatedField,
-        deleteFlagImageUdatedField,
+        ...(flagImageUpdatedField.defaultValue ? [deleteFlagImageUdatedField] : []),
       ]"
       :createdFormSchema="createdCountrySchema"
       :updatedFormSchema="updatedCountrySchema"

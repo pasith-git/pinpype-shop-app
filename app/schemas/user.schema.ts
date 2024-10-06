@@ -22,7 +22,7 @@ export const createdUserchema = zod
   })
   .strict()
   .refine((data) => data.password === data["re-password"], {
-    message: "Passwords don't match",
+    message: "Password don't match",
     path: ["re-password"],
   });
 
@@ -48,6 +48,6 @@ export const updatedUserSchema = zod
   })
   .strict()
   .refine((data) => data.password === data["re-password"], {
-    message: "Passwords don't match",
+    message: "Password don't match",
     path: ["re-password"],
   });

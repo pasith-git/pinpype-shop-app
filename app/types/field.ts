@@ -23,6 +23,7 @@ export interface DynamicField {
   name: string;
   label: string;
   type: DynamicFieldType;
+  suffixIcon?: string;
   defaultValue?: any;
   value: any;
   options?: any[];

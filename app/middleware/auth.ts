@@ -6,12 +6,12 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     .fetchAuth()
     .then((_) => {
       if (!authStore.loading && !authStore.isAuthenticated) {
-        navigateTo("/login");
+        navigateTo("/sign-in");
         return;
       }
     })
     .catch((_) => {
-      navigateTo("/login");
+      navigateTo("/sign-in");
       return;
     });
 });

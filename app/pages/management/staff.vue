@@ -20,6 +20,8 @@ import type Role from "~/interfaces/models/role.model";
 
 const { addToast } = useToast();
 
+const { $ppFetch } = useNuxtApp();
+
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
@@ -30,19 +32,30 @@ const globalSearch = ref("");
 
 const totalCountUsers = ref("");
 const numberOfRowPerPage = ref(10);
-const { data: userData, status } = await useFetch<Response<User[]>>(
-  apiBaseUrl + apiPath.user.getAll,
-  {
-    query: dataTableFilters,
+const {
+  data: userData,
+  status,
+  refresh: userRefresh,
+} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+  $ppFetch<Response<User[]>>(apiPath.user.getAll, {
+    query: dataTableFilters.value,
     onRequest() {
       rowStatus.value = "loading";
     },
-    onResponse(context) {
+    onResponse(context: any) {
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountUsers.value = xTotalLength !== "0" ? xTotalLength || "" : "";
     },
-  },
+    onRefresh() {
+      console.log(userRefresh());
+      userRefresh();
+    },
+  }),
 );
+
+watch(dataTableFilters, () => {
+  userRefresh();
+});
 
 const { data: groupSelectors } = await useFetch<Response<Group[]>>(
   apiBaseUrl + apiPath.group.selector,
@@ -276,10 +289,17 @@ function handleFieldFilterChange(e: any) {
 }
 
 function handleGlobalSearchSubmit() {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     filter_global: globalSearch.value,
-  });
+  } as any;
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handleFieldSortChange(e: any) {
@@ -338,7 +358,7 @@ function handleFilterSubmit(e: any) {
         ].join(", ")
       : "";
 
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     ...e,
     ...(createdAtBetween && {
@@ -347,7 +367,14 @@ function handleFilterSubmit(e: any) {
     ...(updatedAtBetween && {
       filter_date_time_between_by_updated_at: updatedAtBetween,
     }),
-  }) as any;
+  };
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
 }
 
 function handleSortSubmit(e: any) {
@@ -626,7 +653,7 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const resCreated = await $fetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
+  const resCreated = await $ppFetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
     ignoreResponseError: true,
     method: "post",
     body: {
@@ -645,7 +672,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
   if (e["profile-image"]) {
     const formData = new FormData();
     formData.append("image", e["profile-image"]);
-    const resUploaded = await $fetch<Response<any>>(
+    const resUploaded = await $ppFetch<Response<any>>(
       apiBaseUrl + apiPath.image.upload + "/" + resCreated.data.id + "/profile-image/upload",
       {
         ignoreResponseError: true,
@@ -711,7 +738,7 @@ function handleUpdatedFormFieldsChange(e: any) {
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
   /* const userGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
-  const resUpdated = await $fetch<Response<any>>(
+  const resUpdated = await $ppFetch<Response<any>>(
     apiBaseUrl + apiPath.user.updateOne + "/" + idActiveUpdated.value,
     {
       ignoreResponseError: true,
@@ -757,7 +784,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
   if (e["profile-image"]) {
     const formData = new FormData();
     formData.append("image", e["profile-image"]);
-    const resUploaded = await $fetch<Response<any>>(
+    const resUploaded = await $ppFetch<Response<any>>(
       apiBaseUrl + apiPath.image.upload + "/" + idActiveUpdated.value + "/profile-image/upload",
       {
         ignoreResponseError: true,
@@ -812,7 +839,7 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $fetch<Response<any>>(
+  const res = await $ppFetch<Response<any>>(
     apiBaseUrl + apiPath.user.delete + "/" + data.value[index]?.id,
     {
       ignoreResponseError: true,
@@ -840,7 +867,7 @@ async function handleDeleteOne(index: number) {
 
 async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $fetch<Response<any>>(
+  const res = await $ppFetch<Response<any>>(
     apiBaseUrl +
       apiPath.user.delete +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),

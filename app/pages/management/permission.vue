@@ -19,6 +19,8 @@ import type { DynamicField } from "~/types/field";
 
 const { addToast } = useToast();
 
+const { $ppFetch } = useNuxtApp();
+
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
@@ -29,17 +31,23 @@ const globalSearch = ref("");
 
 const totalCountPermissions = ref("");
 const numberOfRowPerPage = ref(10);
-const { data: permissionData, status } = await useFetch<Response<Permission[]>>(
-  apiBaseUrl + apiPath.permission.getAll,
-  {
+const {
+  data: permissionData,
+  status,
+  refresh: permissionRefresh,
+} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+  $ppFetch<Response<Permission[]>>(apiPath.permission.getAll, {
     query: dataTableFilters,
     onRequest() {
       rowStatus.value = "loading";
     },
-    onResponse(context) {
+    onResponse(context: any) {
       totalCountPermissions.value = context.response.headers.get("X-total-length") || "";
     },
-  },
+    onRefresh() {
+      permissionRefresh();
+    },
+  }),
 );
 
 const currentPage = ref(1);
@@ -258,10 +266,17 @@ function handleFieldFilterChange(e: any) {
 }
 
 function handleGlobalSearchSubmit() {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     filter_global: globalSearch.value,
-  });
+  } as any;
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handleFieldSortChange(e: any) {
@@ -319,7 +334,7 @@ function handleFilterSubmit(e: any) {
         ].join(", ")
       : "";
 
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     ...e,
     ...(createdAtBetween && {
@@ -328,7 +343,14 @@ function handleFilterSubmit(e: any) {
     ...(updatedAtBetween && {
       filter_date_time_between_by_updated_at: updatedAtBetween,
     }),
-  }) as any;
+  };
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
 }
 
 function handleSortSubmit(e: any) {
@@ -448,7 +470,7 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const res = await $fetch<Response<any>>(apiBaseUrl + apiPath.permission.createOne, {
+  const res = await $ppFetch<Response<any>>(apiPath.permission.createOne, {
     ignoreResponseError: true,
     method: "post",
     body: {
@@ -494,8 +516,8 @@ function handleUpdatedFormFieldsChange(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  const res = await $fetch<Response<any>>(
-    apiBaseUrl + apiPath.permission.updateOne + "/" + idActiveUpdated.value,
+  const res = await $ppFetch<Response<any>>(
+    apiPath.permission.updateOne + "/" + idActiveUpdated.value,
     {
       ignoreResponseError: true,
       method: "PUT",
@@ -530,8 +552,8 @@ function handleUpdatedFormOnUpdatingData(e: any) {
 function handleUpdatedFormOnHidden(e: any) {}
 
 async function handleDeleteOne(index: number) {
-  const res = await $fetch<Response<any>>(
-    apiBaseUrl + apiPath.permission.delete + "/" + data.value[index]?.id,
+  const res = await $ppFetch<Response<any>>(
+    apiPath.permission.delete + "/" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -558,9 +580,8 @@ async function handleDeleteOne(index: number) {
 
 async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $fetch<Response<any>>(
-    apiBaseUrl +
-      apiPath.permission.delete +
+  const res = await $ppFetch<Response<any>>(
+    apiPath.permission.delete +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,

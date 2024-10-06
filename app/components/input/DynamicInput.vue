@@ -10,12 +10,13 @@ import { useField } from "vee-validate";
 import { ref, toRef } from "vue";
 import type { DynamicField } from "~/types/field";
 import ImageInput from "./ImageInput.vue";
+import InputIcon from "primevue/inputicon";
 
 const emit = defineEmits(["inputChange"]);
 
 const allProps = defineProps<Omit<DynamicField, "fieldControllerAttributes">>();
 
-const { inputAttributes, options, value, rule, defaultValue, ...restProps } = allProps;
+const { inputAttributes, options, value, rule, defaultValue, suffixIcon, ...restProps } = allProps;
 
 const name = toRef(restProps, "name");
 
@@ -76,6 +77,7 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
           :invalid="!!errorMessage"
           :class="{ 'p-success': !errorMessage && inputValue }"
         />
+        <InputIcon v-if="suffixIcon"> <Icon :icon="suffixIcon" /></InputIcon>
       </IconField>
     </template>
     <template v-if="type === 'number'">

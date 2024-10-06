@@ -1,6 +1,14 @@
+<script setup lang="ts">
+type Spinner01Props = {
+  loaderAttributes?: any;
+};
+
+defineProps<Spinner01Props>();
+</script>
+
 <template>
   <div class="flex justify-center items-center">
-    <div class="loader"></div>
+    <div class="loader" v-bind="loaderAttributes"></div>
   </div>
 </template>
 

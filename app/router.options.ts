@@ -1,7 +1,7 @@
 import type { RouterConfig } from "@nuxt/schema";
 import { RouterView } from "vue-router";
 import Protected from "./components/Protected.vue";
-import Login from "./pages/auth/login.vue";
+import Login from "./pages/auth/Signin.vue";
 import Home from "./pages/home.vue";
 import DefaultLayout from "./layouts/default.layout.vue";
 import Staff from "./pages/management/staff.vue";
@@ -9,6 +9,11 @@ import Role from "./pages/management/role.vue";
 import Group from "./pages/management/group.vue";
 import Permission from "./pages/management/permission.vue";
 import Country from "./pages/management/country.vue";
+import ProtectedReverse from "./components/ProtectedReverse.vue";
+import Register from "./pages/auth/Signup.vue";
+import Signin from "./pages/auth/Signup.vue";
+import Signup from "./pages/auth/Signup.vue";
+import ManagementHome from "./pages/management/managementHome.vue";
 
 export default {
   routes: (_routes) => [
@@ -19,14 +24,22 @@ export default {
       },
     },
     {
-      name: "auth",
+      name: "protected-reverse",
       path: "/",
-      component: RouterView,
+      component: ProtectedReverse,
+      meta: {
+        middleware: ["auth-reserve"],
+      },
       children: [
         {
-          name: "auth.login",
-          path: "/login",
+          name: "auth.sign-in",
+          path: "/sign-in",
           component: Login,
+        },
+        {
+          name: "auth.sign-up",
+          path: "/sign-up",
+          component: Signup,
         },
       ],
     },
@@ -43,6 +56,11 @@ export default {
           path: "/",
           component: DefaultLayout,
           children: [
+            {
+              name: "management-home",
+              path: "/management/home",
+              component: ManagementHome,
+            },
             {
               name: "management-staff",
               path: "/management/staffs",

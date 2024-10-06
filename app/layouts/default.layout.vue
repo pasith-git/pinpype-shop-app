@@ -2,11 +2,9 @@
 import LeftSideBar from "~/components/sections/LeftSideBar.vue";
 import NavBar from "~/components/sections/NavBar.vue";
 import { useAuthStore } from "~/store/auth";
-const auth = useAuthStore();
 </script>
 
 <template>
-  <div v-if="auth.loading">loading...</div>
   <div class="pinpype-base h-full flex">
     <div class="left-panel">
       <LeftSideBar />

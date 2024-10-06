@@ -4,7 +4,7 @@ import { acceptedMimeTypes, maxSize } from "~/constants/feature.constant";
 export const createdCountrySchema = zod
   .object({
     name: zod.string().min(1).max(100).trim(),
-    code: zod.string().min(1).max(3).trim(),
+    code: zod.string().min(1).max(10).trim(),
     capital: zod.string().min(1).trim().or(zod.literal("")),
     "official-language": zod.string().min(1).max(100).trim().or(zod.literal("")),
     currency: zod.string().min(1).max(50).trim(),
@@ -23,7 +23,7 @@ export const createdCountrySchema = zod
 export const updatedCountrySchema = zod
   .object({
     name: zod.string().min(1).max(100).trim(),
-    code: zod.string().min(1).max(3).trim(),
+    code: zod.string().min(1).max(10).trim(),
     capital: zod.string().min(1).trim().or(zod.literal("")),
     "official-language": zod.string().min(1).max(100).trim().or(zod.literal("")),
     currency: zod.string().min(1).max(50).trim(),
@@ -36,6 +36,6 @@ export const updatedCountrySchema = zod
         message: `File is too large. Maximum size is ${maxSize / (1024 * 1024)} MB.`,
       })
       .or(zod.literal("")),
-    "delete-flag-image": zod.boolean(),
+    "delete-flag-image": zod.boolean().or(zod.literal(undefined)),
   })
   .strict();

@@ -459,10 +459,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   </ConfirmDialog>
 
   <div
-    class="customized-scrollbar table-layout overflow-auto bg-white st-shadow border border-solid border-[#d8d8d8] rounded-md"
+    class="customized-scrollbar table-layout overflow-auto bg-white st-shadow border border-solid border-[#d8d8d8] rounded-md max-h-full"
   >
     <table
-      class="customized-scrollbar table data-table min-w-full border-collapse overflow-auto whitespace-nowrap"
+      class="customized-scrollbar table data-table min-w-full border-collapse overflow-auto whitespace-nowrap h-full"
     >
       <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
         <tr>
@@ -556,11 +556,11 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             <td
               v-for="cell in row.getVisibleCells()"
               :key="cell.id"
-              class="border-solid border-b border-[#d8d8d8]"
+              class="border-solid border-b border-[#d8d8d8] row"
               :class="[cell.column.id]"
             >
               <div>
-                <template v-if="cell.getContext().getValue()">
+                <template v-if="cell.getContext().getValue() && !cell.id.includes('image')">
                   <Tooltip :content="cell.getContext().getValue() as string" theme="customized">
                     <span class="overflow-hidden text-ellipsis">
                       <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
@@ -690,7 +690,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       </tbody>
       <tfoot>
         <tr>
-          <td colspan="100">
+          <td colspan="100" class="footer">
             <div class="card flex">
               <div class="flex items-center">
                 Display 1-{{ selectedPageNumber }} of total {{ totalCount }}
@@ -758,8 +758,8 @@ th,
 td {
   vertical-align: middle;
   text-align: left;
-  height: 50px;
   overflow: hidden;
+  height: 50px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -829,26 +829,27 @@ td.check {
 
 .child-table-enter-active,
 .child-table-leave-active {
-  transition: all 0.5s ease;
+  transition: all 0.2s ease;
   max-height: 500px;
 }
 
 .child-table-enter-from,
 .child-table-leave-to {
-  transition: all 0.5s ease;
+  transition: all 0.2s ease;
   opacity: 0;
   max-height: 0px;
 }
 
 .flag_image_path > div {
   display: flex;
-  justify-content: center;
+  justify-content: start;
   align-items: center;
 }
 
 .flag_image_path .p-image.p-component.p-image-preview {
   display: flex;
   justify-content: center;
+  height: 30px;
   align-items: center;
 }
 </style>

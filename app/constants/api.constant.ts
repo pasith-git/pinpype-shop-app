@@ -43,6 +43,10 @@ const apiPath = {
   },
   auth: {
     checkpoint: "/auth/checkpoint",
+    login: "/auth/login",
+    logout: "/auth/logout",
+    register: "/auth/register",
+    refreshToken: "/auth/refresh",
   },
 };
 
