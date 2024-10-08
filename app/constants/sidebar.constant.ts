@@ -7,7 +7,7 @@ export const sidebarMenuList: MenuItemSideBarProps[] = [
     title: "staff",
     prefixIconClass: "fa-solid:user",
     isToggle: false,
-    routeName: "/staff-management"
+    routeName: "/staff-management",
   },
   {
     id: uuidV4(),
@@ -19,16 +19,108 @@ export const sidebarMenuList: MenuItemSideBarProps[] = [
         id: uuidV4(),
         title: "department 1",
         prefixIconClass: "fa-solid:building",
-        routeName: "department-1/management",
-        isToggle: false
+        isToggle: false,
+        list: [
+          {
+            id: uuidV4(),
+            title: "department 1",
+            prefixIconClass: "fa-solid:building",
+            routeName: "department-1/management",
+            isToggle: false,
+          },
+          {
+            id: uuidV4(),
+            title: "department 2",
+            prefixIconClass: "fa-solid:building",
+            routeName: "department-2/management",
+            isToggle: false,
+          },
+        ],
       },
       {
         id: uuidV4(),
         title: "department 2",
         prefixIconClass: "fa-solid:building",
         routeName: "department-2/management",
-        isToggle: false
-      }
-    ]
-  }
+        isToggle: false,
+      },
+    ],
+  },
+];
+
+export const sideBarMenuList2 = [
+  {
+    id: 1,
+    title: "home",
+    url: "/home",
+    icon: null,
+    order_number: 0,
+    parent_id: null,
+    permission_id: 4,
+    created_at: "2024-10-08 15:45:44.520185",
+    updated_at: "2024-10-08 15:45:44.520209",
+    parent_menu: {},
+    list: [
+      {
+        id: 3,
+        title: "sub2",
+        url: "/sub2",
+        icon: null,
+        order_number: 0,
+        parent_id: 1,
+        permission_id: 4,
+        created_at: "2024-10-08 15:46:40.966344",
+        updated_at: "2024-10-08 15:46:40.969055",
+        parent_menu: {
+          id: 1,
+          title: "home",
+          url: "/home",
+          icon: null,
+          order_number: 0,
+          parent_id: null,
+          permission_id: 4,
+          created_at: "2024-10-08 15:45:44.520185",
+          updated_at: "2024-10-08 15:45:44.520209",
+        },
+        list: [
+          {
+            id: 4,
+            title: "product",
+            url: "/product",
+            icon: null,
+            order_number: 0,
+            parent_id: 3,
+            permission_id: 4,
+            created_at: "2024-10-08 15:46:55.812060",
+            updated_at: "2024-10-08 15:46:55.815667",
+            parent_menu: {
+              id: 3,
+              title: "sub2",
+              url: "/sub2",
+              icon: null,
+              order_number: 0,
+              parent_id: 1,
+              permission_id: 4,
+              created_at: "2024-10-08 15:46:40.966344",
+              updated_at: "2024-10-08 15:46:40.969055",
+            },
+            list: [],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 7,
+    title: "sub30",
+    url: "/sub30",
+    icon: null,
+    order_number: 0,
+    parent_id: null,
+    permission_id: null,
+    created_at: "2024-10-08 15:47:30.013385",
+    updated_at: "2024-10-08 15:47:30.017483",
+    parent_menu: {},
+    slist: [],
+  },
 ];

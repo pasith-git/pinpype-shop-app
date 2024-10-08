@@ -1,7 +1,7 @@
 import type { MenuItemSideBarProps } from "./props/sidebar";
 
 type ConcreteMenuItemSideBarProps = MenuItemSideBarProps & {
-  routeName: string;
+  routeName?: string;
 };
 
 export type MenuItemSideBar = {
@@ -9,5 +9,6 @@ export type MenuItemSideBar = {
   title: string;
   routeName?: string;
   prefixIconClass?: string;
-  list?: ConcreteMenuItemSideBarProps[];
+  isToggle: boolean;
+  list?: MenuItemSideBar[];
 };
