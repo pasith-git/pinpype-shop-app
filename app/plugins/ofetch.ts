@@ -1,6 +1,6 @@
 import { ofetch } from "ofetch";
-import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
-import { useAuthStore } from "~/app/store/auth";
+import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { useAuthStore } from "@/store/auth";
 import { useRouter } from "vue-router";
 
 type PPFetch = <T>(url: string, options?: any) => Promise<T>;

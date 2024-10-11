@@ -2,7 +2,7 @@
 import { toTypedSchema } from "@vee-validate/zod";
 import { useForm } from "vee-validate";
 import DynamicInput from "../input/DynamicInput.vue";
-import type { DynamicField } from "~/app/types/field";
+import type { DynamicField } from "@/types/field";
 
 type DynamicFormProps = {
   schema?: any;

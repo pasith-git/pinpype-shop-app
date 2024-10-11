@@ -1,24 +1,24 @@
 <script setup lang="tsx">
-import DataTable, { type RowStatus } from "~/app/components/table/DataTable.vue";
+import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
-import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
-import { dateStr } from "~/app/constants/feature.constant";
-import message from "~/app/constants/message.constant";
-import dayjs from "~/app/helpers/dayjs.helper";
-import type Response from "~/app/interfaces/models/response.model";
-import type Group from "~/app/interfaces/models/group.model";
-import type User from "~/app/interfaces/models/user.model";
-import { useToast } from "~/app/lib/toast/useToast";
-import { createdUserchema, updatedUserSchema } from "~/app/schemas/user.schema";
-import type DataTableFilter from "~/app/types/dataTableFilter";
-import type { DynamicField } from "~/app/types/field";
-import type Role from "~/app/interfaces/models/role.model";
-import { removeObjectKeysWithFalsyValues } from "~/app/utils/object";
-import { filterArrayObjectByKey } from "~/app/utils/array";
+import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { dateStr } from "@/constants/feature.constant";
+import message from "@/constants/message.constant";
+import dayjs from "@/helpers/dayjs.helper";
+import type Response from "@/interfaces/models/response.model";
+import type Group from "@/interfaces/models/group.model";
+import type User from "@/interfaces/models/user.model";
+import { useToast } from "@/lib/toast/useToast";
+import { createdUserchema, updatedUserSchema } from "@/schemas/user.schema";
+import type DataTableFilter from "@/types/dataTableFilter";
+import type { DynamicField } from "@/types/field";
+import type Role from "@/interfaces/models/role.model";
+import { removeObjectKeysWithFalsyValues } from "@/utils/object";
+import { filterArrayObjectByKey } from "@/utils/array";
 
 const { addToast } = useToast();
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useAuthStore } from "~/app/store/auth";
+import { useAuthStore } from "@/store/auth";
 import { Icon } from "@iconify/vue";
-import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
-import type Response from "~/app/interfaces/models/response.model";
-import { useToast } from "~/app/lib/toast/useToast";
-import message from "~/app/constants/message.constant";
+import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import type Response from "@/interfaces/models/response.model";
+import { useToast } from "@/lib/toast/useToast";
+import message from "@/constants/message.constant";
 
 const { addToast } = useToast();
 const authStore = useAuthStore();

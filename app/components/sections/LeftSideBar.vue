@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { sideBarMenuList2 } from "~/app/constants/sidebar.constant";
-import type { MenuItemSideBarProps } from "~/app/types/props/sidebar";
+import { sideBarMenuList2 } from "@/constants/sidebar.constant";
+import type { MenuItemSideBarProps } from "@/types/props/sidebar";
 import { computed, provide, ref } from "vue";
 import MenuListSideBar from "../sidebar/MenuListSideBar.vue";
 import { Icon } from "@iconify/vue";
-import type Menu from "~/app/interfaces/models/menu.model";
-import type Response from "~/app/interfaces/models/response.model";
-import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
+import type Menu from "@/interfaces/models/menu.model";
+import type Response from "@/interfaces/models/response.model";
+import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 
 
 const menuList = ref<Menu[]>([]);

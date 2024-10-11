@@ -1,6 +1,6 @@
 import zod from "zod";
-import { acceptedMimeTypes, maxSize } from "~/app/constants/feature.constant";
-import { zodPasswordSchema } from "~/app/utils/zodSchema";
+import { acceptedMimeTypes, maxSize } from "@/constants/feature.constant";
+import { zodPasswordSchema } from "@/utils/zodSchema";
 
 export const createdUserchema = zod
   .object({

@@ -19,7 +19,7 @@ import Popover from "primevue/popover";
 import Select from "primevue/select";
 import { useConfirm } from "primevue/useconfirm";
 import { computed, ref, Transition } from "vue";
-import type { DynamicField } from "~/app/types/field";
+import type { DynamicField } from "@/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";

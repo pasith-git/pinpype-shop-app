@@ -1,4 +1,4 @@
-import type Menu from "~/app/interfaces/models/menu.model";
+import type Menu from "@/interfaces/models/menu.model";
 
 export function generateMenu(menus: Menu[]): Menu[] {
   const menuMap: { [key: number]: Menu } = {};

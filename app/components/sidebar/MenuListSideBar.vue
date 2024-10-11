@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { MenuItemSideBarProps } from "~/app/types/props/sidebar";
+import type { MenuItemSideBarProps } from "@/types/props/sidebar";
 import MenuItemSideBar from "./MenuItemSideBar.vue";
-import type Menu from "~/app/interfaces/models/menu.model";
+import type Menu from "@/interfaces/models/menu.model";
 
 type MenuListSideBarProps = {
   menuList: Menu[];

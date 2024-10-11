@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useAuthStore } from '~/app/store/auth';
+import { useAuthStore } from '@/store/auth';
 
 
 const authStore = useAuthStore();

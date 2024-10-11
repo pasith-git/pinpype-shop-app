@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MenuItemSideBarProps } from "~/app/types/props/sidebar";
+import type { MenuItemSideBarProps } from "@/types/props/sidebar";
 import _ from "lodash";
 import { inject } from "vue";
 import DetectLink from "../link/DetectLink.vue";

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import DynamicForm from "~/app/components/form/DynamicForm.vue";
-import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
-import message from "~/app/constants/message.constant";
-import type Response from "~/app/interfaces/models/response.model";
-import { useToast } from "~/app/lib/toast/useToast";
-import { signUpSchema } from "~/app/schemas/auth.schema";
-import type { DynamicField } from "~/app/types/field";
+import DynamicForm from "@/components/form/DynamicForm.vue";
+import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import message from "@/constants/message.constant";
+import type Response from "@/interfaces/models/response.model";
+import { useToast } from "@/lib/toast/useToast";
+import { signUpSchema } from "@/schemas/auth.schema";
+import type { DynamicField } from "@/types/field";
 
 const { addToast } = useToast();
 

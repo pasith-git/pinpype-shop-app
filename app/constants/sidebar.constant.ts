@@ -1,4 +1,4 @@
-import type { MenuItemSideBarProps } from "~/app/types/props/sidebar";
+import type { MenuItemSideBarProps } from "@/types/props/sidebar";
 import { v4 as uuidV4 } from "uuid";
 
 export const sideBarMenuList2: Menu[] = [

@@ -1,23 +1,23 @@
 <script setup lang="tsx">
-import DataTable, { type RowStatus } from "~/app/components/table/DataTable.vue";
+import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import Image from "primevue/image";
 import qs from "qs";
 import { h } from "vue";
-import Null from "~/app/components/feature/Null.vue";
-import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
-import { dateStr } from "~/app/constants/feature.constant";
-import message from "~/app/constants/message.constant";
-import dayjs from "~/app/helpers/dayjs.helper";
-import type Country from "~/app/interfaces/models/country.model";
-import type Response from "~/app/interfaces/models/response.model";
-import { useToast } from "~/app/lib/toast/useToast";
-import { createdCountrySchema, updatedCountrySchema } from "~/app/schemas/country.schema";
-import type DataTableFilter from "~/app/types/dataTableFilter";
-import type { DynamicField } from "~/app/types/field";
-import { removeObjectKeysWithFalsyValues } from "~/app/utils/object";
+import Null from "@/components/feature/Null.vue";
+import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { dateStr } from "@/constants/feature.constant";
+import message from "@/constants/message.constant";
+import dayjs from "@/helpers/dayjs.helper";
+import type Country from "@/interfaces/models/country.model";
+import type Response from "@/interfaces/models/response.model";
+import { useToast } from "@/lib/toast/useToast";
+import { createdCountrySchema, updatedCountrySchema } from "@/schemas/country.schema";
+import type DataTableFilter from "@/types/dataTableFilter";
+import type { DynamicField } from "@/types/field";
+import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 
 const { addToast } = useToast();
 

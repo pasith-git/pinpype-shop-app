@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
-import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
-import type Response from "~/app/interfaces/models/response.model";
-import type User from "~/app/interfaces/models/user.model";
+import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import type Response from "@/interfaces/models/response.model";
+import type User from "@/interfaces/models/user.model";
 
 interface AuthState {
   loading: boolean;

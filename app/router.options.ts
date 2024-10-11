@@ -1,19 +1,16 @@
-import type { RouterConfig } from "@nuxt/schema";
-import { RouterView } from "vue-router";
+import type { RouterConfig } from "nuxt/schema";
 import Protected from "./components/Protected.vue";
-import Login from "./pages/auth/Signin.vue";
-import Home from "./pages/home.vue";
-import DefaultLayout from "./layouts/default.layout.vue";
-import Staff from "./pages/management/staff.vue";
-import Role from "./pages/management/role.vue";
-import Group from "./pages/management/group.vue";
-import Permission from "./pages/management/permission.vue";
-import Country from "./pages/management/country.vue";
 import ProtectedReverse from "./components/ProtectedReverse.vue";
-import Register from "./pages/auth/Signup.vue";
-import Signin from "./pages/auth/Signup.vue";
+import DefaultLayout from "./layouts/default.layout.vue";
+import Login from "./pages/auth/Signin.vue";
 import Signup from "./pages/auth/Signup.vue";
+import Home from "./pages/home.vue";
+import Country from "./pages/management/country.vue";
+import Group from "./pages/management/group.vue";
 import ManagementHome from "./pages/management/managementHome.vue";
+import Permission from "./pages/management/permission.vue";
+import Role from "./pages/management/role.vue";
+import Staff from "./pages/management/staff.vue";
 
 export default {
   routes: (_routes) => [
