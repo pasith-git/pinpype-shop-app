@@ -9,11 +9,10 @@ import {
   type ExpandedState,
   type RowSelectionState,
 } from "@tanstack/vue-table";
+import _ from "lodash";
 import Button from "primevue/button";
 import ConfirmDialog from "primevue/confirmdialog";
 import Dialog from "primevue/dialog";
-import IconField from "primevue/iconfield";
-import InputIcon from "primevue/inputicon";
 import InputText from "primevue/inputtext";
 import Menu from "primevue/menu";
 import Popover from "primevue/popover";
@@ -22,10 +21,9 @@ import { useConfirm } from "primevue/useconfirm";
 import { computed, ref, Transition } from "vue";
 import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
+import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 import Tooltip from "../tooltips/Tooltip.vue";
-import _ from "lodash";
-import Spinner01 from "../loaders/Spinner01.vue";
 
 interface ChildTable {
   title?: string;
@@ -377,7 +375,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     <template #header>
       <div class="title font-bold text-lg">Create form</div>
       <div class="icon absolute top-0 left-[50%] translate-x-[-50%] translate-y-[-50%]">
-        <div class="wrapper p-3 rounded-full bg-[var(--default-blue)] flex st-shadow">
+        <div class="wrapper p-3 rounded-full bg-[#7A8191] flex st-shadow">
           <Icon
             icon="fa-solid:plus"
             height="none"
@@ -420,7 +418,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     <template #header>
       <div class="title font-bold text-lg">Update form</div>
       <div class="icon absolute top-0 left-[50%] translate-x-[-50%] translate-y-[-50%]">
-        <div class="wrapper p-3 rounded-full bg-[var(--default-blue)] flex st-shadow">
+        <div class="wrapper p-3 rounded-full bg-[#7A8191] flex st-shadow">
           <Icon
             icon="fa-solid:edit"
             height="none"
@@ -459,7 +457,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   </ConfirmDialog>
 
   <div
-    class="customized-scrollbar table-layout overflow-auto bg-white st-shadow border border-solid border-[#d8d8d8] rounded-md max-h-full"
+    class="customized-scrollbar table-layout overflow-auto bg-white amazon-shadow border border-solid border-[#d8d8d8] rounded-md max-h-full"
   >
     <table
       class="customized-scrollbar table data-table min-w-full border-collapse overflow-auto whitespace-nowrap h-full"
@@ -581,7 +579,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                   @click="toggle($event, index)"
                   aria-haspopup="true"
                   aria-controls="overlay_menu"
-                  class="flex rounded bg-gray-400 text-white p-1.5 transition-[background-color] hover:bg-gray-500"
+                  class="flex rounded !text-gray-500 text-white p-1.5 transition-[color] hover:!text-gray-700"
                 >
                   <Icon icon="fa-solid:ellipsis-v" />
                 </button>
@@ -738,7 +736,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
 }
 
 .data-table thead {
-  background-color: #e6e6e6;
+  background-color: #f1f1f1;
   font-weight: 500;
   width: 100%;
 }

@@ -1,5 +1,3 @@
-import type { MenuItemSideBar } from "../sidebar";
+import type Menu from "~/interfaces/models/menu.model";
 
-export type MenuItemSideBarProps = MenuItemSideBar & {
-  isToggle: boolean;
-};
+export type MenuItemSideBarProps = Menu;

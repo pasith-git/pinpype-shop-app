@@ -1,11 +1,29 @@
 <script setup lang="ts">
-import { sidebarMenuList, sidebarMenuList2 } from "@/constants/sidebar.constant";
+import { sideBarMenuList2 } from "@/constants/sidebar.constant";
 import type { MenuItemSideBarProps } from "@/types/props/sidebar";
 import { computed, provide, ref } from "vue";
 import MenuListSideBar from "../sidebar/MenuListSideBar.vue";
 import { Icon } from "@iconify/vue";
+import type Menu from "~/interfaces/models/menu.model";
+import type Response from "~/interfaces/models/response.model";
+import { apiBaseUrl, apiPath } from "~/constants/api.constant";
 
-const menuList = ref(sidebarMenuList);
+
+const menuList = ref<Menu[]>([]);
+
+const { data: menuData } = await useFetch<Response<Menu[]>>(
+  apiBaseUrl + apiPath.menu.getAll,
+  {
+    credentials: "include",
+    ignoreResponseError: true,
+    method: "get",
+    onResponse(data){
+      menuList.value = generateMenu(data.response._data.data);
+    }
+  },
+);
+
+
 const isLeftSideBarExpanded = ref<boolean>(false);
 
 provide("left-side-bar", {
@@ -16,12 +34,16 @@ provide("left-side-bar", {
   isLeftSideBarExpanded,
 });
 
-function handleToggleMenuItem(id: string) {
-  const item = menuList.value.find((item) => item.id === id);
-  console.log(item);
-  if (item) {
-    item.isToggle = !item.isToggle; // Toggle the isToggle property
-  }
+function handleToggleMenuItem(menuList: Menu[], id: number) {
+  menuList.forEach((item)=> {
+    if(item.id === id){
+        item.isToggle = !item.isToggle;
+    }else{
+      if(item.list){
+        handleToggleMenuItem(item.list, id);
+      }
+    }
+  })
 }
 
 const title = computed(() => (!isLeftSideBarExpanded.value ? "Mock up" : "M"));
@@ -29,7 +51,7 @@ const title = computed(() => (!isLeftSideBarExpanded.value ? "Mock up" : "M"));
 
 <template>
   <div
-    class="left-side-bar w-full h-full bg-[#232E42] relative transition transition-all text-lg"
+    class="left-side-bar w-full h-full bg-[#232E42] relative transition transition-all"
     :class="[isLeftSideBarExpanded ? 'w-[45px] min-w-[45px]' : 'w-[250px] min-w-[250px]']"
   >
     <div
@@ -47,13 +69,13 @@ const title = computed(() => (!isLeftSideBarExpanded.value ? "Mock up" : "M"));
       </button>
     </div>
     <div
-      class="left-side-bar-header text-white h-[40px] flex items-center justify-center font-bold mb-1"
+      class="left-side-bar-header text-white h-[40px] flex items-center justify-center font-bold mb-1 whitespace-nowrap"
       :class="{ 'text-lg': isLeftSideBarExpanded }"
     >
       {{ title }}
     </div>
     <div class="left-side-bar-menu">
-      <MenuListSideBar :menuList @toggleMenuItem="handleToggleMenuItem" />
+      <MenuListSideBar :menuList @toggleMenuItem="(id) => handleToggleMenuItem(menuList, id)" />
     </div>
   </div>
 </template>

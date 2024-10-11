@@ -47,7 +47,6 @@ const {
       totalCountUsers.value = xTotalLength !== "0" ? xTotalLength || "" : "";
     },
     onRefresh() {
-      console.log(userRefresh());
       userRefresh();
     },
   }),

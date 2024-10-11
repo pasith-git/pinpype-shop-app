@@ -36,6 +36,13 @@ const apiPath = {
     selector: "/countries/selectors",
     delete: "/countries",
   },
+  menu: {
+    getAll: "/menus",
+    createOne: "/menus",
+    updateOne: "/menus",
+    selector: "/menus/selectors",
+    delete: "/menus",
+  },
   image: {
     read: "/images",
     upload: "/images",

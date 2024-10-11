@@ -1,59 +1,11 @@
 import type { MenuItemSideBarProps } from "@/types/props/sidebar";
 import { v4 as uuidV4 } from "uuid";
 
-export const sidebarMenuList: MenuItemSideBarProps[] = [
-  {
-    id: uuidV4(),
-    title: "staff",
-    prefixIconClass: "fa-solid:user",
-    isToggle: false,
-    routeName: "/staff-management",
-  },
-  {
-    id: uuidV4(),
-    title: "department",
-    prefixIconClass: "fa-solid:building",
-    isToggle: false,
-    list: [
-      {
-        id: uuidV4(),
-        title: "department 1",
-        prefixIconClass: "fa-solid:building",
-        isToggle: false,
-        list: [
-          {
-            id: uuidV4(),
-            title: "department 1",
-            prefixIconClass: "fa-solid:building",
-            routeName: "department-1/management",
-            isToggle: false,
-          },
-          {
-            id: uuidV4(),
-            title: "department 2",
-            prefixIconClass: "fa-solid:building",
-            routeName: "department-2/management",
-            isToggle: false,
-          },
-        ],
-      },
-      {
-        id: uuidV4(),
-        title: "department 2",
-        prefixIconClass: "fa-solid:building",
-        routeName: "department-2/management",
-        isToggle: false,
-      },
-    ],
-  },
-];
-
-export const sideBarMenuList2 = [
+export const sideBarMenuList2: Menu[] = [
   {
     id: 1,
     title: "home",
-    url: "/home",
-    icon: null,
+    icon: "fa-solid:building",
     order_number: 0,
     parent_id: null,
     permission_id: 4,
@@ -114,13 +66,12 @@ export const sideBarMenuList2 = [
     id: 7,
     title: "sub30",
     url: "/sub30",
-    icon: null,
+    icon: "fa-solid:user",
     order_number: 0,
     parent_id: null,
     permission_id: null,
     created_at: "2024-10-08 15:47:30.013385",
     updated_at: "2024-10-08 15:47:30.017483",
-    parent_menu: {},
-    slist: [],
+    list:[]
   },
 ];

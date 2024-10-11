@@ -1,43 +1,56 @@
-interface Menu {
-  id: number;
-  title: string;
-  url: string;
-  icon: string | null;
-  order_number: number;
-  parent_id: number | null;
-  permission_id: number | null;
-  created_at: string;
-  updated_at: string;
-  parent_menu: Partial<Menu>;
-  list: any[];
-}
+import type Menu from "~/interfaces/models/menu.model";
 
-export interface MenuTree extends Menu {
-  list: MenuTree[];
-}
+export function generateMenu(menus: Menu[]): Menu[] {
+  const menuMap: { [key: number]: Menu } = {};
+  const menuTree: Menu[] = [];
 
-export function generateMenuTree(menus: Menu[]): MenuTree[] {
-  const menuMap: { [key: number]: MenuTree } = {};
-  const menuTree: MenuTree[] = [];
-
-  // Initialize menuMap with menus
+  // Initialize menuMap with menus and default padding and isToggle
   menus.forEach((menu) => {
-    menuMap[menu.id] = { ...menu, list: [] };
+    menuMap[menu.id] = {
+      ...menu,
+      list: [],
+      level: 1,
+      padding: 0, // Top-level menu has 0 padding
+      isToggle: false // Set isToggle to false for all menu items
+    };
   });
 
-  // Build the tree structure
+  // Build the tree structure and increase padding for submenus
   menus.forEach((menu) => {
     if (menu.parent_id === null) {
-      // If there is no parent, it's a top-level menu
+      // If no parent, it's a top-level menu
       menuTree.push(menuMap[menu.id]!);
     } else {
-      // If parent exists, check and add the menu as its child
-      const parentMenu = menuMap[menu.parent_id];
+      // If parent exists, add the menu as a child with +5 padding
+      const parentMenu = menuMap[menu.parent_id!];
       if (parentMenu) {
+        menuMap[menu.id]!.level = 2;
+        menuMap[menu.id]!.padding = parentMenu.padding! + 15; // Increase padding by 5 for each level
         parentMenu.list.push(menuMap[menu.id]!);
       }
     }
   });
 
+  const sortMenus = (menuList: Menu[]) => {
+    menuList.sort((a, b) => {
+      console.log(a.order_number, b.order_number);
+      if (a.order_number !== b.order_number) {
+        // Standard sorting if numbers are different
+        return b.order_number - a.order_number;
+      } else {
+        return b.id - a.id;
+      }
+    });
+
+    menuList.forEach((menu) => {
+      if (menu.list.length > 0) {
+        sortMenus(menu.list); // Sort child menus
+      }
+    });
+  };
+
+  sortMenus(menuTree);
+
   return menuTree;
 }
+

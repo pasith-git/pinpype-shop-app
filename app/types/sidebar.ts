@@ -10,5 +10,5 @@ export type MenuItemSideBar = {
   routeName?: string;
   prefixIconClass?: string;
   isToggle: boolean;
-  list?: MenuItemSideBar[];
+  list?: MenuItemSideBarProps[];
 };

@@ -44,6 +44,12 @@ export default defineConfig({
           "0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.10px 20px 25px -5px rgb(0 0 0 / 13%), 0px 8px 10px -6px rgb(0 0 0 / 27%))",
       },
     ],
+    [
+      "amazon-shadow",
+      {
+        "box-shadow": "0 1px 3px 0 rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.04)",
+      }
+    ]
   ],
   shortcuts: [],
 });

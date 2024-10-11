@@ -36,10 +36,10 @@ async function handleLogout() {
       <div class="header">
         <div class="user-header flex flex-col px-4 py-3">
           <span class="username"
-            ><span class="font-extralight">username: </span
+            ><span class="">username: </span
             ><span class="font-bold">{{ activeUser?.username }}</span></span
           >
-          <span class="email font-extralight text-sm">{{ activeUser?.email }}</span>
+          <span class="email text-sm">{{ activeUser?.email }}</span>
         </div>
       </div>
       <div class="border-b-1 border-solid border-slate-200"></div>

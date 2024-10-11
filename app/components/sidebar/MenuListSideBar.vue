@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import type { MenuItemSideBarProps } from "@/types/props/sidebar";
 import MenuItemSideBar from "./MenuItemSideBar.vue";
+import type Menu from "~/interfaces/models/menu.model";
 
 type MenuListSideBarProps = {
-  menuList: MenuItemSideBarProps[];
+  menuList: Menu[];
 };
 
 defineProps<MenuListSideBarProps>();
 
 const emis = defineEmits(["toggleMenuItem"]);
 
-function handleToggleMenuItem(id: string) {
+function handleToggleMenuItem(id: number) {
   emis("toggleMenuItem", id);
 }
 </script>

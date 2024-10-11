@@ -15,9 +15,36 @@ const { toggleMenuItem, isLeftSideBarExpanded } = inject("left-side-bar") as {
 
 const emits = defineEmits(["toggleMenuItem"]);
 
-function handleToggleMenuItem(id: string) {
+function handleToggleMenuItem(id: number) {
   emits("toggleMenuItem", id);
 }
+
+const prefixIcon = computed(() => {
+  const result = {
+    name: "",
+    width: 0,
+    height: 0,
+  };
+  if (props.icon) {
+    result.name = props.icon;
+    result.width = 20;
+    result.height = 20;
+  } else {
+    if (props.level === 2) {
+      result.name = "codicon:circle";
+      result.width = 13;
+      result.height = 13;
+    } else {
+      if (props.level === 1) {
+        result.name = "fa6-solid:circle-dot";
+        result.width = 10;
+        result.height = 10;
+      }
+    }
+  }
+
+  return result;
+});
 
 const listExists = props.list && props.list.length > 0;
 </script>
@@ -31,26 +58,37 @@ const listExists = props.list && props.list.length > 0;
       :distance="10"
       :disabled="!isLeftSideBarExpanded"
     >
-      <DetectLink :to="routeName" custom v-slot="{ isActive, navigate }">
+      <DetectLink :to="url" custom v-slot="{ isActive, navigate }">
         <button
-          class="flex text-white w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#1b2333]"
+          class="min-h-[40px] flex text-white w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#1b2333]"
           :class="{ '!bg-blue-600 font-bold': isActive }"
+          :style="{
+            ...(!isLeftSideBarExpanded && {
+              paddingLeft: `${padding}px`,
+            }),
+          }"
           v-on="{
             click: () =>
-              !routeName && list && list?.length > 0 ? handleToggleMenuItem(id) : navigate(),
+              !url && list && list?.length > 0 ? handleToggleMenuItem(id) : navigate(),
           }"
         >
           <div
-            class="menu-item-sidebar-icon"
-            v-if="prefixIconClass"
-            :class="{ 'w-full text-xl flex justify-center': isLeftSideBarExpanded }"
+            class="menu-item-sidebar-icon" 
+            :class="{ 'w-full text-xl flex justify-center': isLeftSideBarExpanded, 'pl-1': !isLeftSideBarExpanded }"
           >
             <div class="flex p-1 icon items-center">
-              <Icon :icon="prefixIconClass" height="none" style="width: 20px; height: 20px" />
+              <Icon
+                :icon="icon || prefixIcon.name"
+                height="none"
+                :style="{
+                    width: `${prefixIcon.width}px`,
+                    height: `${prefixIcon.height}px`,
+                }"
+              />
             </div>
           </div>
           <template v-if="!isLeftSideBarExpanded">
-            <div class="text-left menu-item-sidebar-title grow">
+            <div class="text-left menu-item-sidebar-title grow ml-1">
               {{ _.capitalize(props.title) }}
             </div>
             <div class="menu-item-sidebar-toggle" v-if="listExists">

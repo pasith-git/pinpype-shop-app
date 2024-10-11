@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import UserDropdown from "../dropdown/UserDropdown.vue";
-import { useTemplateRef } from "vue";
 import { ref } from "vue";
 const input = ref<any>(null);
 
