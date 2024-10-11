@@ -1,4 +1,4 @@
-import type Menu from "~/interfaces/models/menu.model";
+import type Menu from "~/app/interfaces/models/menu.model";
 
 export function generateMenu(menus: Menu[]): Menu[] {
   const menuMap: { [key: number]: Menu } = {};
@@ -11,7 +11,7 @@ export function generateMenu(menus: Menu[]): Menu[] {
       list: [],
       level: 1,
       padding: 0, // Top-level menu has 0 padding
-      isToggle: false // Set isToggle to false for all menu items
+      isToggle: false, // Set isToggle to false for all menu items
     };
   });
 
@@ -53,4 +53,3 @@ export function generateMenu(menus: Menu[]): Menu[] {
 
   return menuTree;
 }
-

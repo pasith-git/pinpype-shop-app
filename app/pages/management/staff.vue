@@ -1,22 +1,24 @@
 <script setup lang="tsx">
-import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
+import DataTable, { type RowStatus } from "~/app/components/table/DataTable.vue";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
-import { dateStr } from "~/constants/feature.constant";
-import message from "~/constants/message.constant";
-import dayjs from "~/helpers/dayjs.helper";
-import type Response from "~/interfaces/models/response.model";
-import type Group from "~/interfaces/models/group.model";
-import type User from "~/interfaces/models/user.model";
-import { useToast } from "~/lib/toast/useToast";
-import { createdUserchema, updatedUserSchema } from "~/schemas/user.schema";
-import type DataTableFilter from "~/types/dataTableFilter";
-import type { DynamicField } from "~/types/field";
-import type Role from "~/interfaces/models/role.model";
+import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
+import { dateStr } from "~/app/constants/feature.constant";
+import message from "~/app/constants/message.constant";
+import dayjs from "~/app/helpers/dayjs.helper";
+import type Response from "~/app/interfaces/models/response.model";
+import type Group from "~/app/interfaces/models/group.model";
+import type User from "~/app/interfaces/models/user.model";
+import { useToast } from "~/app/lib/toast/useToast";
+import { createdUserchema, updatedUserSchema } from "~/app/schemas/user.schema";
+import type DataTableFilter from "~/app/types/dataTableFilter";
+import type { DynamicField } from "~/app/types/field";
+import type Role from "~/app/interfaces/models/role.model";
+import { removeObjectKeysWithFalsyValues } from "~/app/utils/object";
+import { filterArrayObjectByKey } from "~/app/utils/array";
 
 const { addToast } = useToast();
 
@@ -329,32 +331,32 @@ function handleFieldSortChange(e: any) {
 function handleFilterSubmit(e: any) {
   const createdAtBetween =
     e.filter_date_time_between_by_created_at &&
-    e.filter_date_time_between_by_created_at.length === 2
+      e.filter_date_time_between_by_created_at.length === 2
       ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
-        ].join(", ")
+        dayjs
+          .utc(e.filter_date_time_between_by_created_at[0])
+          .second(0)
+          .format(dateStr.dbDatetime),
+        dayjs
+          .utc(e.filter_date_time_between_by_created_at[1])
+          .second(59)
+          .format(dateStr.dbDatetime),
+      ].join(", ")
       : "";
 
   const updatedAtBetween =
     e.filter_date_time_between_by_updated_at &&
-    e.filter_date_time_between_by_updated_at.length === 2
+      e.filter_date_time_between_by_updated_at.length === 2
       ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_updated_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_updated_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
-        ].join(", ")
+        dayjs
+          .utc(e.filter_date_time_between_by_updated_at[0])
+          .second(0)
+          .format(dateStr.dbDatetime),
+        dayjs
+          .utc(e.filter_date_time_between_by_updated_at[1])
+          .second(59)
+          .format(dateStr.dbDatetime),
+      ].join(", ")
       : "";
 
   const dataTableFiltersCurrent = {
@@ -750,22 +752,22 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         }),
         ...(e["clear-groups"]
           ? {
-              clear_groups: true,
-            }
+            clear_groups: true,
+          }
           : {
-              ...(e.groups && {
-                group_names: e.groups.map((group: any) => group.name),
-              }),
+            ...(e.groups && {
+              group_names: e.groups.map((group: any) => group.name),
             }),
+          }),
         ...(e["clear-roles"]
           ? {
-              clear_roles: true,
-            }
+            clear_roles: true,
+          }
           : {
-              ...(e.roles && {
-                role_names: e.roles.map((role: any) => role.name),
-              }),
+            ...(e.roles && {
+              role_names: e.roles.map((role: any) => role.name),
             }),
+          }),
 
         /* ...(userGroups && userGroups.length > 0 && e.groups.length === 0
           ? {
@@ -868,8 +870,8 @@ async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiBaseUrl +
-      apiPath.user.delete +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+    apiPath.user.delete +
+    qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -896,28 +898,17 @@ async function handleDeleteAll(indexes: number[]) {
 </script>
 <template>
   <div class="staff-management h-full">
-    <DataTable
-      :childTables="[
-        { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
-        { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },
-      ]"
-      :rows="data"
-      :rowStatus
-      :columns="userColumns"
-      :totalCount="totalCountUsers"
-      v-model:globalSearch="globalSearch"
-      @globalSearchSubmit="handleGlobalSearchSubmit"
-      :fieldsFilter="[
+    <DataTable :childTables="[
+      { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
+      { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },
+    ]" :rows="data" :rowStatus :columns="userColumns" :totalCount="totalCountUsers" v-model:globalSearch="globalSearch"
+      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
         usernamefieldFilter,
         emailFieldFilter,
         createdAtBetweenFieldFilter,
         updatedAtBetweenFieldFilter,
-      ]"
-      :fieldsSort="[usernameFieldSort, emailFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-      :numberOfRowPerPage
-      :currentPage
-      v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+      ]" :fieldsSort="[usernameFieldSort, emailFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
+      :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
       :createdFormFields="[
         usernameCreatedField,
         emailCreatedField,
@@ -926,8 +917,7 @@ async function handleDeleteAll(indexes: number[]) {
         passwordCreatedField,
         rePasswordCreatedField,
         profileImageCreatedField,
-      ]"
-      :updatedFormFields="[
+      ]" :updatedFormFields="[
         usernameUpdatedField,
         emailUpdatedField,
         groupsUpdatedField,
@@ -937,25 +927,14 @@ async function handleDeleteAll(indexes: number[]) {
         passwordUpdatedField,
         rePasswordUpdatedField,
         profileImageUpdatedField,
-      ]"
-      :createdFormSchema="createdUserchema"
-      :updatedFormSchema="updatedUserSchema"
-      @createdFormFieldsChange="handleCreatedFormFieldsChange"
-      @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-      @createdFormOnHidden="handleCreatedFormOnHidden"
-      @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-      @updatedFormOnHidden="handleUpdatedFormOnHidden"
-      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
-      @deleteAll="handleDeleteAll"
-      @deleteOne="handleDeleteOne"
-      @pageSelectionChange="handlePageSelectionChange"
-      @paginationChange="handlePaginationChange"
-      @fieldFilterChange="handleFieldFilterChange"
-      @resetFilters="handleResetFilters"
-      @filterSubmit="handleFilterSubmit"
-      @fieldSortChange="handleFieldSortChange"
-      @sortSubmit="handleSortSubmit"
-    />
+      ]" :createdFormSchema="createdUserchema" :updatedFormSchema="updatedUserSchema"
+      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+      @sortSubmit="handleSortSubmit" />
   </div>
 </template>

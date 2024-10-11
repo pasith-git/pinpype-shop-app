@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import DynamicForm from "~/components/form/DynamicForm.vue";
-import Spinner01 from "~/components/loaders/Spinner01.vue";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
-import message from "~/constants/message.constant";
-import type Response from "~/interfaces/models/response.model";
-import { useToast } from "~/lib/toast/useToast";
-import { signInSchema } from "~/schemas/auth.schema";
-import type { DynamicField } from "~/types/field";
+import DynamicForm from "~/app/components/form/DynamicForm.vue";
+import Spinner01 from "~/app/components/loaders/Spinner01.vue";
+import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
+import message from "~/app/constants/message.constant";
+import type Response from "~/app/interfaces/models/response.model";
+import { useToast } from "~/app/lib/toast/useToast";
+import { signInSchema } from "~/app/schemas/auth.schema";
+import type { DynamicField } from "~/app/types/field";
 
 const { addToast } = useToast();
 
@@ -85,19 +85,13 @@ async function handleSignInSubmit(e: any) {
           <span class="text-xs font-light">Thank for trusting our services !</span>
         </div>
         <div class="body mt-2">
-          <DynamicForm
-            :schema="signInSchema"
-            @input-change="handleSignInChange"
-            @submit="handleSignInSubmit"
+          <DynamicForm :schema="signInSchema" @input-change="handleSignInChange" @submit="handleSignInSubmit"
             :fieldList="[usernameSignInField, passwordSignInField]"
-            :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-1 md-grid-cols-1 md:gap-x-3` }"
-          >
+            :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-1 md-grid-cols-1 md:gap-x-3` }">
             <template #under-form>
               <div class="mt-1">
-                <span class="text-xs"
-                  >Don't have an account?
-                  <span class="font-bold underline ml-1"><a href="/sign-up">Sign up</a></span></span
-                >
+                <span class="text-xs">Don't have an account?
+                  <span class="font-bold underline ml-1"><a href="/sign-up">Sign up</a></span></span>
               </div>
             </template>
             <template #btn-submit>

@@ -1,5 +1,5 @@
 import zod from "zod";
-import { acceptedMimeTypes, maxSize } from "~/constants/feature.constant";
+import { acceptedMimeTypes, maxSize } from "~/app/constants/feature.constant";
 
 export const createdCountrySchema = zod
   .object({

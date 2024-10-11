@@ -2,7 +2,7 @@
 import { toTypedSchema } from "@vee-validate/zod";
 import { useForm } from "vee-validate";
 import DynamicInput from "../input/DynamicInput.vue";
-import type { DynamicField } from "~/types/field";
+import type { DynamicField } from "~/app/types/field";
 
 type DynamicFormProps = {
   schema?: any;
@@ -32,12 +32,8 @@ function handleInputChange(e: any) {
   <div class="dynamic-form-layout">
     <form @submit.prevent="onSubmit" class="dynamic-form">
       <div class="dynamic-form-wrapper" v-bind="dynamicFormLayoutAttrs">
-        <div
-          class="field-controller"
-          v-for="({ fieldControllerAttributes, ...field }, index) in fieldList"
-          :key="index"
-          v-bind="fieldControllerAttributes"
-        >
+        <div class="field-controller" v-for="({ fieldControllerAttributes, ...field }, index) in fieldList" :key="index"
+          v-bind="fieldControllerAttributes">
           <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange" />
         </div>
       </div>

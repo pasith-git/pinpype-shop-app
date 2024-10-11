@@ -1,7 +1,14 @@
 import { ofetch } from "ofetch";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
-import { useAuthStore } from "~/store/auth";
+import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
+import { useAuthStore } from "~/app/store/auth";
 import { useRouter } from "vue-router";
+
+type PPFetch = <T>(url: string, options?: any) => Promise<T>;
+declare module "#app" {
+  interface NuxtApp {
+    $ppFetch: PPFetch;
+  }
+}
 
 export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter();
@@ -30,7 +37,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     return response && response.status === 200; // Adjust based on your API response
   };
 
-  const ppFetch = async <T>(url: string, options: any = {}): Promise<T> => {
+  const ppFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
     const fetchWithRetry = async (): Promise<T> => {
       return instance(url, {
         ...options,

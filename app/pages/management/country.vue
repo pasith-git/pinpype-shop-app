@@ -1,22 +1,23 @@
 <script setup lang="tsx">
-import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
+import DataTable, { type RowStatus } from "~/app/components/table/DataTable.vue";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import Image from "primevue/image";
 import qs from "qs";
 import { h } from "vue";
-import Null from "~/components/feature/Null.vue";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
-import { dateStr } from "~/constants/feature.constant";
-import message from "~/constants/message.constant";
-import dayjs from "~/helpers/dayjs.helper";
-import type Country from "~/interfaces/models/country.model";
-import type Response from "~/interfaces/models/response.model";
-import { useToast } from "~/lib/toast/useToast";
-import { createdCountrySchema, updatedCountrySchema } from "~/schemas/country.schema";
-import type DataTableFilter from "~/types/dataTableFilter";
-import type { DynamicField } from "~/types/field";
+import Null from "~/app/components/feature/Null.vue";
+import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
+import { dateStr } from "~/app/constants/feature.constant";
+import message from "~/app/constants/message.constant";
+import dayjs from "~/app/helpers/dayjs.helper";
+import type Country from "~/app/interfaces/models/country.model";
+import type Response from "~/app/interfaces/models/response.model";
+import { useToast } from "~/app/lib/toast/useToast";
+import { createdCountrySchema, updatedCountrySchema } from "~/app/schemas/country.schema";
+import type DataTableFilter from "~/app/types/dataTableFilter";
+import type { DynamicField } from "~/app/types/field";
+import { removeObjectKeysWithFalsyValues } from "~/app/utils/object";
 
 const { addToast } = useToast();
 
@@ -133,11 +134,11 @@ const mainColumns = [
     cell: (info) =>
       info.getValue()
         ? h(Image, {
-            src: apiBaseUrl + "/images/country-flag-images?q=compressed_" + info.getValue(),
-            preview: true,
-            imageClass: "flex justify-center items-center",
-            width: 40,
-          })
+          src: apiBaseUrl + "/images/country-flag-images?q=compressed_" + info.getValue(),
+          preview: true,
+          imageClass: "flex justify-center items-center",
+          width: 40,
+        })
         : h(Null),
     header: () => "Flag image",
     footer: (props) => props.column.id,
@@ -398,32 +399,32 @@ function handleFieldSortChange(e: any) {
 function handleFilterSubmit(e: any) {
   const createdAtBetween =
     e.filter_date_time_between_by_created_at &&
-    e.filter_date_time_between_by_created_at.length === 2
+      e.filter_date_time_between_by_created_at.length === 2
       ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
-        ].join(", ")
+        dayjs
+          .utc(e.filter_date_time_between_by_created_at[0])
+          .second(0)
+          .format(dateStr.dbDatetime),
+        dayjs
+          .utc(e.filter_date_time_between_by_created_at[1])
+          .second(59)
+          .format(dateStr.dbDatetime),
+      ].join(", ")
       : "";
 
   const updatedAtBetween =
     e.filter_date_time_between_by_updated_at &&
-    e.filter_date_time_between_by_updated_at.length === 2
+      e.filter_date_time_between_by_updated_at.length === 2
       ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_updated_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_updated_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
-        ].join(", ")
+        dayjs
+          .utc(e.filter_date_time_between_by_updated_at[0])
+          .second(0)
+          .format(dateStr.dbDatetime),
+        dayjs
+          .utc(e.filter_date_time_between_by_updated_at[1])
+          .second(59)
+          .format(dateStr.dbDatetime),
+      ].join(", ")
       : "";
 
   const dataTableFiltersCurrent = {
@@ -899,7 +900,7 @@ async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $fetch<Response<any>>(
     apiPath.country.delete +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+    qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -926,14 +927,8 @@ async function handleDeleteAll(indexes: number[]) {
 </script>
 <template>
   <div class="staff-management h-full">
-    <DataTable
-      :rows="data"
-      :rowStatus
-      :columns="countryColumns"
-      :totalCount="totalCountCountries"
-      v-model:globalSearch="globalSearch"
-      @globalSearchSubmit="handleGlobalSearchSubmit"
-      :fieldsFilter="[
+    <DataTable :rows="data" :rowStatus :columns="countryColumns" :totalCount="totalCountCountries"
+      v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
         nameFieldFilter,
         codeFieldFilter,
         capitalFieldFilter,
@@ -941,8 +936,7 @@ async function handleDeleteAll(indexes: number[]) {
         currencyFieldFilter,
         createdAtBetweenFieldFilter,
         updatedAtBetweenFieldFilter,
-      ]"
-      :fieldsSort="[
+      ]" :fieldsSort="[
         nameFieldSort,
         codeFieldSort,
         capitalFieldSort,
@@ -950,20 +944,15 @@ async function handleDeleteAll(indexes: number[]) {
         currencyFieldSort,
         createdAtFieldSort,
         updatedAtFieldSort,
-      ]"
-      :numberOfRowPerPage
-      :currentPage
-      v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-      :createdFormFields="[
+      ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
         nameCreatedField,
         codeCreatedField,
         capitalCreatedField,
         officialLanguageCreatedField,
         currencyCreatedField,
         flagImageCreatedField,
-      ]"
-      :updatedFormFields="[
+      ]" :updatedFormFields="[
         nameUpdatedField,
         codeUpdatedField,
         capitalUpdatedField,
@@ -971,25 +960,14 @@ async function handleDeleteAll(indexes: number[]) {
         currencyUpdatedField,
         flagImageUpdatedField,
         ...(flagImageUpdatedField.defaultValue ? [deleteFlagImageUdatedField] : []),
-      ]"
-      :createdFormSchema="createdCountrySchema"
-      :updatedFormSchema="updatedCountrySchema"
-      @createdFormFieldsChange="handleCreatedFormFieldsChange"
-      @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-      @createdFormOnHidden="handleCreatedFormOnHidden"
-      @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-      @updatedFormOnHidden="handleUpdatedFormOnHidden"
-      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
-      @deleteAll="handleDeleteAll"
-      @deleteOne="handleDeleteOne"
-      @pageSelectionChange="handlePageSelectionChange"
-      @paginationChange="handlePaginationChange"
-      @fieldFilterChange="handleFieldFilterChange"
-      @resetFilters="handleResetFilters"
-      @filterSubmit="handleFilterSubmit"
-      @fieldSortChange="handleFieldSortChange"
-      @sortSubmit="handleSortSubmit"
-    />
+      ]" :createdFormSchema="createdCountrySchema" :updatedFormSchema="updatedCountrySchema"
+      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+      @sortSubmit="handleSortSubmit" />
   </div>
 </template>

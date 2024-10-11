@@ -19,7 +19,7 @@ import Popover from "primevue/popover";
 import Select from "primevue/select";
 import { useConfirm } from "primevue/useconfirm";
 import { computed, ref, Transition } from "vue";
-import type { DynamicField } from "~/types/field";
+import type { DynamicField } from "~/app/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
@@ -307,16 +307,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   <Popover ref="isFilterDialogOpen">
     <div class="w-[25rem]">
       <span class="font-medium block mb-2">Filters</span>
-      <DynamicForm
-        :fieldList="fieldsFilter"
-        @input-change="handleFieldFilterChange"
-        @submit="handleFilterSubmit"
-        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-y-2 md-grid-cols-2 md:gap-2` }"
-      >
+      <DynamicForm :fieldList="fieldsFilter" @input-change="handleFieldFilterChange" @submit="handleFilterSubmit"
+        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-y-2 md-grid-cols-2 md:gap-2` }">
         <template #btn-submit>
-          <Button label="Submit" type="submit" size="small" class="mt-2 w-full !p-[0.5rem]"
-            >Find</Button
-          >
+          <Button label="Submit" type="submit" size="small" class="mt-2 w-full !p-[0.5rem]">Find</Button>
         </template>
       </DynamicForm>
     </div>
@@ -327,16 +321,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   <Popover ref="isSortDialogOpen">
     <div class="w-[10rem]">
       <span class="font-medium block mb-2">Sorts</span>
-      <DynamicForm
-        :fieldList="fieldsSort"
-        @input-change="handleFieldSortChange"
-        @submit="handleSortSubmit"
-        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-y-1 md-grid-cols-1 md:gap-1` }"
-      >
+      <DynamicForm :fieldList="fieldsSort" @input-change="handleFieldSortChange" @submit="handleSortSubmit"
+        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-y-1 md-grid-cols-1 md:gap-1` }">
         <template #btn-submit>
-          <Button label="Submit" type="submit" size="small" class="mt-2 w-full !p-[0.5rem]"
-            >Execute</Button
-          >
+          <Button label="Submit" type="submit" size="small" class="mt-2 w-full !p-[0.5rem]">Execute</Button>
         </template>
       </DynamicForm>
     </div>
@@ -346,29 +334,17 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   <Popover ref="isResetPopperOpen">
     <div class="w-[7rem] text-sm font-bold">
       <div class="title">Are you sure?</div>
-      <Button
-        size="small"
-        class="mt-2 !p-[4px] w-auto !color-[var(--default-failed)]"
-        severity="secondary"
-        @click="handleResetFilters"
-        >Confirm</Button
-      >
+      <Button size="small" class="mt-2 !p-[4px] w-auto !color-[var(--default-failed)]" severity="secondary"
+        @click="handleResetFilters">Confirm</Button>
     </div>
   </Popover>
 
   <!-- creating dialog phrase -->
-  <Dialog
-    @hide="handleCreatedFormOnHidden"
-    v-model:visible="isCreatedDialogOpen"
-    :dismissableMask="true"
-    :style="{ width: `550px` }"
-    :modal="true"
-    class="headless-ui-shadow border border-solid border-[#c3c3c3]"
-    :pt="{ pcCloseButton: { class: `bg-gray-400` } }"
-    :closeButtonProps="{
+  <Dialog @hide="handleCreatedFormOnHidden" v-model:visible="isCreatedDialogOpen" :dismissableMask="true"
+    :style="{ width: `550px` }" :modal="true" class="headless-ui-shadow border border-solid border-[#c3c3c3]"
+    :pt="{ pcCloseButton: { class: `bg-gray-400` } }" :closeButtonProps="{
       class: `!bg-gray-300 !border-gray-300 !w-[2rem] !h-[2rem] !hover:bg-gray-400 !hover:border-gray-400`,
-    }"
-  >
+    }">
     <template #closeicon>
       <Icon icon="fa-solid:times" :autofocus="false" />
     </template>
@@ -376,22 +352,14 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       <div class="title font-bold text-lg">Create form</div>
       <div class="icon absolute top-0 left-[50%] translate-x-[-50%] translate-y-[-50%]">
         <div class="wrapper p-3 rounded-full bg-[#7A8191] flex st-shadow">
-          <Icon
-            icon="fa-solid:plus"
-            height="none"
-            :style="{ width: '24px', height: '24px', color: `white` }"
-          />
+          <Icon icon="fa-solid:plus" height="none" :style="{ width: '24px', height: '24px', color: `white` }" />
         </div>
       </div>
     </template>
     <template #default>
-      <DynamicForm
-        :schema="createdFormSchema"
-        :fieldList="createdFormFields"
-        @input-change="handleCreatedFormFieldsChange"
-        @submit="handleCreatedFormFieldsSubmit"
-        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-x-3` }"
-      >
+      <DynamicForm :schema="createdFormSchema" :fieldList="createdFormFields"
+        @input-change="handleCreatedFormFieldsChange" @submit="handleCreatedFormFieldsSubmit"
+        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-x-3` }">
         <template #btn-submit>
           <Button label="Submit" type="submit" class="mt-3 w-full">Create</Button>
         </template>
@@ -400,18 +368,11 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   </Dialog>
 
   <!-- updating dialog phrase -->
-  <Dialog
-    @hide="handleUpdatedFormOnHidden"
-    v-model:visible="isUpdatedDialogOpen"
-    :dismissableMask="true"
-    :style="{ width: `550px` }"
-    :modal="true"
-    class="headless-ui-shadow border border-solid border-[#c3c3c3]"
-    :pt="{ pcCloseButton: { class: `bg-gray-400` } }"
-    :closeButtonProps="{
+  <Dialog @hide="handleUpdatedFormOnHidden" v-model:visible="isUpdatedDialogOpen" :dismissableMask="true"
+    :style="{ width: `550px` }" :modal="true" class="headless-ui-shadow border border-solid border-[#c3c3c3]"
+    :pt="{ pcCloseButton: { class: `bg-gray-400` } }" :closeButtonProps="{
       class: `!bg-gray-300 !border-gray-300 !w-[2rem] !h-[2rem] !hover:bg-gray-400 !hover:border-gray-400`,
-    }"
-  >
+    }">
     <template #closeicon>
       <Icon icon="fa-solid:times" :autofocus="false" />
     </template>
@@ -419,22 +380,14 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       <div class="title font-bold text-lg">Update form</div>
       <div class="icon absolute top-0 left-[50%] translate-x-[-50%] translate-y-[-50%]">
         <div class="wrapper p-3 rounded-full bg-[#7A8191] flex st-shadow">
-          <Icon
-            icon="fa-solid:edit"
-            height="none"
-            :style="{ width: '24px', height: '24px', color: `white` }"
-          />
+          <Icon icon="fa-solid:edit" height="none" :style="{ width: '24px', height: '24px', color: `white` }" />
         </div>
       </div>
     </template>
     <template #default>
-      <DynamicForm
-        :schema="updatedFormSchema"
-        :fieldList="updatedFormFields"
-        @input-change="handleUpdatedFormFieldsChange"
-        @submit="handleUpdatedFormFieldsSubmit"
-        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3` }"
-      >
+      <DynamicForm :schema="updatedFormSchema" :fieldList="updatedFormFields"
+        @input-change="handleUpdatedFormFieldsChange" @submit="handleUpdatedFormFieldsSubmit"
+        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3` }">
         <template #btn-submit>
           <Button label="Submit" type="submit" class="mt-3 w-full">Update</Button>
         </template>
@@ -457,29 +410,21 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   </ConfirmDialog>
 
   <div
-    class="customized-scrollbar table-layout overflow-auto bg-white amazon-shadow border border-solid border-[#d8d8d8] rounded-md max-h-full"
-  >
+    class="customized-scrollbar table-layout overflow-auto bg-white amazon-shadow border border-solid border-[#d8d8d8] rounded-md max-h-full">
     <table
-      class="customized-scrollbar table data-table min-w-full border-collapse overflow-auto whitespace-nowrap h-full"
-    >
+      class="customized-scrollbar table data-table min-w-full border-collapse overflow-auto whitespace-nowrap h-full">
       <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
         <tr>
           <th :colspan="100" class="bg-white border-solid !pb-0">
             <InputGroup class="max-h-[40px] max-w-[50%]">
-              <InputText
-                placeholder="Global search... (Hit the enter key)"
-                v-model:model-value="globalSearch"
-                @keyup.enter="handleGlobalSearchSubmit"
-              />
-              <InputGroupAddon
-                class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all"
-              >
-                <button
-                  class="flex w-full h-full items-center justify-center text-white"
-                  @click="handleGlobalSearchSubmit"
-                >
-                  <Icon icon="fa-solid:search" /></button
-              ></InputGroupAddon>
+              <InputText placeholder="Global search... (Hit the enter key)" v-model:model-value="globalSearch"
+                @keyup.enter="handleGlobalSearchSubmit" />
+              <InputGroupAddon class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all">
+                <button class="flex w-full h-full items-center justify-center text-white"
+                  @click="handleGlobalSearchSubmit">
+                  <Icon icon="fa-solid:search" />
+                </button>
+              </InputGroupAddon>
             </InputGroup>
           </th>
         </tr>
@@ -495,12 +440,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                   <Icon icon="fa-solid:file"></Icon>
                   <span>Export</span>
                 </Button>
-                <Button
-                  size="small"
-                  severity="danger"
-                  v-if="canDeleteMultiple"
-                  @click="requireDeleteAllConfirmation"
-                >
+                <Button size="small" severity="danger" v-if="canDeleteMultiple" @click="requireDeleteAllConfirmation">
                   <Icon icon="fa-solid:trash"></Icon>
                   <span>Delete</span>
                 </Button>
@@ -524,11 +464,8 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
         </tr>
         <tr v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
           <th v-for="header in headerGroup.headers" :key="header.id" class="" :class="[header.id]">
-            <FlexRender
-              v-if="!header.isPlaceholder"
-              :render="header.column.columnDef.header"
-              :props="header.getContext()"
-            />
+            <FlexRender v-if="!header.isPlaceholder" :render="header.column.columnDef.header"
+              :props="header.getContext()" />
           </th>
           <th class="actions">Actions</th>
         </tr>
@@ -541,22 +478,12 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             </td>
           </tr>
         </template>
-        <template
-          v-for="(row, index) in table.getRowModel().rows"
-          :key="row.id"
-          v-if="rowStatus === 'found'"
-        >
-          <tr
-            :class="{
-              'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index,
-            }"
-          >
-            <td
-              v-for="cell in row.getVisibleCells()"
-              :key="cell.id"
-              class="border-solid border-b border-[#d8d8d8] row"
-              :class="[cell.column.id]"
-            >
+        <template v-for="(row, index) in table.getRowModel().rows" :key="row.id" v-if="rowStatus === 'found'">
+          <tr :class="{
+            'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index,
+          }">
+            <td v-for="cell in row.getVisibleCells()" :key="cell.id" class="border-solid border-b border-[#d8d8d8] row"
+              :class="[cell.column.id]">
               <div>
                 <template v-if="cell.getContext().getValue() && !cell.id.includes('image')">
                   <Tooltip :content="cell.getContext().getValue() as string" theme="customized">
@@ -574,32 +501,19 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             </td>
             <td class="border-solid border-b border-[#d8d8d8] actions">
               <div class="card flex justify-center">
-                <button
-                  type="button"
-                  @click="toggle($event, index)"
-                  aria-haspopup="true"
-                  aria-controls="overlay_menu"
-                  class="flex rounded !text-gray-500 text-white p-1.5 transition-[color] hover:!text-gray-700"
-                >
+                <button type="button" @click="toggle($event, index)" aria-haspopup="true" aria-controls="overlay_menu"
+                  class="flex rounded !text-gray-500 text-white p-1.5 transition-[color] hover:!text-gray-700">
                   <Icon icon="fa-solid:ellipsis-v" />
                 </button>
-                <Menu
-                  ref="menu"
-                  id="overlay_menu"
-                  :model="items"
-                  :popup="true"
-                  @hide="menuIndexFocused = null"
-                  :pt="{ submenuLabel: { class: `!p-0` }, list: { class: `!p-[12px]` } }"
-                >
+                <Menu ref="menu" id="overlay_menu" :model="items" :popup="true" @hide="menuIndexFocused = null"
+                  :pt="{ submenuLabel: { class: `!p-0` }, list: { class: `!p-[12px]` } }">
                   <template #submenulabel="{ item }">
                     <span class="font-medium block">{{ item.label }}</span>
                   </template>
                   <template #item="{ item, props }">
                     <button
                       class="flex items-center w-full transition-[background-color] hover:bg-gray-400 hover:text-white rounded"
-                      v-bind="props.action"
-                      @click="handleAction(item.action)"
-                    >
+                      v-bind="props.action" @click="handleAction(item.action)">
                       <Icon :icon="item.icon" />
                       <span>{{ item.label }}</span>
                     </button>
@@ -614,21 +528,14 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 <Transition name="child-table">
                   <div v-if="row.getIsExpanded()">
                     <div class="p-5">
-                      <div
-                        class="wrapper"
-                        v-for="(childTable, index) in childTables"
-                        :key="index"
-                        :class="{
-                          ...(index !== 0 && { 'mt-5': true }),
-                        }"
-                      >
+                      <div class="wrapper" v-for="(childTable, index) in childTables" :key="index" :class="{
+                        ...(index !== 0 && { 'mt-5': true }),
+                      }">
                         <table class="w-auto st-shadow rounded">
                           <thead class="!bg-transparent">
                             <tr>
-                              <th
-                                colspan="100"
-                                class="rounded-t !bg-[var(--default-blue)] font-bold !h-[40px] !py-0 underline text-white"
-                              >
+                              <th colspan="100"
+                                class="rounded-t !bg-[var(--default-blue)] font-bold !h-[40px] !py-0 underline text-white">
                                 {{ _.capitalize(childTable.title) }}
                               </th>
                             </tr>
@@ -641,10 +548,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                           </thead>
                           <tbody>
                             <template v-if="checkChildRow(row.original, childTable).length > 0">
-                              <tr
-                                v-for="(childRow, index) in checkChildRow(row.original, childTable)"
-                                :key="index"
-                              >
+                              <tr v-for="(childRow, index) in checkChildRow(row.original, childTable)" :key="index">
                                 <td>
                                   <Tooltip :content="(index + 1).toString()" theme="customized">
                                     <span class="overflow-hidden text-ellipsis">
@@ -695,25 +599,13 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 rows
               </div>
               <div class="flex justify-end grow" v-if="totalCount">
-                <EllipsisPagination
-                  :currentPage
-                  @on-page-change="handlePaginationChange"
-                  :totalPages="
-                    Math.ceil((totalCount ? parseInt(totalCount) : 0) / props.numberOfRowPerPage)
-                  "
-                />
+                <EllipsisPagination :currentPage @on-page-change="handlePaginationChange" :totalPages="Math.ceil((totalCount ? parseInt(totalCount) : 0) / props.numberOfRowPerPage)
+                  " />
               </div>
               <div class="flex justify-end grow">
-                <Select
-                  v-model="selectedPageNumber"
-                  @update:model-value="handlePageSelectionChange"
-                  :options="pageNumbers"
-                  style="width: 80px"
-                  optionLabel="name"
-                  optionValue="code"
-                  placehoder="page"
-                  :labelStyle="{ overflow: 'unset' }"
-                />
+                <Select v-model="selectedPageNumber" @update:model-value="handlePageSelectionChange"
+                  :options="pageNumbers" style="width: 80px" optionLabel="name" optionValue="code" placehoder="page"
+                  :labelStyle="{ overflow: 'unset' }" />
               </div>
             </div>
           </td>
@@ -729,7 +621,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   position: relative;
 }
 
-.data-table > thead {
+.data-table>thead {
   position: sticky;
   top: 0;
   z-index: 50;
@@ -779,13 +671,13 @@ td:first-of-type {
   padding-bottom: 0.75rem;
 }
 
-.table > thead > tr > th:first-of-type,
-.table > tbody > tr > td:first-of-type {
+.table>thead>tr>th:first-of-type,
+.table>tbody>tr>td:first-of-type {
   min-width: 0.5%;
 }
 
-.table > thead > tr > th:first-of-type,
-.table > tbody > tr > td:first-of-type {
+.table>thead>tr>th:first-of-type,
+.table>tbody>tr>td:first-of-type {
   padding-left: 1rem;
   padding-right: 1rem;
   padding-top: 0.75rem;
@@ -796,11 +688,11 @@ td:first-of-type {
   box-shadow: inset 0 2px 8px -3px rgba(96, 96, 96, 0.5);
 }
 
-.table > thead > tr > th {
+.table>thead>tr>th {
   vertical-align: middle;
 }
 
-.table > tbody > tr > td {
+.table>tbody>tr>td {
   vertical-align: middle;
 }
 
@@ -838,7 +730,7 @@ td.check {
   max-height: 0px;
 }
 
-.flag_image_path > div {
+.flag_image_path>div {
   display: flex;
   justify-content: start;
   align-items: center;

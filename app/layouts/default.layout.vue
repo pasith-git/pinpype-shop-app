@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import LeftSideBar from "~/components/sections/LeftSideBar.vue";
-import NavBar from "~/components/sections/NavBar.vue";
-import { useAuthStore } from "~/store/auth";
+import LeftSideBar from "~/app/components/sections/LeftSideBar.vue";
+import NavBar from "~/app/components/sections/NavBar.vue";
+import { useAuthStore } from "~/app/store/auth";
 </script>
 
 <template>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import DynamicForm from "~/components/form/DynamicForm.vue";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
-import message from "~/constants/message.constant";
-import type Response from "~/interfaces/models/response.model";
-import { useToast } from "~/lib/toast/useToast";
-import { signUpSchema } from "~/schemas/auth.schema";
-import type { DynamicField } from "~/types/field";
+import DynamicForm from "~/app/components/form/DynamicForm.vue";
+import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
+import message from "~/app/constants/message.constant";
+import type Response from "~/app/interfaces/models/response.model";
+import { useToast } from "~/app/lib/toast/useToast";
+import { signUpSchema } from "~/app/schemas/auth.schema";
+import type { DynamicField } from "~/app/types/field";
 
 const { addToast } = useToast();
 
@@ -105,24 +105,17 @@ async function handleSignUpSubmit(e: any) {
           <span class="text-xs font-light">Thank for trusting our services !</span>
         </div>
         <div class="body mt-2">
-          <DynamicForm
-            :schema="signUpSchema"
-            @input-change="handleSignUpChange"
-            @submit="handleSignUpSubmit"
+          <DynamicForm :schema="signUpSchema" @input-change="handleSignUpChange" @submit="handleSignUpSubmit"
             :fieldList="[
               usernameSignupField,
               emailSignupField,
               passwordSignupField,
               rePasswordSignupField,
-            ]"
-            :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-2 md-grid-cols-2 md:gap-x-2` }"
-          >
+            ]" :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-2 md-grid-cols-2 md:gap-x-2` }">
             <template #under-form>
               <div class="mt-1">
-                <span class="text-xs"
-                  >Already have an account?
-                  <span class="font-bold underline ml-1"><a href="/sign-in">Sign in</a></span></span
-                >
+                <span class="text-xs">Already have an account?
+                  <span class="font-bold underline ml-1"><a href="/sign-in">Sign in</a></span></span>
               </div>
             </template>
             <template #btn-submit>

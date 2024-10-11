@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useAuthStore } from "~/store/auth";
+import { useAuthStore } from "~/app/store/auth";
 import { Icon } from "@iconify/vue";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
-import type Response from "~/interfaces/models/response.model";
-import { useToast } from "~/lib/toast/useToast";
-import message from "~/constants/message.constant";
+import { apiBaseUrl, apiPath } from "~/app/constants/api.constant";
+import type Response from "~/app/interfaces/models/response.model";
+import { useToast } from "~/app/lib/toast/useToast";
+import message from "~/app/constants/message.constant";
 
 const { addToast } = useToast();
 const authStore = useAuthStore();
@@ -35,10 +35,8 @@ async function handleLogout() {
     <div class="user-dropdown-wrapper">
       <div class="header">
         <div class="user-header flex flex-col px-4 py-3">
-          <span class="username"
-            ><span class="">username: </span
-            ><span class="font-bold">{{ activeUser?.username }}</span></span
-          >
+          <span class="username"><span class="">username: </span><span class="font-bold">{{ activeUser?.username
+              }}</span></span>
           <span class="email text-sm">{{ activeUser?.email }}</span>
         </div>
       </div>
@@ -51,11 +49,10 @@ async function handleLogout() {
       </div>
       <div class="border-b-1 border-solid border-slate-200"></div>
       <div class="footer">
-        <button
-          class="px-4 py-3 flex items-center w-full text-[var(--default-failed)]"
-          @click="handleLogout"
-        >
-          <span>logout</span><span class="flex ml-2"><Icon icon="fa:sign-out"></Icon></span>
+        <button class="px-4 py-3 flex items-center w-full text-[var(--default-failed)]" @click="handleLogout">
+          <span>logout</span><span class="flex ml-2">
+            <Icon icon="fa:sign-out"></Icon>
+          </span>
         </button>
       </div>
     </div>

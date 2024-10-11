@@ -1,4 +1,4 @@
-import type { MenuItemSideBarProps } from "@/types/props/sidebar";
+import type { MenuItemSideBarProps } from "~/app/types/props/sidebar";
 import { v4 as uuidV4 } from "uuid";
 
 export const sideBarMenuList2: Menu[] = [
@@ -72,6 +72,6 @@ export const sideBarMenuList2: Menu[] = [
     permission_id: null,
     created_at: "2024-10-08 15:47:30.013385",
     updated_at: "2024-10-08 15:47:30.017483",
-    list:[]
+    list: [],
   },
 ];

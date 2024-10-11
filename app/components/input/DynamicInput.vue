@@ -8,7 +8,7 @@ import Password from "primevue/password";
 import Textarea from "primevue/textarea";
 import { useField } from "vee-validate";
 import { ref, toRef } from "vue";
-import type { DynamicField } from "~/types/field";
+import type { DynamicField } from "~/app/types/field";
 import ImageInput from "./ImageInput.vue";
 import InputIcon from "primevue/inputicon";
 
@@ -67,50 +67,28 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
         label
       }}</label>
       <IconField>
-        <InputText
-          :id="name"
-          fluid
-          :model-value="inputValue"
-          v-bind="{ ...restProps, ...inputAttributes }"
-          @update:model-value="handleInputChange"
-          @blur="handleBlur"
-          :invalid="!!errorMessage"
-          :class="{ 'p-success': !errorMessage && inputValue }"
-        />
-        <InputIcon v-if="suffixIcon"> <Icon :icon="suffixIcon" /></InputIcon>
+        <InputText :id="name" fluid :model-value="inputValue" v-bind="{ ...restProps, ...inputAttributes }"
+          @update:model-value="handleInputChange" @blur="handleBlur" :invalid="!!errorMessage"
+          :class="{ 'p-success': !errorMessage && inputValue }" />
+        <InputIcon v-if="suffixIcon">
+          <Icon :icon="suffixIcon" />
+        </InputIcon>
       </IconField>
     </template>
     <template v-if="type === 'number'">
       <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
       <IconField>
-        <InputNumber
-          :id="name"
-          fluid
-          :format="true"
-          :minFractionDigits="2"
-          :maxFractionDigits="2"
-          :model-value="inputValue"
-          v-bind="{ ...restProps, ...inputAttributes }"
-          @update:model-value="handleInputChange"
-          @blur="handleBlur"
-          :invalid="!!errorMessage"
-          :class="{ 'p-success': !errorMessage && inputValue }"
-        />
+        <InputNumber :id="name" fluid :format="true" :minFractionDigits="2" :maxFractionDigits="2"
+          :model-value="inputValue" v-bind="{ ...restProps, ...inputAttributes }"
+          @update:model-value="handleInputChange" @blur="handleBlur" :invalid="!!errorMessage"
+          :class="{ 'p-success': !errorMessage && inputValue }" />
       </IconField>
     </template>
     <template v-if="type === 'textarea'">
       <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
-      <Textarea
-        :id="name"
-        class="resize-none"
-        fluid
-        :model-value="inputValue"
-        v-bind="{ ...restProps, ...inputAttributes }"
-        @update:model-value="handleInputChange"
-        @blur="handleBlur"
-        :invalid="!!errorMessage"
-        :class="{ 'p-success': !errorMessage && inputValue }"
-      />
+      <Textarea :id="name" class="resize-none" fluid :model-value="inputValue"
+        v-bind="{ ...restProps, ...inputAttributes }" @update:model-value="handleInputChange" @blur="handleBlur"
+        :invalid="!!errorMessage" :class="{ 'p-success': !errorMessage && inputValue }" />
     </template>
     <template v-if="type === 'image'">
       <div class="flex flex-col">
@@ -121,74 +99,40 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
     <template v-if="type === 'password'">
       <IconField>
         <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
-        <Password
-          :id="name"
-          fluid
-          :feedback="false"
-          toggle-mask
-          :model-value="inputValue"
+        <Password :id="name" fluid :feedback="false" toggle-mask :model-value="inputValue"
           :pt="{ maskIcon: { class: 'cursor-pointer' }, unmaskIcon: { class: 'cursor-pointer' } }"
-          v-bind="{ ...restProps, ...inputAttributes }"
-          @update:model-value="handleInputChange"
-          @blur="handleBlur"
-          :invalid="!!errorMessage"
-          :input-class="{ 'p-success': !errorMessage && inputValue }"
-          :class="{ 'p-success': !errorMessage && inputValue }"
-        />
+          v-bind="{ ...restProps, ...inputAttributes }" @update:model-value="handleInputChange" @blur="handleBlur"
+          :invalid="!!errorMessage" :input-class="{ 'p-success': !errorMessage && inputValue }"
+          :class="{ 'p-success': !errorMessage && inputValue }" />
       </IconField>
     </template>
     <template v-if="type === 'checkbox'">
       <div class="flex items-center">
-        <Checkbox
-          :input-id="label"
-          :model-value="inputValue"
-          @update:model-value="handleInputChange"
-          binary
-          variant="filled"
-          v-bind="{ ...restProps, ...inputAttributes }"
-          :invalid="!!errorMessage"
-          :class="{ 'p-success': !errorMessage && inputValue, 'items-center': true }"
-        />
+        <Checkbox :input-id="label" :model-value="inputValue" @update:model-value="handleInputChange" binary
+          variant="filled" v-bind="{ ...restProps, ...inputAttributes }" :invalid="!!errorMessage"
+          :class="{ 'p-success': !errorMessage && inputValue, 'items-center': true }" />
         <label :for="name" class="ml-2 font-bold text-sm">{{ label }}</label>
       </div>
     </template>
     <template v-if="type === 'date'">
       <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
-      <DatePicker
-        showButtonBar
-        :id="name"
-        fluid
-        :feedback="false"
-        toggle-mask
-        :model-value="inputValue"
-        v-bind="{ ...restProps, ...inputAttributes }"
-        @update:model-value="handleInputChange"
-        :inputClass="{ 'p-success': !errorMessage && inputValue }"
-      />
+      <DatePicker showButtonBar :id="name" fluid :feedback="false" toggle-mask :model-value="inputValue"
+        v-bind="{ ...restProps, ...inputAttributes }" @update:model-value="handleInputChange"
+        :inputClass="{ 'p-success': !errorMessage && inputValue }" />
     </template>
     <template v-if="type === 'selector'">
       <label :for="name" class="mb-1 block font-bold text-sm">{{ label }}</label>
-      <v-select
-        :options="
-          options?.filter((option) => {
-            return inputValue
-              ? !inputValue.some((value: any) => value[selectorLabel] === option[selectorLabel])
-              : true;
-          })
-        "
-        :deselectFromDropdown="true"
-        :model-value="inputValue"
-        @update:model-value="handleInputChange"
-        class="customized-selector"
-        @search:focus="isFocus = true"
-        @search:blur="isFocus = false"
-        :class="{
+      <v-select :options="options?.filter((option) => {
+        return inputValue
+          ? !inputValue.some((value: any) => value[selectorLabel] === option[selectorLabel])
+          : true;
+      })
+        " :deselectFromDropdown="true" :model-value="inputValue" @update:model-value="handleInputChange"
+        class="customized-selector" @search:focus="isFocus = true" @search:blur="isFocus = false" :class="{
           'p-success': !errorMessage && inputValue,
           'p-invalid': errorMessage,
           'p-focus': isFocus,
-        }"
-        v-bind="{ ...restProps, ...inputAttributes }"
-      >
+        }" v-bind="{ ...restProps, ...inputAttributes }">
         <template #open-indicator="{ attributes }">
           <span v-bind="attributes" class="flex">
             <Icon icon="fa-solid:angle-down" />
@@ -197,12 +141,8 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
         <template #selected-option-container="{ option, deselect, multiple, disabled }">
           <div class="vs__selected flex items-center !bg-transparent">
             <span>{{ option.name }}</span>
-            <button
-              v-if="multiple"
-              type="button"
-              class="flex p-1 text-[var(--default-failed)] text-xs z-10"
-              @click="deselect(option)"
-            >
+            <button v-if="multiple" type="button" class="flex p-1 text-[var(--default-failed)] text-xs z-10"
+              @click="deselect(option)">
               <Icon icon="fa-solid:times" />
             </button>
           </div>
@@ -211,11 +151,8 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
     </template>
     <template v-if="type === 'sort'">
       <div class="flex items-end">
-        <button
-          type="button"
-          @click="handleSort(inputValue)"
-          class="flex w-full p-2 hover:bg-gray-400 hover:text-white rounded"
-        >
+        <button type="button" @click="handleSort(inputValue)"
+          class="flex w-full p-2 hover:bg-gray-400 hover:text-white rounded">
           <div :for="name" class="grow leading-none text-left text-sm">{{ label }}</div>
           <template v-if="inputValue === 'desc'">
             <Icon icon="fa-solid:sort-alpha-up" />

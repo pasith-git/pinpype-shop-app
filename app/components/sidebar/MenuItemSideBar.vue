@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MenuItemSideBarProps } from "@/types/props/sidebar";
+import type { MenuItemSideBarProps } from "~/app/types/props/sidebar";
 import _ from "lodash";
 import { inject } from "vue";
 import DetectLink from "../link/DetectLink.vue";
@@ -51,40 +51,25 @@ const listExists = props.list && props.list.length > 0;
 
 <template>
   <div class="menu-item-sidebar-wrapper">
-    <Tooltip
-      :content="_.capitalize(title)"
-      theme="customized-left-side-bar"
-      placement="right"
-      :distance="10"
-      :disabled="!isLeftSideBarExpanded"
-    >
+    <Tooltip :content="_.capitalize(title)" theme="customized-left-side-bar" placement="right" :distance="10"
+      :disabled="!isLeftSideBarExpanded">
       <DetectLink :to="url" custom v-slot="{ isActive, navigate }">
-        <button
-          class="min-h-[40px] flex text-white w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#1b2333]"
-          :class="{ '!bg-blue-600 font-bold': isActive }"
-          :style="{
+        <button class="min-h-[40px] flex text-white w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#1b2333]"
+          :class="{ '!bg-blue-600 font-bold': isActive }" :style="{
             ...(!isLeftSideBarExpanded && {
               paddingLeft: `${padding}px`,
             }),
-          }"
-          v-on="{
+          }" v-on="{
             click: () =>
               !url && list && list?.length > 0 ? handleToggleMenuItem(id) : navigate(),
-          }"
-        >
-          <div
-            class="menu-item-sidebar-icon" 
-            :class="{ 'w-full text-xl flex justify-center': isLeftSideBarExpanded, 'pl-1': !isLeftSideBarExpanded }"
-          >
+          }">
+          <div class="menu-item-sidebar-icon"
+            :class="{ 'w-full text-xl flex justify-center': isLeftSideBarExpanded, 'pl-1': !isLeftSideBarExpanded }">
             <div class="flex p-1 icon items-center">
-              <Icon
-                :icon="icon || prefixIcon.name"
-                height="none"
-                :style="{
-                    width: `${prefixIcon.width}px`,
-                    height: `${prefixIcon.height}px`,
-                }"
-              />
+              <Icon :icon="icon || prefixIcon.name" height="none" :style="{
+                width: `${prefixIcon.width}px`,
+                height: `${prefixIcon.height}px`,
+              }" />
             </div>
           </div>
           <template v-if="!isLeftSideBarExpanded">
@@ -93,13 +78,8 @@ const listExists = props.list && props.list.length > 0;
             </div>
             <div class="menu-item-sidebar-toggle" v-if="listExists">
               <button class="flex text-white">
-                <Icon
-                  icon="fa-solid:angle-right"
-                  class="transition"
-                  :class="{ 'rotate-90': isToggle }"
-                  height="none"
-                  style="width: 20px; height: 20px"
-                >
+                <Icon icon="fa-solid:angle-right" class="transition" :class="{ 'rotate-90': isToggle }" height="none"
+                  style="width: 20px; height: 20px">
                 </Icon>
               </button>
             </div>
@@ -110,12 +90,7 @@ const listExists = props.list && props.list.length > 0;
     <Transition class="overflow-hidden">
       <div class="menu-item-sidebar-list" v-if="isToggle">
         <ul class="text-sm menu-item-sidebar-list-menu">
-          <MenuItemSideBar
-            v-for="menu in list"
-            :key="menu.id"
-            v-bind="menu"
-            @toggle-menu-item="handleToggleMenuItem"
-          />
+          <MenuItemSideBar v-for="menu in list" :key="menu.id" v-bind="menu" @toggle-menu-item="handleToggleMenuItem" />
           <!-- <li v-for="item in list" :key="item.id">
                         <Tooltip :content="_.capitalize(item.title)" theme="customized-left-side-bar" placement="right"
                             :disabled="!isLeftSideBarExpanded" :distance="10">

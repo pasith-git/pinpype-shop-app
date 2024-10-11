@@ -1,22 +1,24 @@
 <script setup lang="tsx">
-import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
+import DataTable, { type RowStatus } from "~/app/components/table/DataTable.vue";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
-import Null from "~/components/feature/Null.vue";
-import { apiPath } from "~/constants/api.constant";
-import { dateStr } from "~/constants/feature.constant";
-import message from "~/constants/message.constant";
-import dayjs from "~/helpers/dayjs.helper";
-import type Permission from "~/interfaces/models/permission.model";
-import type Response from "~/interfaces/models/response.model";
-import type Role from "~/interfaces/models/role.model";
-import { useToast } from "~/lib/toast/useToast";
-import { createRoleSchema, updateRoleSchema } from "~/schemas/role.schema";
-import type DataTableFilter from "~/types/dataTableFilter";
-import type { DynamicField } from "~/types/field";
+import Null from "~/app/components/feature/Null.vue";
+import { apiPath } from "~/app/constants/api.constant";
+import { dateStr } from "~/app/constants/feature.constant";
+import message from "~/app/constants/message.constant";
+import dayjs from "~/app/helpers/dayjs.helper";
+import type Permission from "~/app/interfaces/models/permission.model";
+import type Response from "~/app/interfaces/models/response.model";
+import type Role from "~/app/interfaces/models/role.model";
+import { useToast } from "~/app/lib/toast/useToast";
+import { createRoleSchema, updateRoleSchema } from "~/app/schemas/role.schema";
+import type DataTableFilter from "~/app/types/dataTableFilter";
+import type { DynamicField } from "~/app/types/field";
+import { removeObjectKeysWithFalsyValues } from "~/app/utils/object";
+import { filterArrayObjectByKey } from "~/app/utils/array";
 
 const { addToast } = useToast();
 
@@ -318,31 +320,31 @@ function handleFieldSortChange(e: any) {
 function handleFilterSubmit(e: any) {
   const createdAtBetween =
     e.filter_date_time_between_by_created_at &&
-    e.filter_date_time_between_by_created_at.length === 2
+      e.filter_date_time_between_by_created_at.length === 2
       ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
-        ].join(", ")
+        dayjs
+          .utc(e.filter_date_time_between_by_created_at[0])
+          .second(0)
+          .format(dateStr.dbDatetime),
+        dayjs
+          .utc(e.filter_date_time_between_by_created_at[1])
+          .second(59)
+          .format(dateStr.dbDatetime),
+      ].join(", ")
       : "";
   const updatedAtBetween =
     e.filter_date_time_between_by_updated_at &&
-    e.filter_date_time_between_by_updated_at.length === 2
+      e.filter_date_time_between_by_updated_at.length === 2
       ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_updated_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_updated_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
-        ].join(", ")
+        dayjs
+          .utc(e.filter_date_time_between_by_updated_at[0])
+          .second(0)
+          .format(dateStr.dbDatetime),
+        dayjs
+          .utc(e.filter_date_time_between_by_updated_at[1])
+          .second(59)
+          .format(dateStr.dbDatetime),
+      ].join(", ")
       : "";
 
   const dataTableFiltersCurrent = {
@@ -597,13 +599,13 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       description: e.description || null,
       ...(e["clear-permissions"]
         ? {
-            clear_permissions: true,
-          }
+          clear_permissions: true,
+        }
         : {
-            ...(e.permissions && {
-              permission_names: e.permissions.map((permission: any) => permission.name),
-            }),
+          ...(e.permissions && {
+            permission_names: e.permissions.map((permission: any) => permission.name),
           }),
+        }),
     },
   });
 
@@ -666,7 +668,7 @@ async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.role.delete +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+    qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -693,50 +695,29 @@ async function handleDeleteAll(indexes: number[]) {
 </script>
 <template>
   <div class="role-management h-full">
-    <DataTable
-      :childTables="[{ accessor: 'permissions', type: 'array', columns: ['name'] }]"
-      :rows="data"
-      :rowStatus
-      :columns="roleColumns"
-      :totalCount="totalCountRoles"
-      v-model:globalSearch="globalSearch"
-      @globalSearchSubmit="handleGlobalSearchSubmit"
-      :fieldsFilter="[
+    <DataTable :childTables="[{ accessor: 'permissions', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
+      :columns="roleColumns" :totalCount="totalCountRoles" v-model:globalSearch="globalSearch"
+      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
         namefieldFilter,
         descriptionFieldFilter,
         createdAtBetweenFieldFilter,
         updatedAtBetweenFieldFilter,
-      ]"
-      :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-      :numberOfRowPerPage
-      :currentPage
-      v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
+      :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
       v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-      :createdFormFields="[nameCreatedField, descriptionCreatedField, permissionsCreatedField]"
-      :updatedFormFields="[
+      :createdFormFields="[nameCreatedField, descriptionCreatedField, permissionsCreatedField]" :updatedFormFields="[
         nameUpdatedField,
         descriptionUpdatedField,
         permissionsUpdatedField,
         clearPermissionsUpdatedField,
-      ]"
-      :createdFormSchema="createRoleSchema"
-      :updatedFormSchema="updateRoleSchema"
-      @createdFormFieldsChange="handleCreatedFormFieldsChange"
-      @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-      @createdFormOnHidden="handleCreatedFormOnHidden"
-      @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-      @updatedFormOnHidden="handleUpdatedFormOnHidden"
-      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
-      @deleteAll="handleDeleteAll"
-      @deleteOne="handleDeleteOne"
-      @pageSelectionChange="handlePageSelectionChange"
-      @paginationChange="handlePaginationChange"
-      @fieldFilterChange="handleFieldFilterChange"
-      @resetFilters="handleResetFilters"
-      @filterSubmit="handleFilterSubmit"
-      @fieldSortChange="handleFieldSortChange"
-      @sortSubmit="handleSortSubmit"
-    />
+      ]" :createdFormSchema="createRoleSchema" :updatedFormSchema="updateRoleSchema"
+      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+      @sortSubmit="handleSortSubmit" />
   </div>
 </template>
