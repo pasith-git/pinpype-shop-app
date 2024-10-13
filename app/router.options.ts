@@ -11,6 +11,7 @@ import ManagementHome from "./pages/management/managementHome.vue";
 import Permission from "./pages/management/permission.vue";
 import Role from "./pages/management/role.vue";
 import Staff from "./pages/management/staff.vue";
+import Currency from "./pages/management/currency.vue";
 
 export default {
   routes: (_routes) => [
@@ -82,6 +83,11 @@ export default {
               name: "management-countries",
               path: "/management/countries",
               component: Country,
+            },
+            {
+              name: "management-currencies",
+              path: "/management/currencies",
+              component: Currency,
             },
           ],
         },

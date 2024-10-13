@@ -55,6 +55,13 @@ const apiPath = {
     register: "/auth/register",
     refreshToken: "/auth/refresh",
   },
+  currency: {
+    getAll: "/currencies",
+    createOne: "/currencies",
+    updateOne: "/currencies",
+    selector: "/currencies/selectors",
+    delete: "/currencies",
+  },
 };
 
 export { apiBaseUrl, apiPath };

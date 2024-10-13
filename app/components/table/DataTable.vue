@@ -8,6 +8,7 @@ import {
   type AccessorKeyColumnDef,
   type ExpandedState,
   type RowSelectionState,
+  type TableOptionsWithReactiveData,
 } from "@tanstack/vue-table";
 import _ from "lodash";
 import Button from "primevue/button";
@@ -19,7 +20,7 @@ import Popover from "primevue/popover";
 import Select from "primevue/select";
 import { useConfirm } from "primevue/useconfirm";
 import { computed, ref, Transition } from "vue";
-import type { DynamicField } from "@/types/field";
+import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
@@ -82,7 +83,7 @@ const expandedState = ref<ExpandedState>({});
 
 const canDeleteMultiple = computed(() => Object.keys(rowSelection.value).length > 1);
 
-const tableOptions = ref({
+const tableOptions = ref<TableOptionsWithReactiveData<any>>({
   get data() {
     return props.rows;
   },
@@ -103,6 +104,8 @@ const tableOptions = ref({
       typeof updateOrValue === "function" ? updateOrValue(rowSelection.value) : updateOrValue;
   },
   columns: props.columns,
+  columnResizeDirection: "ltr",
+  columnResizeMode: "onChange",
   getRowCanExpand: () => true,
   getCoreRowModel: getCoreRowModel(),
   getExpandedRowModel: getExpandedRowModel(),
@@ -261,6 +264,7 @@ function handleSortSubmit(e: any) {
 function handleResetFilters() {
   isResetPopperOpen.value.hide();
   table.resetExpanded();
+  table.resetColumnSizing();
   emit("resetFilters", true);
 }
 
@@ -300,7 +304,9 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   const nestedRowValue = getNestedValue(row, childTable.accessor);
   return childTable.type === "object" ? [nestedRowValue] : nestedRowValue;
 }
+
 </script>
+
 
 <template>
   <!-- filter phrase -->
@@ -411,8 +417,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
 
   <div
     class="customized-scrollbar table-layout overflow-auto bg-white amazon-shadow border border-solid border-[#d8d8d8] rounded-md max-h-full">
+
     <table
-      class="customized-scrollbar table data-table min-w-full border-collapse overflow-auto whitespace-nowrap h-full">
+      class="customized-scrollbar table data-table min-w-full border-collapse overflow-auto whitespace-nowrap h-full"
+      :style="{ width: `${table.getCenterTotalSize()}px !important` }">
       <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
         <tr>
           <th :colspan="100" class="bg-white border-solid !pb-0">
@@ -463,9 +471,13 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
           </th>
         </tr>
         <tr v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
-          <th v-for="header in headerGroup.headers" :key="header.id" class="" :class="[header.id]">
+          <th v-for="header in headerGroup.headers" :key="header.id" :class="[header.id]">
             <FlexRender v-if="!header.isPlaceholder" :render="header.column.columnDef.header"
               :props="header.getContext()" />
+            <div v-if="header.column.getCanResize()"
+              :class="{ resizer: true, ltr: true, isResizing: header.column.getIsResizing() }"
+              @dblclick="header.column.resetSize" @mousedown="header.getResizeHandler()?.($event)"
+              @touchstart="header.getResizeHandler()?.($event)"></div>
           </th>
           <th class="actions">Actions</th>
         </tr>
@@ -483,7 +495,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index,
           }">
             <td v-for="cell in row.getVisibleCells()" :key="cell.id" class="border-solid border-b border-[#d8d8d8] row"
-              :class="[cell.column.id]">
+              :class="[cell.column.id]" :style="{ width: `${cell.column.getSize()}px` }">
               <div>
                 <template v-if="cell.getContext().getValue() && !cell.id.includes('image')">
                   <Tooltip :content="cell.getContext().getValue() as string" theme="customized">
@@ -646,6 +658,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
 
 th,
 td {
+  position: relative;
   vertical-align: middle;
   text-align: left;
   overflow: hidden;
@@ -701,15 +714,22 @@ th.expand,
 th.actions,
 th.select,
 th.delete,
+th.no,
 th.check {
   text-align: center !important;
 }
+
+/* th[class~="image.profile_image_path"], td[class~="image.profile_image_path"]{
+  max-width: 50px;
+  padding: 0 !important;
+} */
 
 .table td.update,
 td.expand,
 td.actions,
 th.select,
 td.delete,
+td.no,
 td.check {
   padding: 0 1rem !important;
   text-align: center !important;
@@ -730,7 +750,8 @@ td.check {
   max-height: 0px;
 }
 
-.flag_image_path>div {
+.flag_image_path>div,
+[class~="image.profile_image_path"]>div {
   display: flex;
   justify-content: start;
   align-items: center;
@@ -741,5 +762,48 @@ td.check {
   justify-content: center;
   height: 30px;
   align-items: center;
+}
+
+[class~="image.profile_image_path"] .p-image.p-component.p-image-preview {
+  display: flex;
+  justify-content: center;
+  height: 30px;
+  align-items: center;
+}
+
+.resizer {
+  position: absolute;
+  top: 0;
+  min-width: 2.5px;
+  width: 2.5px;
+  height: 100%;
+  background: #949494;
+  opacity: 0.5;
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+}
+
+.resizer.ltr {
+  right: 0;
+}
+
+.resizer.rtl {
+  left: 0;
+}
+
+.resizer.isResizing {
+  background: var(--default-blue);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .resizer {
+    opacity: 0;
+  }
+
+  *:hover>.resizer {
+    opacity: 1;
+  }
 }
 </style>
