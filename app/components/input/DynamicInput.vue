@@ -64,6 +64,20 @@ function handleSetNullChange(e: any) {
 
 const selectorLabel = computed(() => inputAttributes?.label || "label");
 
+const dynamicOptions = computed(() => inputAttributes && inputAttributes.multiple ? options?.filter((option) => {
+  const label = selectorLabel.value;
+  const value = inputValue.value
+  return value
+    ? !value.some((value: any) => value[label] === option[label])
+    : true;
+}) : options?.filter((option) => {
+  const label = selectorLabel.value;
+  const value = inputValue.value
+  return value
+    ? value[label] !== option[label]
+    : true;
+}));
+
 </script>
 
 <template>
@@ -134,13 +148,9 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
             :inputClass="{ 'p-success': !errorMessage && inputValue }" />
         </template>
         <template v-if="type === 'selector'">
-          <v-select :options="options?.filter((option) => {
-            return inputValue
-              ? inputAttributes?.mutiple ? !inputValue.some((value: any) => value[selectorLabel] === option[selectorLabel]) : inputValue[selectorLabel] !== option[selectorLabel]
-              : true;
-          })
-            " :deselectFromDropdown="true" :model-value="inputValue" @update:model-value="handleInputChange"
-            class="customized-selector" @search:focus="isFocus = true" @search:blur="isFocus = false" :class="{
+          <v-select :options="dynamicOptions" :deselectFromDropdown="true" :model-value="inputValue"
+            @update:model-value="handleInputChange" class="customized-selector" @search:focus="isFocus = true"
+            @search:blur="isFocus = false" :class="{
               'p-success': !errorMessage && inputValue,
               'p-invalid': errorMessage,
               'p-focus': isFocus,
@@ -152,7 +162,7 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
             </template>
             <template #selected-option-container="{ option, deselect, multiple, disabled }">
               <div class="vs__selected flex items-center !bg-transparent">
-                <span>{{ option.name }}</span>
+                <span>{{ option[selectorLabel] }}</span>
                 <button v-if="multiple" type="button" class="flex p-1 text-[var(--default-failed)] text-xs z-10"
                   @click="deselect(option)">
                   <Icon icon="fa-solid:times" />

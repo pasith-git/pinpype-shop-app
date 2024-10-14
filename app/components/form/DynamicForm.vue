@@ -14,7 +14,7 @@ const emit = defineEmits(["inputChange", "submit"]);
 
 const props = defineProps<DynamicFormProps>();
 
-const { handleSubmit } = useForm({
+const { handleSubmit, errors } = useForm({
   ...(props.schema && {
     validationSchema: toTypedSchema(props.schema),
   }),
@@ -27,6 +27,7 @@ const onSubmit = handleSubmit((values) => {
 function handleInputChange(e: any) {
   emit("inputChange", e);
 }
+
 </script>
 <template>
   <div class="dynamic-form-layout">

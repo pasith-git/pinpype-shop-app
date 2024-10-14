@@ -45,6 +45,9 @@ const {
             const xTotalLength = context.response.headers.get("X-total-length");
             totalCountCurrencies.value = xTotalLength !== "0" ? xTotalLength || "" : "";
         },
+        onRefresh() {
+            menuRefresh();
+        },
     }),
 );
 
@@ -60,6 +63,7 @@ const {
         onRefresh() {
             menuSelectorRefresh();
         },
+        ignoreResponseError: true,
     }),
 );
 
@@ -518,8 +522,8 @@ const parentMenuCreatedField = ref<DynamicField>({
     },
 });
 
-const subMenuCreatedField = ref<DynamicField>({
-    name: "sub_menu",
+const subMenusCreatedField = ref<DynamicField>({
+    name: "sub_menus",
     type: "selector",
     label: "Sub menus",
     value: "",
@@ -601,8 +605,8 @@ const parentMenuUpdatedField = ref<DynamicField>({
     },
 });
 
-const subMenuUpdatedField = ref<DynamicField>({
-    name: "sub_menu",
+const subMenusUpdatedField = ref<DynamicField>({
+    name: "sub_menus",
     type: "selector",
     label: "Sub menus",
     value: "",
@@ -648,7 +652,7 @@ function handleCreatedFormFieldsChange(e: any) {
             break;
         case "sub_menus":
             {
-                subMenuCreatedField.value.value = e.value;
+                subMenusCreatedField.value.value = e.value;
             }
             break;
     }
@@ -686,6 +690,8 @@ function handleCreatedFormOnHidden(e: any) {
     urlCreatedField.value.value = "";
     iconCreatedField.value.value = "";
     orderNumberCreatedField.value.value = 0;
+    parentMenuCreatedField.value.value = "";
+    subMenusCreatedField.value.value = "";
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -720,8 +726,8 @@ function handleUpdatedFormFieldsChange(e: any) {
             break;
         case "sub_menus":
             {
-                subMenuUpdatedField.value.value = e.value;
-                subMenuUpdatedField.value.isNull = e.isNull;
+                subMenusUpdatedField.value.value = e.value;
+                subMenusUpdatedField.value.isNull = e.isNull;
             }
             break;
     }
@@ -750,11 +756,11 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                 } : {
                     parent_menu_id: e.parent_menu.id,
                 }),
-                ...(subMenuUpdatedField.value.isNull ? {
-                    clear_sub_menu: true,
+                ...(subMenusUpdatedField.value.isNull ? {
+                    clear_sub_menus: true,
                 } : {
                     ...(e.sub_menus && {
-                        sub_menu_id: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+                        sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
                     }),
                 }),
 
@@ -775,11 +781,24 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 }
 
 function handleUpdatedFormOnUpdatingData(e: any) {
+    const parentMenu = { id: data.value[e]?.parent_menu?.id, title: data.value[e]?.parent_menu?.title };
+    const subMenus = filterArrayObjectByKey(
+        menuSelectors.value?.data || [],
+        data.value[e]?.sub_menus || [],
+        "id",
+    ).map((sub_menu) => ({ id: sub_menu.id, title: sub_menu.title }));
     idActiveUpdated.value = data.value[e]?.id || "";
     titleUpdatedField.value.value = data.value[e]?.title || "";
     urlUpdatedField.value.value = data.value[e]?.url || "";
     iconUpdatedField.value.value = data.value[e]?.icon || "";
     orderNumberUpdatedField.value.value = data.value[e]?.order_number || 0;
+    parentMenuUpdatedField.value.value = data.value[e]?.parent_menu ? parentMenu : "";
+    subMenusUpdatedField.value.value = subMenus.length > 0 ? subMenus : "";
+
+    urlUpdatedField.value.isNull = false;
+    iconUpdatedField.value.isNull = false;
+    parentMenuUpdatedField.value.isNull = false;
+    subMenusUpdatedField.value.isNull = false;
 }
 
 function handleUpdatedFormOnHidden(e: any) {
@@ -788,6 +807,8 @@ function handleUpdatedFormOnHidden(e: any) {
     urlUpdatedField.value.value = "";
     iconUpdatedField.value.value = "";
     orderNumberUpdatedField.value.value = 0;
+    parentMenuUpdatedField.value.value = "";
+    subMenusUpdatedField.value.value = "";
 }
 
 async function handleDeleteOne(index: number) {
@@ -867,14 +888,14 @@ async function handleDeleteAll(indexes: number[]) {
                 iconCreatedField,
                 orderNumberCreatedField,
                 parentMenuCreatedField,
-                subMenuCreatedField,
+                subMenusCreatedField,
             ]" :updatedFormFields="[
                 titleUpdatedField,
                 urlUpdatedField,
                 iconUpdatedField,
                 orderNumberUpdatedField,
                 parentMenuUpdatedField,
-                subMenuUpdatedField,
+                subMenusUpdatedField,
             ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
             @createdFormFieldsChange="handleCreatedFormFieldsChange"
             @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"

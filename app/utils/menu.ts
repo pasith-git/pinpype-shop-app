@@ -4,28 +4,22 @@ export function generateMenu(menus: Menu[]): Menu[] {
   const menuMap: { [key: number]: Menu } = {};
   const menuTree: Menu[] = [];
 
-  // Initialize menuMap with menus and default padding and isToggle
   menus.forEach((menu) => {
     menuMap[menu.id] = {
       ...menu,
       list: [],
       level: 1,
-      padding: 0, // Top-level menu has 0 padding
-      isToggle: false, // Set isToggle to false for all menu items
+      padding: 0,
+      isToggle: false,
     };
   });
 
-  // Build the tree structure and increase padding for submenus
   menus.forEach((menu) => {
-    if (menu.parent_id === null) {
-      // If no parent, it's a top-level menu
+    if (menu.parent_id === null || menu.id === menu.parent_id) {
       menuTree.push(menuMap[menu.id]!);
     } else {
-      // If parent exists, add the menu as a child with +5 padding
       const parentMenu = menuMap[menu.parent_id!];
       if (parentMenu) {
-        menuMap[menu.id]!.level = 2;
-        menuMap[menu.id]!.padding = parentMenu.padding! + 15; // Increase padding by 5 for each level
         parentMenu.list.push(menuMap[menu.id]!);
       }
     }
@@ -33,9 +27,7 @@ export function generateMenu(menus: Menu[]): Menu[] {
 
   const sortMenus = (menuList: Menu[]) => {
     menuList.sort((a, b) => {
-      console.log(a.order_number, b.order_number);
       if (a.order_number !== b.order_number) {
-        // Standard sorting if numbers are different
         return b.order_number - a.order_number;
       } else {
         return b.id - a.id;
@@ -44,12 +36,24 @@ export function generateMenu(menus: Menu[]): Menu[] {
 
     menuList.forEach((menu) => {
       if (menu.list.length > 0) {
-        sortMenus(menu.list); // Sort child menus
+        sortMenus(menu.list);
       }
     });
   };
 
   sortMenus(menuTree);
+
+  const updatePadding = (menuList: Menu[], level = 1, parentPadding = 0) => {
+    menuList.forEach((menu) => {
+      menu.level = level;
+      menu.padding = parentPadding + (level > 1 ? 15 : 0);
+
+      if (menu.list.length > 0) {
+        updatePadding(menu.list, level + 1, menu.padding);
+      }
+    });
+  };
+  updatePadding(menuTree);
 
   return menuTree;
 }

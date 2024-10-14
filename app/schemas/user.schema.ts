@@ -33,9 +33,7 @@ export const updatedUserSchema = zod
     password: zodPasswordSchema.or(zod.literal("")),
     "re-password": zod.string(),
     groups: zod.array(zod.record(zod.any())).or(zod.literal("")),
-    "clear-groups": zod.boolean(),
     roles: zod.array(zod.record(zod.any())).or(zod.literal("")),
-    "clear-roles": zod.boolean(),
     "profile-image": zod
       .instanceof(File)
       .refine((file) => acceptedMimeTypes.includes(file.type), {

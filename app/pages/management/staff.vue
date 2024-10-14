@@ -66,13 +66,18 @@ const { data: groupSelectors } = await useFetch<Response<Group[]>>(
   },
 );
 
-const { data: roleSelectors } = await useFetch<Response<Role[]>>(
-  apiBaseUrl + apiPath.role.selector,
-  {
+const {
+  data: roleSelectors,
+  refresh: menuSelectorRefresh,
+} = await useAsyncData(`menuSelectors`, () =>
+  $ppFetch<Response<Role[]>>(apiPath.role.selector, {
+    onRefresh() {
+      menuSelectorRefresh();
+    },
     ignoreResponseError: true,
-    method: "get",
-  },
+  }),
 );
+
 
 const currentPage = ref(1);
 
@@ -538,7 +543,8 @@ const groupsUpdatedField = ref<DynamicField>({
   type: "selector",
   label: "Groups",
   value: "",
-
+  canBeNull: true,
+  isNull: false,
   options: groupSelectors.value?.data || [],
   inputAttributes: {
     multiple: true,
@@ -549,40 +555,19 @@ const groupsUpdatedField = ref<DynamicField>({
   },
 });
 
-const clearGroupsUpdatedField = ref<DynamicField>({
-  name: "clear-groups",
-  type: "checkbox",
-  label: "Do you would like to clear groups?",
-  value: false,
-
-  inputAttributes: {
-    class: "h-[40px]",
-  },
-});
-
 const rolesUpdatedField = ref<DynamicField>({
   name: "roles",
   type: "selector",
   label: "Roles",
   value: "",
-
+  canBeNull: true,
+  isNull: false,
   options: roleSelectors.value?.data || [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
     placeholder: "Roles",
     label: "name",
-    class: "h-[40px]",
-  },
-});
-
-const clearRolesUpdatedField = ref<DynamicField>({
-  name: "clear-roles",
-  type: "checkbox",
-  label: "Do you would like to clear roles?",
-  value: false,
-
-  inputAttributes: {
     class: "h-[40px]",
   },
 });
@@ -705,6 +690,7 @@ function handleCreatedFormOnHidden(e: any) {
   usernameCreatedField.value.value = "";
   emailCreatedField.value.value = "";
   groupsCreatedField.value.value = "";
+  rolesCreatedField.value.value = "";
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -721,12 +707,15 @@ function handleUpdatedFormFieldsChange(e: any) {
       break;
     case "groups":
       {
-        groupsUpdatedField.value.value = e.value.length > 0 ? e.value : "";
+        groupsUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
+        groupsUpdatedField.value.isNull = e.isNull;
       }
       break;
     case "roles":
       {
-        rolesUpdatedField.value.value = e.value.length > 0 ? e.value : "";
+        console.log(e);
+        rolesUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
+        rolesUpdatedField.value.isNull = e.isNull;
       }
       break;
     case "profile-image":
@@ -750,25 +739,20 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         ...(e.password && {
           password: e.password,
         }),
-        ...(e["clear-groups"]
-          ? {
-            clear_groups: true,
-          }
-          : {
-            ...(e.groups && {
-              group_names: e.groups.map((group: any) => group.name),
-            }),
+        ...(groupsUpdatedField.value.isNull ? {
+          clear_groups: true,
+        } : {
+          ...(e.groups && {
+            group_names: e.groups.map((group: any) => group.name),
           }),
-        ...(e["clear-roles"]
-          ? {
-            clear_roles: true,
-          }
-          : {
-            ...(e.roles && {
-              role_names: e.roles.map((role: any) => role.name),
-            }),
+        }),
+        ...(rolesUpdatedField.value.isNull ? {
+          clear_roles: true,
+        } : {
+          ...(e.roles && {
+            role_names: e.roles.map((role: any) => role.name),
           }),
-
+        }),
         /* ...(userGroups && userGroups.length > 0 && e.groups.length === 0
           ? {
               clear_groups: true,
@@ -834,9 +818,10 @@ function handleUpdatedFormOnHidden(e: any) {
   usernameUpdatedField.value.value = "";
   emailUpdatedField.value.value = "";
   groupsUpdatedField.value.value = "";
-  clearGroupsUpdatedField.value.value = false;
   rolesUpdatedField.value.value = "";
-  clearRolesUpdatedField.value.value = false;
+
+  groupsUpdatedField.value.isNull = false;
+  rolesUpdatedField.value.isNull = false;
 }
 
 async function handleDeleteOne(index: number) {
@@ -922,8 +907,6 @@ async function handleDeleteAll(indexes: number[]) {
         emailUpdatedField,
         groupsUpdatedField,
         rolesUpdatedField,
-        clearGroupsUpdatedField,
-        clearRolesUpdatedField,
         passwordUpdatedField,
         rePasswordUpdatedField,
         profileImageUpdatedField,
