@@ -62,6 +62,27 @@ const apiPath = {
     selector: "/currencies/selectors",
     delete: "/currencies",
   },
+  loanDepartment: {
+    getAll: "/loan-departments",
+    createOne: "/loan-departments",
+    updateOne: "/loan-departments",
+    selector: "/loan-departments/selectors",
+    delete: "/loan-departments",
+  },
+  loanProgressType: {
+    getAll: "/loan-progress-types",
+    createOne: "/loan-progress-types",
+    updateOne: "/loan-progress-types",
+    selector: "/loan-progress-types/selectors",
+    delete: "/loan-progress-types",
+  },
+  loanType: {
+    getAll: "/loan-types",
+    createOne: "/loan-types",
+    updateOne: "/loan-types",
+    selector: "/loan-types/selectors",
+    delete: "/loan-types",
+  },
 };
 
 export { apiBaseUrl, apiPath };

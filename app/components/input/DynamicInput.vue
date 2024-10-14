@@ -46,10 +46,14 @@ function handleSort(inputSortValue: string) {
   emit("inputChange", { name: name.value, value: inputValue.value });
 }
 
-const handleInputChange = (e: any) => {
+function handleInputChange(e: any) {
   inputValue.value = e;
   emit("inputChange", { name: name.value, value: e });
 };
+
+function handleSetNullChange(e: any) {
+  emit("inputChange", { name: name.value, isNull: e });
+}
 
 /* const selectable = (options: any[]) => {
   const labelKey = inputAttributes?.label || "label";
@@ -64,11 +68,20 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
 
 <template>
   <div class="field">
-    <label :for="name" class="mb-1 block font-bold text-sm">{{
+    <label :for="name" class="mb-1 block font-bold text-sm" v-if="type !== 'checkbox' && type !== 'sort'" :style="{
+      ...(isNull && {
+        pointerEvents: 'none',
+      })
+    }">{{
       label
-      }}</label>
+    }}</label>
     <div class="field-wrapper flex">
-      <div class="field-input w-full">
+      <div class="field-input w-full" :style="{
+        ...(isNull && {
+          pointerEvents: 'none',
+          opacity: 0.4,
+        }),
+      }">
         <template v-if="type === 'string'">
           <IconField>
             <InputText :id="name" fluid :model-value="inputValue" v-bind="{ ...restProps, ...inputAttributes }"
@@ -84,6 +97,7 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
             <InputNumber :id="name" fluid :format="true" :minFractionDigits="2" :maxFractionDigits="2"
               :model-value="inputValue" v-bind="{ ...restProps, ...inputAttributes }"
               @update:model-value="handleInputChange" @blur="handleBlur" :invalid="!!errorMessage"
+              :inputClass="{ 'p-success': !errorMessage && inputValue }"
               :class="{ 'p-success': !errorMessage && inputValue }" />
           </IconField>
         </template>
@@ -122,7 +136,7 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
         <template v-if="type === 'selector'">
           <v-select :options="options?.filter((option) => {
             return inputValue
-              ? !inputValue.some((value: any) => value[selectorLabel] === option[selectorLabel])
+              ? inputAttributes?.mutiple ? !inputValue.some((value: any) => value[selectorLabel] === option[selectorLabel]) : inputValue[selectorLabel] !== option[selectorLabel]
               : true;
           })
             " :deselectFromDropdown="true" :model-value="inputValue" @update:model-value="handleInputChange"
@@ -165,8 +179,8 @@ const selectorLabel = computed(() => inputAttributes?.label || "label");
           </div>
         </template>
       </div>
-      <div class="set-null ml-2 flex items-center">
-        <CheckBox />
+      <div class="set-null ml-2 flex items-center" v-if="canBeNull">
+        <CheckBox @on-change="handleSetNullChange" />
       </div>
     </div>
     <div class="error-message text-sm font-400 text-[var(--default-failed)]">

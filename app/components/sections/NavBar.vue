@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import UserDropdown from "../dropdown/UserDropdown.vue";
 import { ref } from "vue";
-const input = ref<any>(null);
+const vDropdownRef = ref<any>(null);
 
 onMounted(() => {
-  const arrowElement = input.value?.$refs?.popperContent?.$refs?.arrow;
+  const arrowElement = vDropdownRef.value?.$refs?.popperContent?.$refs?.arrow;
   arrowElement.remove();
 });
 </script>
@@ -20,7 +20,7 @@ onMounted(() => {
         </ul>
       </div>
       <div class="nav-bar-right-panel flex items-center">
-        <VDropdown :distance="5" :skidding="-65" ref="input">
+        <VDropdown :distance="5" :skidding="-65" ref="vDropdownRef">
           <button class="user-options flex items-center">
             <span class="i-fa6-regular:circle-user text-2xl" />
           </button>

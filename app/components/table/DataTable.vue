@@ -416,8 +416,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   </ConfirmDialog>
 
   <div
-    class="customized-scrollbar table-layout overflow-auto bg-white amazon-shadow border border-solid border-[#d8d8d8] rounded-md max-h-full">
-
+    class="customized-scrollbar table-layout overflow-auto rounded-md bg-white amazon-shadow border border-solid border-[#d8d8d8] max-h-full">
     <table
       class="customized-scrollbar table data-table min-w-full border-collapse overflow-auto whitespace-nowrap h-full"
       :style="{ width: `${table.getCenterTotalSize()}px !important` }">

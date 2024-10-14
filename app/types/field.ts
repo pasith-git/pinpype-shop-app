@@ -25,6 +25,8 @@ export interface DynamicField {
   type: DynamicFieldType;
   suffixIcon?: string;
   defaultValue?: any;
+  isNull?: boolean;
+  canBeNull?: boolean;
   value: any;
   options?: any[];
   required?: boolean;

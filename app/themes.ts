@@ -78,6 +78,9 @@ export const floatingVueTheme = {
     "customized-left-side-bar": {
       $extend: "customized",
     },
+    "customized-set-null": {
+      $extend: "customized",
+    },
   },
 };
 

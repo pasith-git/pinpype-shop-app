@@ -1,13 +1,7 @@
 <script setup lang="tsx">
-import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { Icon } from "@iconify/vue";
-import { createColumnHelper } from "@tanstack/vue-table";
-import Checkbox from "primevue/checkbox";
-import Image from "primevue/image";
-import qs from "qs";
-import { h } from "vue";
 import Null from "@/components/feature/Null.vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
+import { apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
 import dayjs from "@/helpers/dayjs.helper";
@@ -18,6 +12,10 @@ import { createdCurrencySchema, updatedCurrencySchema } from "@/schemas/currency
 import type DataTableFilter from "@/types/dataTableFilter";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
+import { createColumnHelper } from "@tanstack/vue-table";
+import Checkbox from "primevue/checkbox";
+import qs from "qs";
+import { h } from "vue";
 
 const { addToast } = useToast();
 
@@ -483,6 +481,8 @@ const symbolUpdatedField = ref<DynamicField>({
     type: "string",
     label: "Symbol",
     value: "",
+    isNull: false,
+    canBeNull: true,
     inputAttributes: {
         placeholder: "Symbol",
         class: "h-[40px]",
@@ -510,7 +510,7 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-    const resCreated = await $fetch<Response<any>>(apiPath.currency.createOne, {
+    const resCreated = await $ppFetch<Response<any>>(apiPath.currency.createOne, {
         ignoreResponseError: true,
         method: "post",
         body: {
@@ -556,6 +556,7 @@ function handleUpdatedFormFieldsChange(e: any) {
         case "symbol":
             {
                 symbolUpdatedField.value.value = e.value;
+                symbolUpdatedField.value.isNull = e.isNull;
             }
             break;
     }
@@ -563,7 +564,7 @@ function handleUpdatedFormFieldsChange(e: any) {
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
     /* const currencyGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
-    const resUpdated = await $fetch<Response<any>>(
+    const resUpdated = await $ppFetch<Response<any>>(
         apiPath.currency.updateOne + "/" + idActiveUpdated.value,
         {
             ignoreResponseError: true,
@@ -571,6 +572,9 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
             body: {
                 code: e.code,
                 symbol: e.symbol,
+                ...(symbolUpdatedField.value.isNull && {
+                    clear_symbol: true,
+                })
             },
         },
     );
@@ -602,7 +606,7 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-    const res = await $fetch<Response<any>>(apiPath.currency.delete + "/" + data.value[index]?.id, {
+    const res = await $ppFetch<Response<any>>(apiPath.currency.delete + "/" + data.value[index]?.id, {
         ignoreResponseError: true,
         method: "DELETE",
     });
@@ -627,7 +631,7 @@ async function handleDeleteOne(index: number) {
 
 async function handleDeleteAll(indexes: number[]) {
     const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-    const res = await $fetch<Response<any>>(
+    const res = await $ppFetch<Response<any>>(
         apiPath.currency.delete +
         qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
         {

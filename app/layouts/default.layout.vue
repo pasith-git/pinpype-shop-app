@@ -11,7 +11,7 @@ import { useAuthStore } from "@/store/auth";
     </div>
     <div class="right-panel grow flex flex-col overflow-hidden">
       <NavBar />
-      <div class="main-content p-2 overflow-auto grow">
+      <div class="main-content p-5 overflow-auto grow">
         <router-view></router-view>
       </div>
     </div>

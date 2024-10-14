@@ -12,6 +12,10 @@ import Permission from "./pages/management/permission.vue";
 import Role from "./pages/management/role.vue";
 import Staff from "./pages/management/staff.vue";
 import Currency from "./pages/management/currency.vue";
+import LoanDepartment from "./pages/management/loanDepartment.vue";
+import LoanProgressType from "./pages/management/loanProgressType.vue";
+import LoanType from "./pages/management/loanType.vue";
+import Menu from "./pages/management/menu.vue";
 
 export default {
   routes: (_routes) => [
@@ -80,6 +84,11 @@ export default {
               component: Permission,
             },
             {
+              name: "management-menus",
+              path: "/management/menus",
+              component: Menu,
+            },
+            {
               name: "management-countries",
               path: "/management/countries",
               component: Country,
@@ -88,6 +97,21 @@ export default {
               name: "management-currencies",
               path: "/management/currencies",
               component: Currency,
+            },
+            {
+              name: "management-loan-departments",
+              path: "/management/loan-departments",
+              component: LoanDepartment,
+            },
+            {
+              name: "management-loan-progress-types",
+              path: "/management/loan-progress-types",
+              component: LoanProgressType,
+            },
+            {
+              name: "management-loan-types",
+              path: "/management/loan-types",
+              component: LoanType,
             },
           ],
         },

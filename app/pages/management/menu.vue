@@ -1,0 +1,889 @@
+<script setup lang="tsx">
+import Null from "@/components/feature/Null.vue";
+import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
+import { apiPath } from "@/constants/api.constant";
+import { dateStr } from "@/constants/feature.constant";
+import message from "@/constants/message.constant";
+import dayjs from "@/helpers/dayjs.helper";
+import type Menu from "@/interfaces/models/menu.model";
+import type Response from "@/interfaces/models/response.model";
+import { useToast } from "@/lib/toast/useToast";
+import { createdMenuSchema, updatedMenuSchema } from "@/schemas/menu.schema";
+import type DataTableFilter from "@/types/dataTableFilter";
+import type { DynamicField } from "@/types/field";
+import { removeObjectKeysWithFalsyValues } from "@/utils/object";
+import { createColumnHelper } from "@tanstack/vue-table";
+import Checkbox from "primevue/checkbox";
+import qs from "qs";
+import { h } from "vue";
+
+const { addToast } = useToast();
+
+const { $ppFetch } = useNuxtApp();
+
+const dataTableFilters = ref<DataTableFilter>({
+    limit: 10,
+});
+
+const rowStatus = ref<RowStatus>("idle");
+
+const globalSearch = ref("");
+
+const totalCountCurrencies = ref("");
+const numberOfRowPerPage = ref(10);
+const {
+    data: menuData,
+    status,
+    refresh: menuRefresh,
+} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+    $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
+        query: dataTableFilters.value,
+        onRequest() {
+            rowStatus.value = "loading";
+        },
+        onResponse(context: any) {
+            const xTotalLength = context.response.headers.get("X-total-length");
+            totalCountCurrencies.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+        },
+    }),
+);
+
+watch(dataTableFilters, () => {
+    menuRefresh();
+});
+
+const {
+    data: menuSelectors,
+    refresh: menuSelectorRefresh,
+} = await useAsyncData(`menuSelectors`, () =>
+    $ppFetch<Response<Menu[]>>(apiPath.menu.selector, {
+        onRefresh() {
+            menuSelectorRefresh();
+        },
+    }),
+);
+
+const currentPage = ref(1);
+
+const data = computed(() => {
+    const result = (menuData.value?.data || []).map((value, index) => ({
+        no: (index + 1).toString(),
+        readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
+        readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
+        ...value,
+    }));
+    if (result.length > 0) {
+        rowStatus.value = "found";
+    } else {
+        rowStatus.value = "not found";
+    }
+    return result;
+});
+
+const columnHelper = createColumnHelper<Menu>();
+
+const selectColumn = columnHelper.accessor("select", {
+    header: ({ table }: { table: any }) => {
+        return h(Checkbox, {
+            binary: true,
+            modelValue: table.getIsAllRowsSelected(),
+            indeterminate: table.getIsSomeRowsSelected(),
+            onChange: table.getToggleAllRowsSelectedHandler(),
+        });
+    },
+    cell: ({ row }) => {
+        return h(Checkbox, {
+            binary: true,
+            modelValue: row.getIsSelected(),
+            onChange: row.getToggleSelectedHandler(),
+        });
+    },
+    footer: (props) => props.column.id,
+});
+
+const mainColumns = [
+    columnHelper.accessor("no", {
+        id: "no",
+        cell: (info) => info.getValue(),
+        header: () => "No",
+        footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("title", {
+        id: "title",
+        cell: (info) => info.getValue(),
+        header: () => "Title",
+        footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("url", {
+        id: "url",
+        cell: (info) => info.getValue() || h(Null),
+        header: () => "Url",
+        footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("icon", {
+        id: "icon",
+        cell: (info) => info.getValue() || h(Null),
+        header: () => "Icon",
+        footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("order_number", {
+        id: "order_number",
+        cell: (info) => info.getValue() || h(Null),
+        header: () => "Order number",
+        footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("readable_created_at", {
+        id: "readable_created_at",
+        cell: (info) => info.getValue(),
+        header: () => "Created at",
+        footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("readable_updated_at", {
+        id: "readable_updated_at",
+        cell: (info) => info.getValue(),
+        header: () => "Updated at",
+        footer: (props) => props.column.id,
+    }),
+];
+
+const menuColumns = ref([...mainColumns]);
+
+watch(rowStatus, () => {
+    menuColumns.value = [...(rowStatus.value === "found" ? [selectColumn] : []), ...mainColumns];
+});
+
+const titleFieldFilter = ref<DynamicField>({
+    name: "filter_like_by_title",
+    type: "string",
+    label: "Title",
+    value: "",
+    inputAttributes: {
+        placeholder: "Name",
+        class: "h-[40px]",
+    },
+});
+
+const urlFieldFilter = ref<DynamicField>({
+    name: "filter_like_by_url",
+    type: "string",
+    label: "Url",
+    value: "",
+    inputAttributes: {
+        placeholder: "Url",
+        class: "h-[40px]",
+    },
+});
+
+const iconFieldFilter = ref<DynamicField>({
+    name: "filter_like_by_icon",
+    type: "string",
+    label: "Icon",
+    value: "",
+    inputAttributes: {
+        placeholder: "Icon",
+        class: "h-[40px]",
+    },
+});
+
+const orderNumberFieldFilter = ref<DynamicField>({
+    name: "filter_like_by_order_number",
+    type: "string",
+    label: "Order number",
+    value: 0,
+    inputAttributes: {
+        placeholder: "Order number",
+        class: "h-[40px]",
+    },
+})
+
+const createdAtBetweenFieldFilter = ref<DynamicField>({
+    name: "filter_date_time_between_by_created_at",
+    type: "date",
+    label: "Created at",
+    value: "",
+    fieldControllerAttributes: {
+        class: "col-span-full",
+    },
+    inputAttributes: {
+        showTime: true,
+        selectionMode: "range",
+        placeholder: "Created at (between)",
+        class: "h-[40px]",
+    },
+});
+
+const updatedAtBetweenFieldFilter = ref<DynamicField>({
+    name: "filter_date_time_between_by_updated_at",
+    type: "date",
+    label: "Updated at",
+    value: "",
+    fieldControllerAttributes: {
+        class: "col-span-full",
+    },
+    inputAttributes: {
+        showTime: true,
+        selectionMode: "range",
+        placeholder: "Updated at (between)",
+        class: "h-[40px]",
+    },
+});
+
+const titleFieldSort = ref<DynamicField>({
+    name: "sort_by_title",
+    type: "sort",
+    label: "Title",
+    value: "",
+});
+
+const urlFieldSort = ref<DynamicField>({
+    name: "sort_by_url",
+    type: "sort",
+    label: "Url",
+    value: "",
+});
+
+const iconFieldSort = ref<DynamicField>({
+    name: "sort_by_icon",
+    type: "sort",
+    label: "Icon",
+    value: "",
+});
+
+const orderNumberFieldSort = ref<DynamicField>({
+    name: "sort_by_order_number",
+    type: "sort",
+    label: "Order number",
+    value: "",
+});
+
+const createdAtFieldSort = ref<DynamicField>({
+    name: "sort_by_created_at",
+    type: "sort",
+    label: "created_at",
+    value: "",
+});
+
+const updatedAtFieldSort = ref<DynamicField>({
+    name: "sort_by_updated_at",
+    type: "sort",
+    label: "updated_at",
+    value: "",
+});
+
+function handleFieldFilterChange(e: any) {
+    switch (e.name) {
+        case "filter_like_by_title":
+            {
+                titleFieldFilter.value.value = e.value;
+            }
+            break;
+        case "filter_like_by_url":
+            {
+                urlFieldFilter.value.value = e.value;
+            }
+            break;
+        case "filter_like_by_icon":
+            {
+                iconFieldFilter.value.value = e.value;
+            }
+            break;
+        case "filter_like_by_order_number":
+            {
+                orderNumberFieldFilter.value.value = e.value;
+            }
+            break;
+        case "filter_date_time_between_by_created_at":
+            {
+                createdAtBetweenFieldFilter.value.value = e.value;
+            }
+            break;
+        case "filter_date_time_between_by_updated_at":
+            {
+                updatedAtBetweenFieldFilter.value.value = e.value;
+            }
+            break;
+    }
+}
+
+function handleGlobalSearchSubmit() {
+    const dataTableFiltersCurrent = {
+        ...dataTableFilters.value,
+        filter_global: globalSearch.value,
+    } as any;
+
+    if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+        currentPage.value = 1;
+    }
+
+    dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+}
+
+function handleFieldSortChange(e: any) {
+    switch (e.name) {
+        case "sort_by_title":
+            {
+                titleFieldSort.value.value = e.value;
+            }
+            break;
+        case "sort_by_url":
+            {
+                urlFieldSort.value.value = e.value;
+            }
+            break;
+        case "sort_by_icon":
+            {
+                iconFieldSort.value.value = e.value;
+            }
+            break;
+        case "sort_by_order_number":
+            {
+                iconFieldSort.value.value = e.value;
+            }
+            break;
+        case "sort_by_created_at":
+            {
+                createdAtFieldSort.value.value = e.value;
+            }
+            break;
+        case "sort_by_updated_at":
+            {
+                updatedAtFieldSort.value.value = e.value;
+            }
+            break;
+    }
+}
+
+function handleFilterSubmit(e: any) {
+    const createdAtBetween =
+        e.filter_date_time_between_by_created_at &&
+            e.filter_date_time_between_by_created_at.length === 2
+            ? [
+                dayjs
+                    .utc(e.filter_date_time_between_by_created_at[0])
+                    .second(0)
+                    .format(dateStr.dbDatetime),
+                dayjs
+                    .utc(e.filter_date_time_between_by_created_at[1])
+                    .second(59)
+                    .format(dateStr.dbDatetime),
+            ].join(", ")
+            : "";
+
+    const updatedAtBetween =
+        e.filter_date_time_between_by_updated_at &&
+            e.filter_date_time_between_by_updated_at.length === 2
+            ? [
+                dayjs
+                    .utc(e.filter_date_time_between_by_updated_at[0])
+                    .second(0)
+                    .format(dateStr.dbDatetime),
+                dayjs
+                    .utc(e.filter_date_time_between_by_updated_at[1])
+                    .second(59)
+                    .format(dateStr.dbDatetime),
+            ].join(", ")
+            : "";
+
+    const dataTableFiltersCurrent = {
+        ...dataTableFilters.value,
+        ...e,
+        ...(createdAtBetween && {
+            filter_date_time_between_by_created_at: createdAtBetween,
+        }),
+        ...(updatedAtBetween && {
+            filter_date_time_between_by_updated_at: updatedAtBetween,
+        }),
+    };
+
+    if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+        currentPage.value = 1;
+    }
+
+    dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
+}
+
+function handleSortSubmit(e: any) {
+    dataTableFilters.value = removeObjectKeysWithFalsyValues({
+        ...dataTableFilters.value,
+        ...e,
+    }) as any;
+}
+
+function handleResetFilters(e: any) {
+    titleFieldFilter.value.value = "";
+    urlFieldFilter.value.value = "";
+    iconFieldFilter.value.value = "";
+    orderNumberFieldFilter.value.value = 0;
+    createdAtBetweenFieldFilter.value.value = "";
+    updatedAtBetweenFieldFilter.value.value = "";
+
+    titleFieldSort.value.value = "";
+    urlFieldSort.value.value = "";
+    iconFieldSort.value.value = "";
+    orderNumberFieldSort.value.value = "";
+    createdAtFieldSort.value.value = "";
+    updatedAtFieldSort.value.value = "";
+
+    globalSearch.value = "";
+
+    dataTableFilters.value = {
+        limit: 10,
+    };
+}
+
+function handlePageSelectionChange(e: any) {
+    const dataTableFiltersCurrent = {
+        ...dataTableFilters.value,
+        limit: e,
+    } as any;
+
+    if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+        currentPage.value = 1;
+    }
+    numberOfRowPerPage.value = e;
+    dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+}
+
+function handlePaginationChange(e: any) {
+    dataTableFilters.value = removeObjectKeysWithFalsyValues({
+        ...dataTableFilters.value,
+        offset: (e - 1) * numberOfRowPerPage.value,
+    }) as any;
+    currentPage.value = e;
+}
+
+const isCreatedDialogOpen = ref(false);
+const isUpdatedDialogOpen = ref(false);
+
+const titleCreatedField = ref<DynamicField>({
+    name: "title",
+    type: "string",
+    label: "Title",
+    value: "",
+    inputAttributes: {
+        placeholder: "Title",
+        class: "h-[40px]",
+    },
+});
+
+const urlCreatedField = ref<DynamicField>({
+    name: "url",
+    type: "string",
+    label: "Url",
+    value: "",
+    inputAttributes: {
+        placeholder: "Url",
+        class: "h-[40px]",
+    },
+});
+
+const iconCreatedField = ref<DynamicField>({
+    name: "icon",
+    type: "string",
+    label: "Icon",
+    value: "",
+    inputAttributes: {
+        placeholder: "Icon",
+        class: "h-[40px]",
+    },
+});
+
+const orderNumberCreatedField = ref<DynamicField>({
+    name: "order_number",
+    type: "number",
+    label: "Order number",
+    value: 0,
+    inputAttributes: {
+        minFractionDigits: 0,
+        maxFractionDigits: 0,
+        placeholder: "Order number",
+        class: "h-[40px]",
+    },
+});
+
+const parentMenuCreatedField = ref<DynamicField>({
+    name: "parent_menu",
+    type: "selector",
+    label: "Parent menu",
+    value: "",
+    options: menuSelectors.value?.data || [],
+    inputAttributes: {
+        appendToBody: true,
+        placeholder: "Parent menu",
+        label: "title",
+        class: "h-[40px]",
+    },
+});
+
+const subMenuCreatedField = ref<DynamicField>({
+    name: "sub_menu",
+    type: "selector",
+    label: "Sub menus",
+    value: "",
+    options: menuSelectors.value?.data || [],
+    inputAttributes: {
+        multiple: true,
+        appendToBody: true,
+        placeholder: "Sub menus",
+        label: "title",
+        class: "h-[40px]",
+    },
+});
+
+const idActiveUpdated = ref();
+
+const titleUpdatedField = ref<DynamicField>({
+    name: "title",
+    type: "string",
+    label: "Title",
+    value: "",
+    inputAttributes: {
+        placeholder: "Title",
+        class: "h-[40px]",
+    },
+});
+
+const urlUpdatedField = ref<DynamicField>({
+    name: "url",
+    type: "string",
+    label: "Url",
+    value: "",
+    canBeNull: true,
+    isNull: false,
+    inputAttributes: {
+        placeholder: "Url",
+        class: "h-[40px]",
+    },
+});
+
+const iconUpdatedField = ref<DynamicField>({
+    name: "icon",
+    type: "string",
+    label: "Icon",
+    value: "",
+    canBeNull: true,
+    isNull: false,
+    inputAttributes: {
+        placeholder: "Icon",
+        class: "h-[40px]",
+    },
+});
+
+const orderNumberUpdatedField = ref<DynamicField>({
+    name: "order_number",
+    type: "number",
+    label: "Order number",
+    value: 0,
+    inputAttributes: {
+        minFractionDigits: 0,
+        maxFractionDigits: 0,
+        placeholder: "Order number",
+        class: "h-[40px]",
+    },
+});
+
+const parentMenuUpdatedField = ref<DynamicField>({
+    name: "parent_menu",
+    type: "selector",
+    label: "Parent menu",
+    value: "",
+    canBeNull: true,
+    isNull: false,
+    options: menuSelectors.value?.data || [],
+    inputAttributes: {
+        appendToBody: true,
+        placeholder: "Parent menu",
+        label: "title",
+        class: "h-[40px]",
+    },
+});
+
+const subMenuUpdatedField = ref<DynamicField>({
+    name: "sub_menu",
+    type: "selector",
+    label: "Sub menus",
+    value: "",
+    canBeNull: true,
+    isNull: false,
+    options: menuSelectors.value?.data || [],
+    inputAttributes: {
+        multiple: true,
+        appendToBody: true,
+        placeholder: "Sub menus",
+        label: "title",
+        class: "h-[40px]",
+    },
+});
+
+
+function handleCreatedFormFieldsChange(e: any) {
+    switch (e.name) {
+        case "title":
+            {
+                titleCreatedField.value.value = e.value;
+            }
+            break;
+        case "url":
+            {
+                urlCreatedField.value.value = e.value;
+            }
+            break;
+        case "icon":
+            {
+                iconCreatedField.value.value = e.value;
+            }
+            break;
+        case "order_number":
+            {
+                orderNumberCreatedField.value.value = e.value;
+            }
+            break;
+        case "parent_menu":
+            {
+                parentMenuCreatedField.value.value = e.value;
+            }
+            break;
+        case "sub_menus":
+            {
+                subMenuCreatedField.value.value = e.value;
+            }
+            break;
+    }
+}
+
+async function handleCreatedFormFieldsSubmit(e: any) {
+    const resCreated = await $ppFetch<Response<any>>(apiPath.menu.createOne, {
+        ignoreResponseError: true,
+        method: "post",
+        body: {
+            title: e.title,
+            url: e.url,
+            icon: e.icon,
+            order_number: e.order_number,
+        },
+    });
+
+    if (!resCreated.errors) {
+        addToast(message.created, "success");
+        isCreatedDialogOpen.value = false;
+        const dataTableFiltersCurrent = dataTableFilters.value;
+        if (currentPage.value > 1) {
+            delete dataTableFiltersCurrent["offset"];
+        }
+        dataTableFilters.value = {
+            ...dataTableFiltersCurrent,
+        };
+    } else {
+        addToast(JSON.stringify(resCreated.errors), "error");
+    }
+}
+
+function handleCreatedFormOnHidden(e: any) {
+    titleCreatedField.value.value = "";
+    urlCreatedField.value.value = "";
+    iconCreatedField.value.value = "";
+    orderNumberCreatedField.value.value = 0;
+}
+
+function handleUpdatedFormFieldsChange(e: any) {
+    switch (e.name) {
+        case "title":
+            {
+                titleUpdatedField.value.value = e.value;
+            }
+            break;
+        case "url":
+            {
+                urlUpdatedField.value.value = e.value;
+                urlUpdatedField.value.isNull = e.isNull;
+            }
+            break;
+        case "icon":
+            {
+                iconUpdatedField.value.value = e.value;
+                iconUpdatedField.value.isNull = e.isNull;
+            }
+            break;
+        case "order_number":
+            {
+                orderNumberUpdatedField.value.value = e.value;
+            }
+            break;
+        case "parent_menu":
+            {
+                parentMenuUpdatedField.value.value = e.value;
+                parentMenuUpdatedField.value.isNull = e.isNull;
+            }
+            break;
+        case "sub_menus":
+            {
+                subMenuUpdatedField.value.value = e.value;
+                subMenuUpdatedField.value.isNull = e.isNull;
+            }
+            break;
+    }
+}
+
+async function handleUpdatedFormFieldsSubmit(e: any) {
+    /* const menuGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
+    const resUpdated = await $ppFetch<Response<any>>(
+        apiPath.menu.updateOne + "/" + idActiveUpdated.value,
+        {
+            ignoreResponseError: true,
+            method: "PUT",
+            body: {
+                title: e.title,
+                url: e.url,
+                icon: e.icon,
+                order_number: e.order_number,
+                ...(urlUpdatedField.value.isNull && {
+                    clear_url: true,
+                }),
+                ...(iconUpdatedField.value.isNull && {
+                    clear_icon: true,
+                }),
+                ...(parentMenuUpdatedField.value.isNull ? {
+                    clear_parent_menu: true,
+                } : {
+                    parent_menu_id: e.parent_menu.id,
+                }),
+                ...(subMenuUpdatedField.value.isNull ? {
+                    clear_sub_menu: true,
+                } : {
+                    ...(e.sub_menus && {
+                        sub_menu_id: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+                    }),
+                }),
+
+            },
+        },
+    );
+
+    if (!resUpdated.errors) {
+        addToast(message.updated, "success");
+        isUpdatedDialogOpen.value = false;
+
+        dataTableFilters.value = {
+            ...dataTableFilters.value,
+        };
+    } else {
+        addToast(JSON.stringify(resUpdated.errors), "error");
+    }
+}
+
+function handleUpdatedFormOnUpdatingData(e: any) {
+    idActiveUpdated.value = data.value[e]?.id || "";
+    titleUpdatedField.value.value = data.value[e]?.title || "";
+    urlUpdatedField.value.value = data.value[e]?.url || "";
+    iconUpdatedField.value.value = data.value[e]?.icon || "";
+    orderNumberUpdatedField.value.value = data.value[e]?.order_number || 0;
+}
+
+function handleUpdatedFormOnHidden(e: any) {
+    idActiveUpdated.value = "";
+    titleUpdatedField.value.value = "";
+    urlUpdatedField.value.value = "";
+    iconUpdatedField.value.value = "";
+    orderNumberUpdatedField.value.value = 0;
+}
+
+async function handleDeleteOne(index: number) {
+    const res = await $ppFetch<Response<any>>(apiPath.menu.delete + "/" + data.value[index]?.id, {
+        ignoreResponseError: true,
+        method: "DELETE",
+    });
+
+    if (!res.errors) {
+        addToast(message.deleted, "success");
+        const dataTableFiltersCurrent = dataTableFilters.value;
+        if (currentPage.value > 1) {
+            delete dataTableFiltersCurrent["offset"];
+        }
+        dataTableFilters.value = {
+            ...dataTableFiltersCurrent,
+        };
+
+        dataTableFilters.value = {
+            ...dataTableFilters.value,
+        };
+    } else {
+        addToast(JSON.stringify(res.errors), "error");
+    }
+}
+
+async function handleDeleteAll(indexes: number[]) {
+    const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
+    const res = await $ppFetch<Response<any>>(
+        apiPath.menu.delete +
+        qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+        {
+            ignoreResponseError: true,
+            method: "DELETE",
+        },
+    );
+
+    if (!res.errors) {
+        addToast(message.deleted, "success");
+        const dataTableFiltersCurrent = dataTableFilters.value;
+        if (currentPage.value > 1) {
+            delete dataTableFiltersCurrent["offset"];
+        }
+        dataTableFilters.value = {
+            ...dataTableFiltersCurrent,
+        };
+
+        dataTableFilters.value = {
+            ...dataTableFilters.value,
+        };
+    } else {
+        addToast(JSON.stringify(res.errors), "error");
+    }
+}
+</script>
+<template>
+    <div class="staff-management h-full">
+        <DataTable :rows="data" :rowStatus :columns="menuColumns" :totalCount="totalCountCurrencies"
+            v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+                titleFieldFilter,
+                urlFieldFilter,
+                iconFieldFilter,
+                orderNumberFieldFilter,
+                createdAtBetweenFieldFilter,
+                updatedAtBetweenFieldFilter,
+            ]" :fieldsSort="[
+                titleFieldSort,
+                urlFieldSort,
+                iconFieldSort,
+                orderNumberFieldSort,
+                createdAtFieldSort,
+                updatedAtFieldSort,
+            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+            v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
+                titleCreatedField,
+                urlCreatedField,
+                iconCreatedField,
+                orderNumberCreatedField,
+                parentMenuCreatedField,
+                subMenuCreatedField,
+            ]" :updatedFormFields="[
+                titleUpdatedField,
+                urlUpdatedField,
+                iconUpdatedField,
+                orderNumberUpdatedField,
+                parentMenuUpdatedField,
+                subMenuUpdatedField,
+            ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
+            @createdFormFieldsChange="handleCreatedFormFieldsChange"
+            @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+            @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+            @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+            @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+            @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+            @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+            @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit"
+            @fieldSortChange="handleFieldSortChange" @sortSubmit="handleSortSubmit" />
+    </div>
+</template>
