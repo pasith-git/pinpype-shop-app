@@ -47,6 +47,11 @@ const {
     onResponse(context: any) {
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountRoles.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+      if (totalCountRoles.value) {
+        rowStatus.value = "found";
+      } else {
+        rowStatus.value = "not found";
+      }
     },
     onRefresh() {
       roleRefresh();
@@ -71,12 +76,6 @@ const data = computed(() => {
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
   }));
-
-  if (result.length > 0) {
-    rowStatus.value = "found";
-  } else {
-    rowStatus.value = "not found";
-  }
   return result;
 });
 

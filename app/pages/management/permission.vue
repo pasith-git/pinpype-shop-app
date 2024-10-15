@@ -43,7 +43,13 @@ const {
       rowStatus.value = "loading";
     },
     onResponse(context: any) {
-      totalCountPermissions.value = context.response.headers.get("X-total-length") || "";
+      const xTotalLength = context.response.headers.get("X-total-length");
+      totalCountPermissions.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+      if (totalCountPermissions.value) {
+        rowStatus.value = "found";
+      } else {
+        rowStatus.value = "not found";
+      }
     },
     onRefresh() {
       permissionRefresh();
@@ -60,12 +66,6 @@ const data = computed(() => {
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
   }));
-
-  if (result.length > 0) {
-    rowStatus.value = "found";
-  } else {
-    rowStatus.value = "not found";
-  }
   return result;
 });
 

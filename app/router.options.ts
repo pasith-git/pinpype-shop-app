@@ -27,9 +27,6 @@ export default {
       name: "protected-reverse",
       path: "/",
       component: ProtectedReverse,
-      meta: {
-        middleware: ["auth-reserve"],
-      },
       children: [
         {
           name: "auth.sign-in",

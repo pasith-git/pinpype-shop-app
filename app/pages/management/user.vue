@@ -47,6 +47,11 @@ const {
     onResponse(context: any) {
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountUsers.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+      if (totalCountUsers.value) {
+        rowStatus.value = "found";
+      } else {
+        rowStatus.value = "not found";
+      }
     },
     onRefresh() {
       userRefresh();
@@ -88,11 +93,6 @@ const data = computed(() => {
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
     ...value,
   }));
-  if (result.length > 0) {
-    rowStatus.value = "found";
-  } else {
-    rowStatus.value = "not found";
-  }
   return result;
 });
 
@@ -885,7 +885,6 @@ async function handleDeleteAll(indexes: number[]) {
 }
 </script>
 <template>
-  <NuxtLink to="/management/currencies">test</NuxtLink>
   <div class="staff-management h-full">
     <DataTable :childTables="[
       { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },

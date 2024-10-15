@@ -30,7 +30,7 @@ const rowStatus = ref<RowStatus>("idle");
 
 const globalSearch = ref("");
 
-const totalCountCurrencies = ref("");
+const totalCountLoanProgressTypes = ref("");
 const numberOfRowPerPage = ref(10);
 const {
     data: loanProgressTypeData,
@@ -44,7 +44,15 @@ const {
         },
         onResponse(context: any) {
             const xTotalLength = context.response.headers.get("X-total-length");
-            totalCountCurrencies.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+            totalCountLoanProgressTypes.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+            if (totalCountLoanProgressTypes.value) {
+                rowStatus.value = "found";
+            } else {
+                rowStatus.value = "not found";
+            }
+        },
+        onRefresh() {
+            loanProgressTypeRefresh();
         },
     }),
 );
@@ -52,10 +60,6 @@ const {
 watch(dataTableFilters, () => {
     loanProgressTypeRefresh();
 });
-
-onUnmounted(() => {
-    rowStatus.value = "idle";
-})
 
 const currentPage = ref(1);
 
@@ -66,11 +70,6 @@ const data = computed(() => {
         readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
         ...value,
     }));
-    if (result.length > 0) {
-        rowStatus.value = "found";
-    } else {
-        rowStatus.value = "not found";
-    }
     return result;
 });
 
@@ -672,7 +671,7 @@ async function handleDeleteAll(indexes: number[]) {
 </script>
 <template>
     <div class="staff-management h-full">
-        <DataTable :rows="data" :rowStatus :columns="loanProgressTypeColumns" :totalCount="totalCountCurrencies"
+        <DataTable :rows="data" :rowStatus :columns="loanProgressTypeColumns" :totalCount="totalCountLoanProgressTypes"
             v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
                 nameFieldFilter,
                 orderNumberFieldFilter,

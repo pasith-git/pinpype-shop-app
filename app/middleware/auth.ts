@@ -2,7 +2,12 @@ import { useAuthStore } from "@/store/auth";
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
   const authStore = useAuthStore();
-  if (!authStore.isAuthenticated) {
-    authStore.fetchAuth().then();
-  }
+  const router = useRouter();
+  authStore
+    .fetchAuth({
+      onError() {
+        router.push("/sign-in");
+      },
+    })
+    .then();
 });

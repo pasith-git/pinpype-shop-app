@@ -29,7 +29,7 @@ const rowStatus = ref<RowStatus>("idle");
 
 const globalSearch = ref("");
 
-const totalCountCurrencies = ref("");
+const totalCountLoanTypes = ref("");
 const numberOfRowPerPage = ref(10);
 const {
     data: loanTypeData,
@@ -43,7 +43,15 @@ const {
         },
         onResponse(context: any) {
             const xTotalLength = context.response.headers.get("X-total-length");
-            totalCountCurrencies.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+            totalCountLoanTypes.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+            if (totalCountLoanTypes.value) {
+                rowStatus.value = "found";
+            } else {
+                rowStatus.value = "not found";
+            }
+        },
+        onRefresh() {
+            loanTypeRefresh();
         },
     }),
 );
@@ -61,11 +69,6 @@ const data = computed(() => {
         readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
         ...value,
     }));
-    if (result.length > 0) {
-        rowStatus.value = "found";
-    } else {
-        rowStatus.value = "not found";
-    }
     return result;
 });
 
@@ -596,7 +599,7 @@ async function handleDeleteAll(indexes: number[]) {
 </script>
 <template>
     <div class="staff-management h-full">
-        <DataTable :rows="data" :rowStatus :columns="loanTypeColumns" :totalCount="totalCountCurrencies"
+        <DataTable :rows="data" :rowStatus :columns="loanTypeColumns" :totalCount="totalCountLoanTypes"
             v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
                 nameFieldFilter,
                 descriptionFieldFilter,

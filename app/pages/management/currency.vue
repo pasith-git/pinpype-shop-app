@@ -44,6 +44,14 @@ const {
         onResponse(context: any) {
             const xTotalLength = context.response.headers.get("X-total-length");
             totalCountCurrencies.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+            if (totalCountCurrencies.value) {
+                rowStatus.value = "found";
+            } else {
+                rowStatus.value = "not found";
+            }
+        },
+        onRefresh() {
+            currencyRefresh();
         },
     }),
 );
@@ -65,11 +73,6 @@ const data = computed(() => {
         readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
         ...value,
     }));
-    if (result.length > 0) {
-        rowStatus.value = "found";
-    } else {
-        rowStatus.value = "not found";
-    }
     return result;
 });
 
@@ -663,7 +666,6 @@ async function handleDeleteAll(indexes: number[]) {
 }
 </script>
 <template>
-    <NuxtLink to="/management/users">Test</NuxtLink>
     <div class="staff-management h-full">
         <DataTable :rows="data" :rowStatus :columns="currencyColumns" :totalCount="totalCountCurrencies"
             v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[

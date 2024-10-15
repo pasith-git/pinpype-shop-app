@@ -42,6 +42,11 @@ const { data: groupData, status, refresh: groupRefresh } = useAsyncData(`data:${
     onResponse(context: any) {
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountGroups.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+      if (totalCountGroups.value) {
+        rowStatus.value = "found";
+      } else {
+        rowStatus.value = "not found";
+      }
     },
     onRefresh() {
       groupRefresh();
@@ -66,11 +71,6 @@ const data = computed(() => {
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
     ...value,
   }));
-  if (result.length > 0) {
-    rowStatus.value = "found";
-  } else {
-    rowStatus.value = "not found";
-  }
   return result;
 });
 

@@ -8,7 +8,7 @@ const authStore = useAuthStore();
 
 <template>
   <PageLoad v-if="authStore.loading" />
-  <template v-if="!authStore.loading && !authStore.isAuthenticated">
+  <template v-if="!authStore.isAuthenticated">
     <router-view></router-view>
   </template>
 </template>

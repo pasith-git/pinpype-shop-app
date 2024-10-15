@@ -426,7 +426,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
         <tr>
           <th :colspan="100" class="bg-white border-solid !pb-0">
-            <InputGroup class="max-h-[40px] max-w-[50%]">
+            <InputGroup class="max-h-[40px] max-w-[500px]">
               <InputText placeholder="Global search... (Hit the enter key)" v-model:model-value="globalSearch"
                 @keyup.enter="handleGlobalSearchSubmit" />
               <InputGroupAddon class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all">

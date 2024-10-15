@@ -11,7 +11,6 @@ declare module "#app" {
 }
 
 export default defineNuxtPlugin((nuxtApp) => {
-  const router = useRouter();
   const instance = ofetch.create({
     baseURL: apiBaseUrl,
     credentials: "include",
@@ -41,9 +40,17 @@ export default defineNuxtPlugin((nuxtApp) => {
     const fetchWithRetry = async (): Promise<T> => {
       return instance(url, {
         ...options,
+        onRequestError({ error }) {
+          console.log("Request error:", error);
+          options.onError?.();
+        },
         onRequest({ request }) {
           console.log("Request override:", request);
           options.onRequest?.(request); // Call custom onRequest if provided
+        },
+        onResponse(context: any) {
+          options.onSuccess?.();
+          options.onResponse?.(context);
         },
         onResponseError: async (error) => {
           options.onResponseError?.(error);
@@ -59,11 +66,10 @@ export default defineNuxtPlugin((nuxtApp) => {
               console.log("Session cookie refreshed. Retrying original request...");
               return options.onRefresh?.(); // Retry the original request after refreshing
             } else {
-              router.push("/sign-in");
-              throw new Error("Unable to refresh session cookie");
+              options.onError?.();
             }
           }
-          throw error; // Rethrow the error if not 401
+          /* throw error; */ // Rethrow the error if not 401
         },
       });
     };

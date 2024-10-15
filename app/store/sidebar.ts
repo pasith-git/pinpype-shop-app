@@ -1,7 +1,6 @@
-import { defineStore } from "pinia";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { apiPath } from "@/constants/api.constant";
 import type Response from "@/interfaces/models/response.model";
-import type User from "@/interfaces/models/user.model";
+import { defineStore } from "pinia";
 import type Menu from "~/interfaces/models/menu.model";
 
 export const useSideBarStore = defineStore("sidebar", () => {

@@ -16,7 +16,9 @@ import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
+import { useSideBarStore } from "~/store/sidebar";
 
+const sideBarStore = useSideBarStore();
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
@@ -29,13 +31,14 @@ const rowStatus = ref<RowStatus>("idle");
 
 const globalSearch = ref("");
 
-const totalCountCurrencies = ref("");
+const totalCountMenus = ref("");
 const numberOfRowPerPage = ref(10);
+
 const {
     data: menuData,
     status,
     refresh: menuRefresh,
-} = useAsyncData(`data:${dataTableFilters.value}`, () =>
+} = useAsyncData(`menus:${dataTableFilters.value}`, () =>
     $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
         query: dataTableFilters.value,
         onRequest() {
@@ -43,7 +46,15 @@ const {
         },
         onResponse(context: any) {
             const xTotalLength = context.response.headers.get("X-total-length");
-            totalCountCurrencies.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+            totalCountMenus.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+            if (totalCountMenus.value) {
+                rowStatus.value = "found";
+            } else {
+                rowStatus.value = "not found";
+            }
+        },
+        onRefresh() {
+            menuRefresh();
         },
     }),
 );
@@ -52,14 +63,10 @@ watch(dataTableFilters, () => {
     menuRefresh();
 });
 
-onUnmounted(() => {
-    menuData.value = undefined;
-})
-
 const {
     data: menuSelectors,
     refresh: menuSelectorRefresh,
-} = await useAsyncData(`menuSelectors`, () =>
+} = useAsyncData(`menuSelectors`, () =>
     $ppFetch<Response<Menu[]>>(apiPath.menu.selector, {
         onRefresh() {
             menuSelectorRefresh();
@@ -77,11 +84,6 @@ const data = computed(() => {
         readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
         ...value,
     }));
-    if (result.length > 0) {
-        rowStatus.value = "found";
-    } else {
-        rowStatus.value = "not found";
-    }
     return result;
 });
 
@@ -882,7 +884,7 @@ async function handleDeleteAll(indexes: number[]) {
 </script>
 <template>
     <div class="staff-management h-full">
-        <DataTable :rows="data" :rowStatus :columns="menuColumns" :totalCount="totalCountCurrencies"
+        <DataTable :rows="data" :rowStatus :columns="menuColumns" :totalCount="totalCountMenus"
             v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
                 titleFieldFilter,
                 urlFieldFilter,
