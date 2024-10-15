@@ -3,63 +3,32 @@ import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 import type Response from "@/interfaces/models/response.model";
 import type User from "@/interfaces/models/user.model";
 
-interface AuthState {
-  loading: boolean;
-  isAuthenticated: boolean | undefined;
-  activeUser: User | undefined;
-}
+export const useAuthStore = defineStore("auth", () => {
+  const { $ppFetch } = useNuxtApp();
 
-export const useAuthStore = defineStore("auth", {
-  state: (): AuthState => ({
-    loading: false as boolean,
-    isAuthenticated: undefined as boolean | undefined,
-    activeUser: undefined,
-  }),
-  actions: {
-    setIsAuthenticated(isAuthenticated: boolean) {
-      this.isAuthenticated = isAuthenticated;
-    },
-    async fetchAuth() {
-      this.loading = true;
-      try {
-        const { data: checkpointData, error: errorCheckpoint } = await useFetch<Response<User>>(
-          apiBaseUrl + apiPath.auth.checkpoint,
-          {
-            credentials: "include",
-          },
-        );
-        if (errorCheckpoint.value?.data?.errors || errorCheckpoint.value?.data.status === 401) {
-          const { error: errorRefreshToken } = await useFetch(
-            apiBaseUrl + apiPath.auth.refreshToken,
-            {
-              method: "post",
-              credentials: "include",
-            },
-          );
-          if (
-            errorRefreshToken.value?.data?.errors ||
-            errorRefreshToken.value?.data.status === 401
-          ) {
-            this.isAuthenticated = false;
-          } else {
-            const { data: checkpointData } = await useFetch<Response<User>>(
-              apiBaseUrl + apiPath.auth.checkpoint,
-              {
-                credentials: "include",
-              },
-            );
-            this.activeUser = checkpointData.value?.data;
-            this.isAuthenticated = true;
-          }
-        } else {
-          this.activeUser = checkpointData.value?.data;
-          this.isAuthenticated = true;
-        }
-      } catch (error) {
-        this.isAuthenticated = false;
-      } finally {
-        this.loading = false;
+  const loading = ref(false);
+  const isAuthenticated = ref<undefined | boolean>(undefined);
+  const activeUser = ref<User | undefined>(undefined);
+
+  async function fetchAuth() {
+    loading.value = true;
+    try {
+      const resAuth = $ppFetch<Response<User>>(apiPath.auth.checkpoint, {
+        credentials: "include",
+      });
+      const result = await resAuth;
+      if (!result.errors) {
+        isAuthenticated.value = true;
+        activeUser.value = result.data;
+      } else {
+        isAuthenticated.value = false;
       }
-    },
-  },
+    } catch (e) {
+      isAuthenticated.value = false;
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  return { loading, isAuthenticated, activeUser, fetchAuth };
 });

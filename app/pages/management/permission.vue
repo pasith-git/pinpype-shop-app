@@ -36,7 +36,7 @@ const {
   data: permissionData,
   status,
   refresh: permissionRefresh,
-} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+} = useAsyncData(`data:${dataTableFilters.value}`, () =>
   $ppFetch<Response<Permission[]>>(apiPath.permission.getAll, {
     query: dataTableFilters,
     onRequest() {

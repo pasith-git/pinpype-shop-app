@@ -46,6 +46,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           options.onRequest?.(request); // Call custom onRequest if provided
         },
         onResponseError: async (error) => {
+          options.onResponseError?.(error);
           console.error("Error response received:", error);
 
           // Check if the error is related to authentication (adjust based on your error structure)

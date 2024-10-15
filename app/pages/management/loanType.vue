@@ -35,7 +35,7 @@ const {
     data: loanTypeData,
     status,
     refresh: loanTypeRefresh,
-} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+} = useAsyncData(`data:${dataTableFilters.value}`, () =>
     $ppFetch<Response<LoanType[]>>(apiPath.loanType.getAll, {
         query: dataTableFilters.value,
         onRequest() {

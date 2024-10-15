@@ -25,6 +25,7 @@ import DynamicForm from "../form/DynamicForm.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 import Tooltip from "../tooltips/Tooltip.vue";
+import { useAuthStore } from "~/store/auth";
 
 interface ChildTable {
   title?: string;
@@ -70,6 +71,8 @@ const emit = defineEmits([
   "deleteAll",
   "deleteOne",
 ]);
+
+const authStore = useAuthStore();
 
 const globalSearch = defineModel("globalSearch");
 
@@ -406,7 +409,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     <template #container="{ message, acceptCallback, rejectCallback }">
       <div class="flex flex-col items-center p-8 bg-surface-0 dark:bg-surface-900 rounded">
         <span class="font-bold text-2xl block mb-2 mt-6">{{ message.header }}</span>
-        <p class="mb-0">{{ message.message }}</p>
+        <div class="mb-0">{{ message.message }}</div>
         <div class="flex items-center gap-2 mt-6">
           <Button label="Delete" @click="acceptCallback" severity="danger"></Button>
           <Button label="Cancel" outlined @click="rejectCallback" severity="warn"></Button>
@@ -497,7 +500,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
               :class="[cell.column.id]" :style="{ width: `${cell.column.getSize()}px` }">
               <div>
                 <template v-if="cell.getContext().getValue() && !cell.id.includes('image')">
-                  <Tooltip :content="cell.getContext().getValue() as string" theme="customized">
+                  <Tooltip :content="cell.getContext().getValue()?.toString() || ''" theme="customized">
                     <span class="overflow-hidden text-ellipsis">
                       <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
                     </span>

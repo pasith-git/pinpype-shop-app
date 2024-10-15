@@ -35,7 +35,7 @@ const {
     data: loanDepartmentData,
     status,
     refresh: loanDepartmentRefresh,
-} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+} = useAsyncData(`data:${dataTableFilters.value}`, () =>
     $ppFetch<Response<LoanDepartment[]>>(apiPath.loanDepartment.getAll, {
         query: dataTableFilters.value,
         onRequest() {
@@ -51,6 +51,10 @@ const {
 watch(dataTableFilters, () => {
     loanDepartmentRefresh();
 });
+
+onUnmounted(() => {
+    loanDepartmentData.value = undefined;
+})
 
 const currentPage = ref(1);
 

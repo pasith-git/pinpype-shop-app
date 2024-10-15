@@ -30,7 +30,7 @@ const prefixIcon = computed(() => {
     result.width = 20;
     result.height = 20;
   } else {
-    if (props.level === 2) {
+    if (props.level !== 1) {
       result.name = "codicon:circle";
       result.width = 13;
       result.height = 13;
@@ -59,9 +59,17 @@ const listExists = props.list && props.list.length > 0;
             ...(!isLeftSideBarExpanded && {
               paddingLeft: `${padding}px`,
             }),
+            ...(!listExists && !url && {
+              opacity: 0.4,
+              pointerEvents: 'none',
+            })
           }" v-on="{
-            click: () =>
-              !url && list && list?.length > 0 ? handleToggleMenuItem(id) : navigate(),
+            ...(listExists && {
+              click: () => handleToggleMenuItem(id),
+            }),
+            ...(!listExists && url && {
+              click: () => navigate(),
+            })
           }">
           <div class="menu-item-sidebar-icon"
             :class="{ 'w-full text-xl flex justify-center': isLeftSideBarExpanded, 'pl-1': !isLeftSideBarExpanded }">
@@ -73,7 +81,7 @@ const listExists = props.list && props.list.length > 0;
             </div>
           </div>
           <template v-if="!isLeftSideBarExpanded">
-            <div class="text-left menu-item-sidebar-title grow ml-1">
+            <div class="text-left menu-item-sidebar-title grow ml-1 whitespace-nowrap">
               {{ _.capitalize(props.title) }}
             </div>
             <div class="menu-item-sidebar-toggle" v-if="listExists">
@@ -91,31 +99,6 @@ const listExists = props.list && props.list.length > 0;
       <div class="menu-item-sidebar-list" v-if="isToggle">
         <ul class="text-sm menu-item-sidebar-list-menu">
           <MenuItemSideBar v-for="menu in list" :key="menu.id" v-bind="menu" @toggle-menu-item="handleToggleMenuItem" />
-          <!-- <li v-for="item in list" :key="item.id">
-                        <Tooltip :content="_.capitalize(item.title)" theme="customized-left-side-bar" placement="right"
-                            :disabled="!isLeftSideBarExpanded" :distance="10">
-                            <DetectLink :to="item.routeName" custom v-slot="{ navigate, isActive }">
-                                <button
-                                    class="flex text-white text-center w-full p-1.5 items-center hover:bg-[#1b2333] text-[1rem]"
-                                    :class="{ 'justify-center text-lg': isLeftSideBarExpanded, '!bg-blue-600 font-bold': isActive }"
-                                    @click="navigate">
-                                    <template v-if="!isLeftSideBarExpanded">
-                                        <Icon icon="fa6-solid:circle-dot" class="flex m-2"
-                                            style="width: 0.5rem; height: 0.5rem;"></Icon>
-                                        <span class="context">
-                                            {{ _.capitalize(item.title) }}
-                                        </span>
-                                    </template>
-                                    <template v-else>
-                                        <span class="font-bold text-center w-full context block">
-                                            {{ !isLeftSideBarExpanded ? _.capitalize(item.title) :
-                                                _.capitalize(item.title).slice(0, 2) }}
-                                        </span>
-                                    </template>
-                                </button>
-                            </DetectLink>
-                        </ToolTip>
-                    </li> -->
         </ul>
       </div>
     </Transition>

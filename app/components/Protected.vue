@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/store/auth';
-
+import PageLoad from './loaders/PageLoad.vue';
 
 const authStore = useAuthStore();
+
+onMounted(() => {
+    authStore.fetchAuth();
+})
+
 </script>
 
 <template>
-    <div v-if="authStore.loading">loading...</div>
+    <PageLoad v-if="authStore.loading" />
     <template v-if="!authStore.loading && authStore.isAuthenticated">
-        <router-view></router-view>
+        <router-view name="protected"></router-view>
     </template>
 </template>

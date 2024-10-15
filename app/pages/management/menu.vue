@@ -35,7 +35,7 @@ const {
     data: menuData,
     status,
     refresh: menuRefresh,
-} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+} = useAsyncData(`data:${dataTableFilters.value}`, () =>
     $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
         query: dataTableFilters.value,
         onRequest() {
@@ -45,15 +45,16 @@ const {
             const xTotalLength = context.response.headers.get("X-total-length");
             totalCountCurrencies.value = xTotalLength !== "0" ? xTotalLength || "" : "";
         },
-        onRefresh() {
-            menuRefresh();
-        },
     }),
 );
 
 watch(dataTableFilters, () => {
     menuRefresh();
 });
+
+onUnmounted(() => {
+    menuData.value = undefined;
+})
 
 const {
     data: menuSelectors,
@@ -87,6 +88,7 @@ const data = computed(() => {
 const columnHelper = createColumnHelper<Menu>();
 
 const selectColumn = columnHelper.accessor("select", {
+    enableResizing: false,
     header: ({ table }: { table: any }) => {
         return h(Checkbox, {
             binary: true,
@@ -134,6 +136,12 @@ const mainColumns = [
         id: "order_number",
         cell: (info) => info.getValue() || h(Null),
         header: () => "Order number",
+        footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("parent_id", {
+        id: "parent_id",
+        cell: (info) => info.getValue() || h(Null),
+        header: () => "Parent id",
         footer: (props) => props.column.id,
     }),
     columnHelper.accessor("readable_created_at", {
@@ -667,6 +675,12 @@ async function handleCreatedFormFieldsSubmit(e: any) {
             url: e.url,
             icon: e.icon,
             order_number: e.order_number,
+            ...(e.parent_menu.id && {
+                parent_menu_id: e.parent_menu.id,
+            }),
+            ...(e.sub_menus && {
+                sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+            }),
         },
     });
 
@@ -754,7 +768,9 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                 ...(parentMenuUpdatedField.value.isNull ? {
                     clear_parent_menu: true,
                 } : {
-                    parent_menu_id: e.parent_menu.id,
+                    ...(e.parent_menu.id && {
+                        parent_menu_id: e.parent_menu.id,
+                    })
                 }),
                 ...(subMenusUpdatedField.value.isNull ? {
                     clear_sub_menus: true,
@@ -792,7 +808,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     urlUpdatedField.value.value = data.value[e]?.url || "";
     iconUpdatedField.value.value = data.value[e]?.icon || "";
     orderNumberUpdatedField.value.value = data.value[e]?.order_number || 0;
-    parentMenuUpdatedField.value.value = data.value[e]?.parent_menu ? parentMenu : "";
+    parentMenuUpdatedField.value.value = data.value[e]?.parent_menu?.id ? parentMenu : "";
     subMenusUpdatedField.value.value = subMenus.length > 0 ? subMenus : "";
 
     urlUpdatedField.value.isNull = false;

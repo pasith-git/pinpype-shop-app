@@ -38,7 +38,7 @@ const {
   data: userData,
   status,
   refresh: userRefresh,
-} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+} = useAsyncData(`data:${dataTableFilters.value}`, () =>
   $ppFetch<Response<User[]>>(apiPath.user.getAll, {
     query: dataTableFilters.value,
     onRequest() {
@@ -58,7 +58,7 @@ watch(dataTableFilters, () => {
   userRefresh();
 });
 
-const { data: groupSelectors } = await useFetch<Response<Group[]>>(
+const { data: groupSelectors } = useFetch<Response<Group[]>>(
   apiBaseUrl + apiPath.group.selector,
   {
     ignoreResponseError: true,
@@ -69,7 +69,7 @@ const { data: groupSelectors } = await useFetch<Response<Group[]>>(
 const {
   data: roleSelectors,
   refresh: menuSelectorRefresh,
-} = await useAsyncData(`menuSelectors`, () =>
+} = useAsyncData(`menuSelectors`, () =>
   $ppFetch<Response<Role[]>>(apiPath.role.selector, {
     onRefresh() {
       menuSelectorRefresh();
@@ -99,6 +99,7 @@ const data = computed(() => {
 const columnHelper = createColumnHelper<User>();
 
 const expandColumn = columnHelper.accessor("expand", {
+  enableResizing: false,
   header: ({ table }) => {
     return (
       <button
@@ -126,6 +127,7 @@ const expandColumn = columnHelper.accessor("expand", {
 });
 
 const selectColumn = columnHelper.accessor("select", {
+  enableResizing: false,
   header: ({ table }: { table: any }) => {
     return h(Checkbox, {
       binary: true,
@@ -146,6 +148,7 @@ const selectColumn = columnHelper.accessor("select", {
 
 const mainColumns = [
   columnHelper.accessor("no", {
+    enableResizing: false,
     id: "no",
     cell: (info) => info.getValue(),
     header: () => "No",
@@ -882,6 +885,7 @@ async function handleDeleteAll(indexes: number[]) {
 }
 </script>
 <template>
+  <NuxtLink to="/management/currencies">test</NuxtLink>
   <div class="staff-management h-full">
     <DataTable :childTables="[
       { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },

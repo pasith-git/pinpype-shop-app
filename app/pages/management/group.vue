@@ -33,7 +33,7 @@ const globalSearch = ref("");
 
 const totalCountGroups = ref("");
 const numberOfRowPerPage = ref(10);
-const { data: groupData, status, refresh: groupRefresh } = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+const { data: groupData, status, refresh: groupRefresh } = useAsyncData(`data:${dataTableFilters.value}`, () =>
   $ppFetch<Response<Group[]>>(apiPath.group.getAll, {
     query: dataTableFilters,
     onRequest() {
@@ -49,7 +49,7 @@ const { data: groupData, status, refresh: groupRefresh } = await useAsyncData(`d
   }),
 );
 
-const { data: roleSelectors } = await useFetch<Response<Role[]>>(
+const { data: roleSelectors } = useFetch<Response<Role[]>>(
   apiBaseUrl + apiPath.role.selector,
   {
     ignoreResponseError: true,

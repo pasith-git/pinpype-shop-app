@@ -35,7 +35,7 @@ const {
     data: currencyData,
     status,
     refresh: currencyRefresh,
-} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+} = useAsyncData(`data:${dataTableFilters.value}`, () =>
     $ppFetch<Response<Currency[]>>(apiPath.currency.getAll, {
         query: dataTableFilters.value,
         onRequest() {
@@ -51,6 +51,10 @@ const {
 watch(dataTableFilters, () => {
     currencyRefresh();
 });
+
+onUnmounted(() => {
+    rowStatus.value = "idle";
+})
 
 const currentPage = ref(1);
 
@@ -659,6 +663,7 @@ async function handleDeleteAll(indexes: number[]) {
 }
 </script>
 <template>
+    <NuxtLink to="/management/users">Test</NuxtLink>
     <div class="staff-management h-full">
         <DataTable :rows="data" :rowStatus :columns="currencyColumns" :totalCount="totalCountCurrencies"
             v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[

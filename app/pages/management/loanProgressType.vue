@@ -16,6 +16,7 @@ import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
+import { useAuthStore } from "~/store/auth";
 
 const { addToast } = useToast();
 
@@ -35,7 +36,7 @@ const {
     data: loanProgressTypeData,
     status,
     refresh: loanProgressTypeRefresh,
-} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+} = useAsyncData(`data:${dataTableFilters.value}`, () =>
     $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.getAll, {
         query: dataTableFilters.value,
         onRequest() {
@@ -51,6 +52,10 @@ const {
 watch(dataTableFilters, () => {
     loanProgressTypeRefresh();
 });
+
+onUnmounted(() => {
+    rowStatus.value = "idle";
+})
 
 const currentPage = ref(1);
 

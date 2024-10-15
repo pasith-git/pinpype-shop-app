@@ -38,7 +38,7 @@ const {
   data: roleData,
   status,
   refresh: roleRefresh,
-} = await useAsyncData(`data:${dataTableFilters.value}`, () =>
+} = useAsyncData(`data:${dataTableFilters.value}`, () =>
   $ppFetch<Response<Role[]>>(apiPath.role.getAll, {
     query: dataTableFilters,
     onRequest() {

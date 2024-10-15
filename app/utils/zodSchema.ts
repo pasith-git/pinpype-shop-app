@@ -15,3 +15,7 @@ export const zodPasswordSchema = zod
   .refine((value) => /.*[!@#$%^&*(),.?":{}|<>].*/.test(value), {
     message: "Password must contain at least one special character",
   });
+
+export const zodPathSchema = zod.string().regex(/^\/[a-zA-Z0-9/_-]+(\?[a-zA-Z0-9=&_-]*)?$/, {
+  message: "Path is invalid",
+});
