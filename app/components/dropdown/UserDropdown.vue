@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { useAuthStore } from "@/store/auth";
 import { Icon } from "@iconify/vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import message from "@/constants/message.constant";
+import { usePreAuthStore } from "~/store/preAuth";
+import { apiBaseUrl, apiPath } from "~/constants/api.constant";
 
 const { addToast } = useToast();
-const authStore = useAuthStore();
-const activeUser = authStore.activeUser;
+const preAuthStore = usePreAuthStore();
+const activeUser = preAuthStore.activeUser;
 const emits = defineEmits(["hide"]);
 
 async function handleLogout() {

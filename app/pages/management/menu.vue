@@ -111,6 +111,7 @@ const selectColumn = columnHelper.accessor("select", {
 
 const mainColumns = [
     columnHelper.accessor("no", {
+        enableResizing: false,
         id: "no",
         cell: (info) => info.getValue(),
         header: () => "No",
@@ -696,6 +697,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         dataTableFilters.value = {
             ...dataTableFiltersCurrent,
         };
+        sideBarStore.fetchSideBar();
     } else {
         addToast(JSON.stringify(resCreated.errors), "error");
     }
@@ -793,6 +795,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         dataTableFilters.value = {
             ...dataTableFilters.value,
         };
+        sideBarStore.fetchSideBar();
     } else {
         addToast(JSON.stringify(resUpdated.errors), "error");
     }

@@ -40,13 +40,14 @@ const {
   refresh: roleRefresh,
 } = useAsyncData(`data:${dataTableFilters.value}`, () =>
   $ppFetch<Response<Role[]>>(apiPath.role.getAll, {
-    query: dataTableFilters,
+    query: dataTableFilters.value,
     onRequest() {
       rowStatus.value = "loading";
     },
     onResponse(context: any) {
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountRoles.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+      console.log(totalCountRoles);
       if (totalCountRoles.value) {
         rowStatus.value = "found";
       } else {
@@ -55,9 +56,13 @@ const {
     },
     onRefresh() {
       roleRefresh();
-    },
+    }
   }),
 );
+
+watch(dataTableFilters, () => {
+  roleRefresh();
+});
 
 const { data: permissionSelectors } = await useFetch<Response<Permission[]>>(
   apiPath.permission.selector,
@@ -82,6 +87,7 @@ const data = computed(() => {
 const columnHelper = createColumnHelper<Role>();
 
 const expandColumn = columnHelper.accessor("expand", {
+  enableResizing: false,
   header: ({ table }) => {
     return (
       <button
@@ -109,6 +115,7 @@ const expandColumn = columnHelper.accessor("expand", {
 });
 
 const selectColumn = columnHelper.accessor("select", {
+  enableResizing: false,
   header: ({ table }: { table: any }) => {
     return h(Checkbox, {
       binary: true,
@@ -129,6 +136,7 @@ const selectColumn = columnHelper.accessor("select", {
 
 const mainColumns = [
   columnHelper.accessor("no", {
+    enableResizing: false,
     id: "no",
     cell: (info) => info.getValue(),
     header: () => "No",

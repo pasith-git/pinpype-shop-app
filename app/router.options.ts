@@ -1,6 +1,4 @@
 import type { RouterConfig } from "nuxt/schema";
-import Protected from "./components/Protected.vue";
-import ProtectedReverse from "./components/ProtectedReverse.vue";
 import Login from "./pages/auth/Signin.vue";
 import Signup from "./pages/auth/Signup.vue";
 import Home from "./pages/home.vue";
@@ -18,24 +16,33 @@ import User from "./pages/management/user.vue";
 export default {
   routes: (_routes) => [
     {
+      path: "/home",
+      component: Home,
+    },
+    {
+      name: "unauthenticated-layout",
       path: "/",
-      components: {
-        default: Home,
+      meta: {
+        middleware: "unauth",
+        layout: "unauthen",
       },
+      children: [
+        {
+          name: "auth.sign-in",
+          path: "sign-in",
+          component: Login,
+        },
+        {
+          name: "auth.sign-up",
+          path: "sign-up",
+          component: Signup,
+        },
+      ],
     },
-    {
-      name: "auth.sign-in",
-      path: "/sign-in",
-      component: Login,
-    },
-    {
-      name: "auth.sign-up",
-      path: "/sign-up",
-      component: Signup,
-    },
+
     {
       name: "default-layout",
-      path: "",
+      path: "/",
       meta: {
         middleware: "auth",
         layout: "admin",
@@ -43,52 +50,52 @@ export default {
       children: [
         {
           name: "management-home",
-          path: "/management/home",
+          path: "management/home",
           component: ManagementHome,
         },
         {
           name: "management-users",
-          path: "/management/users",
+          path: "management/users",
           component: User,
         },
         {
           name: "management-role",
-          path: "/management/roles",
+          path: "management/roles",
           component: Role,
         },
         {
           name: "management-group",
-          path: "/management/groups",
+          path: "management/groups",
           component: Group,
         },
         {
           name: "management-permissions",
-          path: "/management/permissions",
+          path: "management/permissions",
           component: Permission,
         },
         {
           name: "management-menus",
-          path: "/management/menus",
+          path: "management/menus",
           component: Menu,
         },
         {
           name: "management-currencies",
-          path: "/management/currencies",
+          path: "management/currencies",
           component: Currency,
         },
         {
           name: "management-loan-departments",
-          path: "/management/loan-departments",
+          path: "management/loan-departments",
           component: LoanDepartment,
         },
         {
           name: "management-loan-progress-types",
-          path: "/management/loan-progress-types",
+          path: "management/loan-progress-types",
           component: LoanProgressType,
         },
         {
           name: "management-loan-types",
-          path: "/management/loan-types",
+          path: "management/loan-types",
           component: LoanType,
         },
       ],

@@ -7,39 +7,54 @@ import { usePreAuthStore } from "./preAuth";
 export const useAuthStore = defineStore("auth", () => {
   const { $ppFetch } = useNuxtApp();
   const preAuthStore = usePreAuthStore();
-  const loading = ref(false);
-  const isAuthenticated = ref<undefined | boolean>(undefined);
-  const activeUser = ref<User | undefined>(undefined);
 
-  async function fetchAuth(options: any) {
+  async function fetchAuth(options?: any) {
     if (!preAuthStore.checkpointIsCalled) {
-      loading.value = true;
+      preAuthStore.loading = true;
       const resAuth = $ppFetch<Response<User>>(apiPath.auth.checkpoint, {
         credentials: "include",
         onExpired() {
-          isAuthenticated.value = false;
+          preAuthStore.isAuthenticated = false;
           options.onExpired?.();
         },
         onRequestError() {
-          isAuthenticated.value = false;
+          preAuthStore.isAuthenticated = false;
           options.onRequestError?.();
         },
         onRefresh() {
-          isAuthenticated.value = true;
+          preAuthStore.isAuthenticated = true;
         },
         onSuccess() {
-          isAuthenticated.value = true;
+          preAuthStore.isAuthenticated = true;
+          options.onSuccess?.();
         },
-        onResponse() {
+        onResponse(response: any) {
           preAuthStore.checkpointIsCalled = true;
         },
       });
 
-      return resAuth.finally(() => {
-        loading.value = false;
-      });
+      return resAuth
+        .then((res) => {
+          preAuthStore.activeUser = res.data;
+        })
+        .finally(() => {
+          preAuthStore.loading = false;
+        });
     }
   }
 
-  return { loading, isAuthenticated, activeUser, fetchAuth };
+  async function fetchUnAuth(options?: any) {
+    preAuthStore.loading = true;
+    return await $fetch<Response<User>>(apiBaseUrl + apiPath.auth.checkpoint, {
+      credentials: "include",
+      onRequestError(request) {
+        options?.onRequestError?.(request);
+      },
+      onResponse(response) {
+        options?.onResponse?.(response);
+      },
+    });
+  }
+
+  return { fetchAuth, fetchUnAuth };
 });

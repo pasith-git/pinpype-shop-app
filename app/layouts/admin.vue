@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import LeftSideBar from "@/components/sections/LeftSideBar.vue";
 import NavBar from "@/components/sections/NavBar.vue";
-import { useAuthStore } from "~/store/auth";
-const authStore = useAuthStore();
-
+import { usePreAuthStore } from "~/store/preAuth";
+const preAuthStore = usePreAuthStore();
 
 </script>
 
 <template>
-  <div class="pinpype-base h-full flex" v-if="authStore.isAuthenticated">
+  <div class="pinpype-base h-full flex" v-if="preAuthStore.isAuthenticated">
     <div class="left-panel">
       <LeftSideBar />
     </div>

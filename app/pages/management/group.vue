@@ -35,7 +35,7 @@ const totalCountGroups = ref("");
 const numberOfRowPerPage = ref(10);
 const { data: groupData, status, refresh: groupRefresh } = useAsyncData(`data:${dataTableFilters.value}`, () =>
   $ppFetch<Response<Group[]>>(apiPath.group.getAll, {
-    query: dataTableFilters,
+    query: dataTableFilters.value,
     onRequest() {
       rowStatus.value = "loading";
     },
@@ -53,6 +53,10 @@ const { data: groupData, status, refresh: groupRefresh } = useAsyncData(`data:${
     }
   }),
 );
+
+watch(dataTableFilters, () => {
+  groupRefresh();
+});
 
 const { data: roleSelectors } = useFetch<Response<Role[]>>(
   apiBaseUrl + apiPath.role.selector,
@@ -77,6 +81,7 @@ const data = computed(() => {
 const columnHelper = createColumnHelper<Group>();
 
 const expandColumn = columnHelper.accessor("expand", {
+  enableResizing: false,
   header: ({ table }) => {
     return (
       <button
@@ -104,6 +109,7 @@ const expandColumn = columnHelper.accessor("expand", {
 });
 
 const selectColumn = columnHelper.accessor("select", {
+  enableResizing: false,
   header: ({ table }: { table: any }) => {
     return h(Checkbox, {
       binary: true,
@@ -124,6 +130,7 @@ const selectColumn = columnHelper.accessor("select", {
 
 const mainColumns = [
   columnHelper.accessor("no", {
+    enableResizing: false,
     id: "no",
     cell: (info) => info.getValue(),
     header: () => "No",

@@ -4,6 +4,6 @@
 
 <template>
     <div>
-        <NuxtLink to="/management/users">users</NuxtLink>
+        Home
     </div>
 </template>

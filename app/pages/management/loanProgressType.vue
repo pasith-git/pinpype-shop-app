@@ -76,6 +76,7 @@ const data = computed(() => {
 const columnHelper = createColumnHelper<LoanProgressType>();
 
 const selectColumn = columnHelper.accessor("select", {
+    enableResizing: false,
     header: ({ table }: { table: any }) => {
         return h(Checkbox, {
             binary: true,
@@ -96,6 +97,7 @@ const selectColumn = columnHelper.accessor("select", {
 
 const mainColumns = [
     columnHelper.accessor("no", {
+        enableResizing: false,
         id: "no",
         cell: (info) => info.getValue(),
         header: () => "No",

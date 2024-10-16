@@ -72,7 +72,7 @@ export default defineNuxtPlugin((nuxtApp) => {
               console.log("Session cookie has expired");
               options.onExpired?.();
               if (preAuthStore.checkpointIsCalled) {
-                router.push("/sign-in");
+                router.replace("/sign-in");
               }
             }
           }

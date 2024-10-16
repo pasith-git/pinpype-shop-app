@@ -72,8 +72,6 @@ const emit = defineEmits([
   "deleteOne",
 ]);
 
-const authStore = useAuthStore();
-
 const globalSearch = defineModel("globalSearch");
 
 const isCreatedDialogOpen = defineModel("isCreatedDialogOpen");

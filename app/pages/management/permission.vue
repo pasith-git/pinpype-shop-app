@@ -38,7 +38,7 @@ const {
   refresh: permissionRefresh,
 } = useAsyncData(`data:${dataTableFilters.value}`, () =>
   $ppFetch<Response<Permission[]>>(apiPath.permission.getAll, {
-    query: dataTableFilters,
+    query: dataTableFilters.value,
     onRequest() {
       rowStatus.value = "loading";
     },
@@ -56,6 +56,10 @@ const {
     },
   }),
 );
+
+watch(dataTableFilters, () => {
+  permissionRefresh();
+});
 
 const currentPage = ref(1);
 
@@ -99,6 +103,7 @@ const expandColumn = columnHelper.accessor("expand", {
 });
 
 const selectColumn = columnHelper.accessor("select", {
+  enableResizing: false,
   header: ({ table }: { table: any }) => {
     return h(Checkbox, {
       binary: true,
@@ -119,6 +124,7 @@ const selectColumn = columnHelper.accessor("select", {
 
 const mainColumns = [
   columnHelper.accessor("no", {
+    enableResizing: false,
     id: "no",
     cell: (info) => info.getValue(),
     header: () => "No",
