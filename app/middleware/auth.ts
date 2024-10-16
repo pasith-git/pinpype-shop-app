@@ -1,13 +1,20 @@
 import { useAuthStore } from "@/store/auth";
+import { usePreAuthStore } from "~/store/preAuth";
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
   const authStore = useAuthStore();
   const router = useRouter();
-  authStore
-    .fetchAuth({
-      onError() {
-        router.push("/sign-in");
-      },
-    })
-    .then();
+  if (import.meta.client) {
+    authStore
+      .fetchAuth({
+        onRequestError() {
+          router.push("/sign-in");
+        },
+        onExpired() {
+          router.push("/sign-in");
+        },
+      })
+      .then();
+    return;
+  }
 });

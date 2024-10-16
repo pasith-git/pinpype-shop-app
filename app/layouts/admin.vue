@@ -3,6 +3,8 @@ import LeftSideBar from "@/components/sections/LeftSideBar.vue";
 import NavBar from "@/components/sections/NavBar.vue";
 import { useAuthStore } from "~/store/auth";
 const authStore = useAuthStore();
+
+
 </script>
 
 <template>

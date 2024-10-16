@@ -2,6 +2,7 @@ import { ofetch } from "ofetch";
 import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 import { useAuthStore } from "@/store/auth";
 import { useRouter } from "vue-router";
+import { usePreAuthStore } from "~/store/preAuth";
 
 type PPFetch = <T>(url: string, options?: any) => Promise<T>;
 declare module "#app" {
@@ -11,6 +12,8 @@ declare module "#app" {
 }
 
 export default defineNuxtPlugin((nuxtApp) => {
+  const router = useRouter();
+  const preAuthStore = usePreAuthStore();
   const instance = ofetch.create({
     baseURL: apiBaseUrl,
     credentials: "include",
@@ -42,39 +45,42 @@ export default defineNuxtPlugin((nuxtApp) => {
         ...options,
         onRequestError({ error }) {
           console.log("Request error:", error);
-          options.onError?.();
+          options.onRequestError?.();
         },
         onRequest({ request }) {
           console.log("Request override:", request);
-          options.onRequest?.(request); // Call custom onRequest if provided
+          options.onRequest?.(request);
         },
         onResponse(context: any) {
+          console.log("Reponse", context);
           options.onSuccess?.();
           options.onResponse?.(context);
         },
         onResponseError: async (error) => {
-          options.onResponseError?.(error);
           console.error("Error response received:", error);
+          options.onResponseError?.(error);
 
-          // Check if the error is related to authentication (adjust based on your error structure)
           if (error.response.status === 401) {
             console.log("Session cookie expired. Refreshing...");
 
-            const refreshSuccess = await refreshSessionCookie(); // Attempt to refresh the session
+            const refreshSuccess = await refreshSessionCookie();
 
             if (refreshSuccess) {
               console.log("Session cookie refreshed. Retrying original request...");
-              return options.onRefresh?.(); // Retry the original request after refreshing
+              return options.onRefresh?.();
             } else {
-              options.onError?.();
+              console.log("Session cookie has expired");
+              options.onExpired?.();
+              if (preAuthStore.checkpointIsCalled) {
+                router.push("/sign-in");
+              }
             }
           }
-          /* throw error; */ // Rethrow the error if not 401
         },
       });
     };
 
-    return fetchWithRetry(); // Call the fetch function with retry logic
+    return fetchWithRetry();
   };
 
   return {

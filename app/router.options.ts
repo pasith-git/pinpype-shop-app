@@ -24,21 +24,14 @@ export default {
       },
     },
     {
-      name: "protected-reverse",
-      path: "/",
-      component: ProtectedReverse,
-      children: [
-        {
-          name: "auth.sign-in",
-          path: "/sign-in",
-          component: Login,
-        },
-        {
-          name: "auth.sign-up",
-          path: "/sign-up",
-          component: Signup,
-        },
-      ],
+      name: "auth.sign-in",
+      path: "/sign-in",
+      component: Login,
+    },
+    {
+      name: "auth.sign-up",
+      path: "/sign-up",
+      component: Signup,
     },
     {
       name: "default-layout",
