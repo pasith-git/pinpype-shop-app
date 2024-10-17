@@ -64,7 +64,7 @@ watch(dataTableFilters, () => {
 });
 
 const {
-    data: menuSelectorsData,
+    data: menuSelectors,
     refresh: menuSelectorRefresh,
 } = useAsyncData(`menuSelectors`, () =>
     $ppFetch<Response<Menu[]>>(apiPath.menu.selector, {
@@ -72,8 +72,6 @@ const {
         method: "get"
     }),
 );
-
-const menuSelectors = computed(() => menuSelectorsData.value);
 
 const currentPage = ref(1);
 
@@ -524,7 +522,7 @@ const parentMenuCreatedField = ref<DynamicField>({
     type: "selector",
     label: "Parent menu",
     value: "",
-    options: menuSelectors.value?.data || [],
+    options: [],
     inputAttributes: {
         appendToBody: true,
         placeholder: "Parent menu",
@@ -538,7 +536,7 @@ const subMenusCreatedField = ref<DynamicField>({
     type: "selector",
     label: "Sub menus",
     value: "",
-    options: menuSelectors.value?.data || [],
+    options: [],
     inputAttributes: {
         multiple: true,
         appendToBody: true,
@@ -607,7 +605,7 @@ const parentMenuUpdatedField = ref<DynamicField>({
     value: "",
     canBeNull: true,
     isNull: false,
-    options: menuSelectors.value?.data || [],
+    options: [],
     inputAttributes: {
         appendToBody: true,
         placeholder: "Parent menu",
@@ -623,7 +621,7 @@ const subMenusUpdatedField = ref<DynamicField>({
     value: "",
     canBeNull: true,
     isNull: false,
-    options: menuSelectors.value?.data || [],
+    options: [],
     inputAttributes: {
         multiple: true,
         appendToBody: true,
@@ -704,6 +702,12 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     }
 }
 
+function handleCreatedFormOnUpdatingData() {
+    parentMenuCreatedField.value.options = menuSelectors.value?.data;
+    subMenusCreatedField.value.options = menuSelectors.value?.data;
+}
+
+
 function handleCreatedFormOnHidden(e: any) {
     titleCreatedField.value.value = "";
     urlCreatedField.value.value = "";
@@ -711,6 +715,8 @@ function handleCreatedFormOnHidden(e: any) {
     orderNumberCreatedField.value.value = 0;
     parentMenuCreatedField.value.value = "";
     subMenusCreatedField.value.value = "";
+    parentMenuCreatedField.value.options = [];
+    subMenusCreatedField.value.options = [];
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -817,10 +823,13 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     orderNumberUpdatedField.value.value = data.value[e]?.order_number || 0;
     parentMenuUpdatedField.value.value = data.value[e]?.parent_menu?.id ? parentMenu : "";
     subMenusUpdatedField.value.value = subMenus.length > 0 ? subMenus : "";
+    parentMenuUpdatedField.value.options = menuSelectors.value?.data;
+    subMenusUpdatedField.value.options = menuSelectors.value?.data;
 
     urlUpdatedField.value.isNull = false;
     iconUpdatedField.value.isNull = false;
     parentMenuUpdatedField.value.isNull = false;
+
     subMenusUpdatedField.value.isNull = false;
 }
 
@@ -832,6 +841,8 @@ function handleUpdatedFormOnHidden(e: any) {
     orderNumberUpdatedField.value.value = 0;
     parentMenuUpdatedField.value.value = "";
     subMenusUpdatedField.value.value = "";
+    parentMenuUpdatedField.value.options = [];
+    subMenusUpdatedField.value.options = [];
 }
 
 async function handleDeleteOne(index: number) {
@@ -922,6 +933,7 @@ async function handleDeleteAll(indexes: number[]) {
                 parentMenuUpdatedField,
                 subMenusUpdatedField,
             ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
+            @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
             @createdFormFieldsChange="handleCreatedFormFieldsChange"
             @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
             @updatedFormFieldsChange="handleUpdatedFormFieldsChange"

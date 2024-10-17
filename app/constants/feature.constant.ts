@@ -3,6 +3,7 @@ export const dateStr = {
   time: "HH:mm:ss",
   dateTime: "DD-MM-YYYY HH:mm:ss",
   dbDatetime: "YYYY-MM-DD HH:mm:ss",
+  dbDatetimeWithoutSecond: "YYYY-MM-DD HH:mm",
   dbDate: "YYYY-MM-DD",
 };
 

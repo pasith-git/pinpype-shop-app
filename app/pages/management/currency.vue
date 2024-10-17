@@ -580,9 +580,12 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
             method: "PUT",
             body: {
                 code: e.code,
-                symbol: e.symbol,
-                ...(symbolUpdatedField.value.isNull && {
+                ...(symbolUpdatedField.value.isNull ? {
                     clear_symbol: true,
+                } : {
+                    ...(e.symbol && {
+                        symbol: e.symbol,
+                    })
                 })
             },
         },

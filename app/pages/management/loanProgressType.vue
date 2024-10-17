@@ -584,9 +584,12 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
             method: "PUT",
             body: {
                 order_number: e.order_number,
-                description: e.description,
-                ...(descriptionUpdatedField.value.isNull && {
+                ...(descriptionUpdatedField.value.isNull ? {
                     clear_description: true,
+                } : {
+                    ...(e.description && {
+                        description: e.description,
+                    })
                 })
             },
         },

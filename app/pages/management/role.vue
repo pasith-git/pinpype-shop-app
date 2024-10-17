@@ -54,7 +54,6 @@ const {
     onResponse(context: any) {
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountRoles.value = xTotalLength !== "0" ? xTotalLength || "" : "";
-      console.log(totalCountRoles);
       if (totalCountRoles.value) {
         rowStatus.value = "found";
       } else {
@@ -71,16 +70,13 @@ watch(dataTableFilters, () => {
   roleRefresh();
 });
 
-const { data: permissionSelectorsData } = await useAsyncData(`permissionSelectors`, () => $ppFetch<Response<Permission[]>>(
+const { data: permissionSelectors } = useAsyncData(`permissionSelectors`, () => $ppFetch<Response<Permission[]>>(
   apiPath.permission.selector,
   {
     ignoreResponseError: true,
     method: "get",
   },
 ));
-
-const permissionSelectors = computed(() => permissionSelectorsData.value);
-
 
 const currentPage = ref(1);
 
@@ -462,7 +458,6 @@ const permissionsCreatedField = ref<DynamicField>({
   fieldControllerAttributes: {
     class: "col-span-full",
   },
-  options: permissionSelectors.value?.data || [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
@@ -581,10 +576,15 @@ async function handleCreatedFormFieldsSubmit(e: any) {
   }
 }
 
+function handleCreatedFormOnUpdatingData() {
+  permissionsCreatedField.value.options = permissionSelectors.value?.data || [];
+}
+
 function handleCreatedFormOnHidden(e: any) {
   nameCreatedField.value.value = "";
   descriptionCreatedField.value.value = "";
   permissionsCreatedField.value.value = "";
+  permissionsCreatedField.value.options = [];
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -648,6 +648,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   nameUpdatedField.value.value = data.value[e]?.name || "";
   descriptionUpdatedField.value.value = data.value[e]?.description || "";
   permissionsUpdatedField.value.value = rolePermissions.length > 0 ? rolePermissions : "";
+  permissionsUpdatedField.value.options = permissionSelectors.value?.data || [];
 }
 
 function handleUpdatedFormOnHidden(e: any) {
@@ -655,6 +656,7 @@ function handleUpdatedFormOnHidden(e: any) {
   descriptionUpdatedField.value.value = "";
   permissionsUpdatedField.value.value = "";
   clearPermissionsUpdatedField.value.value = false;
+  permissionsUpdatedField.value.options = [];
 }
 
 async function handleDeleteOne(index: number) {
@@ -732,6 +734,7 @@ const isAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPER
         permissionsUpdatedField,
         clearPermissionsUpdatedField,
       ]" :createdFormSchema="createRoleSchema" :updatedFormSchema="updateRoleSchema"
+      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
       @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
       @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
       @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"

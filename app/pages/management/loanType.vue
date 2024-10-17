@@ -514,9 +514,12 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
             ignoreResponseError: true,
             method: "PUT",
             body: {
-                description: e.description,
-                ...(descriptionUpdatedField.value.isNull && {
+                ...(descriptionUpdatedField.value.isNull ? {
                     clear_description: true,
+                } : {
+                    ...(e.description && {
+                        description: e.description,
+                    })
                 })
             },
         },

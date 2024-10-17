@@ -64,7 +64,7 @@ watch(dataTableFilters, () => {
   userRefresh();
 });
 
-const { data: groupSelectors } = await useAsyncData(`groupSelectors`, () => $ppFetch<Response<Group[]>>(
+const { data: groupSelectors } = useAsyncData(`groupSelectors`, () => $ppFetch<Response<Group[]>>(
   apiPath.group.selector,
   {
     ignoreResponseError: true,
@@ -478,7 +478,7 @@ const groupsCreatedField = ref<DynamicField>({
   type: "selector",
   label: "Groups",
   value: "",
-  options: groupSelectors.value?.data || [],
+  options: [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
@@ -493,7 +493,7 @@ const rolesCreatedField = ref<DynamicField>({
   type: "selector",
   label: "Roles",
   value: "",
-  options: roleSelectors.value?.data || [],
+  options: [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
@@ -557,6 +557,8 @@ const emailUpdatedField = ref<DynamicField>({
   type: "string",
   label: "Email",
   value: "",
+  canBeNull: true,
+  isNull: false,
   inputAttributes: {
     placeholder: "Text",
     class: "h-[40px]",
@@ -570,7 +572,7 @@ const groupsUpdatedField = ref<DynamicField>({
   value: "",
   canBeNull: true,
   isNull: false,
-  options: groupSelectors.value?.data || [],
+  options: [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
@@ -587,7 +589,7 @@ const rolesUpdatedField = ref<DynamicField>({
   value: "",
   canBeNull: true,
   isNull: false,
-  options: roleSelectors.value?.data || [],
+  options: [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
@@ -711,11 +713,18 @@ async function handleCreatedFormFieldsSubmit(e: any) {
   }
 }
 
+function handleCreatedFormOnUpdatingData() {
+  groupsCreatedField.value.options = groupSelectors.value?.data;
+  rolesCreatedField.value.options = roleSelectors.value?.data;
+}
+
 function handleCreatedFormOnHidden(e: any) {
   usernameCreatedField.value.value = "";
   emailCreatedField.value.value = "";
   groupsCreatedField.value.value = "";
   rolesCreatedField.value.value = "";
+  groupsCreatedField.value.options = [];
+  rolesCreatedField.value.options = [];
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -728,6 +737,7 @@ function handleUpdatedFormFieldsChange(e: any) {
     case "email":
       {
         emailUpdatedField.value.value = e.value;
+        emailUpdatedField.value.isNull = e.isNull;
       }
       break;
     case "groups":
@@ -760,7 +770,13 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       method: "PUT",
       body: {
         username: e.username,
-        email: e.email,
+        ...(emailUpdatedField.value.isNull ? {
+          clear_email: true,
+        } : {
+          ...(e.mail && {
+            email: e.email,
+          })
+        }),
         ...(e.password && {
           password: e.password,
         }),
@@ -837,6 +853,8 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   rolesUpdatedField.value.value = userRoles.length > 0 ? userRoles : "";
   passwordUpdatedField.value.value = "";
   rePasswordUpdatedField.value.value = "";
+  groupsUpdatedField.value.options = groupSelectors.value?.data || [];
+  rolesUpdatedField.value.value = roleSelectors.value?.data || [];
 }
 
 function handleUpdatedFormOnHidden(e: any) {
@@ -847,6 +865,8 @@ function handleUpdatedFormOnHidden(e: any) {
 
   groupsUpdatedField.value.isNull = false;
   rolesUpdatedField.value.isNull = false;
+  groupsUpdatedField.value.options = [];
+  rolesUpdatedField.value.value = [];
 }
 
 async function handleDeleteOne(index: number) {
@@ -936,6 +956,7 @@ async function handleDeleteAll(indexes: number[]) {
         rePasswordUpdatedField,
         profileImageUpdatedField,
       ]" :createdFormSchema="createdUserchema" :updatedFormSchema="updatedUserSchema"
+      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
       @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
       @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
       @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
