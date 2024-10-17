@@ -9,3 +9,8 @@ export default interface Permission extends DataTable {
   readable_created_at?: string;
   readable_updated_at?: string;
 }
+
+
+export enum PermissionSystem {
+  
+}

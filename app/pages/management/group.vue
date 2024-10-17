@@ -58,13 +58,15 @@ watch(dataTableFilters, () => {
   groupRefresh();
 });
 
-const { data: roleSelectors } = useFetch<Response<Role[]>>(
-  apiBaseUrl + apiPath.role.selector,
+const { data: roleSelectorsData } = useAsyncData(`roleSelectors`, () => $ppFetch<Response<Role[]>>(
+  apiPath.role.selector,
   {
     ignoreResponseError: true,
     method: "get",
   },
-);
+));
+
+const roleSelectors = computed(() => roleSelectorsData.value);
 
 const currentPage = ref(1);
 

@@ -15,7 +15,7 @@ import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
-import { h } from "vue";
+import { compile, h } from "vue";
 import { useSideBarStore } from "~/store/sidebar";
 
 const sideBarStore = useSideBarStore();
@@ -64,16 +64,16 @@ watch(dataTableFilters, () => {
 });
 
 const {
-    data: menuSelectors,
+    data: menuSelectorsData,
     refresh: menuSelectorRefresh,
 } = useAsyncData(`menuSelectors`, () =>
     $ppFetch<Response<Menu[]>>(apiPath.menu.selector, {
-        onRefresh() {
-            menuSelectorRefresh();
-        },
         ignoreResponseError: true,
+        method: "get"
     }),
 );
+
+const menuSelectors = computed(() => menuSelectorsData.value);
 
 const currentPage = ref(1);
 
@@ -697,6 +697,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         dataTableFilters.value = {
             ...dataTableFiltersCurrent,
         };
+        menuSelectorRefresh();
         sideBarStore.fetchSideBar();
     } else {
         addToast(JSON.stringify(resCreated.errors), "error");
@@ -795,6 +796,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         dataTableFilters.value = {
             ...dataTableFilters.value,
         };
+        menuSelectorRefresh();
         sideBarStore.fetchSideBar();
     } else {
         addToast(JSON.stringify(resUpdated.errors), "error");
@@ -851,6 +853,7 @@ async function handleDeleteOne(index: number) {
         dataTableFilters.value = {
             ...dataTableFilters.value,
         };
+        menuSelectorRefresh();
     } else {
         addToast(JSON.stringify(res.errors), "error");
     }
@@ -880,6 +883,7 @@ async function handleDeleteAll(indexes: number[]) {
         dataTableFilters.value = {
             ...dataTableFilters.value,
         };
+        menuSelectorRefresh();
     } else {
         addToast(JSON.stringify(res.errors), "error");
     }

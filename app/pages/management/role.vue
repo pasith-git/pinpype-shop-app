@@ -19,6 +19,13 @@ import type DataTableFilter from "@/types/dataTableFilter";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { filterArrayObjectByKey } from "@/utils/array";
+import { usePreAuthStore } from "~/store/preAuth";
+import { RoleSystem } from "@/interfaces/models/role.model";
+import NoPermissionAllowed from "../NoPermissionAllowed.vue";
+
+const preAuthStore = usePreAuthStore();
+
+const preAuth = storeToRefs(preAuthStore);
 
 const { addToast } = useToast();
 
@@ -64,13 +71,16 @@ watch(dataTableFilters, () => {
   roleRefresh();
 });
 
-const { data: permissionSelectors } = await useFetch<Response<Permission[]>>(
+const { data: permissionSelectorsData } = await useAsyncData(`permissionSelectors`, () => $ppFetch<Response<Permission[]>>(
   apiPath.permission.selector,
   {
     ignoreResponseError: true,
     method: "get",
   },
-);
+));
+
+const permissionSelectors = computed(() => permissionSelectorsData.value);
+
 
 const currentPage = ref(1);
 
@@ -699,9 +709,13 @@ async function handleDeleteAll(indexes: number[]) {
     addToast(JSON.stringify(res.errors), "error");
   }
 }
+
+const isAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
+
 </script>
 <template>
-  <div class="role-management h-full">
+  <NoPermissionAllowed v-if="!isAllowed" />
+  <div class="role-management h-full" v-else>
     <DataTable :childTables="[{ accessor: 'permissions', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
       :columns="roleColumns" :totalCount="totalCountRoles" v-model:globalSearch="globalSearch"
       @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[

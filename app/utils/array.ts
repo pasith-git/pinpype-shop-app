@@ -14,3 +14,4 @@ export function filterArrayObjectByKey(
     return array1.filter((obj1) => !array2.some((obj2) => obj1[key] === obj2[key]));
   }
 }
+

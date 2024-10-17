@@ -11,3 +11,8 @@ export default interface Role extends DataTable {
   readable_updated_at?: string;
   permissions?: Permission[];
 }
+
+export enum RoleSystem {
+  GOD = "GOD",
+  SUPERADMIN = "SUPERADMIN",
+}

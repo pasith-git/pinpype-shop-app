@@ -84,7 +84,7 @@ const listExists = props.list && props.list.length > 0;
             <div class="text-left menu-item-sidebar-title grow ml-1 whitespace-nowrap">
               {{ _.capitalize(props.title) }}
             </div>
-            <div class="menu-item-sidebar-toggle" v-if="listExists">
+            <div class="menu-item-sidebar-toggle mr-1" v-if="listExists">
               <button class="flex text-white">
                 <Icon icon="fa-solid:angle-right" class="transition" :class="{ 'rotate-90': isToggle }" height="none"
                   style="width: 20px; height: 20px">

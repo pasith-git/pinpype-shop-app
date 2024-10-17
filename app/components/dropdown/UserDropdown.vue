@@ -8,7 +8,7 @@ import { apiBaseUrl, apiPath } from "~/constants/api.constant";
 
 const { addToast } = useToast();
 const preAuthStore = usePreAuthStore();
-const activeUser = preAuthStore.activeUser;
+const { activeUser } = storeToRefs(preAuthStore);
 const emits = defineEmits(["hide"]);
 
 async function handleLogout() {

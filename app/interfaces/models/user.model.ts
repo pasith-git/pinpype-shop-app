@@ -5,10 +5,14 @@ import type Role from "./role.model";
 export default interface User extends DataTable {
   id: number;
   username: string;
-  email: string;
+  fullname?: string;
+  email?: string;
+  eid?: string;
   department: string;
   created_at: Date;
   updated_at: Date;
+  last_login?: Date;
+  readable_last_login?: string;
   readable_created_at?: string;
   readable_updated_at?: string;
   permission_names?: string[];

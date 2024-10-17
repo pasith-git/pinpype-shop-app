@@ -19,6 +19,7 @@ import type { DynamicField } from "@/types/field";
 import type Role from "@/interfaces/models/role.model";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { filterArrayObjectByKey } from "@/utils/array";
+import Null from "~/components/feature/Null.vue";
 
 const { addToast } = useToast();
 
@@ -63,13 +64,13 @@ watch(dataTableFilters, () => {
   userRefresh();
 });
 
-const { data: groupSelectors } = useFetch<Response<Group[]>>(
-  apiBaseUrl + apiPath.group.selector,
+const { data: groupSelectors } = await useAsyncData(`groupSelectors`, () => $ppFetch<Response<Group[]>>(
+  apiPath.group.selector,
   {
     ignoreResponseError: true,
     method: "get",
   },
-);
+));
 
 const {
   data: roleSelectors,
@@ -89,6 +90,9 @@ const currentPage = ref(1);
 const data = computed(() => {
   const result = (userData.value?.data || []).map((value, index) => ({
     no: (index + 1).toString(),
+    ...(value.last_login && {
+      readable_last_login: dayjs.utc(value.last_login).tz().format(dateStr.dateTime),
+    }),
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
     ...value,
@@ -154,16 +158,34 @@ const mainColumns = [
     header: () => "No",
     footer: (props) => props.column.id,
   }),
+  columnHelper.accessor("eid", {
+    id: "eid",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "EID",
+    footer: (props) => props.column.id,
+  }),
   columnHelper.accessor("username", {
     id: "username",
     cell: (info) => info.getValue(),
     header: () => "Username",
     footer: (props) => props.column.id,
   }),
+  columnHelper.accessor("fullname", {
+    id: "fullname",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "Full name",
+    footer: (props) => props.column.id,
+  }),
   columnHelper.accessor("email", {
     id: "email",
-    cell: (info) => info.getValue(),
+    cell: (info) => info.getValue() || h(Null),
     header: () => "Email",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("readable_last_login", {
+    id: "readable_last_login",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "Last login",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_created_at", {
