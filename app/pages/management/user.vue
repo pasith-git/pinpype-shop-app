@@ -20,6 +20,7 @@ import type Role from "@/interfaces/models/role.model";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { filterArrayObjectByKey } from "@/utils/array";
 import Null from "~/components/feature/Null.vue";
+import Breadcrumb from "~/components/Breadcrumb.vue";
 
 const { addToast } = useToast();
 
@@ -925,9 +926,18 @@ async function handleDeleteAll(indexes: number[]) {
     addToast(JSON.stringify(res.errors), "error");
   }
 }
+
+const breadcrumbList = ref(generateBreadcrumb([
+  { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
+  { name: "users", url: "/management/users" }]
+))
+
 </script>
 <template>
-  <div class="staff-management h-full">
+  <div class="user-management h-full">
+    <div class="management-breadcrumb mb-4">
+      <Breadcrumb :breadcrumbList />
+    </div>
     <DataTable :childTables="[
       { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
       { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },

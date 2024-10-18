@@ -3,9 +3,8 @@ import type Menu from "@/interfaces/models/menu.model";
 import { Icon } from "@iconify/vue";
 import { computed, provide, ref } from "vue";
 import { useSideBarStore } from "~/store/sidebar";
-import MenuListSideBar from "../sidebar/MenuListSideBar.vue";
-import PageLoad from "../loaders/PageLoad.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
+import MenuListSideBar from "../sidebar/MenuListSideBar.vue";
 
 
 const sideBarStore = useSideBarStore();

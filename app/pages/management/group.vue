@@ -19,6 +19,7 @@ import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { filterArrayObjectByKey } from "@/utils/array";
 import Null from "~/components/feature/Null.vue";
+import Breadcrumb from "~/components/Breadcrumb.vue";
 
 const { addToast } = useToast();
 
@@ -700,9 +701,17 @@ async function handleDeleteAll(indexes: number[]) {
     addToast(JSON.stringify(res.errors), "error");
   }
 }
+const breadcrumbList = ref(generateBreadcrumb([
+  { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
+  { name: "groups", url: "/management/groups" }]
+))
+
 </script>
 <template>
   <div class="group-management h-full">
+    <div class="management-breadcrumb mb-4">
+      <Breadcrumb :breadcrumbList />
+    </div>
     <DataTable :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
       :columns="groupColumns" :totalCount="totalCountGroups" v-model:globalSearch="globalSearch"
       @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[

@@ -16,6 +16,7 @@ import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
+import Breadcrumb from "~/components/Breadcrumb.vue";
 
 const { addToast } = useToast();
 
@@ -601,9 +602,17 @@ async function handleDeleteAll(indexes: number[]) {
         addToast(JSON.stringify(res.errors), "error");
     }
 }
+const breadcrumbList = ref(generateBreadcrumb([
+    { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
+    { name: "loan types", url: "/management/loan-types" }]
+))
+
 </script>
 <template>
-    <div class="staff-management h-full">
+    <div class="loan-type-management h-full">
+        <div class="management-breadcrumb mb-4">
+            <Breadcrumb :breadcrumbList />
+        </div>
         <DataTable :rows="data" :rowStatus :columns="loanTypeColumns" :totalCount="totalCountLoanTypes"
             v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
                 nameFieldFilter,

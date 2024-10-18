@@ -22,6 +22,7 @@ import { filterArrayObjectByKey } from "@/utils/array";
 import { usePreAuthStore } from "~/store/preAuth";
 import { RoleSystem } from "@/interfaces/models/role.model";
 import NoPermissionAllowed from "../NoPermissionAllowed.vue";
+import Breadcrumb from "~/components/Breadcrumb.vue";
 
 const preAuthStore = usePreAuthStore();
 
@@ -714,10 +715,18 @@ async function handleDeleteAll(indexes: number[]) {
 
 const isAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
 
+const breadcrumbList = ref(generateBreadcrumb([
+  { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
+  { name: "roles", url: "/management/roles" }]
+))
+
 </script>
 <template>
   <NoPermissionAllowed v-if="!isAllowed" />
   <div class="role-management h-full" v-else>
+    <div class="management-breadcrumb mb-4">
+      <Breadcrumb :breadcrumbList />
+    </div>
     <DataTable :childTables="[{ accessor: 'permissions', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
       :columns="roleColumns" :totalCount="totalCountRoles" v-model:globalSearch="globalSearch"
       @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[

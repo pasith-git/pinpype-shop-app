@@ -17,6 +17,7 @@ import { createPermissionSchema, updatePermissionSchema } from "@/schemas/permis
 import type DataTableFilter from "@/types/dataTableFilter";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
+import Breadcrumb from "~/components/Breadcrumb.vue";
 
 const { addToast } = useToast();
 
@@ -613,9 +614,17 @@ async function handleDeleteAll(indexes: number[]) {
     addToast(JSON.stringify(res.errors), "error");
   }
 }
+const breadcrumbList = ref(generateBreadcrumb([
+  { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
+  { name: "permissions", url: "/management/permissions" }]
+))
+
 </script>
 <template>
   <div class="permission-management h-full">
+    <div class="management-breadcrumb mb-4">
+      <Breadcrumb :breadcrumbList />
+    </div>
     <DataTable :rows="data" :rowStatus :columns="permissionColumns" :totalCount="totalCountPermissions"
       v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
         namefieldFilter,

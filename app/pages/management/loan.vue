@@ -18,6 +18,7 @@ import type DataTableFilter from "@/types/dataTableFilter";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { filterArrayObjectByKey } from "@/utils/array";
+import Breadcrumb from "~/components/Breadcrumb.vue";
 
 const { addToast } = useToast();
 
@@ -683,9 +684,18 @@ async function handleDeleteAll(indexes: number[]) {
     addToast(JSON.stringify(res.errors), "error");
   }
 }
+
+const breadcrumbList = ref(generateBreadcrumb([
+  { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
+  { name: "loans", url: "/management/loans" }]
+))
+
 </script>
 <template>
   <div class="loan-management h-full">
+    <div class="management-breadcrumb mb-4">
+      <Breadcrumb :breadcrumbList />
+    </div>
     <DataTable :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
       :columns="loanColumns" :totalCount="totalCountLoans" v-model:globalSearch="globalSearch"
       @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
