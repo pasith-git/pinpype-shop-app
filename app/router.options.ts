@@ -12,6 +12,7 @@ import Menu from "./pages/management/menu.vue";
 import Permission from "./pages/management/permission.vue";
 import Role from "./pages/management/role.vue";
 import User from "./pages/management/user.vue";
+import Loan from "./pages/management/loan.vue";
 
 export default {
   routes: (_routes) => [
@@ -97,6 +98,11 @@ export default {
           name: "management-loan-types",
           path: "management/loan-types",
           component: LoanType,
+        },
+        {
+          name: "management-loans",
+          path: "management/loans",
+          component: Loan,
         },
       ],
     },

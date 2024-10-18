@@ -63,6 +63,7 @@ const emit = defineEmits([
   "createdFormFieldsChange",
   "createdFormFieldsSubmit",
   "createdFormOnHidden",
+  "createdFormOnUpdatingData",
   "updatedFormFieldsChange",
   "updatedFormFieldsSubmit",
   "updatedFormOnHidden",
@@ -271,6 +272,7 @@ function handleResetFilters() {
 
 function handleCreatedDialogOpen() {
   isCreatedDialogOpen.value = true;
+  emit("createdFormOnUpdatingData");
 }
 
 function handleCreatedFormFieldsChange(e: any) {

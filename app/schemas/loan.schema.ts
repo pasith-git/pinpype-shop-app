@@ -1,51 +1,48 @@
 import zod from "zod";
-import { dateStr } from "~/constants/feature.constant";
+import { acceptedMimeTypes, dateStr, maxSize } from "@/constants/feature.constant";
+import { dateFormatSchema, decimalSchemaNumber } from "~/utils/zodSchema";
 import { ReviewType } from "~/interfaces/models/reviewType.model";
 
 export const createdLoanSchema = zod
   .object({
-    los_document_number: zod.string().min(1).max(100).trim(),
     description: zod.string().min(1).trim().or(zod.literal("")),
+    all_task_completed_date: dateFormatSchema(dateStr.dbDatetimeWithoutSecond).or(zod.literal("")),
+    document_received_date: dateFormatSchema(dateStr.dbDatetimeWithoutSecond).or(zod.literal("")),
+    review_completed_date: dateFormatSchema(dateStr.dbDatetimeWithoutSecond).or(zod.literal("")),
+    los_document_number: zod.string().min(1).trim(),
     offered_by: zod.string().min(1).trim().or(zod.literal("")),
     else_offered_by: zod.string().min(1).trim().or(zod.literal("")),
-    review_type: zod.nativeEnum(ReviewType),
     loan_amount: decimalSchemaNumber,
     loan_target: zod.string().min(1).trim(),
-    review_completed_date: dateFormatSchema(dateStr.dbDatetimeWithoutSec).or(zod.literal("")),
-    all_task_completed_date: dateFormatSchema(dateStr.dbDatetimeWithoutSec).or(zod.literal("")),
-    document_received_date: dateFormatSchema(dateStr.dbDatetimeWithoutSec).or(zod.literal("")),
+    review_type: zod.nativeEnum(ReviewType),
     is_deleted: zod.boolean().or(zod.literal("")),
-    file: zod.instanceof(File).or(zod.literal("")),
-    currency: zod.array(zod.record(zod.any())),
-    loan_department: zod.array(zod.record(zod.any())),
-    loan_progress_type: zod.array(zod.record(zod.any())),
-    loan_type: zod.array(zod.record(zod.any())),
-    reported_by: zod.array(zod.record(zod.any())),
-    reposible_by: zod.array(zod.record(zod.any())),
-    result_consideration: zod.array(zod.record(zod.any())),
+    currency: zod.record(zod.any()).or(zod.literal(null)),
+    loan_progress_type: zod.record(zod.any()).or(zod.literal(null)),
+    loan_type: zod.record(zod.any()).or(zod.literal(null)),
+    reported_by: zod.record(zod.any()).or(zod.literal(null)),
+    responsible_by: zod.record(zod.any()).or(zod.literal(null)),
+    result_consideration: zod.record(zod.any()).or(zod.literal(null)),
   })
   .strict();
 
-export const updatedLoanSchem = zod
+export const updatedLoanSchema = zod
   .object({
-    los_document_number: zod.string().min(1).max(100).trim(),
     description: zod.string().min(1).trim().or(zod.literal("")),
+    all_task_completed_date: dateFormatSchema(dateStr.dbDatetimeWithoutSecond).or(zod.literal("")),
+    document_received_date: dateFormatSchema(dateStr.dbDatetimeWithoutSecond).or(zod.literal("")),
+    review_completed_date: dateFormatSchema(dateStr.dbDatetimeWithoutSecond).or(zod.literal("")),
+    los_document_number: zod.string().min(1).trim(),
     offered_by: zod.string().min(1).trim().or(zod.literal("")),
     else_offered_by: zod.string().min(1).trim().or(zod.literal("")),
-    review_type: zod.nativeEnum(ReviewType),
     loan_amount: decimalSchemaNumber,
     loan_target: zod.string().min(1).trim(),
-    review_completed_date: dateFormatSchema(dateStr.dbDatetimeWithoutSec).or(zod.literal("")),
-    all_task_completed_date: dateFormatSchema(dateStr.dbDatetimeWithoutSec).or(zod.literal("")),
-    document_received_date: dateFormatSchema(dateStr.dbDatetimeWithoutSec).or(zod.literal("")),
+    review_type: zod.nativeEnum(ReviewType),
     is_deleted: zod.boolean().or(zod.literal("")),
-    file: zod.instanceof(File).or(zod.literal("")),
-    currency: zod.array(zod.record(zod.any())),
-    loan_department: zod.array(zod.record(zod.any())),
-    loan_progress_type: zod.array(zod.record(zod.any())),
-    loan_type: zod.array(zod.record(zod.any())),
-    reported_by: zod.array(zod.record(zod.any())),
-    reposible_by: zod.array(zod.record(zod.any())),
-    result_consideration: zod.array(zod.record(zod.any())),
+    currency: zod.record(zod.any()).or(zod.literal(null)),
+    loan_progress_type: zod.record(zod.any()).or(zod.literal(null)),
+    loan_type: zod.record(zod.any()).or(zod.literal(null)),
+    reported_by: zod.record(zod.any()).or(zod.literal(null)),
+    responsible_by: zod.record(zod.any()).or(zod.literal(null)),
+    result_consideration: zod.record(zod.any()).or(zod.literal(null)),
   })
   .strict();

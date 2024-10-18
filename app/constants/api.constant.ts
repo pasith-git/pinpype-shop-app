@@ -83,6 +83,13 @@ const apiPath = {
     selector: "/loan-types/selectors",
     delete: "/loan-types",
   },
+  loan: {
+    getAll: "/loans",
+    createOne: "/loans",
+    updateOne: "/loans",
+    selector: "/loans/selectors",
+    delete: "/loans",
+  },
 };
 
 export { apiBaseUrl, apiPath };

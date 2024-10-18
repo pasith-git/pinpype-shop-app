@@ -18,6 +18,7 @@ import type DataTableFilter from "@/types/dataTableFilter";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { filterArrayObjectByKey } from "@/utils/array";
+import Null from "~/components/feature/Null.vue";
 
 const { addToast } = useToast();
 
@@ -58,15 +59,13 @@ watch(dataTableFilters, () => {
   groupRefresh();
 });
 
-const { data: roleSelectorsData } = useAsyncData(`roleSelectors`, () => $ppFetch<Response<Role[]>>(
+const { data: roleSelectors } = useAsyncData(`roleSelectors`, () => $ppFetch<Response<Role[]>>(
   apiPath.role.selector,
   {
     ignoreResponseError: true,
     method: "get",
   },
 ));
-
-const roleSelectors = computed(() => roleSelectorsData.value);
 
 const currentPage = ref(1);
 
@@ -146,7 +145,7 @@ const mainColumns = [
   }),
   columnHelper.accessor("description", {
     id: "description",
-    cell: (info) => info.getValue(),
+    cell: (info) => info.getValue() || h(Null),
     header: () => "Description",
     footer: (props) => props.column.id,
   }),
@@ -446,10 +445,10 @@ const rolesCreatedField = ref<DynamicField>({
   type: "selector",
   label: "Roles",
   value: "",
+  options: [],
   fieldControllerAttributes: {
     class: "col-span-full",
   },
-  options: roleSelectors.value?.data || [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
@@ -480,6 +479,8 @@ const descriptionUpdatedField = ref<DynamicField>({
   type: "textarea",
   label: "Description",
   value: "",
+  canBeNull: true,
+  isNull: false,
   fieldControllerAttributes: {
     class: "col-span-full",
   },
@@ -494,28 +495,17 @@ const rolesUpdatedField = ref<DynamicField>({
   type: "selector",
   label: "Roles",
   value: "",
+  options: [],
+  canBeNull: true,
+  isNull: false,
   fieldControllerAttributes: {
     class: "col-span-full",
   },
-  options: roleSelectors.value?.data || [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
     placeholder: "Roles",
     label: "name",
-    class: "h-[40px]",
-  },
-});
-
-const clearRolesUpdatedField = ref<DynamicField>({
-  name: "clear-roles",
-  type: "checkbox",
-  label: "Do you would like to clear roles?",
-  value: false,
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
     class: "h-[40px]",
   },
 });
@@ -568,10 +558,15 @@ async function handleCreatedFormFieldsSubmit(e: any) {
   }
 }
 
+function handleCreatedFormOnUpdatingData() {
+  rolesCreatedField.value.options = roleSelectors.value?.data || [];
+}
+
 function handleCreatedFormOnHidden(e: any) {
   nameCreatedField.value.value = "";
   descriptionCreatedField.value.value = "";
   rolesCreatedField.value.value = "";
+  rolesCreatedField.value.options = [];
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -584,11 +579,14 @@ function handleUpdatedFormFieldsChange(e: any) {
     case "description":
       {
         descriptionUpdatedField.value.value = e.value;
+        descriptionUpdatedField.value.isNull = e.isNull;
       }
       break;
     case "roles":
       {
-        rolesUpdatedField.value.value = e.value.length > 0 ? e.value : "";
+        console.log(e.isNull);
+        rolesUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
+        rolesUpdatedField.value.isNull = e.isNull;
       }
       break;
   }
@@ -601,16 +599,21 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     method: "PUT",
     body: {
       name: e.name,
-      description: e.description || null,
-      ...(e["clear-roles"]
-        ? {
-          clear_roles: true,
-        }
-        : {
-          ...(e.roles && {
-            role_names: e.roles.map((role: any) => role.name),
-          }),
+      ...(descriptionUpdatedField.value.isNull ? {
+        clear_description: true,
+      } : {
+        ...(e.description && {
+          description: e.description,
+        })
+      }),
+      ...(rolesUpdatedField.value.isNull ? {
+        clear_roles: true,
+      } : {
+        ...(e.roles && {
+          role_names: e.roles.map((role: any) => role.name),
         }),
+      }),
+
     },
   });
 
@@ -635,13 +638,14 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   idActiveUpdated.value = data.value[e]?.id || "";
   nameUpdatedField.value.value = data.value[e]?.name || "";
   rolesUpdatedField.value.value = groupRoles.length > 0 ? groupRoles : "";
+  rolesUpdatedField.value.options = roleSelectors.value?.data || [];
 }
 
 function handleUpdatedFormOnHidden(e: any) {
   nameUpdatedField.value.value = "";
   descriptionUpdatedField.value.value = "";
   rolesUpdatedField.value.value = "";
-  clearRolesUpdatedField.value.value = false;
+  rolesUpdatedField.value.options = [];
 }
 
 async function handleDeleteOne(index: number) {
@@ -713,8 +717,8 @@ async function handleDeleteAll(indexes: number[]) {
         nameUpdatedField,
         descriptionUpdatedField,
         rolesUpdatedField,
-        clearRolesUpdatedField,
       ]" :createdFormSchema="createdGroupchema" :updatedFormSchema="updatedGroupSchema"
+      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
       @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
       @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
       @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
