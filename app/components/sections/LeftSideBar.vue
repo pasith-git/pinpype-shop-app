@@ -61,10 +61,15 @@ const title = computed(() => (!isLeftSideBarExpanded.value ? "Mock up" : "M"));
         {{ title }}
       </div>
       <div class="left-side-bar-menu flex-1">
-        <div class="h-full flex justify-center" v-if="loading">
-          <Spinner01 />
+        <div class="left-side-bar-menu-wrapper absolute w-full overflow-hidden"
+          v-if="!loading && menuList && menuList.length > 0">
+          <MenuListSideBar :menuList @toggleMenuItem="(id) => handleToggleMenuItem(menuList, id)" />
         </div>
-        <MenuListSideBar :menuList @toggleMenuItem="(id) => handleToggleMenuItem(menuList, id)" />
+        <div class="left-side-bar-menu-wrapper h-full" v-else>
+          <div class="h-full flex justify-center">
+            <Spinner01 />
+          </div>
+        </div>
       </div>
     </div>
   </div>

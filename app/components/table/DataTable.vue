@@ -717,6 +717,8 @@ th.delete,
 th.no,
 th.check {
   text-align: center !important;
+  width: 0.5%;
+  min-width: 0.5%;
 }
 
 /* th[class~="image.profile_image_path"], td[class~="image.profile_image_path"]{

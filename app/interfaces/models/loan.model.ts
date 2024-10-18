@@ -1,0 +1,43 @@
+import type Currency from "./currency.model";
+import type DataTable from "./dataTable.model";
+import type LoanDepartment from "./loanDepartment.model";
+import type LoanProgressType from "./loanProgressType.model";
+import type LoanType from "./loanType.model";
+import type User from "./user.model";
+
+export default interface Group extends DataTable {
+  id: number;
+  document_number: string;
+  document_received_date?: Date;
+  readable_document_received_date?: string;
+  offered_by?: string;
+  file_path?: string;
+  loan_amount: number;
+  loan_target: string;
+  los_document_number: string;
+  review_completed_date?: Date;
+  readable_review_completed_date?: string;
+  else_offered_by?: string;
+  description?: string;
+  is_deleted?: boolean;
+  updated_at: Date;
+  created_at: Date;
+  all_task_completed_date?: Date;
+  readable_all_task_completed_date?: string;
+  readable_created_at?: string;
+  readable_updated_at?: string;
+  currency_id: number;
+  currency: Currency;
+  loan_department_id: number;
+  loan_department: LoanDepartment;
+  loan_progress_type_id: number;
+  loan_progress_type: LoanProgressType;
+  loan_type_id: number;
+  loan_type: LoanType;
+  reported_by_id: number;
+  reported_by: User;
+  responsible_by_id: number;
+  responsible_by: User;
+  result_consideration_id?: number;
+  result_consideration?: LoanProgressType;
+}
