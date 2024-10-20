@@ -723,7 +723,7 @@ const breadcrumbList = ref(generateBreadcrumb([
 </script>
 <template>
   <NoPermissionAllowed v-if="!isAllowed" />
-  <div class="role-management h-full" v-else>
+  <template v-else>
     <div class="management-breadcrumb mb-4">
       <Breadcrumb :breadcrumbList />
     </div>
@@ -734,9 +734,8 @@ const breadcrumbList = ref(generateBreadcrumb([
         descriptionFieldFilter,
         createdAtBetweenFieldFilter,
         updatedAtBetweenFieldFilter,
-      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-      :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
+      :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
       :createdFormFields="[nameCreatedField, descriptionCreatedField, permissionsCreatedField]" :updatedFormFields="[
         nameUpdatedField,
         descriptionUpdatedField,
@@ -752,5 +751,5 @@ const breadcrumbList = ref(generateBreadcrumb([
       @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
       @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit" />
-  </div>
+  </template>
 </template>

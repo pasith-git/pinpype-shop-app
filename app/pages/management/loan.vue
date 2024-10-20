@@ -1,24 +1,29 @@
 <script setup lang="tsx">
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { Icon } from "@iconify/vue";
-import { createColumnHelper } from "@tanstack/vue-table";
-import Checkbox from "primevue/checkbox";
-import qs from "qs";
-import { h } from "vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Loan from "@/interfaces/models/loan.model";
 import type Response from "@/interfaces/models/response.model";
-import type Role from "@/interfaces/models/role.model";
 import { useToast } from "@/lib/toast/useToast";
 import { createdLoanSchema, updatedLoanSchema } from "@/schemas/loan.schema";
 import type DataTableFilter from "@/types/dataTableFilter";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
-import { filterArrayObjectByKey } from "@/utils/array";
+import { Icon } from "@iconify/vue";
+import { createColumnHelper } from "@tanstack/vue-table";
+import Checkbox from "primevue/checkbox";
+import qs from "qs";
+import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
+import Null from "~/components/feature/Null.vue";
+import type Currency from "~/interfaces/models/currency.model";
+import type LoanDepartment from "~/interfaces/models/loanDepartment.model";
+import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
+import type LoanType from "~/interfaces/models/loanType.model";
+import { ReviewType } from "~/interfaces/models/reviewType.model";
+import type User from "~/interfaces/models/user.model";
 
 const { addToast } = useToast();
 
@@ -59,26 +64,67 @@ watch(dataTableFilters, () => {
   loanRefresh();
 });
 
-const { data: roleSelectorsData } = useAsyncData(`roleSelectors`, () => $ppFetch<Response<Role[]>>(
-  apiPath.role.selector,
+const { data: currencySelectors } = useAsyncData(`currencySelectors`, () => $ppFetch<Response<Currency[]>>(
+  apiPath.currency.selector,
   {
     ignoreResponseError: true,
     method: "get",
   },
 ));
 
-const roleSelectors = computed(() => roleSelectorsData.value);
+const { data: loanDepartmentSelectors } = useAsyncData(`loanDepartmentSelectors`, () => $ppFetch<Response<LoanDepartment[]>>(
+  apiPath.loanDepartment.selector,
+  {
+    ignoreResponseError: true,
+    method: "get",
+  },
+));
+
+const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () => $ppFetch<Response<LoanProgressType[]>>(
+  apiPath.loanProgressType.selector,
+  {
+    ignoreResponseError: true,
+    method: "get",
+  },
+));
+
+const { data: loanTypeSelectors } = useAsyncData(`loanTypeSelectors `, () => $ppFetch<Response<LoanType[]>>(
+  apiPath.loanType.selector,
+  {
+    ignoreResponseError: true,
+    method: "get",
+  },
+
+));
+
+const { data: userSelectors } = useAsyncData(`userSelectors`, () => $ppFetch<Response<User[]>>(
+  apiPath.user.selector,
+  {
+    ignoreResponseError: true,
+    method: "get",
+  },
+));
 
 const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (loanData.value?.data || []).map((value, index) => ({
     no: (index + 1).toString(),
+    ...value,
+    ...(value.all_task_completed_date && {
+      readable_all_task_completed_date: dayjs.utc(value.all_task_completed_date).tz().format(dateStr.dateTime),
+    }),
+    ...(value.review_completed_date && {
+      readable_review_completed_date: dayjs.utc(value.review_completed_date).tz().format(dateStr.dateTime),
+    }), ...(value.document_received_date && {
+      readable_document_received_date: dayjs.utc(value.document_received_date).tz().format(dateStr.dateTime),
+    }),
+    readable_loan_amount: formatNumber(value.loan_amount),
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
-    ...value,
   }));
   return result;
+
 });
 
 const columnHelper = createColumnHelper<Loan>();
@@ -139,10 +185,80 @@ const mainColumns = [
     header: () => "No",
     footer: (props) => props.column.id,
   }),
+  columnHelper.accessor("document_number", {
+    id: "document_number",
+    cell: (info) => info.getValue(),
+    header: () => "Document number",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("los_document_number", {
+    id: "los_document_number",
+    cell: (info) => info.getValue(),
+    header: () => "LOS document number",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("loan_target", {
+    id: "loan_target",
+    cell: (info) => info.getValue(),
+    header: () => "Loan target",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("readable_loan_amount", {
+    id: "readable_loan_amount",
+    cell: (info) => info.getValue(),
+    header: () => "Loan amount",
+    footer: (props) => props.column.id,
+  }),
   columnHelper.accessor("description", {
     id: "description",
-    cell: (info) => info.getValue(),
+    cell: (info) => info.getValue() || h(Null),
     header: () => "Description",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("review_type", {
+    id: "review_type",
+    cell: (info) => info.getValue(),
+    header: () => "Review type",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("offered_by", {
+    id: "offered_by",
+    cell: (info) => info.getValue(),
+    header: () => "Offered by",
+    footer: (props) => props.column.id,
+  }), columnHelper.accessor("else_offered_by", {
+    id: "else_offered_by",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "Also offered by",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("file_path", {
+    id: "file_path",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "Document file",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("readable_review_completed_date", {
+    id: "readable_review_completed_date",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "Review completed date",
+    footer: (props) => props.column.id,
+  }), columnHelper.accessor("readable_document_received_date", {
+    id: "readable_document_received_date",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "Document received date",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("readable_all_task_completed_date", {
+    id: "readable_all_task_completed_date",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "All task completed date",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("is_deleted", {
+    id: "is_deleted",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "Is deleted",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_created_at", {
@@ -169,16 +285,83 @@ watch(rowStatus, () => {
   ];
 });
 
-const namefieldFilter = ref<DynamicField>({
-  name: "filter_like_by_name",
+const documentNumberFieldFilter = ref<DynamicField>({
+  name: "filter_like_by_document_number",
   type: "string",
-  label: "Name",
+  label: "Document number",
   value: "",
   inputAttributes: {
-    placeholder: "Name",
-    class: "h-[40]",
+    placeholder: "Document number",
+    class: "h-[40px]",
   },
 });
+
+const losDocumentNumberFieldFilter = ref<DynamicField>({
+  name: "filter_like_by_los_document_number",
+  type: "string",
+  label: "LOS document number",
+  value: "",
+  inputAttributes: {
+    placeholder: "LOS document number",
+    class: "h-[40px]",
+  },
+});
+
+const offeredByFieldFilter = ref<DynamicField>({
+  name: "filter_like_by_offered_by",
+  type: "string",
+  label: "Offered by",
+  value: "",
+  inputAttributes: {
+    placeholder: "Offered by",
+    class: "h-[40px]",
+  },
+});
+
+const elseOfferedByFieldFilter = ref<DynamicField>({
+  name: "filter_like_by_else_offered_by",
+  type: "string",
+  label: "Also offered by",
+  value: "",
+  inputAttributes: {
+    placeholder: "Also offered by",
+    class: "h-[40px]",
+  },
+});
+
+const loanTargetFieldFilter = ref<DynamicField>({
+  name: "filter_like_by_loan_target",
+  type: "string",
+  label: "Loan target",
+  value: "",
+  inputAttributes: {
+    placeholder: "Loan target",
+    class: "h-[40px]",
+  },
+});
+
+const loanAmountFieldFilter = ref<DynamicField>({
+  name: "filter_like_by_loan_amount",
+  type: "string",
+  label: "Loan amount",
+  value: "",
+  inputAttributes: {
+    placeholder: "Loan amount",
+    class: "h-[40px]",
+  },
+});
+
+const reviewTypeFieldFilter = ref<DynamicField>({
+  name: "filter_like_by_review_type",
+  type: "string",
+  label: "Review type",
+  value: "",
+  inputAttributes: {
+    placeholder: "Review type",
+    class: "h-[40px]",
+  },
+});
+
 
 const descriptionFieldFilter = ref<DynamicField>({
   name: "filter_like_by_description",
@@ -187,9 +370,60 @@ const descriptionFieldFilter = ref<DynamicField>({
   value: "",
   inputAttributes: {
     placeholder: "Description",
-    class: "h-[40]",
+    class: "h-[40px]",
   },
 });
+
+const allTaskCompletedDateBetweenFieldFilter = ref<DynamicField>({
+  name: "filter_date_time_between_by_all_task_completed_date",
+  type: "date",
+  label: "All task completed date",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    showTime: true,
+    selectionMode: "range",
+    placeholder: "All task completed date (between)",
+    class: "h-[40px]",
+  },
+});
+
+
+const reviewCompletedDateBetweenFieldFilter = ref<DynamicField>({
+  name: "filter_date_time_between_by_review_completed_date",
+  type: "date",
+  label: "Review completed date",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    showTime: true,
+    selectionMode: "range",
+    placeholder: "Review completed date (between)",
+    class: "h-[40px]",
+  },
+});
+
+
+const documentReceivedDateBetweenFieldFilter = ref<DynamicField>({
+  name: "filter_date_time_between_by_document_received_date",
+  type: "date",
+  label: "Document received date",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    showTime: true,
+    selectionMode: "range",
+    placeholder: "Document received date (between)",
+    class: "h-[40px]",
+  },
+});
+
 
 const createdAtBetweenFieldFilter = ref<DynamicField>({
   name: "filter_date_time_between_by_created_at",
@@ -223,17 +457,80 @@ const updatedAtBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
-const nameFieldSort = ref<DynamicField>({
-  name: "sort_by_name",
-  type: "sort",
-  label: "name",
-  value: "",
-});
-
 const descriptionFieldSort = ref<DynamicField>({
   name: "sort_by_description",
   type: "sort",
-  label: "description",
+  label: "Description",
+  value: "",
+});
+
+const documentNumberFieldSort = ref<DynamicField>({
+  name: "sort_by_document_number",
+  type: "sort",
+  label: "Document number",
+  value: "",
+});
+
+const losDocumentNumberFieldFieldSort = ref<DynamicField>({
+  name: "sort_by_los_document_number",
+  type: "sort",
+  label: "LOS document number",
+  value: "",
+});
+
+const offeredByFieldSort = ref<DynamicField>({
+  name: "sort_by_offered_by",
+  type: "sort",
+  label: "Offered by",
+  value: "",
+});
+
+const elseOfferedByFieldSort = ref<DynamicField>({
+  name: "sort_by_else_offered_by",
+  type: "sort",
+  label: "Also offered by",
+  value: "",
+});
+
+const loanAmountFieldSort = ref<DynamicField>({
+  name: "sort_by_loan_amount",
+  type: "sort",
+  label: "Loan amount",
+  value: "",
+});
+
+const loanTargetFieldSort = ref<DynamicField>({
+  name: "sort_by_loan_target",
+  type: "sort",
+  label: "Loan target",
+  value: "",
+});
+
+const reviewTypeFieldSort = ref<DynamicField>({
+  name: "sort_by_review_type",
+  type: "sort",
+  label: "Review type",
+  value: "",
+});
+
+const allTaskCompletedDateFieldSort = ref<DynamicField>({
+  name: "sort_by_all_task_completed_date",
+  type: "sort",
+  label: "All task completed date",
+  value: "",
+});
+
+const reviewCompletedDateFieldSort = ref<DynamicField>({
+  name: "sort_by_review_completed_date",
+  type: "sort",
+  label: "Review completed date",
+  value: "",
+});
+
+const documentReceivedDateFieldSort = ref<DynamicField>({
+  name: "sort_by_document_received_date",
+  type: "sort",
+  label: "Document received date",
   value: "",
 });
 
@@ -253,14 +550,59 @@ const updatedAtFieldSort = ref<DynamicField>({
 
 function handleFieldFilterChange(e: any) {
   switch (e.name) {
-    case "filter_like_by_name":
+    case "filter_like_by_document_number":
       {
-        namefieldFilter.value.value = e.value;
+        documentNumberFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_like_by_los_document_number":
+      {
+        losDocumentNumberFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_like_by_offered_by":
+      {
+        offeredByFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_like_by_else_offered_by":
+      {
+        elseOfferedByFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_like_by_loan_amount":
+      {
+        loanAmountFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_like_by_loan_target":
+      {
+        loanTargetFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_like_by_review_type":
+      {
+        reviewTypeFieldFilter.value.value = e.value;
       }
       break;
     case "filter_like_by_description":
       {
         descriptionFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_date_time_between_by_all_task_completed_date":
+      {
+        allTaskCompletedDateBetweenFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_date_time_between_by_review_completed_date":
+      {
+        reviewCompletedDateBetweenFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_date_time_between_by_document_received_date":
+      {
+        documentReceivedDateBetweenFieldFilter.value.value = e.value;
       }
       break;
     case "filter_date_time_between_by_created_at":
@@ -292,14 +634,59 @@ function handleGlobalSearchSubmit() {
 
 function handleFieldSortChange(e: any) {
   switch (e.name) {
-    case "sort_by_name":
-      {
-        nameFieldSort.value.value = e.value;
-      }
-      break;
     case "sort_by_description":
       {
         descriptionFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_document_number":
+      {
+        documentNumberFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_los_document_number":
+      {
+        losDocumentNumberFieldFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_offered_by":
+      {
+        offeredByFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_else_offered_by":
+      {
+        elseOfferedByFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_loan_amount":
+      {
+        loanAmountFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_loan_target":
+      {
+        loanTargetFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_review_type":
+      {
+        reviewTypeFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_all_task_completed_date":
+      {
+        allTaskCompletedDateFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_review_completed_date":
+      {
+        reviewCompletedDateFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_document_received_date":
+      {
+        documentReceivedDateFieldSort.value.value = e.value;
       }
       break;
     case "sort_by_created_at":
@@ -373,13 +760,31 @@ function handleSortSubmit(e: any) {
 }
 
 function handleResetFilters(e: any) {
-  namefieldFilter.value.value = "";
+  documentNumberFieldFilter.value.value = "";
+  losDocumentNumberFieldFilter.value.value = "";
+  offeredByFieldFilter.value.value = "";
+  elseOfferedByFieldFilter.value.value = "";
+  loanTargetFieldFilter.value.value = "";
+  loanAmountFieldFilter.value.value = "";
+  reviewTypeFieldFilter.value.value = "";
   descriptionFieldFilter.value.value = "";
+  allTaskCompletedDateBetweenFieldFilter.value.value = "";
+  reviewCompletedDateBetweenFieldFilter.value.value = "";
+  documentReceivedDateBetweenFieldFilter.value.value = "";
   createdAtBetweenFieldFilter.value.value = "";
   updatedAtBetweenFieldFilter.value.value = "";
 
-  nameFieldSort.value.value = "";
   descriptionFieldSort.value.value = "";
+  documentNumberFieldSort.value.value = "";
+  losDocumentNumberFieldFieldSort.value.value = "";
+  offeredByFieldSort.value.value = "";
+  elseOfferedByFieldSort.value.value = "";
+  loanAmountFieldSort.value.value = "";
+  loanTargetFieldSort.value.value = "";
+  reviewTypeFieldSort.value.value = "";
+  allTaskCompletedDateFieldSort.value.value = "";
+  reviewCompletedDateFieldSort.value.value = "";
+  documentReceivedDateFieldSort.value.value = "";
   createdAtFieldSort.value.value = "";
   updatedAtFieldSort.value.value = "";
 
@@ -408,17 +813,81 @@ function handlePaginationChange(e: any) {
 const isCreatedDialogOpen = ref(false);
 const isUpdatedDialogOpen = ref(false);
 
-const nameCreatedField = ref<DynamicField>({
-  name: "name",
+const losDocumentNumberCreatedField = ref<DynamicField>({
+  name: "los_document_number",
   type: "string",
-  label: "Name",
+  label: "LOS document number",
   value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
   inputAttributes: {
-    placeholder: "Name",
-    class: "h-[40]",
+    placeholder: "LOS document number",
+    class: "h-[40px]",
+  },
+});
+
+const documentNumberCreatedField = ref<DynamicField>({
+  name: "document_number",
+  type: "string",
+  label: "Document number",
+  value: "",
+  inputAttributes: {
+    disabled: true,
+    placeholder: "Document number",
+    class: "h-[40px]",
+  },
+});
+
+const offeredByCreatedField = ref<DynamicField>({
+  name: "offered_by",
+  type: "string",
+  label: "Offered by",
+  value: "",
+  inputAttributes: {
+    placeholder: "Offered by",
+    class: "h-[40px]",
+  },
+});
+
+const elseOfferedByCreatedField = ref<DynamicField>({
+  name: "else_offered_by",
+  type: "string",
+  label: "Also offered by",
+  value: "",
+  inputAttributes: {
+    placeholder: "Also offered by",
+    class: "h-[40px]",
+  },
+});
+
+const loanTargetCreatedField = ref<DynamicField>({
+  name: "loan_target",
+  type: "string",
+  label: "Loan target",
+  value: "",
+  inputAttributes: {
+    placeholder: "Loan target",
+    class: "h-[40px]",
+  },
+});
+
+const loanAmountCreatedField = ref<DynamicField>({
+  name: "loan_amount",
+  type: "number",
+  label: "Loan amount",
+  value: undefined,
+  inputAttributes: {
+    placeholder: "Loan amount",
+    class: "h-[40px]",
+  },
+});
+
+const reviewTypeCreatedField = ref<DynamicField>({
+  name: "review_type",
+  type: "selector",
+  label: "Review type",
+  value: "",
+  inputAttributes: {
+    placeholder: "Review type",
+    class: "h-[40px]",
   },
 });
 
@@ -428,27 +897,147 @@ const descriptionCreatedField = ref<DynamicField>({
   label: "Description",
   value: "",
   fieldControllerAttributes: {
-    class: "col-span-full",
+    class: "col-span-2 row-span-2",
   },
   inputAttributes: {
     placeholder: "Description",
-    class: "h-[100px]",
+    class: "h-full",
   },
 });
 
-const rolesCreatedField = ref<DynamicField>({
-  name: "roles",
-  type: "selector",
-  label: "Roles",
+const allTaskCompletedDateCreatedField = ref<DynamicField>({
+  name: "all_task_completed_date",
+  type: "date",
+  label: "All task completed date",
   value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  options: roleSelectors.value?.data || [],
   inputAttributes: {
-    multiple: true,
+    showTime: true,
+    selectionMode: "single",
+    placeholder: "All task completed date",
+    class: "h-[40px]",
+  },
+});
+
+const reviewCompletedDateCreatedField = ref<DynamicField>({
+  name: "review_completed_date",
+  type: "date",
+  label: "Review completed date",
+  value: "",
+  inputAttributes: {
+    showTime: true,
+    selectionMode: "single",
+    placeholder: "Review completed date",
+    class: "h-[40px]",
+  },
+});
+
+const documentReceivedDateCreatedField = ref<DynamicField>({
+  name: "document_received_date",
+  type: "date",
+  label: "Document received date",
+  value: "",
+  inputAttributes: {
+    showTime: true,
+    selectionMode: "single",
+    placeholder: "Document received dat",
+    class: "h-[40px]",
+  },
+});
+
+
+const currenciesCreatedField = ref<DynamicField>({
+  name: "currency",
+  type: "selector",
+  label: "Currencies",
+  value: "",
+  options: [],
+  inputAttributes: {
     appendToBody: true,
-    placeholder: "Roles",
+    placeholder: "Currencies",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const loanDepartmentsCreatedField = ref<DynamicField>({
+  name: "loan_department",
+  type: "selector",
+  label: "Loan departments",
+  value: "",
+  options: [],
+  inputAttributes: {
+    appendToBody: true,
+    placeholder: "Loan departments",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const loanProgressTypeCreatedField = ref<DynamicField>({
+  name: "loan_progress_type",
+  type: "selector",
+  label: "Loan progress types",
+  value: "",
+  options: [],
+  inputAttributes: {
+    appendToBody: true,
+    placeholder: "Loan progress types",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const loanTypeCreatedField = ref<DynamicField>({
+  name: "loan_type",
+  type: "selector",
+  label: "Loan type",
+  value: "",
+  options: [],
+  inputAttributes: {
+    appendToBody: true,
+    placeholder: "Loan type",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const reportedByCreatedField = ref<DynamicField>({
+  name: "reported_by",
+  type: "selector",
+  label: "Reported by",
+  value: "",
+  options: [],
+  inputAttributes: {
+    appendToBody: true,
+    placeholder: "Reported by",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const responsibleByCreatedField = ref<DynamicField>({
+  name: "responsible_by",
+  type: "selector",
+  label: "Responsible by",
+  value: "",
+  options: [],
+  inputAttributes: {
+    appendToBody: true,
+    placeholder: "Responsible by",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const resultConsiderationCreatedField = ref<DynamicField>({
+  name: "result_consideration",
+  type: "selector",
+  label: "Result consideration",
+  value: "",
+  options: [],
+  inputAttributes: {
+    appendToBody: true,
+    placeholder: "Result consideration",
     label: "name",
     class: "h-[40px]",
   },
@@ -484,54 +1073,116 @@ const descriptionUpdatedField = ref<DynamicField>({
   },
 });
 
-const rolesUpdatedField = ref<DynamicField>({
-  name: "roles",
-  type: "selector",
-  label: "Roles",
-  value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  options: roleSelectors.value?.data || [],
-  inputAttributes: {
-    multiple: true,
-    appendToBody: true,
-    placeholder: "Roles",
-    label: "name",
-    class: "h-[40px]",
-  },
-});
-
-const clearRolesUpdatedField = ref<DynamicField>({
-  name: "clear-roles",
-  type: "checkbox",
-  label: "Do you would like to clear roles?",
-  value: false,
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
-    class: "h-[40px]",
-  },
-});
 
 function handleCreatedFormFieldsChange(e: any) {
   switch (e.name) {
-    case "name":
+    case "los_document_number":
       {
-        nameCreatedField.value.value = e.value;
+        losDocumentNumberCreatedField.value.value = e.value;
       }
       break;
+
+    case "offered_by":
+      {
+        offeredByCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "else_offered_by":
+      {
+        elseOfferedByCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "loan_target":
+      {
+        loanTargetCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "loan_amount":
+      {
+        loanAmountCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "review_type":
+      {
+        reviewTypeCreatedField.value.value = e.value;
+      }
+      break;
+
     case "description":
       {
         descriptionCreatedField.value.value = e.value;
       }
       break;
-    case "roles":
+
+    case "all_task_completed_date":
       {
-        rolesCreatedField.value.value = e.value;
+        allTaskCompletedDateCreatedField.value.value = e.value;
       }
       break;
+
+    case "review_completed_date":
+      {
+        reviewCompletedDateCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "document_received_date":
+      {
+        documentReceivedDateCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "currency":
+      {
+        currenciesCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "loan_department":
+      {
+        if (e.value?.name) {
+          documentNumberCreatedField.value.value = generateLoanDocumentNumber(e.value.name);
+        } else {
+          documentNumberCreatedField.value.value = "";
+        }
+        loanDepartmentsCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "loan_progress_type":
+      {
+        loanProgressTypeCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "loan_type":
+      {
+        loanTypeCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "reported_by":
+      {
+        reportedByCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "responsible_by":
+      {
+        responsibleByCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "result_consideration":
+      {
+        resultConsiderationCreatedField.value.value = e.value;
+      }
+      break;
+
   }
 }
 
@@ -540,10 +1191,59 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     ignoreResponseError: true,
     method: "post",
     body: {
-      name: e.name,
-      description: e.description,
-      ...(e.roles && {
-        role_names: e.roles.map((role: any) => role.name),
+      los_document_number: e.los_document_number,
+      ...(e.offered_by && {
+        offered_by: e.offered_by,
+      }),
+      ...(e.else_offered_by && {
+        else_offered_by: e.else_offered_by,
+      }),
+      loan_target: e.loan_target,
+      loan_amount: e.loan_amount,
+      ...(e.review_type && {
+        review_type: e.review_type.id,
+      }),
+      ...(e.description && {
+        description: e.description,
+      }),
+      ...(e.all_task_completed_date && {
+        all_task_completed_date: dayjs
+          .utc(e.all_task_completed_date)
+          .second(0)
+          .format(dateStr.dbDatetimeWithoutSecond),
+      }),
+      ...(e.review_completed_date && {
+        review_completed_date: dayjs
+          .utc(e.review_completed_date)
+          .second(0)
+          .format(dateStr.dbDatetimeWithoutSecond),
+      }),
+      ...(e.document_received_date && {
+        document_received_date: dayjs
+          .utc(e.document_received_date)
+          .second(0)
+          .format(dateStr.dbDatetimeWithoutSecond),
+      }),
+      ...(e.currency && {
+        currency_id: e.currency.id,
+      }),
+      ...(e.loan_department && {
+        loan_department_id: e.loan_department.id,
+      }),
+      ...(e.loan_progress_type && {
+        loan_progress_type_id: e.loan_progress_type.id,
+      }),
+      ...(e.loan_type && {
+        loan_type_id: e.loan_type.id,
+      }),
+      ...(e.reported_by && {
+        reported_by_id: e.reported_by.id,
+      }),
+      ...(e.responsible_by && {
+        responsible_by_id: e.responsible_by.id,
+      }),
+      ...(e.result_consideration && {
+        result_consideration_id: e.result_consideration.id,
       }),
     },
   });
@@ -563,29 +1263,51 @@ async function handleCreatedFormFieldsSubmit(e: any) {
   }
 }
 
+function handleCreatedFormOnUpdatingData() {
+  const mutatedUserSelectors = (userSelectors.value?.data || []).map(v => ({
+    id: v.id,
+    name: `${v.username} | ${v.fullname || ''}`
+  }))
+  reviewTypeCreatedField.value.options = Object.values(ReviewType).map(v => ({ id: v, label: v }));
+  currenciesCreatedField.value.options = currencySelectors.value?.data || [];
+  loanTypeCreatedField.value.options = loanTypeSelectors.value?.data || [];
+  loanDepartmentsCreatedField.value.options = loanDepartmentSelectors.value?.data || [];
+  loanProgressTypeCreatedField.value.options = loanProgressTypeSelectors.value?.data || [];
+  resultConsiderationCreatedField.value.options = loanProgressTypeSelectors.value?.data || [];
+  reportedByCreatedField.value.options = mutatedUserSelectors;
+  responsibleByCreatedField.value.options = mutatedUserSelectors;
+}
+
 function handleCreatedFormOnHidden(e: any) {
-  nameCreatedField.value.value = "";
+  losDocumentNumberCreatedField.value.value = "";
+  offeredByCreatedField.value.value = "";
+  elseOfferedByCreatedField.value.value = "";
+  loanTargetCreatedField.value.value = "";
+  loanAmountCreatedField.value.value = undefined;
+  reviewTypeCreatedField.value.value = "";
   descriptionCreatedField.value.value = "";
-  rolesCreatedField.value.value = "";
+  allTaskCompletedDateCreatedField.value.value = "";
+  reviewCompletedDateCreatedField.value.value = "";
+  documentReceivedDateCreatedField.value.value = "";
+  currenciesCreatedField.value.value = "";
+  loanDepartmentsCreatedField.value.value = "";
+  loanProgressTypeCreatedField.value.value = "";
+  loanTypeCreatedField.value.value = "";
+  reportedByCreatedField.value.value = "";
+  responsibleByCreatedField.value.value = "";
+  resultConsiderationCreatedField.value.value = "";
+
+  currenciesCreatedField.value.options = [];
+  loanDepartmentsCreatedField.value.options = [];
+  loanProgressTypeCreatedField.value.options = [];
+  loanTypeCreatedField.value.options = [];
+  reportedByCreatedField.value.options = [];
+  responsibleByCreatedField.value.options = [];
+  resultConsiderationCreatedField.value.options = [];
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
   switch (e.name) {
-    case "name":
-      {
-        nameUpdatedField.value.value = e.value;
-      }
-      break;
-    case "description":
-      {
-        descriptionUpdatedField.value.value = e.value;
-      }
-      break;
-    case "roles":
-      {
-        rolesUpdatedField.value.value = e.value.length > 0 ? e.value : "";
-      }
-      break;
   }
 }
 
@@ -626,10 +1348,6 @@ function handleUpdatedFormOnUpdatingData(e: any) {
 }
 
 function handleUpdatedFormOnHidden(e: any) {
-  nameUpdatedField.value.value = "";
-  descriptionUpdatedField.value.value = "";
-  rolesUpdatedField.value.value = "";
-  clearRolesUpdatedField.value.value = false;
 }
 
 async function handleDeleteOne(index: number) {
@@ -692,33 +1410,85 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-  <div class="loan-management h-full">
-    <div class="management-breadcrumb mb-4">
-      <Breadcrumb :breadcrumbList />
-    </div>
-    <DataTable :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
-      :columns="loanColumns" :totalCount="totalCountLoans" v-model:globalSearch="globalSearch"
-      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-        namefieldFilter,
-        descriptionFieldFilter,
-        createdAtBetweenFieldFilter,
-        updatedAtBetweenFieldFilter,
-      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-      :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-      :createdFormFields="[nameCreatedField, descriptionCreatedField, rolesCreatedField]" :updatedFormFields="[
-        nameUpdatedField,
-        descriptionUpdatedField,
-        rolesUpdatedField,
-        clearRolesUpdatedField,
-      ]" :createdFormSchema="createdLoanSchema" :updatedFormSchema="updatedLoanSchema"
-      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-      @sortSubmit="handleSortSubmit" />
+  <div class="management-breadcrumb mb-4">
+    <Breadcrumb :breadcrumbList />
   </div>
+  <DataTable
+    :create-form="{ form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` }, dialog: { style: { width: '850px' } } }"
+    :update-form="{ form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` }, dialog: { style: { width: '850px' } } }"
+    :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
+    :columns="loanColumns" :totalCount="totalCountLoans" v-model:globalSearch="globalSearch"
+    @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+      documentNumberFieldFilter,
+      losDocumentNumberFieldFilter,
+      offeredByFieldFilter,
+      elseOfferedByFieldFilter,
+      loanTargetFieldFilter,
+      loanAmountFieldFilter,
+      reviewTypeFieldFilter,
+      descriptionFieldFilter,
+      allTaskCompletedDateBetweenFieldFilter,
+      reviewCompletedDateBetweenFieldFilter,
+      documentReceivedDateBetweenFieldFilter,
+      createdAtBetweenFieldFilter,
+      updatedAtBetweenFieldFilter,
+    ]" :fieldsSort="[
+      descriptionFieldSort,
+      documentNumberFieldSort,
+      offeredByFieldSort,
+      elseOfferedByFieldSort,
+      loanAmountFieldSort,
+      loanTargetFieldSort,
+      losDocumentNumberFieldFieldSort,
+      reviewTypeFieldSort,
+      allTaskCompletedDateFieldSort,
+      reviewCompletedDateFieldSort,
+      documentReceivedDateFieldSort,
+      loanAmountFieldSort,
+      loanTargetFieldSort,
+      createdAtFieldSort,
+      updatedAtFieldSort,
+    ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+    v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormGroupFields="[
+      {
+        name: 'General', fieldList: [
+          loanDepartmentsCreatedField,
+          documentReceivedDateCreatedField,
+          responsibleByCreatedField,
+          losDocumentNumberCreatedField,
+          documentNumberCreatedField,
+        ]
+      },
+      {
+        name: 'Customer details and Offer', fieldList: [
+          offeredByCreatedField,
+          elseOfferedByCreatedField,
+          loanTypeCreatedField,
+          currenciesCreatedField,
+          loanTargetCreatedField,
+          loanAmountCreatedField,
+        ]
+      },
+      {
+        name: 'Document progress', fieldList: [
+          reviewCompletedDateCreatedField,
+          loanProgressTypeCreatedField,
+          allTaskCompletedDateCreatedField,
+          reportedByCreatedField,
+          descriptionCreatedField,
+          resultConsiderationCreatedField,
+        ]
+      }
+    ]" :updatedFormFields="[
+
+    ]" :createdFormSchema="createdLoanSchema" :updatedFormSchema="updatedLoanSchema"
+    @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+    @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+    @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+    @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+    @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+    @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+    @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+    @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+    @sortSubmit="handleSortSubmit" />
 </template>

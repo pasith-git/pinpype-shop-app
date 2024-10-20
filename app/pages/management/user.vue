@@ -934,7 +934,6 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-  <div class="user-management h-full">
     <div class="management-breadcrumb mb-4">
       <Breadcrumb :breadcrumbList />
     </div>
@@ -975,5 +974,4 @@ const breadcrumbList = ref(generateBreadcrumb([
       @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
       @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit" />
-  </div>
 </template>

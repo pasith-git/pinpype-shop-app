@@ -14,8 +14,10 @@
   },
   "dependencies": {
     "@pinia/nuxt": "^0.5.4",
+    "@popperjs/core": "^2.11.8",
     "@primevue/themes": "^4.0.4",
     "@tanstack/vue-table": "^8.20.3",
+    "@types/popper.js": "^1.10.1",
     "@vee-validate/zod": "^4.13.2",
     "@vueuse/core": "^10.11.1",
     "@vueuse/integrations": "^10.11.1",

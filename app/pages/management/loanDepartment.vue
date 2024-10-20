@@ -673,41 +673,39 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-    <div class="loan-department-management h-full">
-        <div class="management-breadcrumb mb-4">
-            <Breadcrumb :breadcrumbList />
-        </div>
-        <DataTable :rows="data" :rowStatus :columns="loanDepartmentColumns" :totalCount="totalCountLoanDepartments"
-            v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-                nameFieldFilter,
-                codeFieldFilter,
-                descriptionFieldFilter,
-                createdAtBetweenFieldFilter,
-                updatedAtBetweenFieldFilter,
-            ]" :fieldsSort="[
-                nameFieldSort,
-                codeFieldSort,
-                descriptionFieldSort,
-                createdAtFieldSort,
-                updatedAtFieldSort,
-            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-            v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
-                nameCreatedField,
-                codeCreatedField,
-                descriptionCreatedField,
-            ]" :updatedFormFields="[
-                nameUpdatedField,
-                codeUpdatedField,
-                descriptionUpdatedField,
-            ]" :createdFormSchema="createdLoanDepartmentSchema" :updatedFormSchema="updatedLoanDepartmentSchema"
-            @createdFormFieldsChange="handleCreatedFormFieldsChange"
-            @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-            @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-            @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-            @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-            @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-            @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-            @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit"
-            @fieldSortChange="handleFieldSortChange" @sortSubmit="handleSortSubmit" />
+    <div class="management-breadcrumb pb-4">
+        <Breadcrumb :breadcrumbList />
     </div>
+    <DataTable :rows="data" :rowStatus :columns="loanDepartmentColumns" :totalCount="totalCountLoanDepartments"
+        v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+            nameFieldFilter,
+            codeFieldFilter,
+            descriptionFieldFilter,
+            createdAtBetweenFieldFilter,
+            updatedAtBetweenFieldFilter,
+        ]" :fieldsSort="[
+            nameFieldSort,
+            codeFieldSort,
+            descriptionFieldSort,
+            createdAtFieldSort,
+            updatedAtFieldSort,
+        ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
+            nameCreatedField,
+            codeCreatedField,
+            descriptionCreatedField,
+        ]" :updatedFormFields="[
+            nameUpdatedField,
+            codeUpdatedField,
+            descriptionUpdatedField,
+        ]" :createdFormSchema="createdLoanDepartmentSchema" :updatedFormSchema="updatedLoanDepartmentSchema"
+        @createdFormFieldsChange="handleCreatedFormFieldsChange"
+        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+        @sortSubmit="handleSortSubmit" />
 </template>

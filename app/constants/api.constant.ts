@@ -5,7 +5,7 @@ const apiPath = {
     getAll: "/users",
     createOne: "/users",
     updateOne: "/users",
-    selector: "/selectors",
+    selector: "/users/selectors",
     delete: "/users",
   },
   role: {

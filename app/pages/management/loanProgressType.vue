@@ -681,41 +681,39 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-    <div class="loan-progress-type-management h-full">
-        <div class="management-breadcrumb mb-4">
-            <Breadcrumb :breadcrumbList />
-        </div>
-        <DataTable :rows="data" :rowStatus :columns="loanProgressTypeColumns" :totalCount="totalCountLoanProgressTypes"
-            v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-                nameFieldFilter,
-                orderNumberFieldFilter,
-                descriptionFieldFilter,
-                createdAtBetweenFieldFilter,
-                updatedAtBetweenFieldFilter,
-            ]" :fieldsSort="[
+    <div class="management-breadcrumb mb-4">
+        <Breadcrumb :breadcrumbList />
+    </div>
+    <DataTable :rows="data" :rowStatus :columns="loanProgressTypeColumns" :totalCount="totalCountLoanProgressTypes"
+        v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+            nameFieldFilter,
+            orderNumberFieldFilter,
+            descriptionFieldFilter,
+            createdAtBetweenFieldFilter,
+            updatedAtBetweenFieldFilter,
+        ]" :fieldsSort="[
                 nameFieldSort,
                 orderNumberFieldSort,
                 descriptionFieldSort,
                 createdAtFieldSort,
                 updatedAtFieldSort,
             ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-            v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
-                nameCreatedField,
-                orderNumberCreatedField,
-                descriptionCreatedField,
-            ]" :updatedFormFields="[
+        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
+            nameCreatedField,
+            orderNumberCreatedField,
+            descriptionCreatedField,
+        ]" :updatedFormFields="[
                 nameUpdatedField,
                 orderNumberUpdatedField,
                 descriptionUpdatedField,
             ]" :createdFormSchema="createdLoanProgressTypeSchema" :updatedFormSchema="updatedLoanProgressTypeSchema"
-            @createdFormFieldsChange="handleCreatedFormFieldsChange"
-            @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-            @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-            @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-            @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-            @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-            @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-            @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit"
-            @fieldSortChange="handleFieldSortChange" @sortSubmit="handleSortSubmit" />
-    </div>
+        @createdFormFieldsChange="handleCreatedFormFieldsChange"
+        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+        @sortSubmit="handleSortSubmit" />
 </template>

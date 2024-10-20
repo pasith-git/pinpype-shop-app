@@ -12,23 +12,38 @@ import type { DynamicField } from "@/types/field";
 import ImageInput from "./ImageInput.vue";
 import InputIcon from "primevue/inputicon";
 import CheckBox from "../checkbox/CheckBox.vue";
+import { createPopper } from "@popperjs/core";
 
 const emit = defineEmits(["inputChange"]);
 
 const allProps = defineProps<Omit<DynamicField, "fieldControllerAttributes">>();
 
-const { inputAttributes, options, value, rule, defaultValue, suffixIcon, ...restProps } = allProps;
+const { options, rule, value, defaultValue, suffixIcon, ...restProps } = allProps;
+
+const inputAttributes = computed<any>(() => {
+  return {
+    ...allProps.inputAttributes,
+    label: allProps.inputAttributes?.label || 'label',
+  };
+});
 
 const name = toRef(restProps, "name");
+
+const propValue = toRef(allProps, "value");
 
 const {
   value: inputValue,
   errorMessage,
   handleBlur,
   meta,
+  setValue,
 } = useField(name, rule, {
-  initialValue: value,
+  initialValue: propValue.value,
 });
+
+watch(propValue, newValue => {
+  inputValue.value = newValue;
+})
 
 const isFocus = ref(false);
 /* handling input sort type */
@@ -62,40 +77,65 @@ function handleSetNullChange(e: any) {
     : true;
 }; */
 
-const selectorLabel = computed(() => inputAttributes?.label || "label");
-
-const dynamicOptions = computed(() => inputAttributes && inputAttributes.multiple ? options?.filter((option) => {
-  const label = selectorLabel.value;
+const dynamicOptions = computed(() => inputAttributes.value?.multiple ? options?.filter((option) => {
+  const label = inputAttributes.value?.label || "label";
   const value = inputValue.value
   return value
     ? !value.some((value: any) => value[label] === option[label])
     : true;
 }) : options?.filter((option) => {
-  const label = selectorLabel.value;
+  const label = inputAttributes.value?.label || "label";
   const value = inputValue.value
   return value
     ? value[label] !== option[label]
     : true;
 }));
 
+function withPopper(dropdownList: any, component: any, { width }: any) {
+  dropdownList.style.width = width
+  const popper = createPopper(component.$refs.toggle, dropdownList, {
+    placement: "bottom",
+    modifiers: [
+      {
+        name: 'offset',
+        options: {
+          offset: [0, -1],
+        },
+      },
+      {
+        name: 'toggleClass',
+        enabled: true,
+        phase: 'write',
+        fn({ state }: any) {
+          component.$el.classList.toggle(
+            'drop-up',
+            state.placement === 'top'
+          )
+        },
+      },
+    ],
+  })
+  return () => popper.destroy()
+}
+
 </script>
 
 <template>
-  <div class="field">
+  <div class="field flex flex-col h-full">
     <label :for="name" class="mb-1 block font-bold text-sm" v-if="type !== 'checkbox' && type !== 'sort'" :style="{
       ...(isNull && {
         pointerEvents: 'none',
       })
     }">{{
       label
-    }}</label>
-    <div class="field-wrapper flex">
+      }}</label>
+    <div class="field-wrapper flex grow">
       <div class="field-input w-full" :style="{
         ...(isNull && {
           pointerEvents: 'none',
           opacity: 0.4,
         }),
-      }">
+      }" v-bind="inputWrapperAttributes">
         <template v-if="type === 'string'">
           <IconField>
             <InputText :id="name" fluid :model-value="inputValue" v-bind="{ ...restProps, ...inputAttributes }"
@@ -154,7 +194,7 @@ const dynamicOptions = computed(() => inputAttributes && inputAttributes.multipl
               'p-success': !errorMessage && inputValue,
               'p-invalid': errorMessage,
               'p-focus': isFocus,
-            }" v-bind="{ ...restProps, ...inputAttributes }">
+            }" v-bind="{ ...restProps, ...inputAttributes }" append-to-body :calculate-position="withPopper">
             <template #open-indicator="{ attributes }">
               <span v-bind="attributes" class="flex">
                 <Icon icon="fa-solid:angle-down" />
@@ -162,7 +202,7 @@ const dynamicOptions = computed(() => inputAttributes && inputAttributes.multipl
             </template>
             <template #selected-option-container="{ option, deselect, multiple, disabled }">
               <div class="vs__selected flex items-center !bg-transparent">
-                <span>{{ option[selectorLabel] }}</span>
+                <span>{{ option[inputAttributes?.label || "label"] }}</span>
                 <button v-if="multiple" type="button" class="flex p-1 text-[var(--default-failed)] text-xs z-10"
                   @click="deselect(option)">
                   <Icon icon="fa-solid:times" />
@@ -200,6 +240,10 @@ const dynamicOptions = computed(() => inputAttributes && inputAttributes.multipl
 </template>
 
 <style>
+.p-datepicker-panel {
+  z-index: 40000 !important;
+}
+
 ::placeholder {
   color: #334155 !important;
   font-size: 0.9rem;
@@ -229,6 +273,8 @@ const dynamicOptions = computed(() => inputAttributes && inputAttributes.multipl
 
 .customized-selector .vs__clear {
   display: flex;
+  padding: 10px;
+  margin-right: 0;
 }
 
 .customized-selector .vs__selected-options {
@@ -278,7 +324,6 @@ const dynamicOptions = computed(() => inputAttributes && inputAttributes.multipl
 }
 
 .customized-selector {
-  margin-top: 5px;
   font-size: 0.9rem;
 }
 

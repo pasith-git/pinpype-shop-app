@@ -34,4 +34,5 @@ export interface DynamicField {
   errorMessage?: string;
   fieldControllerAttributes?: Record<string, any>;
   inputAttributes?: Record<string, any>;
+  inputWrapperAttributes?: Record<string, any>;
 }

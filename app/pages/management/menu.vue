@@ -907,19 +907,18 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-    <div class="menu-management h-full">
-        <div class="management-breadcrumb mb-4">
-            <Breadcrumb :breadcrumbList />
-        </div>
-        <DataTable :rows="data" :rowStatus :columns="menuColumns" :totalCount="totalCountMenus"
-            v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-                titleFieldFilter,
-                urlFieldFilter,
-                iconFieldFilter,
-                orderNumberFieldFilter,
-                createdAtBetweenFieldFilter,
-                updatedAtBetweenFieldFilter,
-            ]" :fieldsSort="[
+    <div class="management-breadcrumb mb-4">
+        <Breadcrumb :breadcrumbList />
+    </div>
+    <DataTable :rows="data" :rowStatus :columns="menuColumns" :totalCount="totalCountMenus"
+        v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+            titleFieldFilter,
+            urlFieldFilter,
+            iconFieldFilter,
+            orderNumberFieldFilter,
+            createdAtBetweenFieldFilter,
+            updatedAtBetweenFieldFilter,
+        ]" :fieldsSort="[
                 titleFieldSort,
                 urlFieldSort,
                 iconFieldSort,
@@ -927,14 +926,14 @@ const breadcrumbList = ref(generateBreadcrumb([
                 createdAtFieldSort,
                 updatedAtFieldSort,
             ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-            v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
-                titleCreatedField,
-                urlCreatedField,
-                iconCreatedField,
-                orderNumberCreatedField,
-                parentMenuCreatedField,
-                subMenusCreatedField,
-            ]" :updatedFormFields="[
+        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
+            titleCreatedField,
+            urlCreatedField,
+            iconCreatedField,
+            orderNumberCreatedField,
+            parentMenuCreatedField,
+            subMenusCreatedField,
+        ]" :updatedFormFields="[
                 titleUpdatedField,
                 urlUpdatedField,
                 iconUpdatedField,
@@ -942,15 +941,14 @@ const breadcrumbList = ref(generateBreadcrumb([
                 parentMenuUpdatedField,
                 subMenusUpdatedField,
             ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
-            @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-            @createdFormFieldsChange="handleCreatedFormFieldsChange"
-            @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-            @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-            @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-            @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-            @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-            @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-            @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit"
-            @fieldSortChange="handleFieldSortChange" @sortSubmit="handleSortSubmit" />
-    </div>
+        @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+        @createdFormFieldsChange="handleCreatedFormFieldsChange"
+        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+        @sortSubmit="handleSortSubmit" />
 </template>

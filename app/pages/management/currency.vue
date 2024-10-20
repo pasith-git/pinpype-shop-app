@@ -677,41 +677,39 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-    <div class="currency-management h-full">
-        <div class="management-breadcrumb mb-4">
-            <Breadcrumb :breadcrumbList />
-        </div>
-        <DataTable :rows="data" :rowStatus :columns="currencyColumns" :totalCount="totalCountCurrencies"
-            v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-                nameFieldFilter,
-                codeFieldFilter,
-                symbolFieldFilter,
-                createdAtBetweenFieldFilter,
-                updatedAtBetweenFieldFilter,
-            ]" :fieldsSort="[
+    <div class="management-breadcrumb mb-4">
+        <Breadcrumb :breadcrumbList />
+    </div>
+    <DataTable :rows="data" :rowStatus :columns="currencyColumns" :totalCount="totalCountCurrencies"
+        v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+            nameFieldFilter,
+            codeFieldFilter,
+            symbolFieldFilter,
+            createdAtBetweenFieldFilter,
+            updatedAtBetweenFieldFilter,
+        ]" :fieldsSort="[
                 nameFieldSort,
                 codeFieldSort,
                 symbolFieldSort,
                 createdAtFieldSort,
                 updatedAtFieldSort,
             ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-            v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
-                nameCreatedField,
-                codeCreatedField,
-                symbolCreatedField,
-            ]" :updatedFormFields="[
+        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
+            nameCreatedField,
+            codeCreatedField,
+            symbolCreatedField,
+        ]" :updatedFormFields="[
                 nameUpdatedField,
                 codeUpdatedField,
                 symbolUpdatedField,
             ]" :createdFormSchema="createdCurrencySchema" :updatedFormSchema="updatedCurrencySchema"
-            @createdFormFieldsChange="handleCreatedFormFieldsChange"
-            @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-            @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-            @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-            @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-            @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-            @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-            @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit"
-            @fieldSortChange="handleFieldSortChange" @sortSubmit="handleSortSubmit" />
-    </div>
+        @createdFormFieldsChange="handleCreatedFormFieldsChange"
+        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+        @sortSubmit="handleSortSubmit" />
 </template>

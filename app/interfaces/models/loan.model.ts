@@ -22,7 +22,9 @@ export default interface Loan extends DataTable {
   else_offered_by?: string;
   file_path?: string;
   loan_amount: number;
+  readable_loan_amount: string;
   loan_target: string;
+  is_deleted?: boolean;
   created_at: Date;
   updated_at: Date;
   readable_created_at?: string;

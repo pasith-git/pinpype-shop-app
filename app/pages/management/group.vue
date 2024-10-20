@@ -708,33 +708,30 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-  <div class="group-management h-full">
-    <div class="management-breadcrumb mb-4">
-      <Breadcrumb :breadcrumbList />
-    </div>
-    <DataTable :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
-      :columns="groupColumns" :totalCount="totalCountGroups" v-model:globalSearch="globalSearch"
-      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-        namefieldFilter,
-        descriptionFieldFilter,
-        createdAtBetweenFieldFilter,
-        updatedAtBetweenFieldFilter,
-      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-      :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-      :createdFormFields="[nameCreatedField, descriptionCreatedField, rolesCreatedField]" :updatedFormFields="[
-        nameUpdatedField,
-        descriptionUpdatedField,
-        rolesUpdatedField,
-      ]" :createdFormSchema="createdGroupchema" :updatedFormSchema="updatedGroupSchema"
-      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-      @sortSubmit="handleSortSubmit" />
+  <div class="management-breadcrumb mb-4">
+    <Breadcrumb :breadcrumbList />
   </div>
+  <DataTable :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
+    :columns="groupColumns" :totalCount="totalCountGroups" v-model:globalSearch="globalSearch"
+    @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+      namefieldFilter,
+      descriptionFieldFilter,
+      createdAtBetweenFieldFilter,
+      updatedAtBetweenFieldFilter,
+    ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
+    :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+    :createdFormFields="[nameCreatedField, descriptionCreatedField, rolesCreatedField]" :updatedFormFields="[
+      nameUpdatedField,
+      descriptionUpdatedField,
+      rolesUpdatedField,
+    ]" :createdFormSchema="createdGroupchema" :updatedFormSchema="updatedGroupSchema"
+    @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+    @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+    @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+    @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+    @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+    @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+    @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+    @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+    @sortSubmit="handleSortSubmit" />
 </template>

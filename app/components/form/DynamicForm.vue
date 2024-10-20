@@ -7,8 +7,11 @@ import type { DynamicField } from "@/types/field";
 type DynamicFormProps = {
   schema?: any;
   dynamicFormLayoutAttrs?: Record<string, any>;
-  fieldList: DynamicField[];
+  fieldList?: DynamicField[];
+  groupFieldList?: { name: string, fieldList: DynamicField[] }[]
 };
+
+const inputRefsArray = ref<any>([]);
 
 const emit = defineEmits(["inputChange", "submit"]);
 
@@ -30,12 +33,26 @@ function handleInputChange(e: any) {
 
 </script>
 <template>
-  <div class="dynamic-form-layout">
+  <div class="dynamic-form-layout mt-[1.5rem]">
     <form @submit.prevent="onSubmit" class="dynamic-form">
-      <div class="dynamic-form-wrapper" v-bind="dynamicFormLayoutAttrs">
+      <div class="dynamic-form-wrapper" v-bind="dynamicFormLayoutAttrs" v-if="fieldList && fieldList.length > 0">
         <div class="field-controller" v-for="({ fieldControllerAttributes, ...field }, index) in fieldList" :key="index"
           v-bind="fieldControllerAttributes">
-          <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange" />
+          <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange"
+            :ref="el => inputRefsArray[index] = el" />
+        </div>
+      </div>
+      <div
+        :class="['dynamic-form-wrapper relative p-4 border border-[#c6cdd5] border-solid rounded', { 'mt-5': groupFieldIndex !== 0 }]"
+        v-bind="dynamicFormLayoutAttrs" v-if="groupFieldList && groupFieldList.length > 0"
+        v-for="(groupField, groupFieldIndex) in groupFieldList" :key="groupFieldIndex">
+        <div class="absolute top-0 left-[15px] -translate-y-[55%] z-100 bg-white px-1 font-bold text-[#868585]">{{
+          groupField.name }}
+        </div>
+        <div class="field-controller" v-for="({ fieldControllerAttributes, ...field }, index) in groupField.fieldList"
+          :key="index" v-bind="fieldControllerAttributes">
+          <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange"
+            :ref="el => inputRefsArray[index] = el" />
         </div>
       </div>
       <slot name="under-form" />
@@ -45,6 +62,10 @@ function handleInputChange(e: any) {
 </template>
 
 <style>
+.p-dialog-header {
+  padding-bottom: 0 !important;
+}
+
 ::placeholder {
   font-size: 0.9rem;
 }

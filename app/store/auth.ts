@@ -22,7 +22,12 @@ export const useAuthStore = defineStore("auth", () => {
           options.onRequestError?.();
         },
         onRefresh() {
-          preAuthStore.isAuthenticated = true;
+          $ppFetch<Response<User>>(apiPath.auth.checkpoint, {
+            credentials: "include",
+          }).then((res) => {
+            preAuthStore.isAuthenticated = true;
+            preAuthStore.activeUser = res.data;
+          });
         },
         onSuccess() {
           preAuthStore.isAuthenticated = true;

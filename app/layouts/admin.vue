@@ -13,10 +13,11 @@ const preAuthStore = usePreAuthStore();
     </div>
     <div class="right-panel grow flex flex-col overflow-hidden">
       <NavBar />
-      <div class="main-content p-5 overflow-auto grow">
+      <div class="main-content p-5 overflow-auto flex flex-col h-full" id="main-content">
         <slot />
       </div>
     </div>
+
   </div>
 
 </template>

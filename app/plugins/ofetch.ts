@@ -67,7 +67,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
             if (refreshSuccess) {
               console.log("Session cookie refreshed. Retrying original request...");
-              return options.onRefresh?.();
+              options.onRefresh?.();
             } else {
               console.log("Session cookie has expired");
               options.onExpired?.();
