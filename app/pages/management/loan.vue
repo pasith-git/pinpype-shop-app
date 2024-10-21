@@ -18,6 +18,7 @@ import qs from "qs";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
+import FileIcon from "~/components/FileIcon.vue";
 import type Currency from "~/interfaces/models/currency.model";
 import type LoanDepartment from "~/interfaces/models/loanDepartment.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
@@ -25,6 +26,7 @@ import type LoanType from "~/interfaces/models/loanType.model";
 import { LoanPermission } from "~/interfaces/models/permission.model";
 import { ReviewType } from "~/interfaces/models/reviewType.model";
 import type User from "~/interfaces/models/user.model";
+import { getFileExtension } from "~/utils/file";
 
 const { addToast } = useToast();
 
@@ -197,6 +199,12 @@ const mainColumns = [
     id: "document_number",
     cell: (info) => info.getValue(),
     header: () => "Document number",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("file_path", {
+    id: "file_path icon",
+    cell: (info) => h(FileIcon, { extension: getFileExtension(".pdf") || "" }),
+    header: () => "Document file",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("los_document_number", {
@@ -1284,23 +1292,23 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     },
   });
 
-  if (e["document_file"]) {
-    const formData = new FormData();
-    formData.append("file", e["document_file"]);
-    const resUploaded = await $ppFetch<Response<any>>(
-      apiPath.file.upload + "/" + resCreated.data.id + "/document",
-      {
-        ignoreResponseError: true,
-        method: "post",
-        body: formData,
-      },
-    );
-    if (resUploaded.errors) {
-      return addToast(JSON.stringify(resUploaded.errors), "error");
-    }
-  }
-
   if (!resCreated.errors) {
+    if (e["document_file"]) {
+      const formData = new FormData();
+      formData.append("file", e["document_file"]);
+      const resUploaded = await $ppFetch<Response<any>>(
+        apiPath.file.upload + "/" + resCreated.data.id + "/document",
+        {
+          ignoreResponseError: true,
+          method: "post",
+          body: formData,
+        },
+      );
+      if (resUploaded.errors) {
+        return addToast(JSON.stringify(resUploaded.errors), "error");
+      }
+    }
+
     addToast(message.created, "success");
     isCreatedDialogOpen.value = false;
     const dataTableFiltersCurrent = dataTableFilters.value;
@@ -1310,6 +1318,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     dataTableFilters.value = {
       ...dataTableFiltersCurrent,
     };
+
   } else {
     addToast(JSON.stringify(resCreated.errors), "error");
   }
@@ -1415,6 +1424,7 @@ function handleUpdatedFormOnHidden(e: any) { }
 
 async function handleDeleteOne(index: number) {
   const res = await $ppFetch<Response<any>>(apiPath.loan.delete + "/" + data.value[index]?.id, {
+
     ignoreResponseError: true,
     method: "DELETE",
   });

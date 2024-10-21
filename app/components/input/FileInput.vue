@@ -42,8 +42,8 @@ onUpdated(() => {
         <div
             :class="['flex p-2 items-center', { 'border border-solid rounded border-[var(--default-failed)]': error }]">
             <FileUpload ref="fileUpload" mode="basic" :accept="acceptFileTypes.join(', ')" :maxFileSize="maxFileSize"
-                @select="onFileSelect" :chooseButtonProps="{ severity: 'secondary' }"
-                :pt="{ pcMessage: { root: { class: `pp-file-input-pc-message` } } }">
+                @select="onFileSelect" :chooseButtonProps="{ severity: 'secondary', class: 'text-sm' }"
+                :pt="{ pcMessage: { root: { class: `pp-file-input-pc-message` } }, root: { class: 'text-sm' } }">
             </FileUpload>
             <button class="flex p-[7px] items-center ml-3 rounded-[50px] bg-[#EDEDED] text-[var(--default-failed)]"
                 v-if="fileUploaded !== null" type="button" @click="onFileClear">

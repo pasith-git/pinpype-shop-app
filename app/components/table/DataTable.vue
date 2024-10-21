@@ -382,7 +382,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
 
   <div
     class="table-management-wrapper rounded-md amazon-shadow border border-solid border-[#d8d8d8] min-h-[300px] overflow-auto flex flex-col">
-    <div class="p-2 bg-white">
+    <div class="p-2 pb-0 bg-white">
       <InputGroup class="max-h-[40px] max-w-[500px]">
         <InputText placeholder="Global search... (Hit the enter key)" v-model:model-value="globalSearch"
           @keyup.enter="handleGlobalSearchSubmit" />
@@ -394,15 +394,16 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       </InputGroup>
       <div class="table-tools flex justify-between min-h-[40px] mt-4">
         <div class="panel-left flex gap-x-1">
-          <Button size="small" @click="handleCreatedDialogOpen">
+          <Button class="h-[35px]" @click="handleCreatedDialogOpen">
             <Icon icon="fa-solid:plus"></Icon>
             <span>Add</span>
           </Button>
-          <Button size="small" severity="warn">
+          <Button class="h-[35px]" size="small" severity="warn">
             <Icon icon="fa-solid:file"></Icon>
             <span>Export</span>
           </Button>
-          <Button size="small" severity="danger" v-if="canDeleteMultiple" @click="requireDeleteAllConfirmation">
+          <Button class="h-[35px]" size="small" severity="danger" v-if="canDeleteMultiple"
+            @click="requireDeleteAllConfirmation">
             <Icon icon="fa-solid:trash"></Icon>
             <span>Delete</span>
           </Button>
@@ -410,7 +411,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
         <div class="panel-right flex gap-x-1">
           <VDropdown strategy="fixed" placement="bottom-end" :autoHide="false" :flip="true" :shift="true"
             auto-boundary-max-size>
-            <Button size="small" severity="info" class="h-full">
+            <Button size="small" severity="info" class="h-[35px]">
               <Icon icon="fa-solid:filter"></Icon>
               <span>Filter</span>
             </Button>
@@ -433,7 +434,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
           </VDropdown>
           <VDropdown strategy="fixed" placement="bottom-end" :autoHide="false" :flip="true" :shift="true"
             auto-boundary-max-size>
-            <Button size="small" severity="info" class="h-full">
+            <Button size="small" severity="info" class="h-[35px]">
               <Icon icon="fa-solid:sort"></Icon>
               <span>Sort</span>
             </Button>
@@ -453,7 +454,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
               </div>
             </template>
           </VDropdown>
-          <Button size="small" severity="danger" @click="resetPopperToggle">
+          <Button class="h-[35px]" size="small" severity="danger" @click="resetPopperToggle">
             <Icon icon="fa:refresh"></Icon>
             <span>Reset</span>
           </Button>
@@ -463,7 +464,8 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
 
     <div class="customized-scrollbar table-layout overflow-auto">
 
-      <table class="customized-scrollbar table data-table border-collapse whitespace-nowrap">
+      <table class="customized-scrollbar table data-table border-collapse whitespace-nowrap min-w-full"
+        :style="{ width: `${table.getCenterTotalSize()}px !important` }">
         <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
           <tr v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
             <th v-for="header in headerGroup.headers" :key="header.id" :class="[header.id]">
@@ -724,6 +726,7 @@ td.actions,
 th.select,
 td.delete,
 td.no,
+td.icon,
 td.check {
   padding: 0 1rem !important;
   text-align: center !important;

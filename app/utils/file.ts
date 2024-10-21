@@ -7,3 +7,11 @@ export function isAllowedFileType(filename: string): boolean {
   }
   return false;
 }
+
+export function getFileExtension(filePath: string): string | null {
+  const extension = filePath.split(".").pop();
+  if (extension && extension !== filePath) {
+    return extension;
+  }
+  return null;
+}
