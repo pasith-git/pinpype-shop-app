@@ -13,6 +13,7 @@ import ImageInput from "./ImageInput.vue";
 import InputIcon from "primevue/inputicon";
 import CheckBox from "../checkbox/CheckBox.vue";
 import { createPopper } from "@popperjs/core";
+import FileInput from "./FileInput.vue";
 
 const emit = defineEmits(["inputChange"]);
 
@@ -128,8 +129,8 @@ function withPopper(dropdownList: any, component: any, { width }: any) {
       })
     }">{{
       label
-      }}</label>
-    <div class="field-wrapper flex grow">
+    }}</label>
+    <div class="field-wrapper flex" v-bind="fieldWrapperAttributes">
       <div class="field-input w-full" :style="{
         ...(isNull && {
           pointerEvents: 'none',
@@ -210,6 +211,9 @@ function withPopper(dropdownList: any, component: any, { width }: any) {
               </div>
             </template>
           </v-select>
+        </template>
+        <template v-if="type === 'file'">
+          <FileInput />
         </template>
         <template v-if="type === 'sort'">
           <div class="flex items-end">
@@ -335,16 +339,4 @@ function withPopper(dropdownList: any, component: any, { width }: any) {
 :host {
   --vs-dropdown-option--active-bg: var(--default-blue);
 }
-
-/*
-  .p-datepicker-time-picker {
-  border: unset !important;
-  border-left: 1px solid #e2e8f0 !important;
-}
-
-.p-datepicker-buttonbar {
-  border: unset !important;
-  border-left: 1px solid #e2e8f0 !important;
-}
-*/
 </style>

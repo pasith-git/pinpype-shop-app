@@ -42,9 +42,11 @@ type DataTableProps = {
   rows: any[];
   rowStatus: RowStatus;
   totalCount?: string;
+  createFormTitle: string;
   createdFormFields?: DynamicField[];
   createdFormGroupFields?: { name: string, fieldList: DynamicField[] }[];
   createdFormSchema?: any;
+  updateFormTitle: string;
   updatedFormFields?: DynamicField[];
   updatedFormGroupFields?: { name: string, fieldList: DynamicField[] }[];
   updatedFormSchema?: any;
@@ -318,7 +320,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       <Icon icon="fa-solid:times" :autofocus="false" />
     </template>
     <template #header>
-      <div class="title font-bold text-lg">Create form</div>
+      <div class="title font-bold text-lg">{{ createFormTitle }}</div>
       <div class="icon absolute top-0 left-[50%] translate-x-[-50%] translate-y-[-50%]">
         <div class="wrapper p-3 rounded-full bg-[#7A8191] flex st-shadow">
           <Icon icon="fa-solid:plus" height="none" :style="{ width: '24px', height: '24px', color: `white` }" />
@@ -346,7 +348,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       <Icon icon="fa-solid:times" :autofocus="false" />
     </template>
     <template #header>
-      <div class="title font-bold text-lg">Update form</div>
+      <div class="title font-bold text-lg">{{ updateFormTitle }}</div>
       <div class="icon absolute top-0 left-[50%] translate-x-[-50%] translate-y-[-50%]">
         <div class="wrapper p-3 rounded-full bg-[#7A8191] flex st-shadow">
           <Icon icon="fa-solid:edit" height="none" :style="{ width: '24px', height: '24px', color: `white` }" />

@@ -612,7 +612,7 @@ const breadcrumbList = ref(generateBreadcrumb([
     <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
     </div>
-    <DataTable :rows="data" :rowStatus :columns="loanTypeColumns" :totalCount="totalCountLoanTypes"
+    <DataTable create-form-title="Create loan type" update-form-title="Update loan type" :rows="data" :rowStatus :columns="loanTypeColumns" :totalCount="totalCountLoanTypes"
         v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
             nameFieldFilter,
             descriptionFieldFilter,

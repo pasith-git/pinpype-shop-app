@@ -727,15 +727,17 @@ const breadcrumbList = ref(generateBreadcrumb([
     <div class="management-breadcrumb mb-4">
       <Breadcrumb :breadcrumbList />
     </div>
-    <DataTable :childTables="[{ accessor: 'permissions', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
+    <DataTable create-form-title="Create role" update-form-title="Update role"
+      :childTables="[{ accessor: 'permissions', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
       :columns="roleColumns" :totalCount="totalCountRoles" v-model:globalSearch="globalSearch"
       @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
         namefieldFilter,
         descriptionFieldFilter,
         createdAtBetweenFieldFilter,
         updatedAtBetweenFieldFilter,
-      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
-      :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
+      :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
       :createdFormFields="[nameCreatedField, descriptionCreatedField, permissionsCreatedField]" :updatedFormFields="[
         nameUpdatedField,
         descriptionUpdatedField,

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useResizeObserver } from '@vueuse/core';
 import { ref } from 'vue';
-import { Tooltip } from 'floating-vue';
 
 const el = ref(null)
 const elSize = ref({ width: 0, height: 0 })

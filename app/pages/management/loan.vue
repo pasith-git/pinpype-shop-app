@@ -22,6 +22,7 @@ import type Currency from "~/interfaces/models/currency.model";
 import type LoanDepartment from "~/interfaces/models/loanDepartment.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import type LoanType from "~/interfaces/models/loanType.model";
+import { LoanPermission } from "~/interfaces/models/permission.model";
 import { ReviewType } from "~/interfaces/models/reviewType.model";
 import type User from "~/interfaces/models/user.model";
 
@@ -39,7 +40,11 @@ const globalSearch = ref("");
 
 const totalCountLoans = ref("");
 const numberOfRowPerPage = ref(10);
-const { data: loanData, status, refresh: loanRefresh } = useAsyncData(`data:${dataTableFilters.value}`, () =>
+const {
+  data: loanData,
+  status,
+  refresh: loanRefresh,
+} = useAsyncData(`data:${dataTableFilters.value}`, () =>
   $ppFetch<Response<Loan[]>>(apiPath.loan.getAll, {
     query: dataTableFilters.value,
     onRequest() {
@@ -56,7 +61,7 @@ const { data: loanData, status, refresh: loanRefresh } = useAsyncData(`data:${da
     },
     onRefresh() {
       loanRefresh();
-    }
+    },
   }),
 );
 
@@ -64,46 +69,40 @@ watch(dataTableFilters, () => {
   loanRefresh();
 });
 
-const { data: currencySelectors } = useAsyncData(`currencySelectors`, () => $ppFetch<Response<Currency[]>>(
-  apiPath.currency.selector,
-  {
+const { data: currencySelectors } = useAsyncData(`currencySelectors`, () =>
+  $ppFetch<Response<Currency[]>>(apiPath.currency.selector, {
     ignoreResponseError: true,
     method: "get",
-  },
-));
+  }),
+);
 
-const { data: loanDepartmentSelectors } = useAsyncData(`loanDepartmentSelectors`, () => $ppFetch<Response<LoanDepartment[]>>(
-  apiPath.loanDepartment.selector,
-  {
+const { data: loanDepartmentSelectors } = useAsyncData(`loanDepartmentSelectors`, () =>
+  $ppFetch<Response<LoanDepartment[]>>(apiPath.loanDepartment.selector, {
     ignoreResponseError: true,
     method: "get",
-  },
-));
+  }),
+);
 
-const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () => $ppFetch<Response<LoanProgressType[]>>(
-  apiPath.loanProgressType.selector,
-  {
+const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () =>
+  $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.selector, {
     ignoreResponseError: true,
     method: "get",
-  },
-));
+  }),
+);
 
-const { data: loanTypeSelectors } = useAsyncData(`loanTypeSelectors `, () => $ppFetch<Response<LoanType[]>>(
-  apiPath.loanType.selector,
-  {
+const { data: loanTypeSelectors } = useAsyncData(`loanTypeSelectors `, () =>
+  $ppFetch<Response<LoanType[]>>(apiPath.loanType.selector, {
     ignoreResponseError: true,
     method: "get",
-  },
+  }),
+);
 
-));
-
-const { data: userSelectors } = useAsyncData(`userSelectors`, () => $ppFetch<Response<User[]>>(
-  apiPath.user.selector,
-  {
+const { data: userSelectors } = useAsyncData(`userSelectors`, () =>
+  $ppFetch<Response<User[]>>(apiPath.user.selector, {
     ignoreResponseError: true,
     method: "get",
-  },
-));
+  }),
+);
 
 const currentPage = ref(1);
 
@@ -112,19 +111,28 @@ const data = computed(() => {
     no: (index + 1).toString(),
     ...value,
     ...(value.all_task_completed_date && {
-      readable_all_task_completed_date: dayjs.utc(value.all_task_completed_date).tz().format(dateStr.dateTime),
+      readable_all_task_completed_date: dayjs
+        .utc(value.all_task_completed_date)
+        .tz()
+        .format(dateStr.dateTime),
     }),
     ...(value.review_completed_date && {
-      readable_review_completed_date: dayjs.utc(value.review_completed_date).tz().format(dateStr.dateTime),
-    }), ...(value.document_received_date && {
-      readable_document_received_date: dayjs.utc(value.document_received_date).tz().format(dateStr.dateTime),
+      readable_review_completed_date: dayjs
+        .utc(value.review_completed_date)
+        .tz()
+        .format(dateStr.dateTime),
+    }),
+    ...(value.document_received_date && {
+      readable_document_received_date: dayjs
+        .utc(value.document_received_date)
+        .tz()
+        .format(dateStr.dateTime),
     }),
     readable_loan_amount: formatNumber(value.loan_amount),
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
   }));
   return result;
-
 });
 
 const columnHelper = createColumnHelper<Loan>();
@@ -226,7 +234,8 @@ const mainColumns = [
     cell: (info) => info.getValue(),
     header: () => "Offered by",
     footer: (props) => props.column.id,
-  }), columnHelper.accessor("else_offered_by", {
+  }),
+  columnHelper.accessor("else_offered_by", {
     id: "else_offered_by",
     cell: (info) => info.getValue() || h(Null),
     header: () => "Also offered by",
@@ -243,7 +252,8 @@ const mainColumns = [
     cell: (info) => info.getValue() || h(Null),
     header: () => "Review completed date",
     footer: (props) => props.column.id,
-  }), columnHelper.accessor("readable_document_received_date", {
+  }),
+  columnHelper.accessor("readable_document_received_date", {
     id: "readable_document_received_date",
     cell: (info) => info.getValue() || h(Null),
     header: () => "Document received date",
@@ -362,7 +372,6 @@ const reviewTypeFieldFilter = ref<DynamicField>({
   },
 });
 
-
 const descriptionFieldFilter = ref<DynamicField>({
   name: "filter_like_by_description",
   type: "string",
@@ -390,7 +399,6 @@ const allTaskCompletedDateBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
-
 const reviewCompletedDateBetweenFieldFilter = ref<DynamicField>({
   name: "filter_date_time_between_by_review_completed_date",
   type: "date",
@@ -407,7 +415,6 @@ const reviewCompletedDateBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
-
 const documentReceivedDateBetweenFieldFilter = ref<DynamicField>({
   name: "filter_date_time_between_by_document_received_date",
   type: "date",
@@ -423,7 +430,6 @@ const documentReceivedDateBetweenFieldFilter = ref<DynamicField>({
     class: "h-[40px]",
   },
 });
-
 
 const createdAtBetweenFieldFilter = ref<DynamicField>({
   name: "filter_date_time_between_by_created_at",
@@ -836,6 +842,17 @@ const documentNumberCreatedField = ref<DynamicField>({
   },
 });
 
+const permissionCreatedField = ref<DynamicField>({
+  name: "permission",
+  type: "selector",
+  label: "Permission",
+  value: "",
+  inputAttributes: {
+    placeholder: "Permission",
+    class: "h-[40px]",
+  },
+});
+
 const offeredByCreatedField = ref<DynamicField>({
   name: "offered_by",
   type: "string",
@@ -896,6 +913,9 @@ const descriptionCreatedField = ref<DynamicField>({
   type: "textarea",
   label: "Description",
   value: "",
+  fieldWrapperAttributes: {
+    class: "grow",
+  },
   fieldControllerAttributes: {
     class: "col-span-2 row-span-2",
   },
@@ -939,11 +959,10 @@ const documentReceivedDateCreatedField = ref<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "single",
-    placeholder: "Document received dat",
+    placeholder: "Document received date",
     class: "h-[40px]",
   },
 });
-
 
 const currenciesCreatedField = ref<DynamicField>({
   name: "currency",
@@ -952,7 +971,6 @@ const currenciesCreatedField = ref<DynamicField>({
   value: "",
   options: [],
   inputAttributes: {
-    appendToBody: true,
     placeholder: "Currencies",
     label: "name",
     class: "h-[40px]",
@@ -966,7 +984,6 @@ const loanDepartmentsCreatedField = ref<DynamicField>({
   value: "",
   options: [],
   inputAttributes: {
-    appendToBody: true,
     placeholder: "Loan departments",
     label: "name",
     class: "h-[40px]",
@@ -980,7 +997,6 @@ const loanProgressTypeCreatedField = ref<DynamicField>({
   value: "",
   options: [],
   inputAttributes: {
-    appendToBody: true,
     placeholder: "Loan progress types",
     label: "name",
     class: "h-[40px]",
@@ -994,7 +1010,6 @@ const loanTypeCreatedField = ref<DynamicField>({
   value: "",
   options: [],
   inputAttributes: {
-    appendToBody: true,
     placeholder: "Loan type",
     label: "name",
     class: "h-[40px]",
@@ -1008,7 +1023,6 @@ const reportedByCreatedField = ref<DynamicField>({
   value: "",
   options: [],
   inputAttributes: {
-    appendToBody: true,
     placeholder: "Reported by",
     label: "name",
     class: "h-[40px]",
@@ -1022,7 +1036,6 @@ const responsibleByCreatedField = ref<DynamicField>({
   value: "",
   options: [],
   inputAttributes: {
-    appendToBody: true,
     placeholder: "Responsible by",
     label: "name",
     class: "h-[40px]",
@@ -1036,8 +1049,22 @@ const resultConsiderationCreatedField = ref<DynamicField>({
   value: "",
   options: [],
   inputAttributes: {
-    appendToBody: true,
     placeholder: "Result consideration",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
+const documentFileCreatedField = ref<DynamicField>({
+  name: "document_file",
+  type: "file",
+  label: "Document file",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-2",
+  },
+  inputAttributes: {
+    placeholder: "Document file",
     label: "name",
     class: "h-[40px]",
   },
@@ -1073,7 +1100,6 @@ const descriptionUpdatedField = ref<DynamicField>({
   },
 });
 
-
 function handleCreatedFormFieldsChange(e: any) {
   switch (e.name) {
     case "los_document_number":
@@ -1097,6 +1123,12 @@ function handleCreatedFormFieldsChange(e: any) {
     case "loan_target":
       {
         loanTargetCreatedField.value.value = e.value;
+      }
+      break;
+
+    case "document_file":
+      {
+        documentFileCreatedField.value.value = e.value;
       }
       break;
 
@@ -1145,7 +1177,9 @@ function handleCreatedFormFieldsChange(e: any) {
     case "loan_department":
       {
         if (e.value?.name) {
-          documentNumberCreatedField.value.value = generateLoanDocumentNumber(e.value.name);
+          const loanDocumentNumber = generateLoanDocumentNumber(e.value.name);
+          documentNumberCreatedField.value.value = loanDocumentNumber + "-(loan order number)";
+          documentNumberCreatedField.value.additionValue = loanDocumentNumber;
         } else {
           documentNumberCreatedField.value.value = "";
         }
@@ -1182,12 +1216,11 @@ function handleCreatedFormFieldsChange(e: any) {
         resultConsiderationCreatedField.value.value = e.value;
       }
       break;
-
   }
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const res = await $ppFetch<Response<any>>(apiPath.loan.createOne, {
+  const resCreated = await $ppFetch<Response<any>>(apiPath.loan.createOne, {
     ignoreResponseError: true,
     method: "post",
     body: {
@@ -1202,6 +1235,9 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       loan_amount: e.loan_amount,
       ...(e.review_type && {
         review_type: e.review_type.id,
+      }),
+      ...(e.document_number && {
+        document_number: documentNumberCreatedField.value.additionValue,
       }),
       ...(e.description && {
         description: e.description,
@@ -1248,7 +1284,23 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     },
   });
 
-  if (!res.errors) {
+  if (e["document_file"]) {
+    const formData = new FormData();
+    formData.append("file", e["document_file"]);
+    const resUploaded = await $ppFetch<Response<any>>(
+      apiPath.file.upload + "/" + resCreated.data.id + "/document",
+      {
+        ignoreResponseError: true,
+        method: "post",
+        body: formData,
+      },
+    );
+    if (resUploaded.errors) {
+      return addToast(JSON.stringify(resUploaded.errors), "error");
+    }
+  }
+
+  if (!resCreated.errors) {
     addToast(message.created, "success");
     isCreatedDialogOpen.value = false;
     const dataTableFiltersCurrent = dataTableFilters.value;
@@ -1259,19 +1311,30 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       ...dataTableFiltersCurrent,
     };
   } else {
-    addToast(JSON.stringify(res.errors), "error");
+    addToast(JSON.stringify(resCreated.errors), "error");
   }
 }
 
 function handleCreatedFormOnUpdatingData() {
-  const mutatedUserSelectors = (userSelectors.value?.data || []).map(v => ({
+  const mutatedUserSelectors = (userSelectors.value?.data || []).map((v) => ({
     id: v.id,
-    name: `${v.username} | ${v.fullname || ''}`
-  }))
-  reviewTypeCreatedField.value.options = Object.values(ReviewType).map(v => ({ id: v, label: v }));
+    name: `${v.username}${v.fullname ? ` | ${v.fullname}` : ""}`,
+  }));
+  const mutatedLoanDepartmentSelectors = (loanDepartmentSelectors.value?.data || []).map((v) => ({
+    id: v.id,
+    name: `${v.name}${v.code ? ` - ${v.code}` : ""}`,
+  }));
+  permissionCreatedField.value.options = Object.values(LoanPermission).map((v) => ({
+    id: v,
+    label: v,
+  }));
+  reviewTypeCreatedField.value.options = Object.values(ReviewType).map((v) => ({
+    id: v,
+    label: v,
+  }));
   currenciesCreatedField.value.options = currencySelectors.value?.data || [];
   loanTypeCreatedField.value.options = loanTypeSelectors.value?.data || [];
-  loanDepartmentsCreatedField.value.options = loanDepartmentSelectors.value?.data || [];
+  loanDepartmentsCreatedField.value.options = mutatedLoanDepartmentSelectors;
   loanProgressTypeCreatedField.value.options = loanProgressTypeSelectors.value?.data || [];
   resultConsiderationCreatedField.value.options = loanProgressTypeSelectors.value?.data || [];
   reportedByCreatedField.value.options = mutatedUserSelectors;
@@ -1297,6 +1360,7 @@ function handleCreatedFormOnHidden(e: any) {
   responsibleByCreatedField.value.value = "";
   resultConsiderationCreatedField.value.value = "";
 
+  permissionCreatedField.value.options = [];
   currenciesCreatedField.value.options = [];
   loanDepartmentsCreatedField.value.options = [];
   loanProgressTypeCreatedField.value.options = [];
@@ -1347,8 +1411,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   idActiveUpdated.value = data.value[e]?.id || "";
 }
 
-function handleUpdatedFormOnHidden(e: any) {
-}
+function handleUpdatedFormOnHidden(e: any) { }
 
 async function handleDeleteOne(index: number) {
   const res = await $ppFetch<Response<any>>(apiPath.loan.delete + "/" + data.value[index]?.id, {
@@ -1403,20 +1466,24 @@ async function handleDeleteAll(indexes: number[]) {
   }
 }
 
-const breadcrumbList = ref(generateBreadcrumb([
-  { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
-  { name: "loans", url: "/management/loans" }]
-))
-
+const breadcrumbList = ref(
+  generateBreadcrumb([
+    { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
+    { name: "loans", url: "/management/loans" },
+  ]),
+);
 </script>
 <template>
   <div class="management-breadcrumb mb-4">
     <Breadcrumb :breadcrumbList />
   </div>
-  <DataTable
-    :create-form="{ form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` }, dialog: { style: { width: '850px' } } }"
-    :update-form="{ form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` }, dialog: { style: { width: '850px' } } }"
-    :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
+  <DataTable create-form-title="Create loan" update-form-title="Update loan" :create-form="{
+    form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
+    dialog: { style: { width: '850px' } },
+  }" :update-form="{
+    form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
+    dialog: { style: { width: '850px' } },
+  }" :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
     :columns="loanColumns" :totalCount="totalCountLoans" v-model:globalSearch="globalSearch"
     @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
       documentNumberFieldFilter,
@@ -1451,37 +1518,41 @@ const breadcrumbList = ref(generateBreadcrumb([
     ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
     v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormGroupFields="[
       {
-        name: 'General', fieldList: [
+        name: 'General',
+        fieldList: [
           loanDepartmentsCreatedField,
-          documentReceivedDateCreatedField,
+          documentNumberCreatedField,
           responsibleByCreatedField,
           losDocumentNumberCreatedField,
-          documentNumberCreatedField,
-        ]
+          documentReceivedDateCreatedField,
+          permissionCreatedField,
+          reviewTypeCreatedField,
+          documentFileCreatedField,
+        ],
       },
       {
-        name: 'Customer details and Offer', fieldList: [
+        name: 'Customer details and Offer',
+        fieldList: [
           offeredByCreatedField,
           elseOfferedByCreatedField,
           loanTypeCreatedField,
           currenciesCreatedField,
           loanTargetCreatedField,
           loanAmountCreatedField,
-        ]
+        ],
       },
       {
-        name: 'Document progress', fieldList: [
+        name: 'Document progress',
+        fieldList: [
           reviewCompletedDateCreatedField,
           loanProgressTypeCreatedField,
           allTaskCompletedDateCreatedField,
           reportedByCreatedField,
           descriptionCreatedField,
           resultConsiderationCreatedField,
-        ]
-      }
-    ]" :updatedFormFields="[
-
-    ]" :createdFormSchema="createdLoanSchema" :updatedFormSchema="updatedLoanSchema"
+        ],
+      },
+    ]" :updatedFormFields="[]" :createdFormSchema="createdLoanSchema" :updatedFormSchema="updatedLoanSchema"
     @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
     @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
     @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"

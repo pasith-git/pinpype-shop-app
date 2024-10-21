@@ -15,11 +15,7 @@ onMounted(() => {
       <div class="nav-bar-left-panel grow">
         <ul class="nav-bar-menu flex gap-1 font-bold">
           <li class="nav-bar-item">
-            <NuxtLink to="/">Home</NuxtLink>
-          </li>
-          <span class="divider font-bold leading-none flex items-center">|</span>
-          <li class="nav-bar-item">
-            <NuxtLink to="/management/loan-types">contact</NuxtLink>
+            <NuxtLink to="/management/loan-types">About us</NuxtLink>
           </li>
         </ul>
       </div>

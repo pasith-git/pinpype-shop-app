@@ -15,7 +15,8 @@ export type DynamicFieldType =
   | "password"
   | "checkbox"
   | "image"
-  | "sort";
+  | "sort"
+  | "file";
 
 export interface DynamicField {
   index?: number;
@@ -35,4 +36,6 @@ export interface DynamicField {
   fieldControllerAttributes?: Record<string, any>;
   inputAttributes?: Record<string, any>;
   inputWrapperAttributes?: Record<string, any>;
+  fieldWrapperAttributes?: Record<string, any>;
+  additionValue?: any;
 }

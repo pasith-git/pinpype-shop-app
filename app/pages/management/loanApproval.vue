@@ -664,29 +664,30 @@ async function handleDeleteAll(indexes: number[]) {
 }
 </script>
 <template>
-    <DataTable :rows="data" :rowStatus :columns="loanDepartmentColumns" :totalCount="totalCountLoanDepartments"
-        v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+    <DataTable create-form-title="Create loan approval" update-form-title="Update loan approval" :rows="data" :rowStatus
+        :columns="loanDepartmentColumns" :totalCount="totalCountLoanDepartments" v-model:globalSearch="globalSearch"
+        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
             nameFieldFilter,
             codeFieldFilter,
             descriptionFieldFilter,
             createdAtBetweenFieldFilter,
             updatedAtBetweenFieldFilter,
         ]" :fieldsSort="[
-                nameFieldSort,
-                codeFieldSort,
-                descriptionFieldSort,
-                createdAtFieldSort,
-                updatedAtFieldSort,
-            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+            nameFieldSort,
+            codeFieldSort,
+            descriptionFieldSort,
+            createdAtFieldSort,
+            updatedAtFieldSort,
+        ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
             nameCreatedField,
             codeCreatedField,
             descriptionCreatedField,
         ]" :updatedFormFields="[
-                nameUpdatedField,
-                codeUpdatedField,
-                descriptionUpdatedField,
-            ]" :createdFormSchema="createdLoanDepartmentSchema" :updatedFormSchema="updatedLoanDepartmentSchema"
+            nameUpdatedField,
+            codeUpdatedField,
+            descriptionUpdatedField,
+        ]" :createdFormSchema="createdLoanDepartmentSchema" :updatedFormSchema="updatedLoanDepartmentSchema"
         @createdFormFieldsChange="handleCreatedFormFieldsChange"
         @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
         @updatedFormFieldsChange="handleUpdatedFormFieldsChange"

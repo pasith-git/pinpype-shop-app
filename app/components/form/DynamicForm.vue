@@ -31,6 +31,8 @@ function handleInputChange(e: any) {
   emit("inputChange", e);
 }
 
+console.log(errors);
+
 </script>
 <template>
   <div class="dynamic-form-layout mt-[1.5rem]">
@@ -46,8 +48,9 @@ function handleInputChange(e: any) {
         :class="['dynamic-form-wrapper relative p-4 border border-[#c6cdd5] border-solid rounded', { 'mt-5': groupFieldIndex !== 0 }]"
         v-bind="dynamicFormLayoutAttrs" v-if="groupFieldList && groupFieldList.length > 0"
         v-for="(groupField, groupFieldIndex) in groupFieldList" :key="groupFieldIndex">
-        <div class="absolute top-0 left-[15px] -translate-y-[55%] z-100 bg-white px-1 font-bold text-[#868585]">{{
-          groupField.name }}
+        <div class="absolute top-0 left-[15px] -translate-y-[55%] z-100 bg-white px-1 font-bold text-[#868585]">
+          {{ toRoman(groupFieldIndex + 1) }}. {{
+            groupField.name }}
         </div>
         <div class="field-controller" v-for="({ fieldControllerAttributes, ...field }, index) in groupField.fieldList"
           :key="index" v-bind="fieldControllerAttributes">
@@ -68,5 +71,6 @@ function handleInputChange(e: any) {
 
 ::placeholder {
   font-size: 0.9rem;
+  opacity: 0.5;
 }
 </style>

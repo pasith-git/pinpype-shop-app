@@ -680,7 +680,10 @@ const breadcrumbList = ref(generateBreadcrumb([
     <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
     </div>
-    <DataTable :rows="data" :rowStatus :columns="currencyColumns" :totalCount="totalCountCurrencies"
+    <DataTable 
+    create-form-title="Create currency"
+    update-form-title="Update currency"
+    :rows="data" :rowStatus :columns="currencyColumns" :totalCount="totalCountCurrencies"
         v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
             nameFieldFilter,
             codeFieldFilter,

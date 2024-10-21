@@ -3,8 +3,15 @@ import zod from "zod";
 export const createdLoanProgressTypeSchema = zod
   .object({
     name: zod.string().min(1).max(100).trim(),
-    order_number: zod.number().max(99999999999).or(zod.literal(null)),
-    description: zod.string().min(1).trim().or(zod.literal("")),
+    order_number: zod
+      .number()
+      .max(99999999999)
+      .or(zod.literal(null, { message: "Required" })),
+    description: zod
+      .string()
+      .min(1)
+      .trim()
+      .or(zod.literal("", { message: "Required" })),
   })
   .strict();
 
@@ -12,6 +19,10 @@ export const updatedLoanProgressTypeSchema = zod
   .object({
     name: zod.string().min(1).max(100).trim(),
     order_number: zod.number({ message: "Required" }).min(0).max(99999999999),
-    description: zod.string().min(1).trim().or(zod.literal("")),
+    description: zod
+      .string()
+      .min(1)
+      .trim()
+      .or(zod.literal("", { message: "Required" })),
   })
   .strict();

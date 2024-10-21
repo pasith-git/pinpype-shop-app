@@ -684,7 +684,8 @@ const breadcrumbList = ref(generateBreadcrumb([
     <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
     </div>
-    <DataTable :rows="data" :rowStatus :columns="loanProgressTypeColumns" :totalCount="totalCountLoanProgressTypes"
+    <DataTable create-form-title="Create loan progress type" update-form-title="Update loan progress type" :rows="data"
+        :rowStatus :columns="loanProgressTypeColumns" :totalCount="totalCountLoanProgressTypes"
         v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
             nameFieldFilter,
             orderNumberFieldFilter,
@@ -692,21 +693,21 @@ const breadcrumbList = ref(generateBreadcrumb([
             createdAtBetweenFieldFilter,
             updatedAtBetweenFieldFilter,
         ]" :fieldsSort="[
-                nameFieldSort,
-                orderNumberFieldSort,
-                descriptionFieldSort,
-                createdAtFieldSort,
-                updatedAtFieldSort,
-            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+            nameFieldSort,
+            orderNumberFieldSort,
+            descriptionFieldSort,
+            createdAtFieldSort,
+            updatedAtFieldSort,
+        ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
             nameCreatedField,
             orderNumberCreatedField,
             descriptionCreatedField,
         ]" :updatedFormFields="[
-                nameUpdatedField,
-                orderNumberUpdatedField,
-                descriptionUpdatedField,
-            ]" :createdFormSchema="createdLoanProgressTypeSchema" :updatedFormSchema="updatedLoanProgressTypeSchema"
+            nameUpdatedField,
+            orderNumberUpdatedField,
+            descriptionUpdatedField,
+        ]" :createdFormSchema="createdLoanProgressTypeSchema" :updatedFormSchema="updatedLoanProgressTypeSchema"
         @createdFormFieldsChange="handleCreatedFormFieldsChange"
         @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
         @updatedFormFieldsChange="handleUpdatedFormFieldsChange"

@@ -910,8 +910,9 @@ const breadcrumbList = ref(generateBreadcrumb([
     <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
     </div>
-    <DataTable :rows="data" :rowStatus :columns="menuColumns" :totalCount="totalCountMenus"
-        v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+    <DataTable create-form-title="Create menu" update-form-title="Update menu" :rows="data" :rowStatus
+        :columns="menuColumns" :totalCount="totalCountMenus" v-model:globalSearch="globalSearch"
+        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
             titleFieldFilter,
             urlFieldFilter,
             iconFieldFilter,
@@ -919,13 +920,13 @@ const breadcrumbList = ref(generateBreadcrumb([
             createdAtBetweenFieldFilter,
             updatedAtBetweenFieldFilter,
         ]" :fieldsSort="[
-                titleFieldSort,
-                urlFieldSort,
-                iconFieldSort,
-                orderNumberFieldSort,
-                createdAtFieldSort,
-                updatedAtFieldSort,
-            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+            titleFieldSort,
+            urlFieldSort,
+            iconFieldSort,
+            orderNumberFieldSort,
+            createdAtFieldSort,
+            updatedAtFieldSort,
+        ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
             titleCreatedField,
             urlCreatedField,
@@ -934,13 +935,13 @@ const breadcrumbList = ref(generateBreadcrumb([
             parentMenuCreatedField,
             subMenusCreatedField,
         ]" :updatedFormFields="[
-                titleUpdatedField,
-                urlUpdatedField,
-                iconUpdatedField,
-                orderNumberUpdatedField,
-                parentMenuUpdatedField,
-                subMenusUpdatedField,
-            ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
+            titleUpdatedField,
+            urlUpdatedField,
+            iconUpdatedField,
+            orderNumberUpdatedField,
+            parentMenuUpdatedField,
+            subMenusUpdatedField,
+        ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
         @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
         @createdFormFieldsChange="handleCreatedFormFieldsChange"
         @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"

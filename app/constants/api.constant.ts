@@ -45,9 +45,16 @@ const apiPath = {
   },
   image: {
     read: "/images",
-    upload: "/images",
+    upload: "/images/upload",
     delete: "/images",
   },
+  file: {
+    read: "/files",
+    upload: "/files/upload",
+    download: "/files/download",
+    delete: "/files",
+  },
+
   auth: {
     checkpoint: "/auth/checkpoint",
     login: "/auth/login",

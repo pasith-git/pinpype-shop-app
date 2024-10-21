@@ -711,7 +711,8 @@ const breadcrumbList = ref(generateBreadcrumb([
   <div class="management-breadcrumb mb-4">
     <Breadcrumb :breadcrumbList />
   </div>
-  <DataTable :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
+  <DataTable create-form-title="Create group" update-form-title="Update group"
+    :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
     :columns="groupColumns" :totalCount="totalCountGroups" v-model:globalSearch="globalSearch"
     @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
       namefieldFilter,

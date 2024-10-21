@@ -10,7 +10,9 @@ export default interface Permission extends DataTable {
   readable_updated_at?: string;
 }
 
+export enum PermissionSystem {}
 
-export enum PermissionSystem {
-  
+export enum LoanPermission {
+  COMMITTEE = "COMMITTEE",
+  NON_COMMITTEE = "NON-COMMITTEE",
 }

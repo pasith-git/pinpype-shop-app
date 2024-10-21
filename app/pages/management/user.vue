@@ -687,7 +687,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     const formData = new FormData();
     formData.append("image", e["profile-image"]);
     const resUploaded = await $ppFetch<Response<any>>(
-      apiBaseUrl + apiPath.image.upload + "/" + resCreated.data.id + "/profile-image/upload",
+      apiPath.image.upload + "/" + resCreated.data.id + "/profile-image",
       {
         ignoreResponseError: true,
         method: "post",
@@ -934,44 +934,44 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-    <div class="management-breadcrumb mb-4">
-      <Breadcrumb :breadcrumbList />
-    </div>
-    <DataTable :childTables="[
-      { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
-      { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },
-    ]" :rows="data" :rowStatus :columns="userColumns" :totalCount="totalCountUsers" v-model:globalSearch="globalSearch"
-      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-        usernamefieldFilter,
-        emailFieldFilter,
-        createdAtBetweenFieldFilter,
-        updatedAtBetweenFieldFilter,
-      ]" :fieldsSort="[usernameFieldSort, emailFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
-      :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-      :createdFormFields="[
-        usernameCreatedField,
-        emailCreatedField,
-        groupsCreatedField,
-        rolesCreatedField,
-        passwordCreatedField,
-        rePasswordCreatedField,
-        profileImageCreatedField,
-      ]" :updatedFormFields="[
-        usernameUpdatedField,
-        emailUpdatedField,
-        groupsUpdatedField,
-        rolesUpdatedField,
-        passwordUpdatedField,
-        rePasswordUpdatedField,
-        profileImageUpdatedField,
-      ]" :createdFormSchema="createdUserchema" :updatedFormSchema="updatedUserSchema"
-      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-      @sortSubmit="handleSortSubmit" />
+  <div class="management-breadcrumb mb-4">
+    <Breadcrumb :breadcrumbList />
+  </div>
+  <DataTable create-form-title="Create user" update-form-title="Update user" :childTables="[
+    { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
+    { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },
+  ]" :rows="data" :rowStatus :columns="userColumns" :totalCount="totalCountUsers" v-model:globalSearch="globalSearch"
+    @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+      usernamefieldFilter,
+      emailFieldFilter,
+      createdAtBetweenFieldFilter,
+      updatedAtBetweenFieldFilter,
+    ]" :fieldsSort="[usernameFieldSort, emailFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
+    :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+    :createdFormFields="[
+      usernameCreatedField,
+      emailCreatedField,
+      groupsCreatedField,
+      rolesCreatedField,
+      passwordCreatedField,
+      rePasswordCreatedField,
+      profileImageCreatedField,
+    ]" :updatedFormFields="[
+      usernameUpdatedField,
+      emailUpdatedField,
+      groupsUpdatedField,
+      rolesUpdatedField,
+      passwordUpdatedField,
+      rePasswordUpdatedField,
+      profileImageUpdatedField,
+    ]" :createdFormSchema="createdUserchema" :updatedFormSchema="updatedUserSchema"
+    @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+    @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+    @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+    @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+    @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+    @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+    @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+    @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+    @sortSubmit="handleSortSubmit" />
 </template>

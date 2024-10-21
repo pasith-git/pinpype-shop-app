@@ -624,15 +624,16 @@ const breadcrumbList = ref(generateBreadcrumb([
   <div class="management-breadcrumb mb-4">
     <Breadcrumb :breadcrumbList />
   </div>
-  <DataTable :rows="data" :rowStatus :columns="permissionColumns" :totalCount="totalCountPermissions"
-    v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+  <DataTable create-form-title="Create permission" update-form-title="Update permission" :rows="data" :rowStatus
+    :columns="permissionColumns" :totalCount="totalCountPermissions" v-model:globalSearch="globalSearch"
+    @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
       namefieldFilter,
       descriptionFieldFilter,
       createdAtBetweenFieldFilter,
       updatedAtBetweenFieldFilter,
-    ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-    :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-    v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[nameCreatedField, descriptionCreatedField]"
+    ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
+    :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+    :createdFormFields="[nameCreatedField, descriptionCreatedField]"
     :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]" :createdFormSchema="createPermissionSchema"
     :updatedFormSchema="updatePermissionSchema" @createdFormFieldsChange="handleCreatedFormFieldsChange"
     @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"

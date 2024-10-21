@@ -5,7 +5,7 @@ import { computed, provide, ref } from "vue";
 import { useSideBarStore } from "~/store/sidebar";
 import Spinner01 from "../loaders/Spinner01.vue";
 import MenuListSideBar from "../sidebar/MenuListSideBar.vue";
-
+import Tooltip from "../tooltips/Tooltip.vue";
 
 const sideBarStore = useSideBarStore();
 
@@ -15,7 +15,7 @@ onMounted(() => {
   if (menuList.value.length === 0) {
     sideBarStore.fetchSideBar();
   }
-})
+});
 
 const isLeftSideBarExpanded = ref<boolean>(false);
 
@@ -36,10 +36,9 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
         handleToggleMenuItem(item.list, id);
       }
     }
-  })
+  });
 }
 
-const title = computed(() => (!isLeftSideBarExpanded.value ? "Mock up" : "M"));
 </script>
 
 <template>
@@ -57,7 +56,11 @@ const title = computed(() => (!isLeftSideBarExpanded.value ? "Mock up" : "M"));
       <div
         class="left-side-bar-header text-white h-[40px] flex items-center justify-center font-bold mb-1 whitespace-nowrap sticky"
         :class="{ 'text-lg': isLeftSideBarExpanded }">
-        {{ title }}
+        <Tooltip :content="`B-LOAN`" theme="customized" v-if="isLeftSideBarExpanded" :placement="`right`"
+          :distance="25">
+          <span>B</span>
+        </Tooltip>
+        <span v-else>B-LOAN</span>
       </div>
       <div class="left-side-bar-menu flex-1">
         <div class="left-side-bar-menu-wrapper absolute w-full overflow-hidden"
@@ -72,5 +75,4 @@ const title = computed(() => (!isLeftSideBarExpanded.value ? "Mock up" : "M"));
       </div>
     </div>
   </div>
-
 </template>
