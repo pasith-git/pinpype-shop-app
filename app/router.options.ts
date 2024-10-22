@@ -13,6 +13,7 @@ import Permission from "./pages/management/permission.vue";
 import Role from "./pages/management/role.vue";
 import User from "./pages/management/user.vue";
 import Loan from "./pages/management/loan.vue";
+import LoanApproval from "./pages/management/loanApproval.vue";
 
 export default {
   routes: (_routes) => [
@@ -103,6 +104,11 @@ export default {
           name: "management-loans",
           path: "management/loans",
           component: Loan,
+        },
+        {
+          name: "management-loan-approvals",
+          path: "management/loan-approvals",
+          component: LoanApproval,
         },
       ],
     },

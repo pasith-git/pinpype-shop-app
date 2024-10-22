@@ -381,7 +381,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   </ConfirmDialog>
 
   <div
-    class="table-management-wrapper rounded-md amazon-shadow border border-solid border-[#d8d8d8] min-h-[300px] overflow-auto flex flex-col">
+    class="table-management-wrapper rounded-md amazon-shadow border border-solid border-[#d8d8d8] overflow-auto grid">
     <div class="p-2 pb-0 bg-white">
       <InputGroup class="max-h-[40px] max-w-[500px]">
         <InputText placeholder="Global search... (Hit the enter key)" v-model:model-value="globalSearch"
@@ -494,8 +494,9 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
               <td v-for="cell in row.getVisibleCells()" :key="cell.id"
                 class="border-solid border-b border-[#d8d8d8] row" :class="[cell.column.id]"
                 :style="{ width: `${cell.column.getSize()}px` }">
-                <div>
-                  <template v-if="cell.getContext().getValue() && !cell.id.includes('image')">
+                <div class="relative">
+                  <template
+                    v-if="cell.getContext().getValue() && !cell.id.includes('image') && !cell.id.includes('icon')">
                     <Tooltip :content="cell.getContext().getValue()?.toString() || ''" theme="customized">
                       <span class="overflow-hidden text-ellipsis">
                         <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
@@ -510,7 +511,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 </div>
               </td>
               <td class="border-solid border-b border-[#d8d8d8] actions">
-                <div class="card flex justify-center">
+                <div class="card flex justify-center relative">
                   <button type="button" @click="toggle($event, index)" aria-haspopup="true" aria-controls="overlay_menu"
                     class="flex rounded !text-gray-500 text-white p-1.5 transition-[color] hover:!text-gray-700">
                     <Icon icon="fa-solid:ellipsis-v" />
@@ -605,7 +606,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       </table>
     </div>
     <div class="card flex p-2 h-[60px] border-solid border-t border-[#d8d8d8]">
-      <div class="flex items-center">
+      <div class="flex items-center font-bold">
         Display 1-{{ selectedPageNumber }} of total {{ totalCount }}
         rows
       </div>

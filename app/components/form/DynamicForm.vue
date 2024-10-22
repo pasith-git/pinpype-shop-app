@@ -31,8 +31,6 @@ function handleInputChange(e: any) {
   emit("inputChange", e);
 }
 
-console.log(errors);
-
 </script>
 <template>
   <div class="dynamic-form-layout mt-[1.5rem]">

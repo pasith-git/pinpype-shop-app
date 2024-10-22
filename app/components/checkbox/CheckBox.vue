@@ -12,7 +12,7 @@ function handleCheckBoxChange(e: any) {
 </script>
 <template>
     <div class="pp-checkbox flex items-center">
-        <Tooltip :content="`set null`" theme="customized-set-null" class="tooltip-set-null" ref="vTooltipRef"
+        <Tooltip :content="`remove`" theme="customized-set-null" class="tooltip-set-null" ref="vTooltipRef"
             :distance="10">
             <Checkbox :model-value="isChecked" @update:model-value="handleCheckBoxChange" binary variant="filled"
                 :class="{ 'items-center': true }" :pt="{

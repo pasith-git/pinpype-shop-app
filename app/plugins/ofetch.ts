@@ -52,7 +52,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           options.onRequest?.(request);
         },
         onResponse(context: any) {
-          console.log("Reponse", context);
+          // console.log("Reponse", context);
           options.onSuccess?.();
           options.onResponse?.(context);
         },

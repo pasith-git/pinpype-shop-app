@@ -585,9 +585,10 @@ function handleUpdatedFormFieldsChange(e: any) {
       break;
     case "roles":
       {
-        console.log(e.isNull);
-        rolesUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
         rolesUpdatedField.value.isNull = e.isNull;
+        if (e.value !== undefined) {
+          rolesUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
+        }
       }
       break;
   }

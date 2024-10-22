@@ -1,51 +1,86 @@
 <script setup lang="tsx">
-import { defineProps, computed } from 'vue';
 import { Icon } from '@iconify/vue';
+import { computed, defineProps } from 'vue';
 import { apiPath } from '~/constants/api.constant';
+import { useToast } from "@/lib/toast/useToast";
+import path from 'path';
+
+const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
 
-// Define props for the component
 const props = defineProps<{
-    extension: string;
-    size?: number;
-    color?: string;
+    filePath: string;
+    data: any;
 }>();
 
-// Compute the icon name based on the file extension
 const iconName = computed(() => {
-    switch (props.extension.toLowerCase()) {
+    const extension = getFileExtension(props.filePath);
+    switch (extension) {
         case 'pdf':
-            return 'mdi:file-pdf';
+            return 'vscode-icons:file-type-pdf2';
         case 'doc':
         case 'docx':
-            return 'mdi:file-word';
+            return 'vscode-icons:file-type-word2';
         case 'jpg':
         case 'jpeg':
         case 'png':
-            return 'mdi:file-image';
+            return 'vscode-icons:file-type-image';
         default:
-            return 'mdi:file';
+            return 'vscode-icons:file-type-text';
     }
 });
 
 async function download() {
-    await $ppFetch<any>(
-        apiPath.file.download + "/" + "13" + "/document?url='https://raw.githubusercontent.com/dscape/spell/master/test/resources/big.txt'",
-        {
-            ignoreResponseError: true,
-            method: "get",
-        },
-    );
+    try {
+        const filename = getFileName(props.filePath);
+        const filePath = props.filePath.replace(/\\/g, "/");
+        const res = await $ppFetch<any>(
+            apiPath.file.download + "/" + props.data.id + `/document?q=${filePath}`,
+            {
+                responseType: "blob",
+                ignoreResponseError: true,
+                method: "get",
+
+            },
+        );
+        const url = window.URL.createObjectURL(new Blob([res]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute("download", filename);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+
+    } catch (e) {
+        console.error(e);
+        return addToast(JSON.stringify(e), "error");
+    }
+
 }
+
+const extension = computed(() => getFileExtension(props.filePath));
+
+const isHovered = ref(false);
+
 </script>
 
 <template>
-    <div class="file-icon justify-center w-full align-center p-1" :title="props.extension" style="text-align: center;">
-        <Icon :icon="iconName" height="none" class="w-[30px] h-[30px]" />
-        <button @click="download">click</button>
-        <span class="extension">{{ props.extension }}</span>
+    <div class="justify-center flex w-full relative">
+        <span
+            class="text-[0.6rem] font-extrabold absolute text-red-600 top-1 right-0 flex flex-col items-center pointer-events-none"
+            v-if="isHovered">
+            <span>Download</span>
+            <span>here !</span>
+        </span>
+        <button class="file-icon justify-center align-center p-1" @mouseover="isHovered = true" type="button"
+            @mouseleave="isHovered = false" @click="download">
+            <Icon :icon="iconName" height="none" class="w-[30px] h-[30px]" />
+            <span class="extension">{{ extension }}</span>
+        </button>
     </div>
+
 </template>
 
 <style scoped>

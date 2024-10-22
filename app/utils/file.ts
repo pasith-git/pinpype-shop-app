@@ -15,3 +15,7 @@ export function getFileExtension(filePath: string): string | null {
   }
   return null;
 }
+
+export function getFileName(filePath: string) {
+  return filePath.split("\\").pop()?.split("/").pop() || "null";
+}

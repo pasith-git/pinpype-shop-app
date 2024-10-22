@@ -129,7 +129,7 @@ function withPopper(dropdownList: any, component: any, { width }: any) {
       })
     }">{{
       label
-      }}</label>
+    }}</label>
     <div class="field-wrapper flex" v-bind="fieldWrapperAttributes">
       <div class="field-input w-full" :style="{
         ...(isNull && {
@@ -213,7 +213,7 @@ function withPopper(dropdownList: any, component: any, { width }: any) {
           </v-select>
         </template>
         <template v-if="type === 'file'">
-          <FileInput v-on:on-select="handleInputChange" :default-src="defaultValue" />
+          <FileInput v-on:on-select="handleInputChange" :file-path="defaultValue" :data="additionValue" />
         </template>
         <template v-if="type === 'sort'">
           <div class="flex items-end">

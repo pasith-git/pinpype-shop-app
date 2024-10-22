@@ -565,8 +565,10 @@ function handleUpdatedFormFieldsChange(e: any) {
             break;
         case "symbol":
             {
-                symbolUpdatedField.value.value = e.value;
                 symbolUpdatedField.value.isNull = e.isNull;
+                if (e.value !== undefined) {
+                    symbolUpdatedField.value.value = e.value;
+                }
             }
             break;
     }
@@ -680,32 +682,30 @@ const breadcrumbList = ref(generateBreadcrumb([
     <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
     </div>
-    <DataTable 
-    create-form-title="Create currency"
-    update-form-title="Update currency"
-    :rows="data" :rowStatus :columns="currencyColumns" :totalCount="totalCountCurrencies"
-        v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+    <DataTable create-form-title="Create currency" update-form-title="Update currency" :rows="data" :rowStatus
+        :columns="currencyColumns" :totalCount="totalCountCurrencies" v-model:globalSearch="globalSearch"
+        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
             nameFieldFilter,
             codeFieldFilter,
             symbolFieldFilter,
             createdAtBetweenFieldFilter,
             updatedAtBetweenFieldFilter,
         ]" :fieldsSort="[
-                nameFieldSort,
-                codeFieldSort,
-                symbolFieldSort,
-                createdAtFieldSort,
-                updatedAtFieldSort,
-            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+            nameFieldSort,
+            codeFieldSort,
+            symbolFieldSort,
+            createdAtFieldSort,
+            updatedAtFieldSort,
+        ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
             nameCreatedField,
             codeCreatedField,
             symbolCreatedField,
         ]" :updatedFormFields="[
-                nameUpdatedField,
-                codeUpdatedField,
-                symbolUpdatedField,
-            ]" :createdFormSchema="createdCurrencySchema" :updatedFormSchema="updatedCurrencySchema"
+            nameUpdatedField,
+            codeUpdatedField,
+            symbolUpdatedField,
+        ]" :createdFormSchema="createdCurrencySchema" :updatedFormSchema="updatedCurrencySchema"
         @createdFormFieldsChange="handleCreatedFormFieldsChange"
         @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
         @updatedFormFieldsChange="handleUpdatedFormFieldsChange"

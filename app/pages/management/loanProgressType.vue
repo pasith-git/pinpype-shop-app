@@ -563,14 +563,18 @@ function handleUpdatedFormFieldsChange(e: any) {
             break;
         case "order_number":
             {
-                orderNumberUpdatedField.value.value = e.value;
                 orderNumberUpdatedField.value.isNull = e.isNull;
+                if (e.value !== undefined) {
+                    orderNumberUpdatedField.value.value = e.value;
+                }
             }
             break;
         case "description":
             {
-                descriptionUpdatedField.value.value = e.value;
                 descriptionUpdatedField.value.isNull = e.isNull;
+                if (e.value !== undefined) {
+                    descriptionUpdatedField.value.value = e.value;
+                }
             }
             break;
     }

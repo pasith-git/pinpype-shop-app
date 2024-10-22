@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { acceptFileTypes, maxFileSize } from '~/constants/feature.constant';
 import { Icon } from "@iconify/vue";
 import { File } from 'buffer';
+import { ref } from 'vue';
+import { acceptFileTypes, maxFileSize } from '~/constants/feature.constant';
+import FileIcon from "../FileIcon.vue";
 
 type FileInputProps = {
-    defaultSrc?: string;
+    filePath?: string;
+    data?: any;
 };
+
+const props = defineProps<FileInputProps>();
 
 const fileUpload = ref();
 const fileUploaded = ref<File | undefined | null>(null);
@@ -38,18 +42,28 @@ onUpdated(() => {
 </script>
 
 <template>
-    <div :class="['flex flex-col items-center']">
-        <div
-            :class="['flex p-2 items-center', { 'border border-solid rounded border-[var(--default-failed)]': error }]">
-            <FileUpload ref="fileUpload" mode="basic" :accept="acceptFileTypes.join(', ')" :maxFileSize="maxFileSize"
-                @select="onFileSelect" :chooseButtonProps="{ severity: 'secondary', class: 'text-sm' }"
-                :pt="{ pcMessage: { root: { class: `pp-file-input-pc-message` } }, root: { class: 'text-sm' } }">
-            </FileUpload>
-            <button class="flex p-[7px] items-center ml-3 rounded-[50px] bg-[#EDEDED] text-[var(--default-failed)]"
-                v-if="fileUploaded !== null" type="button" @click="onFileClear">
-                <Icon icon="fa-solid:times" />
-            </button>
+    <div class="flex justify-center items-center">
+        <div :class="['flex flex-col items-center grow']">
+            <span class="text-xs font-bold" v-if="filePath">You would like to
+                change?</span>
+            <div
+                :class="['flex p-2 items-center', { 'border border-solid rounded border-[var(--default-failed)]': error }]">
+                <FileUpload ref="fileUpload" mode="basic" :accept="acceptFileTypes.join(', ')"
+                    :maxFileSize="maxFileSize" @select="onFileSelect"
+                    :chooseButtonProps="{ severity: 'secondary', class: 'text-sm' }"
+                    :pt="{ pcMessage: { root: { class: `pp-file-input-pc-message` } }, root: { class: 'text-sm' } }">
+                </FileUpload>
+                <button class="flex p-[7px] items-center ml-3 rounded-[50px] bg-[#EDEDED] text-[var(--default-failed)]"
+                    v-if="fileUploaded !== null" type="button" @click="onFileClear">
+                    <Icon icon="fa-solid:times" />
+                </button>
+            </div>
+            <span v-if="error" class="text-sm font-400 text-[var(--default-failed)] mt-2">{{ error }}</span>
         </div>
-        <span v-if="error" class="text-sm font-400 text-[var(--default-failed)] mt-2">{{ error }}</span>
+        <div class="flex flex-col items-center grow" v-if="filePath">
+            <span class="text-xs font-bold">file exists</span>
+            <FileIcon :filePath="filePath" :data />
+        </div>
+
     </div>
 </template>

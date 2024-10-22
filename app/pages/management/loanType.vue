@@ -500,8 +500,10 @@ function handleUpdatedFormFieldsChange(e: any) {
             break;
         case "description":
             {
-                descriptionUpdatedField.value.value = e.value;
                 descriptionUpdatedField.value.isNull = e.isNull;
+                if (e.value !== undefined) {
+                    descriptionUpdatedField.value.value = e.value;
+                }
             }
             break;
     }
@@ -612,25 +614,26 @@ const breadcrumbList = ref(generateBreadcrumb([
     <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
     </div>
-    <DataTable create-form-title="Create loan type" update-form-title="Update loan type" :rows="data" :rowStatus :columns="loanTypeColumns" :totalCount="totalCountLoanTypes"
-        v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+    <DataTable create-form-title="Create loan type" update-form-title="Update loan type" :rows="data" :rowStatus
+        :columns="loanTypeColumns" :totalCount="totalCountLoanTypes" v-model:globalSearch="globalSearch"
+        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
             nameFieldFilter,
             descriptionFieldFilter,
             createdAtBetweenFieldFilter,
             updatedAtBetweenFieldFilter,
         ]" :fieldsSort="[
-                nameFieldSort,
-                descriptionFieldSort,
-                createdAtFieldSort,
-                updatedAtFieldSort,
-            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+            nameFieldSort,
+            descriptionFieldSort,
+            createdAtFieldSort,
+            updatedAtFieldSort,
+        ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
             nameCreatedField,
             descriptionCreatedField,
         ]" :updatedFormFields="[
-                nameUpdatedField,
-                descriptionUpdatedField,
-            ]" :createdFormSchema="createdLoanTypeSchema" :updatedFormSchema="updatedLoanTypeSchema"
+            nameUpdatedField,
+            descriptionUpdatedField,
+        ]" :createdFormSchema="createdLoanTypeSchema" :updatedFormSchema="updatedLoanTypeSchema"
         @createdFormFieldsChange="handleCreatedFormFieldsChange"
         @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
         @updatedFormFieldsChange="handleUpdatedFormFieldsChange"

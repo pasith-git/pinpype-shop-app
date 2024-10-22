@@ -729,14 +729,18 @@ function handleUpdatedFormFieldsChange(e: any) {
             break;
         case "url":
             {
-                urlUpdatedField.value.value = e.value;
                 urlUpdatedField.value.isNull = e.isNull;
+                if (e.value !== undefined) {
+                    urlUpdatedField.value.value = e.value;
+                }
             }
             break;
         case "icon":
             {
-                iconUpdatedField.value.value = e.value;
                 iconUpdatedField.value.isNull = e.isNull;
+                if (e.value !== undefined) {
+                    iconUpdatedField.value.value = e.value;
+                }
             }
             break;
         case "order_number":
@@ -746,14 +750,19 @@ function handleUpdatedFormFieldsChange(e: any) {
             break;
         case "parent_menu":
             {
-                parentMenuUpdatedField.value.value = e.value;
                 parentMenuUpdatedField.value.isNull = e.isNull;
+                if (e.value !== undefined) {
+                    parentMenuUpdatedField.value.value = e.value;
+                }
+
             }
             break;
         case "sub_menus":
             {
-                subMenusUpdatedField.value.value = e.value;
                 subMenusUpdatedField.value.isNull = e.isNull;
+                if (e.value !== undefined) {
+                    subMenusUpdatedField.value.value = e.value;
+                }
             }
             break;
     }

@@ -737,21 +737,26 @@ function handleUpdatedFormFieldsChange(e: any) {
       break;
     case "email":
       {
-        emailUpdatedField.value.value = e.value;
         emailUpdatedField.value.isNull = e.isNull;
+        if (e.value !== undefined) {
+          emailUpdatedField.value.value = e.value;
+        }
       }
       break;
     case "groups":
       {
-        groupsUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
         groupsUpdatedField.value.isNull = e.isNull;
+        if (e.value !== undefined) {
+          groupsUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
+        }
       }
       break;
     case "roles":
       {
-        console.log(e);
-        rolesUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
         rolesUpdatedField.value.isNull = e.isNull;
+        if (e.value !== undefined) {
+          rolesUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
+        }
       }
       break;
     case "profile-image":
@@ -837,6 +842,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 }
 
 function handleUpdatedFormOnUpdatingData(e: any) {
+  idActiveUpdated.value = data.value[e]?.id || "";
   const userGroups = filterArrayObjectByKey(
     groupSelectors.value?.data || [],
     data.value[e]?.groups || [],
@@ -847,7 +853,6 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     data.value[e]?.roles || [],
     "id",
   ).map((role) => ({ id: role.id, name: role.name }));
-  idActiveUpdated.value = data.value[e]?.id || "";
   usernameUpdatedField.value.value = data.value[e]?.username || "";
   emailUpdatedField.value.value = data.value[e]?.email || "";
   groupsUpdatedField.value.value = userGroups.length > 0 ? userGroups : "";

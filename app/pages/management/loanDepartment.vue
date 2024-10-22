@@ -561,8 +561,10 @@ function handleUpdatedFormFieldsChange(e: any) {
             break;
         case "description":
             {
-                descriptionUpdatedField.value.value = e.value;
                 descriptionUpdatedField.value.isNull = e.isNull;
+                if (e.value !== undefined) {
+                    descriptionUpdatedField.value.value = e.value;
+                }
             }
             break;
     }
