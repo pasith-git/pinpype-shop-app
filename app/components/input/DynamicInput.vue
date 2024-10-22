@@ -34,7 +34,7 @@ const propValue = toRef(allProps, "value");
 
 const {
   value: inputValue,
-  errorMessage,
+  errorMessage: fieldErrorMessage,
   handleBlur,
   meta,
   setValue,
@@ -118,6 +118,8 @@ function withPopper(dropdownList: any, component: any, { width }: any) {
   })
   return () => popper.destroy()
 }
+
+const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorMessage);
 
 </script>
 
@@ -237,8 +239,8 @@ function withPopper(dropdownList: any, component: any, { width }: any) {
         <CheckBox @on-change="handleSetNullChange" />
       </div>
     </div>
-    <div class="error-message text-sm font-400 text-[var(--default-failed)]">
-      {{ errorMessage }}
+    <div class="error-message text-sm font-400 text-[var(--default-failed)]" v-if="!disableErrorMessage">
+      {{ fieldErrorMessage || allProps.errorMessage }}
     </div>
   </div>
 </template>

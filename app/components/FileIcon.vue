@@ -36,7 +36,7 @@ async function download() {
         const filename = getFileName(props.filePath);
         const filePath = props.filePath.replace(/\\/g, "/");
         const res = await $ppFetch<any>(
-            apiPath.file.download + "/" + props.data.id + `/document?q=${filePath}`,
+            apiPath.file.download + `?q=${filePath}`,
             {
                 responseType: "blob",
                 ignoreResponseError: true,

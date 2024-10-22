@@ -64,6 +64,10 @@ async function handleSignInSubmit(e: any) {
     },
   });
   if (!resLogin.errors) {
+    usernameSignInField.value.errorMessage = undefined;
+    usernameSignInField.value.disableErrorMessage = false;
+    passwordSignInField.value.errorMessage = undefined;
+    passwordSignInField.value.disableErrorMessage = false;
     addToast(message.loggedIn + "...", "success");
     setTimeout(() => {
       window.location.href = "/management/home";
@@ -71,6 +75,10 @@ async function handleSignInSubmit(e: any) {
     }, 1000);
   } else {
     addToast(JSON.stringify(resLogin.errors), "error");
+    usernameSignInField.value.errorMessage = "error";
+    usernameSignInField.value.disableErrorMessage = true;
+    passwordSignInField.value.errorMessage = "error";
+    passwordSignInField.value.disableErrorMessage = true;
     signInLoading.value = false;
   }
 }

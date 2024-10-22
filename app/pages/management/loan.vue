@@ -388,9 +388,10 @@ const loanAmountFieldFilter = ref<DynamicField>({
 
 const reviewTypeFieldFilter = ref<DynamicField>({
   name: "filter_like_by_review_type",
-  type: "string",
+  type: "selector",
   label: "Review type",
   value: "",
+  options: reviewTypeSelectors.value || [],
   inputAttributes: {
     placeholder: "Review type",
     class: "h-[40px]",
@@ -613,7 +614,7 @@ function handleFieldFilterChange(e: any) {
       break;
     case "filter_like_by_review_type":
       {
-        reviewTypeFieldFilter.value.value = e.value;
+        reviewTypeFieldFilter.value.value = e.value?.label || "";
       }
       break;
     case "filter_like_by_description":
@@ -734,6 +735,51 @@ function handleFieldSortChange(e: any) {
 }
 
 function handleFilterSubmit(e: any) {
+  const allTaskCompletedDateBetween =
+    e.filter_date_time_between_by_all_task_completed_date &&
+      e.filter_date_time_between_by_all_task_completed_date.length === 2
+      ? [
+        dayjs
+          .utc(e.filter_date_time_between_by_all_task_completed_date[0])
+          .second(0)
+          .format(dateStr.dbDatetime),
+        dayjs
+          .utc(e.filter_date_time_between_by_all_task_completed_date[1])
+          .second(59)
+          .format(dateStr.dbDatetime),
+      ].join(", ")
+      : "";
+
+  const reviewCompletedDateBetween =
+    e.filter_date_time_between_by_review_completed_date &&
+      e.filter_date_time_between_by_review_completed_date.length === 2
+      ? [
+        dayjs
+          .utc(e.filter_date_time_between_by_review_completed_date[0])
+          .second(0)
+          .format(dateStr.dbDatetime),
+        dayjs
+          .utc(e.filter_date_time_between_by_review_completed_date[1])
+          .second(59)
+          .format(dateStr.dbDatetime),
+      ].join(", ")
+      : "";
+
+  const documentReceivedDateBetween =
+    e.filter_date_time_between_by_document_received_date &&
+      e.filter_date_time_between_by_document_received_date.length === 2
+      ? [
+        dayjs
+          .utc(e.filter_date_time_between_by_document_received_date[0])
+          .second(0)
+          .format(dateStr.dbDatetime),
+        dayjs
+          .utc(e.filter_date_time_between_by_document_received_date[1])
+          .second(59)
+          .format(dateStr.dbDatetime),
+      ].join(", ")
+      : "";
+
   const createdAtBetween =
     e.filter_date_time_between_by_created_at &&
       e.filter_date_time_between_by_created_at.length === 2
@@ -767,11 +813,20 @@ function handleFilterSubmit(e: any) {
   const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     ...e,
-    ...(createdAtBetween && {
-      filter_date_time_between_by_created_at: createdAtBetween,
+    ...(allTaskCompletedDateBetween && {
+      filter_date_time_between_by_all_task_completed_date: allTaskCompletedDateBetween,
+    }),
+    ...(reviewCompletedDateBetween && {
+      filter_date_time_between_by_review_completed_date: reviewCompletedDateBetween,
+    }),
+    ...(documentReceivedDateBetween && {
+      filter_date_time_between_by_document_received_date: documentReceivedDateBetween,
     }),
     ...(updatedAtBetween && {
       filter_date_time_between_by_updated_at: updatedAtBetween,
+    }),
+    ...(createdAtBetween && {
+      filter_date_time_between_by_created_at: createdAtBetween,
     }),
   };
 

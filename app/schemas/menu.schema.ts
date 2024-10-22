@@ -23,6 +23,10 @@ export const createdMenuSchema = zod
       .array(zod.record(zod.any(), { message: "Required" }))
       .or(zod.literal(null, { message: "Required" }))
       .or(zod.literal("", { message: "Required" })),
+    permission: zod
+      .record(zod.any(), { message: "Required" })
+      .or(zod.literal(null, { message: "Required" }))
+      .or(zod.literal("", { message: "Required" })),
   })
   .strict();
 
@@ -43,6 +47,10 @@ export const updatedMenuSchema = zod
       .or(zod.literal("", { message: "Required" })),
     sub_menus: zod
       .array(zod.record(zod.any(), { message: "Required" }))
+      .or(zod.literal(null, { message: "Required" }))
+      .or(zod.literal("", { message: "Required" })),
+    permission: zod
+      .record(zod.any(), { message: "Required" })
       .or(zod.literal(null, { message: "Required" }))
       .or(zod.literal("", { message: "Required" })),
   })

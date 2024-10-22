@@ -17,6 +17,7 @@ import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { compile, h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
+import type Permission from "~/interfaces/models/permission.model";
 import { useSideBarStore } from "~/store/sidebar";
 
 const sideBarStore = useSideBarStore();
@@ -64,13 +65,17 @@ watch(dataTableFilters, () => {
     menuRefresh();
 });
 
-const {
-    data: menuSelectors,
-    refresh: menuSelectorRefresh,
-} = useAsyncData(`menuSelectors`, () =>
+const { data: menuSelectors, refresh: menuSelectorRefresh } = useAsyncData(`menuSelectors`, () =>
     $ppFetch<Response<Menu[]>>(apiPath.menu.selector, {
         ignoreResponseError: true,
-        method: "get"
+        method: "get",
+    }),
+);
+
+const { data: permissionSelectors } = useAsyncData(`permissionSelectors`, () =>
+    $ppFetch<Response<Permission[]>>(apiPath.permission.selector, {
+        ignoreResponseError: true,
+        method: "get",
     }),
 );
 
@@ -208,7 +213,7 @@ const orderNumberFieldFilter = ref<DynamicField>({
         placeholder: "Order number",
         class: "h-[40px]",
     },
-})
+});
 
 const createdAtBetweenFieldFilter = ref<DynamicField>({
     name: "filter_date_time_between_by_created_at",
@@ -547,6 +552,23 @@ const subMenusCreatedField = ref<DynamicField>({
     },
 });
 
+const permissionCreatedField = ref<DynamicField>({
+    name: "permission",
+    type: "selector",
+    label: "Permission",
+    value: "",
+    options: [],
+    fieldControllerAttributes: {
+        class: "col-span-full",
+    },
+    inputAttributes: {
+        appendToBody: true,
+        placeholder: "Permission",
+        label: "name",
+        class: "h-[40px]",
+    },
+});
+
 const idActiveUpdated = ref();
 
 const titleUpdatedField = ref<DynamicField>({
@@ -632,6 +654,25 @@ const subMenusUpdatedField = ref<DynamicField>({
     },
 });
 
+const permissionUpdatedField = ref<DynamicField>({
+    name: "permission",
+    type: "selector",
+    label: "Permission",
+    value: "",
+    canBeNull: true,
+    isNull: false,
+    options: [],
+    fieldControllerAttributes: {
+        class: "col-span-full",
+    },
+    inputAttributes: {
+        appendToBody: true,
+        placeholder: "Permission",
+        label: "name",
+        class: "h-[40px]",
+    },
+});
+
 
 function handleCreatedFormFieldsChange(e: any) {
     switch (e.name) {
@@ -665,6 +706,11 @@ function handleCreatedFormFieldsChange(e: any) {
                 subMenusCreatedField.value.value = e.value;
             }
             break;
+        case "permission":
+            {
+                permissionCreatedField.value.value = e.value;
+            }
+            break;
     }
 }
 
@@ -682,6 +728,9 @@ async function handleCreatedFormFieldsSubmit(e: any) {
             }),
             ...(e.sub_menus && {
                 sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+            }),
+            ...(e.permission && {
+                permission_id: e.permission.id,
             }),
         },
     });
@@ -706,8 +755,8 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 function handleCreatedFormOnUpdatingData() {
     parentMenuCreatedField.value.options = menuSelectors.value?.data;
     subMenusCreatedField.value.options = menuSelectors.value?.data;
+    permissionCreatedField.value.options = permissionSelectors.value?.data;
 }
-
 
 function handleCreatedFormOnHidden(e: any) {
     titleCreatedField.value.value = "";
@@ -718,6 +767,8 @@ function handleCreatedFormOnHidden(e: any) {
     subMenusCreatedField.value.value = "";
     parentMenuCreatedField.value.options = [];
     subMenusCreatedField.value.options = [];
+    permissionCreatedField.value.value = "";
+    permissionCreatedField.value.options = [];
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -754,7 +805,6 @@ function handleUpdatedFormFieldsChange(e: any) {
                 if (e.value !== undefined) {
                     parentMenuUpdatedField.value.value = e.value;
                 }
-
             }
             break;
         case "sub_menus":
@@ -762,6 +812,15 @@ function handleUpdatedFormFieldsChange(e: any) {
                 subMenusUpdatedField.value.isNull = e.isNull;
                 if (e.value !== undefined) {
                     subMenusUpdatedField.value.value = e.value;
+                }
+            }
+            break;
+
+        case "permission":
+            {
+                permissionUpdatedField.value.isNull = e.isNull;
+                if (e.value !== undefined) {
+                    permissionUpdatedField.value.value = e.value;
                 }
             }
             break;
@@ -786,21 +845,33 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                 ...(iconUpdatedField.value.isNull && {
                     clear_icon: true,
                 }),
-                ...(parentMenuUpdatedField.value.isNull ? {
-                    clear_parent_menu: true,
-                } : {
-                    ...(e.parent_menu.id && {
-                        parent_menu_id: e.parent_menu.id,
-                    })
-                }),
-                ...(subMenusUpdatedField.value.isNull ? {
-                    clear_sub_menus: true,
-                } : {
-                    ...(e.sub_menus && {
-                        sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+                ...(parentMenuUpdatedField.value.isNull
+                    ? {
+                        clear_parent_menu: true,
+                    }
+                    : {
+                        ...(e.parent_menu.id && {
+                            parent_menu_id: e.parent_menu.id,
+                        }),
                     }),
-                }),
-
+                ...(subMenusUpdatedField.value.isNull
+                    ? {
+                        clear_sub_menus: true,
+                    }
+                    : {
+                        ...(e.sub_menus && {
+                            sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+                        }),
+                    }),
+                ...(permissionUpdatedField.value.isNull
+                    ? {
+                        clear_permission: true,
+                    }
+                    : {
+                        ...(e.permission && {
+                            permission_id: e.permission.id,
+                        }),
+                    }),
             },
         },
     );
@@ -820,12 +891,17 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 }
 
 function handleUpdatedFormOnUpdatingData(e: any) {
-    const parentMenu = { id: data.value[e]?.parent_menu?.id, title: data.value[e]?.parent_menu?.title };
+    const parentMenu = {
+        id: data.value[e]?.parent_menu?.id,
+        title: data.value[e]?.parent_menu?.title,
+    };
     const subMenus = filterArrayObjectByKey(
         menuSelectors.value?.data || [],
         data.value[e]?.sub_menus || [],
         "id",
     ).map((sub_menu) => ({ id: sub_menu.id, title: sub_menu.title }));
+
+    const permission = permissionSelectors.value?.data.find(selector => selector.id === data.value[e]?.permission_id);
     idActiveUpdated.value = data.value[e]?.id || "";
     titleUpdatedField.value.value = data.value[e]?.title || "";
     urlUpdatedField.value.value = data.value[e]?.url || "";
@@ -833,14 +909,11 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     orderNumberUpdatedField.value.value = data.value[e]?.order_number || 0;
     parentMenuUpdatedField.value.value = data.value[e]?.parent_menu?.id ? parentMenu : "";
     subMenusUpdatedField.value.value = subMenus.length > 0 ? subMenus : "";
-    parentMenuUpdatedField.value.options = menuSelectors.value?.data;
-    subMenusUpdatedField.value.options = menuSelectors.value?.data;
+    parentMenuUpdatedField.value.options = menuSelectors.value?.data || [];
+    subMenusUpdatedField.value.options = menuSelectors.value?.data || [];
+    permissionUpdatedField.value.value = permission;
+    permissionUpdatedField.value.options = permissionSelectors.value?.data || [];
 
-    urlUpdatedField.value.isNull = false;
-    iconUpdatedField.value.isNull = false;
-    parentMenuUpdatedField.value.isNull = false;
-
-    subMenusUpdatedField.value.isNull = false;
 }
 
 function handleUpdatedFormOnHidden(e: any) {
@@ -853,6 +926,14 @@ function handleUpdatedFormOnHidden(e: any) {
     subMenusUpdatedField.value.value = "";
     parentMenuUpdatedField.value.options = [];
     subMenusUpdatedField.value.options = [];
+    permissionUpdatedField.value.value = "";
+    permissionUpdatedField.value.options = [];
+
+    urlUpdatedField.value.isNull = false;
+    iconUpdatedField.value.isNull = false;
+    parentMenuUpdatedField.value.isNull = false;
+    permissionUpdatedField.value.isNull = false;
+    subMenusUpdatedField.value.isNull = false;
 }
 
 async function handleDeleteOne(index: number) {
@@ -909,11 +990,12 @@ async function handleDeleteAll(indexes: number[]) {
         addToast(JSON.stringify(res.errors), "error");
     }
 }
-const breadcrumbList = ref(generateBreadcrumb([
-    { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
-    { name: "menus", url: "/management/menus" }]
-))
-
+const breadcrumbList = ref(
+    generateBreadcrumb([
+        { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
+        { name: "menus", url: "/management/menus" },
+    ]),
+);
 </script>
 <template>
     <div class="management-breadcrumb mb-4">
@@ -943,6 +1025,7 @@ const breadcrumbList = ref(generateBreadcrumb([
             orderNumberCreatedField,
             parentMenuCreatedField,
             subMenusCreatedField,
+            permissionCreatedField,
         ]" :updatedFormFields="[
             titleUpdatedField,
             urlUpdatedField,
@@ -950,6 +1033,7 @@ const breadcrumbList = ref(generateBreadcrumb([
             orderNumberUpdatedField,
             parentMenuUpdatedField,
             subMenusUpdatedField,
+            permissionUpdatedField,
         ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
         @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
         @createdFormFieldsChange="handleCreatedFormFieldsChange"

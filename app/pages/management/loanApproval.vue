@@ -269,87 +269,26 @@ const commentFieldFilter = ref<DynamicField>({
     },
 });
 
-const losDocumentNumberFieldFilter = ref<DynamicField>({
-    name: "filter_like_by_los_document_number",
-    type: "string",
-    label: "LOS document number",
+
+const statusFieldFilter = ref<DynamicField>({
+    name: "filter_like_by_status",
+    type: "selector",
+    label: "Status",
     value: "",
+    options: statusSelectors.value || [],
+    fieldControllerAttributes: {
+        class: "col-span-full",
+    },
     inputAttributes: {
-        placeholder: "LOS document number",
+        placeholder: "Status",
         class: "h-[40px]",
     },
 });
 
-const offeredByFieldFilter = ref<DynamicField>({
-    name: "filter_like_by_offered_by",
-    type: "string",
-    label: "Offered by",
-    value: "",
-    inputAttributes: {
-        placeholder: "Offered by",
-        class: "h-[40px]",
-    },
-});
-
-const elseOfferedByFieldFilter = ref<DynamicField>({
-    name: "filter_like_by_else_offered_by",
-    type: "string",
-    label: "Also offered by",
-    value: "",
-    inputAttributes: {
-        placeholder: "Also offered by",
-        class: "h-[40px]",
-    },
-});
-
-const loanApprovalTargetFieldFilter = ref<DynamicField>({
-    name: "filter_like_by_loan_target",
-    type: "string",
-    label: "LoanApproval target",
-    value: "",
-    inputAttributes: {
-        placeholder: "LoanApproval target",
-        class: "h-[40px]",
-    },
-});
-
-const loanApprovalAmountFieldFilter = ref<DynamicField>({
-    name: "filter_like_by_loan_amount",
-    type: "string",
-    label: "LoanApproval amount",
-    value: "",
-    inputAttributes: {
-        placeholder: "LoanApproval amount",
-        class: "h-[40px]",
-    },
-});
-
-const reviewTypeFieldFilter = ref<DynamicField>({
-    name: "filter_like_by_review_type",
-    type: "string",
-    label: "Review type",
-    value: "",
-    inputAttributes: {
-        placeholder: "Review type",
-        class: "h-[40px]",
-    },
-});
-
-const descriptionFieldFilter = ref<DynamicField>({
-    name: "filter_like_by_description",
-    type: "string",
-    label: "Description",
-    value: "",
-    inputAttributes: {
-        placeholder: "Description",
-        class: "h-[40px]",
-    },
-});
-
-const allTaskCompletedDateBetweenFieldFilter = ref<DynamicField>({
-    name: "filter_date_time_between_by_all_task_completed_date",
+const approveCompletedDateBetweenFieldFilter = ref<DynamicField>({
+    name: "filter_date_time_between_by_approve_completed_date",
     type: "date",
-    label: "All task completed date",
+    label: "Approve completed date",
     value: "",
     fieldControllerAttributes: {
         class: "col-span-full",
@@ -357,39 +296,7 @@ const allTaskCompletedDateBetweenFieldFilter = ref<DynamicField>({
     inputAttributes: {
         showTime: true,
         selectionMode: "range",
-        placeholder: "All task completed date (between)",
-        class: "h-[40px]",
-    },
-});
-
-const reviewCompletedDateBetweenFieldFilter = ref<DynamicField>({
-    name: "filter_date_time_between_by_review_completed_date",
-    type: "date",
-    label: "Review completed date",
-    value: "",
-    fieldControllerAttributes: {
-        class: "col-span-full",
-    },
-    inputAttributes: {
-        showTime: true,
-        selectionMode: "range",
-        placeholder: "Review completed date (between)",
-        class: "h-[40px]",
-    },
-});
-
-const documentReceivedDateBetweenFieldFilter = ref<DynamicField>({
-    name: "filter_date_time_between_by_document_received_date",
-    type: "date",
-    label: "Document received date",
-    value: "",
-    fieldControllerAttributes: {
-        class: "col-span-full",
-    },
-    inputAttributes: {
-        showTime: true,
-        selectionMode: "range",
-        placeholder: "Document received date (between)",
+        placeholder: "Approve completed date (between)",
         class: "h-[40px]",
     },
 });
@@ -426,80 +333,31 @@ const updatedAtBetweenFieldFilter = ref<DynamicField>({
     },
 });
 
-const descriptionFieldSort = ref<DynamicField>({
-    name: "sort_by_description",
+const titleFieldSort = ref<DynamicField>({
+    name: "sort_by_title",
     type: "sort",
-    label: "Description",
+    label: "Title",
     value: "",
 });
 
-const documentNumberFieldSort = ref<DynamicField>({
-    name: "sort_by_document_number",
+const commentFieldSort = ref<DynamicField>({
+    name: "sort_by_comment",
     type: "sort",
-    label: "Document number",
+    label: "Comment",
     value: "",
 });
 
-const losDocumentNumberFieldFieldSort = ref<DynamicField>({
-    name: "sort_by_los_document_number",
+const statusFieldFieldSort = ref<DynamicField>({
+    name: "sort_by_status",
     type: "sort",
-    label: "LOS document number",
+    label: "Status",
     value: "",
 });
 
-const offeredByFieldSort = ref<DynamicField>({
-    name: "sort_by_offered_by",
+const approveCompletedDateFieldSort = ref<DynamicField>({
+    name: "sort_approve_completed_date",
     type: "sort",
-    label: "Offered by",
-    value: "",
-});
-
-const elseOfferedByFieldSort = ref<DynamicField>({
-    name: "sort_by_else_offered_by",
-    type: "sort",
-    label: "Also offered by",
-    value: "",
-});
-
-const loanApprovalAmountFieldSort = ref<DynamicField>({
-    name: "sort_by_loan_amount",
-    type: "sort",
-    label: "LoanApproval amount",
-    value: "",
-});
-
-const loanApprovalTargetFieldSort = ref<DynamicField>({
-    name: "sort_by_loan_target",
-    type: "sort",
-    label: "LoanApproval target",
-    value: "",
-});
-
-const reviewTypeFieldSort = ref<DynamicField>({
-    name: "sort_by_review_type",
-    type: "sort",
-    label: "Review type",
-    value: "",
-});
-
-const allTaskCompletedDateFieldSort = ref<DynamicField>({
-    name: "sort_by_all_task_completed_date",
-    type: "sort",
-    label: "All task completed date",
-    value: "",
-});
-
-const reviewCompletedDateFieldSort = ref<DynamicField>({
-    name: "sort_by_review_completed_date",
-    type: "sort",
-    label: "Review completed date",
-    value: "",
-});
-
-const documentReceivedDateFieldSort = ref<DynamicField>({
-    name: "sort_by_document_received_date",
-    type: "sort",
-    label: "Document received date",
+    label: "Approve completed date",
     value: "",
 });
 
@@ -519,59 +377,24 @@ const updatedAtFieldSort = ref<DynamicField>({
 
 function handleFieldFilterChange(e: any) {
     switch (e.name) {
-        case "filter_like_by_document_number":
+        case "filter_like_by_title":
             {
-                documentNumberFieldFilter.value.value = e.value;
+                titleFieldFilter.value.value = e.value;
             }
             break;
-        case "filter_like_by_los_document_number":
+        case "filter_like_by_comment":
             {
-                losDocumentNumberFieldFilter.value.value = e.value;
+                commentFieldFilter.value.value = e.value;
             }
             break;
-        case "filter_like_by_offered_by":
+        case "filter_like_by_status":
             {
-                offeredByFieldFilter.value.value = e.value;
+                statusFieldFilter.value.value = e.value?.label || "";
             }
             break;
-        case "filter_like_by_else_offered_by":
+        case "filter_date_time_between_by_approve_completed_date":
             {
-                elseOfferedByFieldFilter.value.value = e.value;
-            }
-            break;
-        case "filter_like_by_loan_amount":
-            {
-                loanApprovalAmountFieldFilter.value.value = e.value;
-            }
-            break;
-        case "filter_like_by_loan_target":
-            {
-                loanApprovalTargetFieldFilter.value.value = e.value;
-            }
-            break;
-        case "filter_like_by_review_type":
-            {
-                reviewTypeFieldFilter.value.value = e.value;
-            }
-            break;
-        case "filter_like_by_description":
-            {
-                descriptionFieldFilter.value.value = e.value;
-            }
-            break;
-        case "filter_date_time_between_by_all_task_completed_date":
-            {
-                allTaskCompletedDateBetweenFieldFilter.value.value = e.value;
-            }
-            break;
-        case "filter_date_time_between_by_review_completed_date":
-            {
-                reviewCompletedDateBetweenFieldFilter.value.value = e.value;
-            }
-            break;
-        case "filter_date_time_between_by_document_received_date":
-            {
-                documentReceivedDateBetweenFieldFilter.value.value = e.value;
+                approveCompletedDateBetweenFieldFilter.value.value = e.value;
             }
             break;
         case "filter_date_time_between_by_created_at":
@@ -603,59 +426,24 @@ function handleGlobalSearchSubmit() {
 
 function handleFieldSortChange(e: any) {
     switch (e.name) {
-        case "sort_by_description":
+        case "sort_by_title":
             {
-                descriptionFieldSort.value.value = e.value;
+                titleFieldSort.value.value = e.value;
             }
             break;
-        case "sort_by_document_number":
+        case "sort_by_comment":
             {
-                documentNumberFieldSort.value.value = e.value;
+                commentFieldSort.value.value = e.value;
             }
             break;
-        case "sort_by_los_document_number":
+        case "sort_by_status":
             {
-                losDocumentNumberFieldFieldSort.value.value = e.value;
+                statusFieldFieldSort.value.value = e.value;
             }
             break;
-        case "sort_by_offered_by":
+        case "sort_approve_completed_date":
             {
-                offeredByFieldSort.value.value = e.value;
-            }
-            break;
-        case "sort_by_else_offered_by":
-            {
-                elseOfferedByFieldSort.value.value = e.value;
-            }
-            break;
-        case "sort_by_loan_amount":
-            {
-                loanApprovalAmountFieldSort.value.value = e.value;
-            }
-            break;
-        case "sort_by_loan_target":
-            {
-                loanApprovalTargetFieldSort.value.value = e.value;
-            }
-            break;
-        case "sort_by_review_type":
-            {
-                reviewTypeFieldSort.value.value = e.value;
-            }
-            break;
-        case "sort_by_all_task_completed_date":
-            {
-                allTaskCompletedDateFieldSort.value.value = e.value;
-            }
-            break;
-        case "sort_by_review_completed_date":
-            {
-                reviewCompletedDateFieldSort.value.value = e.value;
-            }
-            break;
-        case "sort_by_document_received_date":
-            {
-                documentReceivedDateFieldSort.value.value = e.value;
+                approveCompletedDateFieldSort.value.value = e.value;
             }
             break;
         case "sort_by_created_at":
@@ -672,6 +460,22 @@ function handleFieldSortChange(e: any) {
 }
 
 function handleFilterSubmit(e: any) {
+
+    const approveCompletedDateBetween =
+        e.filter_date_time_between_by_approve_completed_date &&
+            e.filter_date_time_between_by_approve_completed_date.length === 2
+            ? [
+                dayjs
+                    .utc(e.filter_date_time_between_by_approve_completed_date[0])
+                    .second(0)
+                    .format(dateStr.dbDatetime),
+                dayjs
+                    .utc(e.filter_date_time_between_by_approve_completed_date[1])
+                    .second(59)
+                    .format(dateStr.dbDatetime),
+            ].join(", ")
+            : "";
+
     const createdAtBetween =
         e.filter_date_time_between_by_created_at &&
             e.filter_date_time_between_by_created_at.length === 2
@@ -705,6 +509,9 @@ function handleFilterSubmit(e: any) {
     const dataTableFiltersCurrent = {
         ...dataTableFilters.value,
         ...e,
+        ...(approveCompletedDateBetween && {
+            filter_date_time_between_by_approve_completed_date: approveCompletedDateBetween,
+        }),
         ...(createdAtBetween && {
             filter_date_time_between_by_created_at: createdAtBetween,
         }),
@@ -729,31 +536,17 @@ function handleSortSubmit(e: any) {
 }
 
 function handleResetFilters(e: any) {
-    documentNumberFieldFilter.value.value = "";
-    losDocumentNumberFieldFilter.value.value = "";
-    offeredByFieldFilter.value.value = "";
-    elseOfferedByFieldFilter.value.value = "";
-    loanApprovalTargetFieldFilter.value.value = "";
-    loanApprovalAmountFieldFilter.value.value = "";
-    reviewTypeFieldFilter.value.value = "";
-    descriptionFieldFilter.value.value = "";
-    allTaskCompletedDateBetweenFieldFilter.value.value = "";
-    reviewCompletedDateBetweenFieldFilter.value.value = "";
-    documentReceivedDateBetweenFieldFilter.value.value = "";
+    titleFieldFilter.value.value = "";
+    commentFieldFilter.value.value = "";
+    statusFieldFilter.value.value = "";
+    approveCompletedDateBetweenFieldFilter.value.value = "";
     createdAtBetweenFieldFilter.value.value = "";
     updatedAtBetweenFieldFilter.value.value = "";
 
-    descriptionFieldSort.value.value = "";
-    documentNumberFieldSort.value.value = "";
-    losDocumentNumberFieldFieldSort.value.value = "";
-    offeredByFieldSort.value.value = "";
-    elseOfferedByFieldSort.value.value = "";
-    loanApprovalAmountFieldSort.value.value = "";
-    loanApprovalTargetFieldSort.value.value = "";
-    reviewTypeFieldSort.value.value = "";
-    allTaskCompletedDateFieldSort.value.value = "";
-    reviewCompletedDateFieldSort.value.value = "";
-    documentReceivedDateFieldSort.value.value = "";
+    titleFieldSort.value.value = "";
+    commentFieldSort.value.value = "";
+    statusFieldFieldSort.value.value = "";
+    approveCompletedDateFieldSort.value.value = "";
     createdAtFieldSort.value.value = "";
     updatedAtFieldSort.value.value = "";
 
@@ -798,9 +591,12 @@ const commentCreatedField = ref<DynamicField>({
     type: "textarea",
     label: "Comment",
     value: "",
+    fieldControllerAttributes: {
+        class: "col-span-full"
+    },
     inputAttributes: {
-        placeholder: "Title",
-        class: "h-[40px]",
+        placeholder: "Comment",
+        class: "h-[100px]",
     },
 });
 
@@ -859,11 +655,14 @@ const loanCreatedField = ref<DynamicField>({
 const loanProgressTypeCreatedField = ref<DynamicField>({
     name: "loan_progress_type",
     type: "selector",
-    label: "LoanApproval progress types",
+    label: "Loan progress types",
     value: "",
     options: [],
+    fieldControllerAttributes: {
+        class: "col-span-full"
+    },
     inputAttributes: {
-        placeholder: "LoanApproval progress types",
+        placeholder: "Loan progress types",
         label: "name",
         class: "h-[40px]",
     },
@@ -888,7 +687,7 @@ const documentFileCreatedField = ref<DynamicField>({
     label: "Document file",
     value: "",
     fieldControllerAttributes: {
-        class: "col-span-2",
+        class: "col-span-full",
     },
     inputAttributes: {
         placeholder: "Document file",
@@ -915,9 +714,12 @@ const commentUpdatedField = ref<DynamicField>({
     type: "textarea",
     label: "Comment",
     value: "",
+    fieldControllerAttributes: {
+        class: "col-span-full",
+    },
     inputAttributes: {
-        placeholder: "Title",
-        class: "h-[40px]",
+        placeholder: "Comment",
+        class: "h-[100px]",
     },
 });
 
@@ -976,11 +778,14 @@ const loanUpdatedField = ref<DynamicField>({
 const loanProgressTypeUpdatedField = ref<DynamicField>({
     name: "loan_progress_type",
     type: "selector",
-    label: "LoanApproval progress types",
+    label: "Loan progress types",
     value: "",
     options: [],
+    fieldControllerAttributes: {
+        class: "col-span-full",
+    },
     inputAttributes: {
-        placeholder: "LoanApproval progress types",
+        placeholder: "Loan progress types",
         label: "name",
         class: "h-[40px]",
     },
@@ -1085,7 +890,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
                 comment: e.comment,
             }),
             ...(e.status && {
-                status: e.status,
+                status: e.status.id,
             }),
             ...(e.approve_completed_date && {
                 approve_completed_date: dayjs
@@ -1113,7 +918,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
             const formData = new FormData();
             formData.append("file", e["document_file"]);
             const resUploaded = await $ppFetch<Response<any>>(
-                apiPath.file.upload + "/" + resCreated.data.id + "/document",
+                apiPath.file.upload + "/" + resCreated.data.id + "/approval",
                 {
                     ignoreResponseError: true,
                     method: "post",
@@ -1236,6 +1041,9 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                     comment: e.comment,
                 }),
             }),
+            ...(e.status && {
+                status: e.status.id,
+            }),
             ...(titleUpdatedField.value.isNull ? {
                 clear_title: true,
             } : {
@@ -1282,7 +1090,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                 const formData = new FormData();
                 formData.append("file", e["document_file"]);
                 const resUploaded = await $ppFetch<Response<any>>(
-                    apiPath.file.upload + "/" + resUpdated.data.id + "/document",
+                    apiPath.file.upload + "/" + resUpdated.data.id + "/approval",
                     {
                         ignoreResponseError: true,
                         method: "post",
@@ -1436,42 +1244,26 @@ const breadcrumbList = ref(
     <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
     </div>
-    <DataTable create-form-title="Create loanApproval" update-form-title="Update loanApproval" :create-form="{
-        form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
-        dialog: { style: { width: '850px' } },
+    <DataTable create-form-title="Create loan approval" update-form-title="Update loan approval" :create-form="{
+        form: { class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3` },
+        dialog: {},
     }" :update-form="{
-        form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
-        dialog: { style: { width: '850px' } },
+        form: { class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3` },
+        dialog: {},
     }" :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
         :columns="loanApprovalColumns" :totalCount="totalCountLoanApprovals" v-model:globalSearch="globalSearch"
         @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-            documentNumberFieldFilter,
-            losDocumentNumberFieldFilter,
-            offeredByFieldFilter,
-            elseOfferedByFieldFilter,
-            loanApprovalTargetFieldFilter,
-            loanApprovalAmountFieldFilter,
-            reviewTypeFieldFilter,
-            descriptionFieldFilter,
-            allTaskCompletedDateBetweenFieldFilter,
-            reviewCompletedDateBetweenFieldFilter,
-            documentReceivedDateBetweenFieldFilter,
+            titleFieldFilter,
+            commentFieldFilter,
+            statusFieldFilter,
+            approveCompletedDateBetweenFieldFilter,
             createdAtBetweenFieldFilter,
             updatedAtBetweenFieldFilter,
         ]" :fieldsSort="[
-            descriptionFieldSort,
-            documentNumberFieldSort,
-            offeredByFieldSort,
-            elseOfferedByFieldSort,
-            loanApprovalAmountFieldSort,
-            loanApprovalTargetFieldSort,
-            losDocumentNumberFieldFieldSort,
-            reviewTypeFieldSort,
-            allTaskCompletedDateFieldSort,
-            reviewCompletedDateFieldSort,
-            documentReceivedDateFieldSort,
-            loanApprovalAmountFieldSort,
-            loanApprovalTargetFieldSort,
+            titleFieldSort,
+            commentFieldSort,
+            statusFieldFieldSort,
+            approveCompletedDateFieldSort,
             createdAtFieldSort,
             updatedAtFieldSort,
         ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"

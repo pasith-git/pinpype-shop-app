@@ -10,8 +10,8 @@ export const createdLoanApprovalSchema = zod
     status: zod.record(zod.any(), { message: "Required" }),
     loan: zod.record(zod.any(), { message: "Required" }),
     loan_progress_type: zod.record(zod.any(), { message: "Required" }),
-    sent_by_id: zod.record(zod.any(), { message: "Required" }),
-    is_deleted: zod.boolean().or(zod.literal("")),
+    document_file: zod.instanceof(File).or(zod.literal("")),
+    sent_by: zod.record(zod.any(), { message: "Required" }),
   })
   .strict();
 
@@ -24,7 +24,7 @@ export const updatedLoanApprovalSchema = zod
     status: zod.record(zod.any(), { message: "Required" }),
     loan: zod.record(zod.any(), { message: "Required" }),
     loan_progress_type: zod.record(zod.any(), { message: "Required" }),
-    sent_by_id: zod.record(zod.any(), { message: "Required" }),
-    is_deleted: zod.boolean().or(zod.literal("")),
+    document_file: zod.instanceof(File).or(zod.literal("")),
+    sent_by: zod.record(zod.any(), { message: "Required" }),
   })
   .strict();
