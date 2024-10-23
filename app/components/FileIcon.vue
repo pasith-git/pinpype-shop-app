@@ -1,9 +1,8 @@
 <script setup lang="tsx">
+import { useToast } from "@/lib/toast/useToast";
 import { Icon } from '@iconify/vue';
 import { computed, defineProps } from 'vue';
 import { apiPath } from '~/constants/api.constant';
-import { useToast } from "@/lib/toast/useToast";
-import path from 'path';
 
 const { addToast } = useToast();
 
@@ -11,7 +10,7 @@ const { $ppFetch } = useNuxtApp();
 
 const props = defineProps<{
     filePath: string;
-    data: any;
+    disableDownloadPopupMessage?: boolean;
 }>();
 
 const iconName = computed(() => {
@@ -70,7 +69,7 @@ const isHovered = ref(false);
     <div class="justify-center flex w-full relative">
         <span
             class="text-[0.6rem] font-extrabold absolute text-red-600 top-1 right-0 flex flex-col items-center pointer-events-none"
-            v-if="isHovered">
+            v-if="isHovered && !disableDownloadPopupMessage">
             <span>Download</span>
             <span>here !</span>
         </span>

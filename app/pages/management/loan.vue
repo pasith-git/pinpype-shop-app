@@ -225,7 +225,7 @@ const mainColumns = [
   columnHelper.accessor("file_path", {
     id: "file_path icon",
     cell: (info) => {
-      return info.getValue() ? h(FileIcon, { filePath: info.getValue() || "", data: info.row.original }) : h(Null);
+      return info.getValue() ? h(FileIcon, { filePath: info.getValue() || "" }) : h(Null);
     },
     header: () => "Document file",
     footer: (props) => props.column.id,

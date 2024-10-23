@@ -1,5 +1,5 @@
 export default interface DataTable {
-  no?: number;
+  no?: number | string;
   expand?: string;
   select?: string;
   actions?: string;

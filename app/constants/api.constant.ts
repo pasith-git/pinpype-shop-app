@@ -103,6 +103,7 @@ const apiPath = {
     updateOne: "/loan-approvals",
     selector: "/loan-approvals/selectors",
     delete: "/loan-approvals",
+    getAllMyTasks: "/loan-approvals/me",
   },
 };
 

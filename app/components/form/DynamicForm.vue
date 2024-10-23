@@ -30,7 +30,6 @@ const onSubmit = handleSubmit((values) => {
 function handleInputChange(e: any) {
   emit("inputChange", e);
 }
-console.log(errors);
 
 </script>
 <template>

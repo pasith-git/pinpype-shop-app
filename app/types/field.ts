@@ -22,6 +22,7 @@ export interface DynamicField {
   index?: number;
   rule?: any;
   name: string;
+  disableLabel?: boolean;
   label: string;
   type: DynamicFieldType;
   suffixIcon?: string;

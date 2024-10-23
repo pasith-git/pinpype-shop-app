@@ -22,11 +22,7 @@ import Null from "~/components/feature/Null.vue";
 import FileIcon from "~/components/FileIcon.vue";
 import type Currency from "~/interfaces/models/currency.model";
 import type Loan from "~/interfaces/models/loan.model";
-import type LoanDepartment from "~/interfaces/models/loanDepartment.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
-import type LoanType from "~/interfaces/models/loanType.model";
-import { LoanPermission } from "~/interfaces/models/permission.model";
-import { ReviewType } from "~/interfaces/models/reviewType.model";
 import type User from "~/interfaces/models/user.model";
 
 const { addToast } = useToast();
@@ -199,7 +195,7 @@ const mainColumns = [
     }),
     columnHelper.accessor("comment", {
         id: "comment",
-        cell: (info) => info.getValue(),
+        cell: (info) => info.getValue() || h(Null),
         header: () => "Comment",
         footer: (props) => props.column.id,
     }),
@@ -1128,7 +1124,6 @@ function handleUpdatedFormOnUpdatingData(e: any) {
 
     statusUpdatedField.value.value = status || "";
     statusUpdatedField.value.options = statusSelectors.value || [];
-
     approvedByUpdatedField.value.value = approvedBy || "";
     approvedByUpdatedField.value.options = mutatedUserSelectors.value || [];
 
@@ -1144,7 +1139,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     documentFileUpdatedField.value.defaultValue = data.value[e]?.file_path || "";
     documentFileUpdatedField.value.additionValue = data.value[e];
 
-    approvedByUpdatedField.value.value = data.value[e]?.approve_completed_date ? dayjs.utc(data.value[e]?.approve_completed_date).toDate() : "";
+    approveCompletedDateUpdatedField.value.value = data.value[e]?.approve_completed_date ? dayjs.utc(data.value[e]?.approve_completed_date).toDate() : "";
 
     titleUpdatedField.value.value = data.value[e]?.title || "";
     commentUpdatedField.value.value = data.value[e]?.comment || "";
@@ -1236,7 +1231,7 @@ async function handleDeleteAll(indexes: number[]) {
 const breadcrumbList = ref(
     generateBreadcrumb([
         { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
-        { name: "loanApprovals", url: "/management/loanApprovals" },
+        { name: "loan approvals", url: "/management/loan-approvals" },
     ]),
 );
 </script>

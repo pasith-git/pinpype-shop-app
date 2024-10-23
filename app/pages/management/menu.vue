@@ -741,6 +741,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         const dataTableFiltersCurrent = dataTableFilters.value;
         if (currentPage.value > 1) {
             delete dataTableFiltersCurrent["offset"];
+            currentPage.value = 1;
         }
         dataTableFilters.value = {
             ...dataTableFiltersCurrent,
@@ -911,7 +912,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     subMenusUpdatedField.value.value = subMenus.length > 0 ? subMenus : "";
     parentMenuUpdatedField.value.options = menuSelectors.value?.data || [];
     subMenusUpdatedField.value.options = menuSelectors.value?.data || [];
-    permissionUpdatedField.value.value = permission;
+    permissionUpdatedField.value.value = permission || "";
     permissionUpdatedField.value.options = permissionSelectors.value?.data || [];
 
 }

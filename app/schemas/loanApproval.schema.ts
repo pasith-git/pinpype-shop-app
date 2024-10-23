@@ -28,3 +28,7 @@ export const updatedLoanApprovalSchema = zod
     sent_by: zod.record(zod.any(), { message: "Required" }),
   })
   .strict();
+
+export const commentLoanApprovalSchema = zod.object({
+  comment: zod.string().trim().min(1).or(zod.literal("")),
+});

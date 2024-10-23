@@ -125,13 +125,15 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
 
 <template>
   <div class="field flex flex-col h-full">
-    <label :for="name" class="mb-1 block font-bold text-sm" v-if="type !== 'checkbox' && type !== 'sort'" :style="{
-      ...(isNull && {
-        pointerEvents: 'none',
-      })
-    }">{{
-      label
-    }}</label>
+    <template v-if="!disableLabel">
+      <label :for="name" class="mb-1 block font-bold text-sm" v-if="type !== 'checkbox' && type !== 'sort'" :style="{
+        ...(isNull && {
+          pointerEvents: 'none',
+        })
+      }">{{
+        label
+      }}</label>
+    </template>
     <div class="field-wrapper flex" v-bind="fieldWrapperAttributes">
       <div class="field-input w-full" :style="{
         ...(isNull && {

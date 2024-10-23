@@ -705,6 +705,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     const dataTableFiltersCurrent = dataTableFilters.value;
     if (currentPage.value > 1) {
       delete dataTableFiltersCurrent["offset"];
+      currentPage.value = 1;
     }
     dataTableFilters.value = {
       ...dataTableFiltersCurrent,

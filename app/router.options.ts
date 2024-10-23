@@ -14,6 +14,7 @@ import Role from "./pages/management/role.vue";
 import User from "./pages/management/user.vue";
 import Loan from "./pages/management/loan.vue";
 import LoanApproval from "./pages/management/loanApproval.vue";
+import ApprovalList from "./pages/my-tasks/ApprovalList.vue";
 
 export default {
   routes: (_routes) => [
@@ -109,6 +110,11 @@ export default {
           name: "management-loan-approvals",
           path: "management/loan-approvals",
           component: LoanApproval,
+        },
+        {
+          name: "my-tasks-approval-lists",
+          path: "my-tasks/approval-lists",
+          component: ApprovalList,
         },
       ],
     },
