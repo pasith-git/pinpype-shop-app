@@ -2,7 +2,6 @@
 import Divider from 'primevue/divider';
 import type LoanApproval from '~/interfaces/models/loanApproval.model';
 import dayjs from "@/helpers/dayjs.helper";
-import { Icon } from "@iconify/vue";
 import Tabs from 'primevue/tabs';
 import TabList from 'primevue/tablist';
 import TabPanel from 'primevue/tabpanel';
@@ -12,6 +11,9 @@ import DynamicForm from './form/DynamicForm.vue';
 import { commentLoanApprovalSchema } from '~/schemas/loanApproval.schema';
 import type { DynamicField } from '~/types/field';
 import { LoanApprovalStatus } from '~/interfaces/models/loanApproval.model';
+import { useElementSize } from '@vueuse/core';
+import Tooltip from './tooltips/Tooltip.vue';
+import { Icon } from "@iconify/vue";
 
 type ApprovalCardProps = {
     data: LoanApproval
@@ -64,28 +66,30 @@ function handleCommentChange(e: any) {
 <template>
     <div class="approval-card flex flex-col" v-if="Object.values(data).length > 0">
         <div class="header p-4">
-            <div class="title flex justify-between items-end leading-none">
-                <span class="title-name font-bold text-lg leading-none">{{ data.title }}</span>
+            <div class="title flex justify-between items-end leading-none whitespace-nowrap gap-x-2">
+                <span class="title-name font-bold text-lg leading-none truncate">{{ data.loan?.document_number }}</span>
                 <span class="tracking-date text-sm leading-none text-[var(--default-semi-text)] font-bold">{{
                     dayjs().to(dayjs.utc(data.created_at)) }}</span>
             </div>
         </div>
         <Divider class="!my-0" />
         <div class="body p-4 pb-0">
-            <div class="approval-details flex flex-col gap-y-3 text-sm">
-                <div class="document-number">
-                    <span class="mr-3 text-[var(--default-semi-text)] font-bold">Document number:</span>
-                    <span class="font-bold"> {{ data.loan?.document_number }}</span>
-                </div>
+            <div class="approval-details flex flex-col gap-y-3">
                 <div class="loan-amount">
                     <span class="mr-3 text-[var(--default-semi-text)] font-bold">Loan amount:</span>
-                    <span class="font-bold"> {{ formatNumber(data.loan?.loan_amount) }} {{
+                    <span class="font-bold text-lg"> {{ formatNumber(data.loan?.loan_amount) }} {{
                         data.loan?.currency?.symbol
                     }}</span>
                 </div>
-                <div class="sent-by">
+                <div class="sent-by truncate flex">
                     <span class="mr-3 text-[var(--default-semi-text)] font-bold">Progress:</span>
-                    <span>{{ data.loan_progress_type?.name }}</span>
+                    <span class="truncate">
+                        <Tooltip :content="data.loan_progress_type?.name">
+                            <span class="truncate">
+                                {{ data.loan_progress_type?.name }}
+                            </span>
+                        </Tooltip>
+                    </span>
                 </div>
                 <div class="status">
                     <span class="mr-3 text-[var(--default-semi-text)] font-bold">Status:</span>
@@ -101,25 +105,29 @@ function handleCommentChange(e: any) {
                         })
                     }">{{ data.status }}</span>
                 </div>
-                <div class="sent-by">
+                <div class="sent-by" ref="b">
                     <span class="mr-3 text-[var(--default-semi-text)] font-bold">Sent by:</span>
                     <span>{{ data.sent_by?.username }}</span>
                 </div>
                 <div class="features w-full mt-4">
                     <Tabs value="0">
-                        <TabList>
-                            <Tab value="0" :pt="{ root: { class: `!p-0 w-auto grow` } }">Attachment</Tab>
-                            <Tab value="1" :pt="{ root: { class: `!p-0 w-auto grow` } }">Comment</Tab>
+                        <TabList :pt="{ activeBar: { class: `!w-auto` } }">
+                            <Tab value="0" :pt="{ root: { class: `!p-0 !pb-2 w-auto grow` } }">Attachment</Tab>
+                            <Tab value="1" :pt="{ root: { class: `!p-0 !pb-2 w-auto grow` } }">Comment</Tab>
                         </TabList>
                         <TabPanels>
                             <TabPanel value="0">
-                                <div class="attachment-file flex items-start h-[200px]"
+                                <div class="attachment-file flex flex-col items-start h-[200px]"
                                     v-if="data.loan && data.loan.file_path">
                                     <div class="flex items-center">
                                         <span class="mr-3">Loan attachment file:</span>
                                         <span>
                                             <FileIcon :file-path="data.loan.file_path" disable-download-popup-message />
                                         </span>
+                                    </div>
+                                    <div class="flex justify-center w-full mt-auto mb-5">
+                                        <Icon icon="bi:three-dots" height="none"
+                                            :style="{ width: '24px', height: '24px' }" />
                                     </div>
                                 </div>
                             </TabPanel>

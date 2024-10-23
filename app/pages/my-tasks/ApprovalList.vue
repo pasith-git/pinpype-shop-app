@@ -7,9 +7,16 @@ import { useToast } from "@/lib/toast/useToast";
 import type DataTableFilter from "@/types/dataTableFilter";
 import Breadcrumb from '~/components/Breadcrumb.vue';
 import { dateStr } from "~/constants/feature.constant";
+import Tabs from 'primevue/tabs';
+import TabList from 'primevue/tablist';
+import TabPanel from 'primevue/tabpanel';
+import TabPanels from 'primevue/tabpanels';
 import dayjs from "@/helpers/dayjs.helper";
 import ApprovalCard from "~/components/ApprovalCard.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
+import EllipsisPagination from "~/components/pagination/EllipsisPagination.vue";
+import { LoanApprovalStatus } from "@/interfaces/models/loanApproval.model";
+import DataNotFound from "~/components/DataNotFound.vue";
 
 const { addToast } = useToast();
 
@@ -79,16 +86,47 @@ const breadcrumbList = ref(generateBreadcrumb([
     { name: "approval lists", url: "/my-tasks/approval-lists" }]
 ))
 
+const loanApprovalStatus = ref(Object.values(LoanApprovalStatus).map(data => ({
+    name: data.toString(),
+})));
+
+loanApprovalStatus.value.unshift({ name: "ALL" })
+
+function onApprovalTabChange(e: number) {
+    let dataTableFiltersCurrent = dataTableFilters.value;
+    const status = loanApprovalStatus.value[e]?.name;
+    if (status === "ALL") {
+        delete dataTableFiltersCurrent["filter_like_by_status"];
+    } else {
+        dataTableFiltersCurrent = {
+            ...dataTableFiltersCurrent,
+            filter_like_by_status: status,
+        }
+    }
+    dataTableFilters.value = {
+        ...dataTableFiltersCurrent,
+    }
+}
+
 </script>
 <template>
     <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
     </div>
-    <div v-if="rowStatus === 'loading'">
+    <div>
+        <Tabs value="0" class="approval-status-tabs" @update:value="onApprovalTabChange">
+            <TabList>
+
+                <Tab v-for="(status, index) in loanApprovalStatus" :value="index.toString()" :key="index"
+                    :pt="{ root: { class: `!pb-3 !pt-0` } }">{{ status.name }}</Tab>
+            </TabList>
+        </Tabs>
+    </div>
+    <div v-if="rowStatus === 'loading'" class="mt-2">
         <Spinner01 />
     </div>
     <div class="my-tasks-approval-lists overflow-auto grid" v-if="rowStatus === 'found'">
-        <div class="wrapper">
+        <div class="wrapper mt-5">
             <div
                 class="grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-3 2xl-grid-cols-4 2xl-grid-cols-5 md:gap-x-3">
                 <div v-for="(loanApproval, index) in data" :key="index"
@@ -96,7 +134,19 @@ const breadcrumbList = ref(generateBreadcrumb([
                     <ApprovalCard :data="loanApproval" />
                 </div>
             </div>
-
+        </div>
+        <div class="mt-5">
+            <EllipsisPagination :currentPage @on-page-change="" :totalPages="Math.ceil(10) / 10" />
         </div>
     </div>
+    <div class="mt-2" v-if="rowStatus === 'not found'">
+        <DataNotFound />
+    </div>
 </template>
+
+<style>
+.approval-status-tabs .p-tab-active {
+    border-color: var(--default-blue);
+    color: var(--default-blue);
+}
+</style>

@@ -1495,13 +1495,13 @@ function handleCreatedFormFieldsChange(e: any) {
 
     case "loan_department":
       {
-        if (e.value?.name) {
+        /* if (e.value?.name) {
           const loanDocumentNumber = generateLoanDocumentNumber(e.value.name.replace(/ /g, ""));
           documentNumberCreatedField.value.value = loanDocumentNumber + "-(loan order number)";
           documentNumberCreatedField.value.additionValue = loanDocumentNumber;
         } else {
           documentNumberCreatedField.value.value = "";
-        }
+        } */
         loanDepartmentsCreatedField.value.value = e.value;
       }
       break;
@@ -1556,7 +1556,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         review_type: e.review_type.id,
       }),
       ...(e.document_number && {
-        document_number: documentNumberCreatedField.value.additionValue,
+        document_number: documentNumberCreatedField.value.value,
       }),
       ...(e.description && {
         description: e.description,
@@ -1645,10 +1645,12 @@ function handleCreatedFormOnUpdatingData() {
   resultConsiderationCreatedField.value.options = loanProgressTypeSelectors.value?.data || [];
   reportedByCreatedField.value.options = mutatedUserSelectors.value || [];
   responsibleByCreatedField.value.options = mutatedUserSelectors.value || [];
+  documentNumberCreatedField.value.value = (Number(totalCountLoans.value) + 1).toString().padStart(3, "0");
 }
 
 function handleCreatedFormOnHidden(e: any) {
   losDocumentNumberCreatedField.value.value = "";
+  documentNumberCreatedField.value.value = "";
   offeredByCreatedField.value.value = "";
   elseOfferedByCreatedField.value.value = "";
   loanTargetCreatedField.value.value = "";
@@ -1681,6 +1683,12 @@ function handleUpdatedFormFieldsChange(e: any) {
     case "los_document_number":
       {
         losDocumentNumberUpdatedField.value.value = e.value;
+      }
+      break;
+
+    case "document_number":
+      {
+        documentNumberUpdatedField.value.value = e.value;
       }
       break;
 
@@ -1818,6 +1826,9 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     method: "PUT",
     body: {
       los_document_number: e.los_document_number,
+      ...(e.document_number && {
+        document_number: e.document_number,
+      }),
       ...(offeredByUpdatedField.value.isNull ? {
         clear_offered_by: true,
       } : {
