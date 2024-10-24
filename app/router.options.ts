@@ -14,7 +14,8 @@ import Menu from "./pages/management/menu.vue";
 import Permission from "./pages/management/permission.vue";
 import Role from "./pages/management/role.vue";
 import User from "./pages/management/user.vue";
-import MyApprovalList from "./pages/my-tasks/MyApprovalList.vue";
+import MyApprovalList from "./pages/my-tasks/myApprovalList.vue";
+import Report from "./pages/report/report.vue";
 
 export default {
   routes: (_routes) => [
@@ -115,6 +116,11 @@ export default {
           name: "my-tasks-approval-lists",
           path: "my-tasks/approval-lists",
           component: MyApprovalList,
+        },
+        {
+          name: "reports",
+          path: "reports",
+          component: Report,
         },
       ],
     },

@@ -1,5 +1,6 @@
 import type DataTable from "./dataTable.model";
 import type Group from "./group.model";
+import type Loan from "./loan.model";
 import type Role from "./role.model";
 
 export default interface User extends DataTable {
@@ -19,4 +20,5 @@ export default interface User extends DataTable {
   role_names?: string[];
   roles?: Role[];
   groups?: Group[];
+  reported_loans?: Loan[];
 }

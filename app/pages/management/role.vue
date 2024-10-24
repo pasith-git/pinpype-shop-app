@@ -21,7 +21,7 @@ import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { filterArrayObjectByKey } from "@/utils/array";
 import { usePreAuthStore } from "~/store/preAuth";
 import { RoleSystem } from "@/interfaces/models/role.model";
-import NoPermissionAllowed from "../NoPermissionAllowed.vue";
+import NoPermissionAllowed from "../../components/NoPermissionAllowed.vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 
 const preAuthStore = usePreAuthStore();

@@ -25,6 +25,5 @@ export const updatedGroupSchema = zod
     roles: zod
       .array(zod.record(zod.any(), { message: "Required" }))
       .or(zod.literal("", { message: "Required" })),
-    "clear-roles": zod.boolean(),
   })
   .strict();

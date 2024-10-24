@@ -105,6 +105,10 @@ const apiPath = {
     delete: "/loan-approvals",
     getAllMyTasks: "/loan-approvals/me",
   },
+  report: {
+    loan: "/reports/loans",
+    userCount: "/reports/user-count",
+  },
 };
 
 export { apiBaseUrl, apiPath };

@@ -1,28 +1,27 @@
 <script setup lang="tsx">
 import { type RowStatus } from "@/components/table/DataTable.vue";
 import { apiPath } from "@/constants/api.constant";
+import dayjs from "@/helpers/dayjs.helper";
 import type LoanApproval from "@/interfaces/models/loanApproval.model";
+import { LoanApprovalStatus } from "@/interfaces/models/loanApproval.model";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import type DataTableFilter from "@/types/dataTableFilter";
-import Breadcrumb from '~/components/Breadcrumb.vue';
-import { dateStr } from "~/constants/feature.constant";
-import Tabs from 'primevue/tabs';
-import TabList from 'primevue/tablist';
-import TabPanel from 'primevue/tabpanel';
-import TabPanels from 'primevue/tabpanels';
 import { Icon } from "@iconify/vue";
-import dayjs from "@/helpers/dayjs.helper";
+import _ from "lodash";
+import Drawer from "primevue/drawer";
+import TabList from 'primevue/tablist';
+import Tabs from 'primevue/tabs';
 import ApprovalCard from "~/components/ApprovalCard.vue";
+import Breadcrumb from '~/components/Breadcrumb.vue';
+import DataNotFound from "~/components/DataNotFound.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
 import EllipsisPagination from "~/components/pagination/EllipsisPagination.vue";
-import { LoanApprovalStatus } from "@/interfaces/models/loanApproval.model";
-import DataNotFound from "~/components/DataNotFound.vue";
 import TriDot from "~/components/TriDot.vue";
-import Drawer from "primevue/drawer";
-import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
-import type Loan from "~/interfaces/models/loan.model";
+import { dateStr } from "~/constants/feature.constant";
 import message from "~/constants/message.constant";
+import type Loan from "~/interfaces/models/loan.model";
+import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 
 const { addToast } = useToast();
 
@@ -42,7 +41,7 @@ const numberOfRowPerPage = ref(15);
 const {
     data: loanApprovalData,
     status,
-    refresh: loanApprovalRefresh,
+    refresh: myLoanApprovalRefresh,
 } = useAsyncData(`data:${dataTableFilters.value}`, () =>
     $ppFetch<Response<LoanApproval[]>>(apiPath.loanApproval.getAllMyTasks, {
         query: dataTableFilters.value,
@@ -59,7 +58,7 @@ const {
             }
         },
         onRefresh() {
-            loanApprovalRefresh();
+            myLoanApprovalRefresh();
         },
     }),
 );
@@ -72,7 +71,7 @@ const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelect
 );
 
 watch(dataTableFilters, () => {
-    loanApprovalRefresh();
+    myLoanApprovalRefresh();
 });
 
 const currentPage = ref(1);
@@ -167,7 +166,7 @@ async function handleApprovalCardEvent(e: any) {
                     }
                 }
 
-                addToast(message.created, "success");
+                addToast(`${_.capitalize(status)} successfully`, "success");
                 const dataTableFiltersCurrent = dataTableFilters.value;
                 if (currentPage.value > 1) {
                     delete dataTableFiltersCurrent["offset"];
@@ -284,8 +283,7 @@ const isDisplayingProgresses = ref(false);
     background-color: var(--default-blue);
 }
 
-.drawer-progresses .p-drawer-content {
-    display: flex;
-    justify-content: center;
+.drawer-progresses .p-drawer-content .p-timeline {
+    margin: auto;
 }
 </style>

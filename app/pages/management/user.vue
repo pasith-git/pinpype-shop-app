@@ -861,7 +861,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   passwordUpdatedField.value.value = "";
   rePasswordUpdatedField.value.value = "";
   groupsUpdatedField.value.options = groupSelectors.value?.data || [];
-  rolesUpdatedField.value.value = roleSelectors.value?.data || [];
+  rolesUpdatedField.value.options = roleSelectors.value?.data || [];
 }
 
 function handleUpdatedFormOnHidden(e: any) {
