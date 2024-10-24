@@ -4,6 +4,13 @@
     transition: background-color 200ms;
 }
 
+.customized-scrollbar::-ms-scrollbar {
+    width: 8px;
+    height: 8px;
+    transition: background-color 200ms;
+}
+
+
 .customized-scrollbar::-webkit-scrollbar-track {
     background-color: #f1f1f1;
 }

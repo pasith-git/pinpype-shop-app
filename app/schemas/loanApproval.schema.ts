@@ -31,4 +31,5 @@ export const updatedLoanApprovalSchema = zod
 
 export const commentLoanApprovalSchema = zod.object({
   comment: zod.string().trim().min(1).or(zod.literal("")),
+  document_file: zod.instanceof(File).or(zod.literal("")),
 });

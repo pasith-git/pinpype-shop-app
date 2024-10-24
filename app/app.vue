@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PageLoad from './components/loaders/PageLoad.vue';
-import { useAuthStore } from './store/auth';
 import { usePreAuthStore } from './store/preAuth';
+import "@/assets/scrollbar.css";
 
 const preAuthStore = usePreAuthStore();
 

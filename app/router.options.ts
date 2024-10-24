@@ -4,6 +4,8 @@ import Signup from "./pages/auth/Signup.vue";
 import Home from "./pages/home.vue";
 import Currency from "./pages/management/currency.vue";
 import Group from "./pages/management/group.vue";
+import Loan from "./pages/management/loan.vue";
+import LoanApproval from "./pages/management/loanApproval.vue";
 import LoanDepartment from "./pages/management/loanDepartment.vue";
 import LoanProgressType from "./pages/management/loanProgressType.vue";
 import LoanType from "./pages/management/loanType.vue";
@@ -12,9 +14,7 @@ import Menu from "./pages/management/menu.vue";
 import Permission from "./pages/management/permission.vue";
 import Role from "./pages/management/role.vue";
 import User from "./pages/management/user.vue";
-import Loan from "./pages/management/loan.vue";
-import LoanApproval from "./pages/management/loanApproval.vue";
-import ApprovalList from "./pages/my-tasks/ApprovalList.vue";
+import MyApprovalList from "./pages/my-tasks/MyApprovalList.vue";
 
 export default {
   routes: (_routes) => [
@@ -114,7 +114,7 @@ export default {
         {
           name: "my-tasks-approval-lists",
           path: "my-tasks/approval-lists",
-          component: ApprovalList,
+          component: MyApprovalList,
         },
       ],
     },

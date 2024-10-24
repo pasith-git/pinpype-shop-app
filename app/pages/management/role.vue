@@ -728,8 +728,8 @@ const breadcrumbList = ref(generateBreadcrumb([
       <Breadcrumb :breadcrumbList />
     </div>
     <DataTable create-form-title="Create role" update-form-title="Update role"
-      :childTables="[{ accessor: 'permissions', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
-      :columns="roleColumns" :totalCount="totalCountRoles" v-model:globalSearch="globalSearch"
+      :childTables="[{ title: 'Permissions', accessor: 'permissions', type: 'array', columns: ['name'] }]" :rows="data"
+      :rowStatus :columns="roleColumns" :totalCount="totalCountRoles" v-model:globalSearch="globalSearch"
       @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
         namefieldFilter,
         descriptionFieldFilter,

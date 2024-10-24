@@ -205,6 +205,12 @@ const mainColumns = [
         header: () => "Status",
         footer: (props) => props.column.id,
     }),
+    columnHelper.accessor("readable_approve_completed_date", {
+        id: "readable_approve_completed_date",
+        cell: (info) => info.getValue() || h(Null),
+        header: () => "Approve completed date",
+        footer: (props) => props.column.id,
+    }),
     columnHelper.accessor("file_path", {
         id: "file_path icon",
         cell: (info) => {
@@ -1051,7 +1057,10 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                 clear_approve_completed_date: true,
             } : {
                 ...(e.approve_completed_date && {
-                    approve_completed_date: e.approve_completed_date,
+                    approve_completed_date: dayjs
+                        .utc(e.approve_completed_date)
+                        .second(0)
+                        .format(dateStr.dbDatetimeWithoutSecond),
                 }),
             }),
             ...(e.approved_by && {

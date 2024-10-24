@@ -546,7 +546,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                             <thead class="!bg-transparent">
                               <tr>
                                 <th colspan="100"
-                                  class="rounded-t !bg-[var(--default-blue)] font-bold !h-[40px] !py-0 underline text-white">
+                                  class="rounded-t !bg-[var(--default-blue)] font-bold !h-[40px] !py-0 text-white">
                                   {{ _.capitalize(childTable.title) }}
                                 </th>
                               </tr>

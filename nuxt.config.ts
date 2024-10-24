@@ -11,6 +11,9 @@ export default defineNuxtConfig({
   primevue: {
     importTheme: { from: "@/themes.ts" },
   },
+  postcss: {
+    plugins: {},
+  },
   css: [
     "virtual:uno.css",
     "vue-select/dist/vue-select.css",
