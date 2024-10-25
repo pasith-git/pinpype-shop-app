@@ -19,6 +19,7 @@ import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
 import FileIcon from "~/components/FileIcon.vue";
+import PreLoad from "~/components/PreLoad.vue";
 import type Currency from "~/interfaces/models/currency.model";
 import type LoanDepartment from "~/interfaces/models/loanDepartment.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
@@ -131,7 +132,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (loanData.value?.data || []).map((value, index) => ({
-    no: (index + 1).toString(),
+    no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
     ...value,
     ...(value.all_task_completed_date && {
       readable_all_task_completed_date: dayjs
@@ -2110,126 +2111,128 @@ const breadcrumbList = ref(
 );
 </script>
 <template>
-  <div class="management-breadcrumb mb-4">
-    <Breadcrumb :breadcrumbList />
-  </div>
-  <DataTable create-form-title="Create loan" update-form-title="Update loan" :create-form="{
-    form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
-    dialog: { style: { width: '850px' } },
-  }" :update-form="{
-    form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
-    dialog: { style: { width: '850px' } },
-  }" :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
-    :columns="loanColumns" :totalCount="totalCountLoans" v-model:globalSearch="globalSearch"
-    @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-      documentNumberFieldFilter,
-      losDocumentNumberFieldFilter,
-      offeredByFieldFilter,
-      elseOfferedByFieldFilter,
-      loanTargetFieldFilter,
-      loanAmountFieldFilter,
-      reviewTypeFieldFilter,
-      descriptionFieldFilter,
-      allTaskCompletedDateBetweenFieldFilter,
-      reviewCompletedDateBetweenFieldFilter,
-      documentReceivedDateBetweenFieldFilter,
-      createdAtBetweenFieldFilter,
-      updatedAtBetweenFieldFilter,
-    ]" :fieldsSort="[
-      descriptionFieldSort,
-      documentNumberFieldSort,
-      offeredByFieldSort,
-      elseOfferedByFieldSort,
-      loanAmountFieldSort,
-      loanTargetFieldSort,
-      losDocumentNumberFieldFieldSort,
-      reviewTypeFieldSort,
-      allTaskCompletedDateFieldSort,
-      reviewCompletedDateFieldSort,
-      documentReceivedDateFieldSort,
-      loanAmountFieldSort,
-      loanTargetFieldSort,
-      createdAtFieldSort,
-      updatedAtFieldSort,
-    ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-    v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormGroupFields="[
-      {
+  <PreLoad>
+    <div class="management-breadcrumb mb-4">
+      <Breadcrumb :breadcrumbList />
+    </div>
+    <DataTable create-form-title="Create loan" update-form-title="Update loan" :create-form="{
+      form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
+      dialog: { style: { width: '850px' } },
+    }" :update-form="{
+      form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
+      dialog: { style: { width: '850px' } },
+    }" :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
+      :columns="loanColumns" :totalCount="totalCountLoans" v-model:globalSearch="globalSearch"
+      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+        documentNumberFieldFilter,
+        losDocumentNumberFieldFilter,
+        offeredByFieldFilter,
+        elseOfferedByFieldFilter,
+        loanTargetFieldFilter,
+        loanAmountFieldFilter,
+        reviewTypeFieldFilter,
+        descriptionFieldFilter,
+        allTaskCompletedDateBetweenFieldFilter,
+        reviewCompletedDateBetweenFieldFilter,
+        documentReceivedDateBetweenFieldFilter,
+        createdAtBetweenFieldFilter,
+        updatedAtBetweenFieldFilter,
+      ]" :fieldsSort="[
+        descriptionFieldSort,
+        documentNumberFieldSort,
+        offeredByFieldSort,
+        elseOfferedByFieldSort,
+        loanAmountFieldSort,
+        loanTargetFieldSort,
+        losDocumentNumberFieldFieldSort,
+        reviewTypeFieldSort,
+        allTaskCompletedDateFieldSort,
+        reviewCompletedDateFieldSort,
+        documentReceivedDateFieldSort,
+        loanAmountFieldSort,
+        loanTargetFieldSort,
+        createdAtFieldSort,
+        updatedAtFieldSort,
+      ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormGroupFields="[
+        {
+          name: 'General',
+          fieldList: [
+            loanDepartmentsCreatedField,
+            documentNumberCreatedField,
+            responsibleByCreatedField,
+            losDocumentNumberCreatedField,
+            documentReceivedDateCreatedField,
+            permissionCreatedField,
+            reviewTypeCreatedField,
+            documentFileCreatedField,
+          ],
+        },
+        {
+          name: 'Customer details and Offer',
+          fieldList: [
+            offeredByCreatedField,
+            elseOfferedByCreatedField,
+            loanTypeCreatedField,
+            currenciesCreatedField,
+            loanTargetCreatedField,
+            loanAmountCreatedField,
+          ],
+        },
+        {
+          name: 'Document progress',
+          fieldList: [
+            reviewCompletedDateCreatedField,
+            loanProgressTypeCreatedField,
+            allTaskCompletedDateCreatedField,
+            reportedByCreatedField,
+            descriptionCreatedField,
+            resultConsiderationCreatedField,
+          ],
+        },
+      ]" :updatedFormGroupFields="[{
         name: 'General',
         fieldList: [
-          loanDepartmentsCreatedField,
-          documentNumberCreatedField,
-          responsibleByCreatedField,
-          losDocumentNumberCreatedField,
-          documentReceivedDateCreatedField,
-          permissionCreatedField,
-          reviewTypeCreatedField,
-          documentFileCreatedField,
+          loanDepartmentsUpdatedField,
+          documentNumberUpdatedField,
+          responsibleByUpdatedField,
+          losDocumentNumberUpdatedField,
+          documentReceivedDateUpdatedField,
+          permissionUpdatedField,
+          reviewTypeUpdatedField,
+          documentFileUpdatedField,
         ],
       },
       {
         name: 'Customer details and Offer',
         fieldList: [
-          offeredByCreatedField,
-          elseOfferedByCreatedField,
-          loanTypeCreatedField,
-          currenciesCreatedField,
-          loanTargetCreatedField,
-          loanAmountCreatedField,
+          offeredByUpdatedField,
+          elseOfferedByUpdatedField,
+          loanTypeUpdatedField,
+          currenciesUpdatedField,
+          loanTargetUpdatedField,
+          loanAmountUpdatedField,
         ],
       },
       {
         name: 'Document progress',
         fieldList: [
-          reviewCompletedDateCreatedField,
-          loanProgressTypeCreatedField,
-          allTaskCompletedDateCreatedField,
-          reportedByCreatedField,
-          descriptionCreatedField,
-          resultConsiderationCreatedField,
+          reviewCompletedDateUpdatedField,
+          loanProgressTypeUpdatedField,
+          allTaskCompletedDateUpdatedField,
+          reportedByUpdatedField,
+          descriptionUpdatedField,
+          resultConsiderationUpdatedField,
         ],
-      },
-    ]" :updatedFormGroupFields="[{
-      name: 'General',
-      fieldList: [
-        loanDepartmentsUpdatedField,
-        documentNumberUpdatedField,
-        responsibleByUpdatedField,
-        losDocumentNumberUpdatedField,
-        documentReceivedDateUpdatedField,
-        permissionUpdatedField,
-        reviewTypeUpdatedField,
-        documentFileUpdatedField,
-      ],
-    },
-    {
-      name: 'Customer details and Offer',
-      fieldList: [
-        offeredByUpdatedField,
-        elseOfferedByUpdatedField,
-        loanTypeUpdatedField,
-        currenciesUpdatedField,
-        loanTargetUpdatedField,
-        loanAmountUpdatedField,
-      ],
-    },
-    {
-      name: 'Document progress',
-      fieldList: [
-        reviewCompletedDateUpdatedField,
-        loanProgressTypeUpdatedField,
-        allTaskCompletedDateUpdatedField,
-        reportedByUpdatedField,
-        descriptionUpdatedField,
-        resultConsiderationUpdatedField,
-      ],
-    },]" :createdFormSchema="createdLoanSchema" :updatedFormSchema="updatedLoanSchema"
-    @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-    @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-    @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-    @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-    @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-    @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-    @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-    @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-    @sortSubmit="handleSortSubmit" />
+      },]" :createdFormSchema="createdLoanSchema" :updatedFormSchema="updatedLoanSchema"
+      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+      @sortSubmit="handleSortSubmit" />
+  </PreLoad>
 </template>

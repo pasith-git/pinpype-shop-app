@@ -1,28 +1,18 @@
 <script setup lang="ts">
-import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { Icon } from "@iconify/vue";
-import { createColumnHelper, getCoreRowModel, getExpandedRowModel, useVueTable, type TableOptionsWithReactiveData } from "@tanstack/vue-table";
-import Checkbox from "primevue/checkbox";
-import qs from "qs";
-import { h } from "vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
-import { dateStr } from "@/constants/feature.constant";
-import message from "@/constants/message.constant";
-import dayjs from "@/helpers/dayjs.helper";
+import { type RowStatus } from "@/components/table/DataTable.vue";
+import { apiPath } from "@/constants/api.constant";
 import type Response from "@/interfaces/models/response.model";
-import type Group from "@/interfaces/models/group.model";
 import type User from "@/interfaces/models/user.model";
 import { useToast } from "@/lib/toast/useToast";
-import { createdUserchema, updatedUserSchema } from "@/schemas/user.schema";
 import type DataTableFilter from "@/types/dataTableFilter";
-import type { DynamicField } from "@/types/field";
-import type Role from "@/interfaces/models/role.model";
-import { removeObjectKeysWithFalsyValues } from "@/utils/object";
-import { filterArrayObjectByKey } from "@/utils/array";
-import Null from "~/components/feature/Null.vue";
+import { createColumnHelper, FlexRender, getCoreRowModel, getExpandedRowModel, useVueTable, type TableOptionsWithReactiveData } from "@tanstack/vue-table";
+import _ from "lodash";
 import Breadcrumb from "~/components/Breadcrumb.vue";
-import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
+import Tooltip from "~/components/tooltips/Tooltip.vue";
+import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
+import type Report from "~/interfaces/models/report.model";
+import { ReviewType } from "~/interfaces/models/reviewType.model";
 
 const { addToast } = useToast();
 
@@ -52,7 +42,6 @@ const {
         onResponse(context: any) {
             const xTotalLength = context.response.headers.get("X-total-length");
             totalCountReportLoans.value = xTotalLength !== "0" ? xTotalLength || "" : "";
-            console.log(totalCountReportLoans.value);
             if (totalCountReportLoans.value) {
                 rowStatus.value = "found";
             } else {
@@ -69,6 +58,21 @@ watch(dataTableFilters, () => {
     reportLoanRefresh();
 });
 
+const currentPage = ref(1);
+
+const data = computed(() => {
+    const result = (reportLoanData.value?.data || []).map((value, index) => {
+        console.log(value.reported_loans);
+        return {
+            no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
+            total_reported_loan_review: (value.reported_loans || []).filter(value => value.review_type === ReviewType.REVIEW).length || 0,
+            total_reported_loan_print: (value.reported_loans || []).filter(value => value.review_type === ReviewType.PRINT).length || 0,
+            ...value
+        }
+    });
+    return result;
+});
+
 
 const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () =>
     $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.selector, {
@@ -77,9 +81,19 @@ const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelect
     }),
 );
 
+const sortloanProgressTypes = (loanProgressTypeList: LoanProgressType[]) => {
+    return loanProgressTypeList.sort((a, b) => {
+        if (a.order_number !== b.order_number) {
+            return a.order_number - b.order_number;
+        } else {
+            return a.id - b.id;
+        }
+    });
+}
+
 const menuIndexFocused = ref();
 
-const columnHelper = createColumnHelper<User>();
+const columnHelper = createColumnHelper<Report>();
 
 const mainReportLoanColumns = [
     columnHelper.accessor("no", {
@@ -89,14 +103,46 @@ const mainReportLoanColumns = [
         header: () => "No",
         footer: (props) => props.column.id,
     }),
+    columnHelper.accessor("username", {
+        id: "username",
+        cell: (info) => info.getValue(),
+        header: () => "Username",
+        footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("total_reported_loan_review", {
+        id: "total_reported_loan_review",
+        cell: (info) => info.getValue(),
+        header: () => "Review",
+        footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("total_reported_loan_print", {
+        id: "total_reported_loan_print",
+        cell: (info) => info.getValue(),
+        header: () => "Print",
+        footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("readable_percent", {
+        id: "readable_percent",
+        cell: (info) => info.getValue(),
+        header: () => "Percent",
+        footer: (props) => props.column.id,
+    }),
+    ...(sortloanProgressTypes(loanProgressTypeSelectors.value?.data || []).map(lpt => {
+        return columnHelper.accessor(lpt.name, {
+            id: lpt.name,
+            cell: (info) => info.getValue(),
+            header: () => _.capitalize(lpt.name),
+            footer: (props) => props.column.id,
+        })
+    }))
+
 ];
 
 const reportLoanColumns = ref([...mainReportLoanColumns]);
 
-
 const tableOptions = ref<TableOptionsWithReactiveData<any>>({
     get data() {
-        return reportLoanData.value?.data || [];
+        return data.value || [];
     },
     columns: reportLoanColumns.value,
     columnResizeDirection: "ltr",
@@ -115,72 +161,74 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-    <div class="management-breadcrumb mb-4">
-        <Breadcrumb :breadcrumbList />
-    </div>
-    <div v-if="rowStatus === 'loading'" class="mt-2 min-h-[500px] flex items-center justify-center">
-        <Spinner01 />
-    </div>
-    <div class="my-tasks-approval-lists overflow-auto grid" v-if="rowStatus !== 'loading' && rowStatus === 'found'">
-        <div class="customized-scrollbar table-layout overflow-auto">
+    <PreLoad>
+        <div class="management-breadcrumb mb-4">
+            <Breadcrumb :breadcrumbList />
+        </div>
+        <div v-if="rowStatus === 'loading'" class="mt-2 min-h-[500px] flex items-center justify-center">
+            <Spinner01 />
+        </div>
+        <div class="my-tasks-approval-lists overflow-auto grid" v-if="rowStatus !== 'loading' && rowStatus === 'found'">
+            <div class="customized-scrollbar table-layout overflow-auto">
 
-            <table class="customized-scrollbar table data-table border-collapse whitespace-nowrap min-w-full"
-                :style="{ width: `${table.getCenterTotalSize()}px !important` }">
-                <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
-                    <tr v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
-                        <th v-for="header in headerGroup.headers" :key="header.id" :class="[header.id]">
-                            <FlexRender v-if="!header.isPlaceholder" :render="header.column.columnDef.header"
-                                :props="header.getContext()" />
-                            <div v-if="header.column.getCanResize()"
-                                :class="{ resizer: true, ltr: true, isResizing: header.column.getIsResizing() }"
-                                @dblclick="header.column.resetSize" @mousedown="header.getResizeHandler()?.($event)"
-                                @touchstart="header.getResizeHandler()?.($event)"></div>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="dynamic-table-tbody">
-                    <!-- <template v-if="rowStatus === 'loading'">
+                <table class="customized-scrollbar table data-table border-collapse whitespace-nowrap min-w-full"
+                    :style="{ width: `${table.getCenterTotalSize()}px !important` }">
+                    <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
+                        <tr v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+                            <th v-for="header in headerGroup.headers" :key="header.id" :class="[header.id]">
+                                <FlexRender v-if="!header.isPlaceholder" :render="header.column.columnDef.header"
+                                    :props="header.getContext()" />
+                                <div v-if="header.column.getCanResize()"
+                                    :class="{ resizer: true, ltr: true, isResizing: header.column.getIsResizing() }"
+                                    @dblclick="header.column.resetSize" @mousedown="header.getResizeHandler()?.($event)"
+                                    @touchstart="header.getResizeHandler()?.($event)"></div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="dynamic-table-tbody">
+                        <!-- <template v-if="rowStatus === 'loading'">
                         <tr>
                             <td colspan="100">
                                 <Spinner01 />
                             </td>
                         </tr>
                     </template> -->
-                    <template v-for="(row, index) in table.getRowModel().rows" :key="row.id"
-                        v-if="rowStatus === 'found'">
-                        <tr :class="{
-                            'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index,
-                        }">
-                            <td v-for="cell in row.getVisibleCells()" :key="cell.id"
-                                class="border-solid border-b border-[#d8d8d8] row" :class="[cell.column.id]"
-                                :style="{ width: `${cell.column.getSize()}px` }">
-                                <div class="relative">
-                                    <template
-                                        v-if="cell.getContext().getValue() && !cell.id.includes('image') && !cell.id.includes('icon')">
-                                        <Tooltip :content="cell.getContext().getValue()?.toString() || ''"
-                                            theme="customized">
+                        <template v-for="(row, index) in table.getRowModel().rows" :key="row.id"
+                            v-if="rowStatus === 'found'">
+                            <tr :class="{
+                                'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index,
+                            }">
+                                <td v-for="cell in row.getVisibleCells()" :key="cell.id"
+                                    class="border-solid border-b border-[#d8d8d8] row" :class="[cell.column.id]"
+                                    :style="{ width: `${cell.column.getSize()}px` }">
+                                    <div class="relative">
+                                        <template
+                                            v-if="cell.getContext().getValue() && !cell.id.includes('image') && !cell.id.includes('icon')">
+                                            <Tooltip :content="cell.getContext().getValue()?.toString() || ''"
+                                                theme="customized">
+                                                <span class="overflow-hidden text-ellipsis">
+                                                    <FlexRender :render="cell.column.columnDef.cell"
+                                                        :props="cell.getContext()" />
+                                                </span>
+                                            </Tooltip>
+                                        </template>
+                                        <template v-else>
                                             <span class="overflow-hidden text-ellipsis">
                                                 <FlexRender :render="cell.column.columnDef.cell"
                                                     :props="cell.getContext()" />
                                             </span>
-                                        </Tooltip>
-                                    </template>
-                                    <template v-else>
-                                        <span class="overflow-hidden text-ellipsis">
-                                            <FlexRender :render="cell.column.columnDef.cell"
-                                                :props="cell.getContext()" />
-                                        </span>
-                                    </template>
-                                </div>
-                            </td>
-                        </tr>
-                    </template>
-                </tbody>
-                <tfoot>
-                </tfoot>
-            </table>
+                                        </template>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                    <tfoot>
+                    </tfoot>
+                </table>
+            </div>
         </div>
-    </div>
+    </PreLoad>
 </template>
 
 <style scoped>

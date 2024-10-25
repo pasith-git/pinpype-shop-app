@@ -65,7 +65,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
     const result = (loanTypeData.value?.data || []).map((value, index) => ({
-        no: (index + 1).toString(),
+        no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
         readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
         readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
         ...value,
@@ -611,6 +611,7 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
+    <PreLoad></PreLoad>
     <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
     </div>

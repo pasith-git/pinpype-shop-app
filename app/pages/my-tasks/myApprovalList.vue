@@ -17,9 +17,9 @@ import Breadcrumb from '~/components/Breadcrumb.vue';
 import DataNotFound from "~/components/DataNotFound.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
 import EllipsisPagination from "~/components/pagination/EllipsisPagination.vue";
+import PreLoad from "~/components/PreLoad.vue";
 import TriDot from "~/components/TriDot.vue";
 import { dateStr } from "~/constants/feature.constant";
-import message from "~/constants/message.constant";
 import type Loan from "~/interfaces/models/loan.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 
@@ -78,7 +78,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
     const result = (loanApprovalData.value?.data || []).map((value, index) => ({
-        no: (index + 1).toString(),
+        no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
         ...value,
         ...(value.approve_completed_date && {
             readable_approve_completed_date: dayjs
@@ -217,60 +217,62 @@ const isDisplayingProgresses = ref(false);
 
 </script>
 <template>
-    <Drawer v-model:visible="isDisplayingProgresses" header="Progresses" class="!w-[30rem] drawer-progresses">
-        <Timeline :value="loanProgressTypeSelectors?.data || []" align="alternate" class="w-full md:w-80">
-            <template #marker="slotProps">
-                <span
-                    class="flex w-8 h-8 items-center justify-center rounded-full z-10 shadow-sm border border-solid border-[#e2e8f0]">
-                    <Icon icon="mdi:check-bold" class="flex text-[var(--default-success)]"
-                        v-if="slotProps.item.is_approved === LoanApprovalStatus.APPROVED" />
-                    <Icon icon="mdi:times" class="flex text-[var(--default-failed)]"
-                        v-if="slotProps.item.is_approved === LoanApprovalStatus.REJECTED" />
-                    <Icon icon="weui:time-filled" class="flex text-[var(--default-warning)]"
-                        v-if="slotProps.item.is_approved === LoanApprovalStatus.PENDING" height="none"
-                        :style="{ width: '24px', height: '24px' }" />
-                    <Icon icon="rivet-icons:question-mark-solid" v-if="!slotProps.item.is_approved" height="none"
-                        :style="{ width: '24px', height: '24px' }" />
+    <PreLoad>
+        <Drawer v-model:visible="isDisplayingProgresses" header="Progresses" class="!w-[30rem] drawer-progresses">
+            <Timeline :value="loanProgressTypeSelectors?.data || []" align="alternate" class="w-full md:w-80">
+                <template #marker="slotProps">
+                    <span
+                        class="flex w-8 h-8 items-center justify-center rounded-full z-10 shadow-sm border border-solid border-[#e2e8f0]">
+                        <Icon icon="mdi:check-bold" class="flex text-[var(--default-success)]"
+                            v-if="slotProps.item.is_approved === LoanApprovalStatus.APPROVED" />
+                        <Icon icon="mdi:times" class="flex text-[var(--default-failed)]"
+                            v-if="slotProps.item.is_approved === LoanApprovalStatus.REJECTED" />
+                        <Icon icon="weui:time-filled" class="flex text-[var(--default-warning)]"
+                            v-if="slotProps.item.is_approved === LoanApprovalStatus.PENDING" height="none"
+                            :style="{ width: '24px', height: '24px' }" />
+                        <Icon icon="rivet-icons:question-mark-solid" v-if="!slotProps.item.is_approved" height="none"
+                            :style="{ width: '24px', height: '24px' }" />
 
-                </span>
-            </template>
-            <template #content="slotProps">
-                {{ slotProps.item.name }}
-            </template>
-        </Timeline>
-    </Drawer>
-    <div class="management-breadcrumb mb-4">
-        <Breadcrumb :breadcrumbList />
-    </div>
-    <div>
-        <Tabs value="0" class="approval-status-tabs" @update:value="handleApprovalTabChange">
-            <TabList>
-                <Tab v-for="(status, index) in loanApprovalStatus" :value="index.toString()" :key="index"
-                    :pt="{ root: { class: `!pb-3 !pt-0` } }">{{ status.name }}</Tab>
-            </TabList>
-        </Tabs>
-    </div>
-    <div v-if="rowStatus === 'loading'" class="mt-2 min-h-[500px] flex items-center justify-center">
-        <Spinner01 />
-    </div>
-    <div class="my-tasks-approval-lists overflow-auto grid" v-if="rowStatus !== 'loading' && rowStatus === 'found'">
-        <div class="wrapper mt-5">
-            <div
-                class="grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-3 2xl-grid-cols-4 2xl-grid-cols-5 md:gap-x-3">
-                <div v-for="(loanApproval, index) in data" :key="index">
-                    <ApprovalCard :data="loanApproval" @approval-card-event="handleApprovalCardEvent" />
+                    </span>
+                </template>
+                <template #content="slotProps">
+                    {{ slotProps.item.name }}
+                </template>
+            </Timeline>
+        </Drawer>
+        <div class="management-breadcrumb mb-4">
+            <Breadcrumb :breadcrumbList />
+        </div>
+        <div>
+            <Tabs value="0" class="approval-status-tabs" @update:value="handleApprovalTabChange">
+                <TabList>
+                    <Tab v-for="(status, index) in loanApprovalStatus" :value="index.toString()" :key="index"
+                        :pt="{ root: { class: `!pb-3 !pt-0` } }">{{ status.name }}</Tab>
+                </TabList>
+            </Tabs>
+        </div>
+        <div v-if="rowStatus === 'loading'" class="mt-2 min-h-[500px] flex items-center justify-center">
+            <Spinner01 />
+        </div>
+        <div class="my-tasks-approval-lists overflow-auto grid" v-if="rowStatus !== 'loading' && rowStatus === 'found'">
+            <div class="wrapper mt-5">
+                <div
+                    class="grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-3 2xl-grid-cols-4 2xl-grid-cols-5 md:gap-x-3">
+                    <div v-for="(loanApproval, index) in data" :key="index">
+                        <ApprovalCard :data="loanApproval" @approval-card-event="handleApprovalCardEvent" />
+                    </div>
                 </div>
             </div>
+            <div class="mt-5">
+                <EllipsisPagination :currentPage @on-page-change="handlePaginationChange"
+                    :totalPages="Math.ceil((totalCountLoanApprovals ? parseInt(totalCountLoanApprovals) : 0) / numberOfRowPerPage)" />
+            </div>
         </div>
-        <div class="mt-5">
-            <EllipsisPagination :currentPage @on-page-change="handlePaginationChange"
-                :totalPages="Math.ceil((totalCountLoanApprovals ? parseInt(totalCountLoanApprovals) : 0) / numberOfRowPerPage)" />
+        <div class=" mt-2 min-h-[500px] flex flex-col" v-if="rowStatus === 'not found'">
+            <DataNotFound class="my-auto" />
+            <TriDot />
         </div>
-    </div>
-    <div class=" mt-2 min-h-[500px] flex flex-col" v-if="rowStatus === 'not found'">
-        <DataNotFound class="my-auto" />
-        <TriDot />
-    </div>
+    </PreLoad>
 </template>
 
 <style>

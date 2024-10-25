@@ -3,7 +3,7 @@
 </script>
 
 <template>
-    <div>
+    <div bg="black">
         Home
     </div>
 </template>

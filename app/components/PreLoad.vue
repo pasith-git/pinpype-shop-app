@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import { usePreAuthStore } from '~/store/preAuth';
+import PageLoad from './loaders/PageLoad.vue';
+
+const preAuthStore = usePreAuthStore();
+</script>
+<template>
+    <template v-if="preAuthStore.loading">
+        <PageLoad />
+    </template>
+    <template v-else>
+        <slot />
+    </template>
+</template>

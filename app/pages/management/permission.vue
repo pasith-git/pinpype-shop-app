@@ -18,6 +18,7 @@ import type DataTableFilter from "@/types/dataTableFilter";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import Breadcrumb from "~/components/Breadcrumb.vue";
+import PreLoad from "~/components/PreLoad.vue";
 
 const { addToast } = useToast();
 
@@ -66,7 +67,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (permissionData.value?.data || []).map((value, index) => ({
-    no: (index + 1).toString(),
+    no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
     ...value,
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
@@ -621,26 +622,28 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-  <div class="management-breadcrumb mb-4">
-    <Breadcrumb :breadcrumbList />
-  </div>
-  <DataTable create-form-title="Create permission" update-form-title="Update permission" :rows="data" :rowStatus
-    :columns="permissionColumns" :totalCount="totalCountPermissions" v-model:globalSearch="globalSearch"
-    @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-      namefieldFilter,
-      descriptionFieldFilter,
-      createdAtBetweenFieldFilter,
-      updatedAtBetweenFieldFilter,
-    ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
-    :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-    :createdFormFields="[nameCreatedField, descriptionCreatedField]"
-    :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]" :createdFormSchema="createPermissionSchema"
-    :updatedFormSchema="updatePermissionSchema" @createdFormFieldsChange="handleCreatedFormFieldsChange"
-    @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-    @updatedFormFieldsChange="handleUpdatedFormFieldsChange" @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-    @updatedFormOnHidden="handleUpdatedFormOnHidden" @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
-    @deleteAll="handleDeleteAll" @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-    @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-    @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-    @sortSubmit="handleSortSubmit" />
+  <PreLoad>
+    <div class="management-breadcrumb mb-4">
+      <Breadcrumb :breadcrumbList />
+    </div>
+    <DataTable create-form-title="Create permission" update-form-title="Update permission" :rows="data" :rowStatus
+      :columns="permissionColumns" :totalCount="totalCountPermissions" v-model:globalSearch="globalSearch"
+      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+        namefieldFilter,
+        descriptionFieldFilter,
+        createdAtBetweenFieldFilter,
+        updatedAtBetweenFieldFilter,
+      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
+      :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[nameCreatedField, descriptionCreatedField]"
+      :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]" :createdFormSchema="createPermissionSchema"
+      :updatedFormSchema="updatePermissionSchema" @createdFormFieldsChange="handleCreatedFormFieldsChange"
+      @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+      @updatedFormFieldsChange="handleUpdatedFormFieldsChange" @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
+      @updatedFormOnHidden="handleUpdatedFormOnHidden" @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
+      @deleteAll="handleDeleteAll" @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+      @sortSubmit="handleSortSubmit" />
+  </PreLoad>
 </template>

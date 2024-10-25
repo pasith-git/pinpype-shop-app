@@ -112,7 +112,7 @@ const isEyePlusHovered = ref(false);
             <div class="title flex justify-between items-end leading-none whitespace-nowrap gap-x-2">
                 <span class="title-name font-bold text-lg leading-none truncate">{{
                     data.loan?.document_number
-                }}</span>
+                    }}</span>
                 <span class="tracking-date text-sm leading-none text-[var(--default-semi-text)] font-bold">{{
                     dayjs().to(dayjs.utc(data.created_at)) }}</span>
             </div>
@@ -161,7 +161,7 @@ const isEyePlusHovered = ref(false);
                 <div class="features w-full mt-4">
                     <Tabs value="0">
                         <TabList :pt="{ activeBar: { class: `!w-auto` } }">
-                            <Tab value="0" :pt="{ root: { class: `!p-0 !pb-2 w-auto grow` } }">File</Tab>
+                            <Tab value="0" :pt="{ root: { class: `!p-0 !pb-2 w-auto grow` } }">Files</Tab>
                             <Tab value="1" :pt="{ root: { class: `!p-0 !pb-2 w-auto grow` } }">{{ data.status ===
                                 LoanApprovalStatus.PENDING ? `Comment` : `Details` }}</Tab>
                         </TabList>

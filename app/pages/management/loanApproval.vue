@@ -20,6 +20,7 @@ import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
 import FileIcon from "~/components/FileIcon.vue";
+import PreLoad from "~/components/PreLoad.vue";
 import type Currency from "~/interfaces/models/currency.model";
 import type Loan from "~/interfaces/models/loan.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
@@ -115,7 +116,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
     const result = (loanApprovalData.value?.data || []).map((value, index) => ({
-        no: (index + 1).toString(),
+        no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
         ...value,
         ...(value.approve_completed_date && {
             readable_approve_completed_date: dayjs
@@ -1245,61 +1246,63 @@ const breadcrumbList = ref(
 );
 </script>
 <template>
-    <div class="management-breadcrumb mb-4">
-        <Breadcrumb :breadcrumbList />
-    </div>
-    <DataTable create-form-title="Create loan approval" update-form-title="Update loan approval" :create-form="{
-        form: { class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3` },
-        dialog: {},
-    }" :update-form="{
-        form: { class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3` },
-        dialog: {},
-    }" :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
-        :columns="loanApprovalColumns" :totalCount="totalCountLoanApprovals" v-model:globalSearch="globalSearch"
-        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-            titleFieldFilter,
-            commentFieldFilter,
-            statusFieldFilter,
-            approveCompletedDateBetweenFieldFilter,
-            createdAtBetweenFieldFilter,
-            updatedAtBetweenFieldFilter,
-        ]" :fieldsSort="[
-            titleFieldSort,
-            commentFieldSort,
-            statusFieldFieldSort,
-            approveCompletedDateFieldSort,
-            createdAtFieldSort,
-            updatedAtFieldSort,
-        ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
-            titleCreatedField,
-            statusCreatedField,
-            commentCreatedField,
-            approvedByCreatedField,
-            approveCompletedDateCreatedField,
-            sentByCreatedField,
-            loanCreatedField,
-            loanProgressTypeCreatedField,
-            documentFileCreatedField,
-        ]" :updatedFormFields="[
-            titleUpdatedField,
-            statusUpdatedField,
-            commentUpdatedField,
-            approvedByUpdatedField,
-            approveCompletedDateUpdatedField,
-            sentByUpdatedField,
-            loanUpdatedField,
-            loanProgressTypeUpdatedField,
-            documentFileUpdatedField,
-        ]" :createdFormSchema="createdLoanApprovalSchema" :updatedFormSchema="updatedLoanApprovalSchema"
-        @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-        @createdFormFieldsChange="handleCreatedFormFieldsChange"
-        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-        @sortSubmit="handleSortSubmit" />
+    <PreLoad>
+        <div class="management-breadcrumb mb-4">
+            <Breadcrumb :breadcrumbList />
+        </div>
+        <DataTable create-form-title="Create loan approval" update-form-title="Update loan approval" :create-form="{
+            form: { class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3` },
+            dialog: {},
+        }" :update-form="{
+            form: { class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3` },
+            dialog: {},
+        }" :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
+            :columns="loanApprovalColumns" :totalCount="totalCountLoanApprovals" v-model:globalSearch="globalSearch"
+            @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+                titleFieldFilter,
+                commentFieldFilter,
+                statusFieldFilter,
+                approveCompletedDateBetweenFieldFilter,
+                createdAtBetweenFieldFilter,
+                updatedAtBetweenFieldFilter,
+            ]" :fieldsSort="[
+                titleFieldSort,
+                commentFieldSort,
+                statusFieldFieldSort,
+                approveCompletedDateFieldSort,
+                createdAtFieldSort,
+                updatedAtFieldSort,
+            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+            v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
+                titleCreatedField,
+                statusCreatedField,
+                commentCreatedField,
+                approvedByCreatedField,
+                approveCompletedDateCreatedField,
+                sentByCreatedField,
+                loanCreatedField,
+                loanProgressTypeCreatedField,
+                documentFileCreatedField,
+            ]" :updatedFormFields="[
+                titleUpdatedField,
+                statusUpdatedField,
+                commentUpdatedField,
+                approvedByUpdatedField,
+                approveCompletedDateUpdatedField,
+                sentByUpdatedField,
+                loanUpdatedField,
+                loanProgressTypeUpdatedField,
+                documentFileUpdatedField,
+            ]" :createdFormSchema="createdLoanApprovalSchema" :updatedFormSchema="updatedLoanApprovalSchema"
+            @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+            @createdFormFieldsChange="handleCreatedFormFieldsChange"
+            @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+            @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+            @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+            @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+            @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+            @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+            @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit"
+            @fieldSortChange="handleFieldSortChange" @sortSubmit="handleSortSubmit" />
+    </PreLoad>
 </template>

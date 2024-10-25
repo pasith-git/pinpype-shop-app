@@ -1,5 +1,8 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import PreLoad from '~/components/PreLoad.vue';
+
+</script>
 
 <template>
-  <div>Home</div>
+  <PreLoad>Home</PreLoad>
 </template>

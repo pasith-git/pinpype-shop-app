@@ -13,6 +13,9 @@ export const useAuthStore = defineStore("auth", () => {
       preAuthStore.loading = true;
       const resAuth = $ppFetch<Response<User>>(apiPath.auth.checkpoint, {
         credentials: "include",
+        onRequest() {
+          options.onRequest?.();
+        },
         onExpired() {
           preAuthStore.isAuthenticated = false;
           options.onExpired?.();
@@ -21,6 +24,7 @@ export const useAuthStore = defineStore("auth", () => {
           preAuthStore.isAuthenticated = false;
           options.onRequestError?.();
         },
+
         onRefresh() {
           $ppFetch<Response<User>>(apiPath.auth.checkpoint, {
             credentials: "include",

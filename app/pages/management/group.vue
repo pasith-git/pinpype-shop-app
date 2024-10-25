@@ -20,6 +20,7 @@ import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { filterArrayObjectByKey } from "@/utils/array";
 import Null from "~/components/feature/Null.vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
+import PreLoad from "~/components/PreLoad.vue";
 
 const { addToast } = useToast();
 
@@ -72,7 +73,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (groupData.value?.data || []).map((value, index) => ({
-    no: (index + 1).toString(),
+    no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
     ...value,
@@ -709,31 +710,34 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-  <div class="management-breadcrumb mb-4">
-    <Breadcrumb :breadcrumbList />
-  </div>
-  <DataTable create-form-title="Create group" update-form-title="Update group"
-    :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
-    :columns="groupColumns" :totalCount="totalCountGroups" v-model:globalSearch="globalSearch"
-    @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-      namefieldFilter,
-      descriptionFieldFilter,
-      createdAtBetweenFieldFilter,
-      updatedAtBetweenFieldFilter,
-    ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
-    :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-    :createdFormFields="[nameCreatedField, descriptionCreatedField, rolesCreatedField]" :updatedFormFields="[
-      nameUpdatedField,
-      descriptionUpdatedField,
-      rolesUpdatedField,
-    ]" :createdFormSchema="createdGroupchema" :updatedFormSchema="updatedGroupSchema"
-    @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-    @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-    @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-    @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-    @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-    @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-    @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-    @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-    @sortSubmit="handleSortSubmit" />
+  <PreLoad>
+    <div class="management-breadcrumb mb-4">
+      <Breadcrumb :breadcrumbList />
+    </div>
+    <DataTable create-form-title="Create group" update-form-title="Update group"
+      :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
+      :columns="groupColumns" :totalCount="totalCountGroups" v-model:globalSearch="globalSearch"
+      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+        namefieldFilter,
+        descriptionFieldFilter,
+        createdAtBetweenFieldFilter,
+        updatedAtBetweenFieldFilter,
+      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
+      :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+      :createdFormFields="[nameCreatedField, descriptionCreatedField, rolesCreatedField]" :updatedFormFields="[
+        nameUpdatedField,
+        descriptionUpdatedField,
+        rolesUpdatedField,
+      ]" :createdFormSchema="createdGroupchema" :updatedFormSchema="updatedGroupSchema"
+      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+      @sortSubmit="handleSortSubmit" />
+  </PreLoad>
 </template>

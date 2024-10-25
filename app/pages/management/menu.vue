@@ -17,6 +17,7 @@ import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { compile, h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
+import PreLoad from "~/components/PreLoad.vue";
 import type Permission from "~/interfaces/models/permission.model";
 import { useSideBarStore } from "~/store/sidebar";
 
@@ -83,7 +84,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
     const result = (menuData.value?.data || []).map((value, index) => ({
-        no: (index + 1).toString(),
+        no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
         readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
         readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
         ...value,
@@ -999,51 +1000,53 @@ const breadcrumbList = ref(
 );
 </script>
 <template>
-    <div class="management-breadcrumb mb-4">
-        <Breadcrumb :breadcrumbList />
-    </div>
-    <DataTable create-form-title="Create menu" update-form-title="Update menu" :rows="data" :rowStatus
-        :columns="menuColumns" :totalCount="totalCountMenus" v-model:globalSearch="globalSearch"
-        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-            titleFieldFilter,
-            urlFieldFilter,
-            iconFieldFilter,
-            orderNumberFieldFilter,
-            createdAtBetweenFieldFilter,
-            updatedAtBetweenFieldFilter,
-        ]" :fieldsSort="[
-            titleFieldSort,
-            urlFieldSort,
-            iconFieldSort,
-            orderNumberFieldSort,
-            createdAtFieldSort,
-            updatedAtFieldSort,
-        ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
-            titleCreatedField,
-            urlCreatedField,
-            iconCreatedField,
-            orderNumberCreatedField,
-            parentMenuCreatedField,
-            subMenusCreatedField,
-            permissionCreatedField,
-        ]" :updatedFormFields="[
-            titleUpdatedField,
-            urlUpdatedField,
-            iconUpdatedField,
-            orderNumberUpdatedField,
-            parentMenuUpdatedField,
-            subMenusUpdatedField,
-            permissionUpdatedField,
-        ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
-        @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-        @createdFormFieldsChange="handleCreatedFormFieldsChange"
-        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-        @sortSubmit="handleSortSubmit" />
+    <PreLoad>
+        <div class="management-breadcrumb mb-4">
+            <Breadcrumb :breadcrumbList />
+        </div>
+        <DataTable create-form-title="Create menu" update-form-title="Update menu" :rows="data" :rowStatus
+            :columns="menuColumns" :totalCount="totalCountMenus" v-model:globalSearch="globalSearch"
+            @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+                titleFieldFilter,
+                urlFieldFilter,
+                iconFieldFilter,
+                orderNumberFieldFilter,
+                createdAtBetweenFieldFilter,
+                updatedAtBetweenFieldFilter,
+            ]" :fieldsSort="[
+                titleFieldSort,
+                urlFieldSort,
+                iconFieldSort,
+                orderNumberFieldSort,
+                createdAtFieldSort,
+                updatedAtFieldSort,
+            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+            v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
+                titleCreatedField,
+                urlCreatedField,
+                iconCreatedField,
+                orderNumberCreatedField,
+                parentMenuCreatedField,
+                subMenusCreatedField,
+                permissionCreatedField,
+            ]" :updatedFormFields="[
+                titleUpdatedField,
+                urlUpdatedField,
+                iconUpdatedField,
+                orderNumberUpdatedField,
+                parentMenuUpdatedField,
+                subMenusUpdatedField,
+                permissionUpdatedField,
+            ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
+            @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+            @createdFormFieldsChange="handleCreatedFormFieldsChange"
+            @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+            @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+            @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+            @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+            @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+            @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+            @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit"
+            @fieldSortChange="handleFieldSortChange" @sortSubmit="handleSortSubmit" />
+    </PreLoad>
 </template>

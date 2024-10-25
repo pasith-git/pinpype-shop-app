@@ -21,6 +21,7 @@ import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { filterArrayObjectByKey } from "@/utils/array";
 import Null from "~/components/feature/Null.vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
+import PreLoad from "~/components/PreLoad.vue";
 
 const { addToast } = useToast();
 
@@ -36,6 +37,7 @@ const globalSearch = ref("");
 
 const totalCountUsers = ref("");
 const numberOfRowPerPage = ref(10);
+
 const {
   data: userData,
   status,
@@ -90,7 +92,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (userData.value?.data || []).map((value, index) => ({
-    no: (index + 1).toString(),
+    no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
     ...(value.last_login && {
       readable_last_login: dayjs.utc(value.last_login).tz().format(dateStr.dateTime),
     }),
@@ -940,44 +942,46 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-  <div class="management-breadcrumb mb-4">
-    <Breadcrumb :breadcrumbList />
-  </div>
-  <DataTable create-form-title="Create user" update-form-title="Update user" :childTables="[
-    { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
-    { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },
-  ]" :rows="data" :rowStatus :columns="userColumns" :totalCount="totalCountUsers" v-model:globalSearch="globalSearch"
-    @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-      usernamefieldFilter,
-      emailFieldFilter,
-      createdAtBetweenFieldFilter,
-      updatedAtBetweenFieldFilter,
-    ]" :fieldsSort="[usernameFieldSort, emailFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
-    :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-    :createdFormFields="[
-      usernameCreatedField,
-      emailCreatedField,
-      groupsCreatedField,
-      rolesCreatedField,
-      passwordCreatedField,
-      rePasswordCreatedField,
-      profileImageCreatedField,
-    ]" :updatedFormFields="[
-      usernameUpdatedField,
-      emailUpdatedField,
-      groupsUpdatedField,
-      rolesUpdatedField,
-      passwordUpdatedField,
-      rePasswordUpdatedField,
-      profileImageUpdatedField,
-    ]" :createdFormSchema="createdUserchema" :updatedFormSchema="updatedUserSchema"
-    @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-    @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-    @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-    @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-    @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-    @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-    @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-    @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-    @sortSubmit="handleSortSubmit" />
+  <PreLoad>
+    <div class="management-breadcrumb mb-4">
+      <Breadcrumb :breadcrumbList />
+    </div>
+    <DataTable create-form-title="Create user" update-form-title="Update user" :childTables="[
+      { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
+      { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },
+    ]" :rows="data" :rowStatus :columns="userColumns" :totalCount="totalCountUsers" v-model:globalSearch="globalSearch"
+      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+        usernamefieldFilter,
+        emailFieldFilter,
+        createdAtBetweenFieldFilter,
+        updatedAtBetweenFieldFilter,
+      ]" :fieldsSort="[usernameFieldSort, emailFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
+      :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+      :createdFormFields="[
+        usernameCreatedField,
+        emailCreatedField,
+        groupsCreatedField,
+        rolesCreatedField,
+        passwordCreatedField,
+        rePasswordCreatedField,
+        profileImageCreatedField,
+      ]" :updatedFormFields="[
+        usernameUpdatedField,
+        emailUpdatedField,
+        groupsUpdatedField,
+        rolesUpdatedField,
+        passwordUpdatedField,
+        rePasswordUpdatedField,
+        profileImageUpdatedField,
+      ]" :createdFormSchema="createdUserchema" :updatedFormSchema="updatedUserSchema"
+      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+      @sortSubmit="handleSortSubmit" />
+  </PreLoad>
 </template>

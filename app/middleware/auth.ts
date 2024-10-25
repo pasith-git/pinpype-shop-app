@@ -1,4 +1,5 @@
 import { useAuthStore } from "@/store/auth";
+import { usePreAuthStore } from "~/store/preAuth";
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
   const authStore = useAuthStore();
@@ -13,6 +14,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         },
       })
       .then();
+
     return;
   }
 });

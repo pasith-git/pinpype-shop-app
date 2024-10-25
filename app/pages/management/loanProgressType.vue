@@ -17,6 +17,7 @@ import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
+import PreLoad from "~/components/PreLoad.vue";
 import { useAuthStore } from "~/store/auth";
 
 const { addToast } = useToast();
@@ -66,7 +67,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
     const result = (loanProgressTypeData.value?.data || []).map((value, index) => ({
-        no: (index + 1).toString(),
+        no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
         readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
         readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
         ...value,
@@ -685,40 +686,42 @@ const breadcrumbList = ref(generateBreadcrumb([
 
 </script>
 <template>
-    <div class="management-breadcrumb mb-4">
-        <Breadcrumb :breadcrumbList />
-    </div>
-    <DataTable create-form-title="Create loan progress type" update-form-title="Update loan progress type" :rows="data"
-        :rowStatus :columns="loanProgressTypeColumns" :totalCount="totalCountLoanProgressTypes"
-        v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-            nameFieldFilter,
-            orderNumberFieldFilter,
-            descriptionFieldFilter,
-            createdAtBetweenFieldFilter,
-            updatedAtBetweenFieldFilter,
-        ]" :fieldsSort="[
-            nameFieldSort,
-            orderNumberFieldSort,
-            descriptionFieldSort,
-            createdAtFieldSort,
-            updatedAtFieldSort,
-        ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
-            nameCreatedField,
-            orderNumberCreatedField,
-            descriptionCreatedField,
-        ]" :updatedFormFields="[
-            nameUpdatedField,
-            orderNumberUpdatedField,
-            descriptionUpdatedField,
-        ]" :createdFormSchema="createdLoanProgressTypeSchema" :updatedFormSchema="updatedLoanProgressTypeSchema"
-        @createdFormFieldsChange="handleCreatedFormFieldsChange"
-        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-        @sortSubmit="handleSortSubmit" />
+    <PreLoad>
+        <div class="management-breadcrumb mb-4">
+            <Breadcrumb :breadcrumbList />
+        </div>
+        <DataTable create-form-title="Create loan progress type" update-form-title="Update loan progress type"
+            :rows="data" :rowStatus :columns="loanProgressTypeColumns" :totalCount="totalCountLoanProgressTypes"
+            v-model:globalSearch="globalSearch" @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+                nameFieldFilter,
+                orderNumberFieldFilter,
+                descriptionFieldFilter,
+                createdAtBetweenFieldFilter,
+                updatedAtBetweenFieldFilter,
+            ]" :fieldsSort="[
+                nameFieldSort,
+                orderNumberFieldSort,
+                descriptionFieldSort,
+                createdAtFieldSort,
+                updatedAtFieldSort,
+            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+            v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
+                nameCreatedField,
+                orderNumberCreatedField,
+                descriptionCreatedField,
+            ]" :updatedFormFields="[
+                nameUpdatedField,
+                orderNumberUpdatedField,
+                descriptionUpdatedField,
+            ]" :createdFormSchema="createdLoanProgressTypeSchema" :updatedFormSchema="updatedLoanProgressTypeSchema"
+            @createdFormFieldsChange="handleCreatedFormFieldsChange"
+            @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+            @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+            @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+            @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+            @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+            @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+            @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit"
+            @fieldSortChange="handleFieldSortChange" @sortSubmit="handleSortSubmit" />
+    </PreLoad>
 </template>
