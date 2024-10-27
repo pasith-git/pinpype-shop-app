@@ -132,7 +132,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         })
       }">{{
         label
-      }}</label>
+        }}</label>
     </template>
     <div class="field-wrapper flex" v-bind="fieldWrapperAttributes">
       <div class="field-input w-full" :style="{
@@ -190,7 +190,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         <template v-if="type === 'date'">
           <DatePicker showButtonBar :id="name" fluid :feedback="false" toggle-mask :model-value="inputValue"
             v-bind="{ ...restProps, ...inputAttributes }" @update:model-value="handleInputChange"
-            :inputClass="{ 'p-success': !errorMessage && inputValue }" />
+            :inputClass="{ 'p-success': !errorMessage && inputValue, 'p-invalid': errorMessage }" />
         </template>
         <template v-if="type === 'selector'">
           <v-select :options="dynamicOptions" :deselectFromDropdown="true" :model-value="inputValue"

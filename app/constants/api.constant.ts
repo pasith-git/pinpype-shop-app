@@ -106,7 +106,7 @@ const apiPath = {
     getAllMyTasks: "/loan-approvals/me",
   },
   report: {
-    loan: "/reports/loans",
+    userLoan: "/reports/user-loans",
     userCount: "/reports/user-count",
   },
 };
