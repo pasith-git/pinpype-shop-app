@@ -67,7 +67,7 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
           v-if="!loading && menuList && menuList.length > 0">
           <MenuListSideBar :menuList @toggleMenuItem="(id) => handleToggleMenuItem(menuList, id)" />
         </div>
-        <div class="left-side-bar-menu-wrapper h-full" v-else>
+        <div class="left-side-bar-menu-wrapper h-full" v-if="!(!loading && menuList && menuList.length > 0) && loading">
           <div class="h-full flex justify-center">
             <Spinner01 />
           </div>

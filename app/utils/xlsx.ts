@@ -1,7 +1,7 @@
 import * as XLSX from "xlsx";
 
-export function exportTableToExcel(tableId: string, filename = "report.xlsx") {
-  const table = document.getElementById(tableId);
+export function exportTableToExcel(tableSelector: string, filename = "report.xlsx") {
+  const table = document.querySelector(tableSelector);
 
   const worksheet = XLSX.utils.table_to_sheet(table);
 

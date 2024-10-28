@@ -1,6 +1,7 @@
 <script setup lang="tsx">
 import Null from "@/components/feature/Null.vue";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
+import { Icon } from "@iconify/vue";
 import { apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
@@ -84,7 +85,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
     const result = (menuData.value?.data || []).map((value, index) => ({
-        no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
+        no: (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString(),
         readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
         readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
         ...value,
@@ -93,6 +94,34 @@ const data = computed(() => {
 });
 
 const columnHelper = createColumnHelper<Menu>();
+
+const expandColumn = columnHelper.accessor("expand", {
+    enableResizing: false,
+    header: ({ table }) => {
+        return (
+            <button
+                onClick={table.getToggleAllRowsExpandedHandler()}
+                class={{ "flex items-center": true }}
+            >
+                <Icon
+                    icon={"fa-solid:angle-right"}
+                    class={{ "rotate-90": table.getIsAllRowsExpanded(), "flex items-center": true }}
+                />
+            </button>
+        );
+    },
+    cell: ({ row }) => {
+        return (
+            <button onClick={row.getToggleExpandedHandler()} class={{ "flex items-center": true }}>
+                <Icon
+                    icon={"fa-solid:angle-right"}
+                    class={{ "rotate-90": row.getIsExpanded(), "flex items-center": true }}
+                />
+            </button>
+        );
+    },
+    footer: (props) => props.column.id,
+});
 
 const selectColumn = columnHelper.accessor("select", {
     enableResizing: false,
@@ -169,7 +198,11 @@ const mainColumns = [
 const menuColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
-    menuColumns.value = [...(rowStatus.value === "found" ? [selectColumn] : []), ...mainColumns];
+    menuColumns.value = [
+        ...(rowStatus.value === "found" ? [expandColumn] : []),
+        ...(rowStatus.value === "found" ? [selectColumn] : []),
+        ...mainColumns,
+    ];
 });
 
 const titleFieldFilter = ref<DynamicField>({
@@ -674,7 +707,6 @@ const permissionUpdatedField = ref<DynamicField>({
     },
 });
 
-
 function handleCreatedFormFieldsChange(e: any) {
     switch (e.name) {
         case "title":
@@ -903,7 +935,9 @@ function handleUpdatedFormOnUpdatingData(e: any) {
         "id",
     ).map((sub_menu) => ({ id: sub_menu.id, title: sub_menu.title }));
 
-    const permission = permissionSelectors.value?.data.find(selector => selector.id === data.value[e]?.permission_id);
+    const permission = permissionSelectors.value?.data.find(
+        (selector) => selector.id === data.value[e]?.permission_id,
+    );
     idActiveUpdated.value = data.value[e]?.id || "";
     titleUpdatedField.value.value = data.value[e]?.title || "";
     urlUpdatedField.value.value = data.value[e]?.url || "";
@@ -915,7 +949,6 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     subMenusUpdatedField.value.options = menuSelectors.value?.data || [];
     permissionUpdatedField.value.value = permission || "";
     permissionUpdatedField.value.options = permissionSelectors.value?.data || [];
-
 }
 
 function handleUpdatedFormOnHidden(e: any) {
@@ -1004,8 +1037,10 @@ const breadcrumbList = ref(
         <div class="management-breadcrumb mb-4">
             <Breadcrumb :breadcrumbList />
         </div>
-        <DataTable create-form-title="Create menu" update-form-title="Update menu" :rows="data" :rowStatus
-            :columns="menuColumns" :totalCount="totalCountMenus" v-model:globalSearch="globalSearch"
+        <DataTable create-form-title="Create menu" update-form-title="Update menu" :rows="data" :rowStatus :childTables="[
+            { title: 'Permission', accessor: 'permission', type: 'object', columns: ['name'] },
+            { title: 'Sub menus', accessor: 'sub_menus', type: 'array', columns: ['title'] },
+        ]" :columns="menuColumns" :totalCount="totalCountMenus" v-model:globalSearch="globalSearch"
             @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
                 titleFieldFilter,
                 urlFieldFilter,

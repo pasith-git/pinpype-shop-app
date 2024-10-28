@@ -272,7 +272,7 @@ function clearSearch() {
 }
 
 function handleExportXlxsLoan() {
-    exportTableToExcel("loan")
+    exportTableToExcel("#loan")
 }
 
 
@@ -297,7 +297,7 @@ function handleExportXlxsLoan() {
                             opacity: 0.4,
                         }
                     }),
-                    ...(rowStatus === 'not found' && {
+                    ...(rowStatus === 'found' && {
                         onClick: () => handleExportXlxsLoan()
                     }),
                 }">

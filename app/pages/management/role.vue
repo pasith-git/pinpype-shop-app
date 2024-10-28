@@ -714,6 +714,10 @@ async function handleDeleteAll(indexes: number[]) {
   }
 }
 
+function handleExportXlxsTableData() {
+  exportTableToExcel("#role-management .data-table")
+}
+
 const isAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
 
 const breadcrumbList = ref(generateBreadcrumb([
@@ -729,7 +733,7 @@ const breadcrumbList = ref(generateBreadcrumb([
       <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
       </div>
-      <DataTable create-form-title="Create role" update-form-title="Update role"
+      <DataTable create-form-title="Create role" update-form-title="Update role" id="role-management"
         :childTables="[{ title: 'Permissions', accessor: 'permissions', type: 'array', columns: ['name'] }]"
         :rows="data" :rowStatus :columns="roleColumns" :totalCount="totalCountRoles" v-model:globalSearch="globalSearch"
         @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
@@ -746,6 +750,7 @@ const breadcrumbList = ref(generateBreadcrumb([
           permissionsUpdatedField,
           clearPermissionsUpdatedField,
         ]" :createdFormSchema="createRoleSchema" :updatedFormSchema="updateRoleSchema"
+        @exportXlxsTableData="handleExportXlxsTableData"
         @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
         @createdFormFieldsChange="handleCreatedFormFieldsChange"
         @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"

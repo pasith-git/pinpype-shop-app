@@ -36,6 +36,7 @@ interface ChildTable {
 export type RowStatus = "idle" | "loading" | "not found" | "found";
 
 type DataTableProps = {
+  id?: string
   columns: AccessorKeyColumnDef<any, any>[];
   createForm?: any;
   updateForm?: any;
@@ -74,6 +75,7 @@ const emit = defineEmits([
   "updatedFormOnHidden",
   "updatedFormOnUpdatingData",
   "globalSearchSubmit",
+  "exportXlxsTableData",
   "deleteAll",
   "deleteOne",
 ]);
@@ -292,9 +294,13 @@ function handleGlobalSearchSubmit() {
   emit("globalSearchSubmit", true);
 }
 
+function handleExportXlxsTableData() {
+  emit("exportXlxsTableData", true);
+}
+
 function checkChildRow(row: any, childTable: ChildTable): any[] {
   const nestedRowValue = getNestedValue(row, childTable.accessor);
-  return childTable.type === "object" ? [nestedRowValue] : nestedRowValue;
+  return childTable.type === "object" ? Object.values(nestedRowValue).length > 0 ? [nestedRowValue] : [] : nestedRowValue;
 }
 
 </script>
@@ -380,8 +386,8 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </template>
   </ConfirmDialog>
 
-  <div
-    class="table-management-wrapper rounded-md amazon-shadow border border-solid border-[#d8d8d8] overflow-auto grid">
+  <div class="table-management-wrapper rounded-md amazon-shadow border border-solid border-[#d8d8d8] overflow-auto grid"
+    :id="id">
     <div class="p-2 pb-0 bg-white">
       <InputGroup class="max-h-[40px] max-w-[500px]">
         <InputText placeholder="Global search... (Hit the enter key)" v-model:model-value="globalSearch"
@@ -402,6 +408,20 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             <Icon icon="fa-solid:file"></Icon>
             <span>Export</span>
           </Button>
+          <button class="h-[35px] w-[70px] bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c]"
+            v-bind="{
+              ...(rowStatus === 'not found' && {
+                style: {
+                  cursor: 'not-allowed',
+                  opacity: 0.4,
+                }
+              }),
+              ...(rowStatus === 'found' && {
+                onClick: () => handleExportXlxsTableData()
+              }),
+            }">
+            <span>Excel</span>
+          </button>
           <Button class="h-[35px]" size="small" severity="danger" v-if="canDeleteMultiple"
             @click="requireDeleteAllConfirmation">
             <Icon icon="fa-solid:trash"></Icon>

@@ -281,7 +281,7 @@ function clearSearch() {
 }
 
 function handleExportXlxsUserLoan() {
-    exportTableToExcel("table-user-loan")
+    exportTableToExcel("#table-user-loan")
 }
 
 
@@ -308,7 +308,7 @@ function handleExportXlxsUserLoan() {
                                 opacity: 0.4,
                             }
                         }),
-                        ...(rowStatus === 'not found' && {
+                        ...(rowStatus === 'found' && {
                             onClick: () => handleExportXlxsUserLoan()
                         }),
                     }">
