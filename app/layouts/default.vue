@@ -2,7 +2,7 @@
 
 </script>
 <template>
-    <div>
+    <div class="pinpype-base h-full flex">
         <slot />
     </div>
 </template>

@@ -60,7 +60,7 @@ const {
         onRefresh() {
             myLoanApprovalRefresh();
         },
-    }),
+    })
 );
 
 const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () =>
@@ -129,6 +129,8 @@ function handlePaginationChange(e: any) {
     }) as any;
     currentPage.value = e;
 }
+
+const isDisplayingProgresses = ref(false);
 
 async function handleApprovalCardEvent(e: any) {
     switch (e.name) {
@@ -207,13 +209,12 @@ async function handleApprovalCardEvent(e: any) {
                 })) || []),
             };
 
-            isDisplayingProgresses.value = e.value;
+            isDisplayingProgresses.value = e.isDisplayed;
 
         } break;
     }
 }
 
-const isDisplayingProgresses = ref(false);
 
 </script>
 <template>

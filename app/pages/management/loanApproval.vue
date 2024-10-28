@@ -21,7 +21,6 @@ import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
 import FileIcon from "~/components/FileIcon.vue";
 import PreLoad from "~/components/PreLoad.vue";
-import type Currency from "~/interfaces/models/currency.model";
 import type Loan from "~/interfaces/models/loan.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import type User from "~/interfaces/models/user.model";
@@ -68,13 +67,6 @@ const {
 watch(dataTableFilters, () => {
     loanApprovalRefresh();
 });
-
-const { data: currencySelectors } = useAsyncData(`currencySelectors`, () =>
-    $ppFetch<Response<Currency[]>>(apiPath.currency.selector, {
-        ignoreResponseError: true,
-        method: "get",
-    }),
-);
 
 const { data: loanSelectors } = useAsyncData(`loanSelectors`, () =>
     $ppFetch<Response<Loan[]>>(apiPath.loan.selector, {

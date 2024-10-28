@@ -87,7 +87,7 @@ function handleOnConfirm() {
 }
 
 function handleOnDisplayingProgresses() {
-    emits("approval-card-event", { name: "display-progress", value: data.value });
+    emits("approval-card-event", { name: "display-progress", value: data.value, isDisplayed: true });
 }
 
 const isEyePlusHovered = ref(false);
@@ -112,7 +112,7 @@ const isEyePlusHovered = ref(false);
             <div class="title flex justify-between items-end leading-none whitespace-nowrap gap-x-2">
                 <span class="title-name font-bold text-lg leading-none truncate">{{
                     data.loan?.document_number
-                    }}</span>
+                }}</span>
                 <span class="tracking-date text-sm leading-none text-[var(--default-semi-text)] font-bold">{{
                     dayjs().to(dayjs.utc(data.created_at)) }}</span>
             </div>

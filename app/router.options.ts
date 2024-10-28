@@ -14,8 +14,10 @@ import Menu from "./pages/management/menu.vue";
 import Permission from "./pages/management/permission.vue";
 import Role from "./pages/management/role.vue";
 import User from "./pages/management/user.vue";
-import MyApprovalList from "./pages/my-tasks/myApprovalList.vue";
 import Report from "./pages/report/report.vue";
+import Admin from "./components/layouts/Admin.vue";
+import PageLoad from "./components/loaders/PageLoad.vue";
+import MyApprovalList from "./pages/my-tasks/myApprovalList.vue";
 
 export default {
   routes: (_routes) => [
@@ -49,78 +51,120 @@ export default {
       path: "/",
       meta: {
         middleware: "auth",
-        layout: "admin",
       },
+      component: Admin,
       children: [
         {
           name: "management-home",
           path: "management/home",
-          component: ManagementHome,
+          components: {
+            default: ManagementHome,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-users",
           path: "management/users",
-          component: User,
+          components: {
+            default: User,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-role",
           path: "management/roles",
-          component: Role,
+          components: {
+            default: Role,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-group",
           path: "management/groups",
-          component: Group,
+          components: {
+            default: Group,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-permissions",
           path: "management/permissions",
-          component: Permission,
+          components: {
+            default: Permission,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-menus",
           path: "management/menus",
-          component: Menu,
+          components: {
+            default: Menu,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-currencies",
           path: "management/currencies",
-          component: Currency,
+          components: {
+            default: Currency,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-loan-departments",
           path: "management/loan-departments",
-          component: LoanDepartment,
+          components: {
+            default: LoanDepartment,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-loan-progress-types",
           path: "management/loan-progress-types",
-          component: LoanProgressType,
+          components: {
+            default: LoanProgressType,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-loan-types",
           path: "management/loan-types",
-          component: LoanType,
+          components: {
+            default: LoanType,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-loans",
           path: "management/loans",
-          component: Loan,
+          components: {
+            default: Loan,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "management-loan-approvals",
           path: "management/loan-approvals",
-          component: LoanApproval,
+          components: {
+            default: LoanApproval,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "my-tasks-approval-lists",
           path: "my-tasks/approval-lists",
-          component: MyApprovalList,
+          components: {
+            default: MyApprovalList,
+            pageLoad: PageLoad,
+          },
         },
         {
           name: "reports",
           path: "reports",
-          component: Report,
+          components: {
+            default: Report,
+            pageLoad: PageLoad,
+          },
         },
       ],
     },
