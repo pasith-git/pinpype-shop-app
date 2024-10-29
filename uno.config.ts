@@ -1,10 +1,5 @@
 // uno.config.ts
-import {
-  defineConfig,
-  presetAttributify,
-  presetUno,
-  type Preset,
-} from "unocss";
+import { defineConfig, presetAttributify, presetUno, type Preset } from "unocss";
 import presetIcons from "@unocss/preset-icons";
 
 export default defineConfig({
@@ -23,6 +18,12 @@ export default defineConfig({
     // ...custom presets
   ],
   rules: [
+    [
+      "inner-border-red",
+      {
+        "box-shadow": "0px 0px 0px 2px #ff4848 inset;",
+      },
+    ],
     [
       "st-shadow",
       {
@@ -48,8 +49,8 @@ export default defineConfig({
       "amazon-shadow",
       {
         "box-shadow": "0 1px 3px 0 rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.04)",
-      }
-    ]
+      },
+    ],
   ],
   shortcuts: [],
 });
