@@ -8,7 +8,7 @@ const preAuthStore = usePreAuthStore();
     <template v-if="preAuthStore.loading">
         <PageLoad />
     </template>
-    <template v-if="!preAuthStore.loading">
+    <template v-if="!preAuthStore.loading && preAuthStore.isAuthenticated">
         <slot />
     </template>
 </template>

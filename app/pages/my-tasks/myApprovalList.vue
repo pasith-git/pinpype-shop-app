@@ -78,7 +78,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
     const result = (loanApprovalData.value?.data || []).map((value, index) => ({
-        no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
+        no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
         ...value,
         ...(value.approve_completed_date && {
             readable_approve_completed_date: dayjs

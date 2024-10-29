@@ -271,7 +271,7 @@ function clearSearch() {
     })
 }
 
-function handleExportXlxsLoan() {
+function handleExportXlsxLoan() {
     exportTableToExcel("#loan")
 }
 
@@ -298,7 +298,7 @@ function handleExportXlxsLoan() {
                         }
                     }),
                     ...(rowStatus === 'found' && {
-                        onClick: () => handleExportXlxsLoan()
+                        onClick: () => handleExportXlsxLoan()
                     }),
                 }">
                 <span>Excel</span>

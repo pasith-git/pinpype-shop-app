@@ -10,7 +10,7 @@ const preAuthStore = usePreAuthStore();
         <template v-if="preAuthStore.loading">
             <router-view name="pageLoad" />
         </template>
-        <template v-else>
+        <template v-if="!preAuthStore.loading && preAuthStore.isAuthenticated">
             <div class="left-panel">
                 <LeftSideBar />
             </div>

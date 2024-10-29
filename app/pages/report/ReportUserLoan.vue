@@ -94,9 +94,7 @@ const data = computed(() => {
 
         const totalAmount = reportedLoans.length * Object.values(totalsMap).length
 
-
-        const totalPercentLoanProgresses = (completedAmount / totalAmount) * 100;
-
+        const totalPercentLoanProgresses = completedAmount > 0 ? (completedAmount / totalAmount) * 100 : 0;
 
         return {
             no: (index + 1 + ((currentPage.value - 1))).toString(),
@@ -280,7 +278,7 @@ function clearSearch() {
     })
 }
 
-function handleExportXlxsUserLoan() {
+function handleExportXlsxUserLoan() {
     exportTableToExcel("#table-user-loan")
 }
 
@@ -309,7 +307,7 @@ function handleExportXlxsUserLoan() {
                             }
                         }),
                         ...(rowStatus === 'found' && {
-                            onClick: () => handleExportXlxsUserLoan()
+                            onClick: () => handleExportXlsxUserLoan()
                         }),
                     }">
                     <span>Excel</span>

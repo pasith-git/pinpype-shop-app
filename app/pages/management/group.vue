@@ -51,6 +51,9 @@ const { data: groupData, status, refresh: groupRefresh } = useAsyncData(`data:${
         rowStatus.value = "not found";
       }
     },
+    onResponseError() {
+      rowStatus.value = "not found";
+    },
     onRefresh() {
       groupRefresh();
     }
@@ -73,7 +76,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (groupData.value?.data || []).map((value, index) => ({
-    no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
+    no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
     ...value,
@@ -397,10 +400,22 @@ function handleResetFilters(e: any) {
 }
 
 function handlePageSelectionChange(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     limit: e,
-  }) as any;
+  } as any;
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  if (e === "ALL") {
+    delete dataTableFiltersCurrent["limit"];
+  }
+
+  numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountGroups.value) : e;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handlePaginationChange(e: any) {
@@ -703,6 +718,11 @@ async function handleDeleteAll(indexes: number[]) {
     addToast(JSON.stringify(res.errors), "error");
   }
 }
+
+function handleExportXlsxTableData() {
+  exportTableToExcelFromJson(data.value)
+}
+
 const breadcrumbList = ref(generateBreadcrumb([
   { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
   { name: "groups", url: "/management/groups" }]
@@ -730,7 +750,7 @@ const breadcrumbList = ref(generateBreadcrumb([
         descriptionUpdatedField,
         rolesUpdatedField,
       ]" :createdFormSchema="createdGroupchema" :updatedFormSchema="updatedGroupSchema"
-      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+      @exportXlsxTableData="handleExportXlsxTableData" @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
       @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
       @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
       @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"

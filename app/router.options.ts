@@ -1,6 +1,6 @@
 import type { RouterConfig } from "nuxt/schema";
-import Login from "./pages/auth/Signin.vue";
-import Signup from "./pages/auth/Signup.vue";
+import Login from "./pages/auth/signin.vue";
+import Signup from "./pages/auth/signup.vue";
 import Home from "./pages/home.vue";
 import Currency from "./pages/management/currency.vue";
 import Group from "./pages/management/group.vue";
@@ -18,6 +18,7 @@ import Report from "./pages/report/report.vue";
 import Admin from "./components/layouts/Admin.vue";
 import PageLoad from "./components/loaders/PageLoad.vue";
 import MyApprovalList from "./pages/my-tasks/myApprovalList.vue";
+import NotFound from "./pages/notFound.vue";
 
 export default {
   routes: (_routes) => [

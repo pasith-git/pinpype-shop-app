@@ -24,8 +24,11 @@ import { RoleSystem } from "@/interfaces/models/role.model";
 import NoPermissionAllowed from "../../components/NoPermissionAllowed.vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
+import { useFeatureStore } from "~/store/feature";
 
 const preAuthStore = usePreAuthStore();
+
+const featureStore = useFeatureStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
@@ -62,9 +65,12 @@ const {
         rowStatus.value = "not found";
       }
     },
+    onResponseError() {
+      rowStatus.value = "not found";
+    },
     onRefresh() {
       roleRefresh();
-    }
+    },
   }),
 );
 
@@ -84,7 +90,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (roleData.value?.data || []).map((value, index) => ({
-    no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
+    no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
     ...value,
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
@@ -407,10 +413,22 @@ function handleResetFilters(e: any) {
 }
 
 function handlePageSelectionChange(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     limit: e,
-  }) as any;
+  } as any;
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  if (e === "ALL") {
+    delete dataTableFiltersCurrent["limit"];
+  }
+
+  numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountRoles.value) : e;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handlePaginationChange(e: any) {
@@ -714,11 +732,11 @@ async function handleDeleteAll(indexes: number[]) {
   }
 }
 
-function handleExportXlxsTableData() {
-  exportTableToExcel("#role-management .data-table")
+function handleExportXlsxTableData() {
+  exportTableToExcelFromJson(data.value)
 }
 
-const isAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
+const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
 
 const breadcrumbList = ref(generateBreadcrumb([
   { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
@@ -726,9 +744,10 @@ const breadcrumbList = ref(generateBreadcrumb([
 ))
 
 </script>
+
 <template>
   <PreLoad>
-    <NoPermissionAllowed v-if="!isAllowed" />
+    <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />
     <template v-else>
       <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
@@ -750,8 +769,7 @@ const breadcrumbList = ref(generateBreadcrumb([
           permissionsUpdatedField,
           clearPermissionsUpdatedField,
         ]" :createdFormSchema="createRoleSchema" :updatedFormSchema="updateRoleSchema"
-        @exportXlxsTableData="handleExportXlxsTableData"
-        @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+        @exportXlsxTableData="handleExportXlsxTableData" @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
         @createdFormFieldsChange="handleCreatedFormFieldsChange"
         @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
         @updatedFormFieldsChange="handleUpdatedFormFieldsChange"

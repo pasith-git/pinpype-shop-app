@@ -53,6 +53,9 @@ const {
                 rowStatus.value = "not found";
             }
         },
+        onResponseError() {
+            rowStatus.value = "not found";
+        },
         onRefresh() {
             loanProgressTypeRefresh();
         },
@@ -67,7 +70,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
     const result = (loanProgressTypeData.value?.data || []).map((value, index) => ({
-        no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
+        no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
         readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
         readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
         ...value,
@@ -406,10 +409,14 @@ function handlePageSelectionChange(e: any) {
         delete dataTableFiltersCurrent["offset"];
         currentPage.value = 1;
     }
-    numberOfRowPerPage.value = e;
+
+    if (e === "ALL") {
+        delete dataTableFiltersCurrent["limit"];
+    }
+
+    numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountLoanProgressTypes.value) : e;
     dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
-
 function handlePaginationChange(e: any) {
     dataTableFilters.value = removeObjectKeysWithFalsyValues({
         ...dataTableFilters.value,
@@ -679,6 +686,11 @@ async function handleDeleteAll(indexes: number[]) {
         addToast(JSON.stringify(res.errors), "error");
     }
 }
+
+function handleExportXlsxTableData() {
+    exportTableToExcelFromJson(data.value)
+}
+
 const breadcrumbList = ref(generateBreadcrumb([
     { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
     { name: "loan progress types", url: "/management/loan-progress-types" }]
@@ -714,7 +726,7 @@ const breadcrumbList = ref(generateBreadcrumb([
                 orderNumberUpdatedField,
                 descriptionUpdatedField,
             ]" :createdFormSchema="createdLoanProgressTypeSchema" :updatedFormSchema="updatedLoanProgressTypeSchema"
-            @createdFormFieldsChange="handleCreatedFormFieldsChange"
+            @exportXlsxTableData="handleExportXlsxTableData" @createdFormFieldsChange="handleCreatedFormFieldsChange"
             @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
             @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
             @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"

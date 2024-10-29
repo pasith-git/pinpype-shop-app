@@ -57,6 +57,7 @@ const apiPath = {
 
   auth: {
     checkpoint: "/auth/checkpoint",
+    bcelHrmLogin: "/auth/bcel-hrm/login",
     login: "/auth/login",
     logout: "/auth/logout",
     register: "/auth/register",

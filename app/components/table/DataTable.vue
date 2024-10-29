@@ -25,6 +25,8 @@ import DynamicForm from "../form/DynamicForm.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 import Tooltip from "../tooltips/Tooltip.vue";
+import { useFeatureStore } from "~/store/feature";
+import { usePreAuthStore } from "~/store/preAuth";
 
 interface ChildTable {
   title?: string;
@@ -75,7 +77,7 @@ const emit = defineEmits([
   "updatedFormOnHidden",
   "updatedFormOnUpdatingData",
   "globalSearchSubmit",
-  "exportXlxsTableData",
+  "exportXlsxTableData",
   "deleteAll",
   "deleteOne",
 ]);
@@ -91,6 +93,10 @@ const rowSelection = ref<RowSelectionState>({});
 const expandedState = ref<ExpandedState>({});
 
 const canDeleteMultiple = computed(() => Object.keys(rowSelection.value).length > 1);
+
+const featureStore = useFeatureStore();
+
+const preAuthStore = usePreAuthStore();
 
 const tableOptions = ref<TableOptionsWithReactiveData<any>>({
   get data() {
@@ -218,6 +224,7 @@ const pageNumbers = ref([
   { name: 10, code: 10 },
   { name: 30, code: 30 },
   { name: 50, code: 50 },
+  { name: "ALL", code: "ALL" },
 ]);
 
 /* handling actions */
@@ -294,8 +301,8 @@ function handleGlobalSearchSubmit() {
   emit("globalSearchSubmit", true);
 }
 
-function handleExportXlxsTableData() {
-  emit("exportXlxsTableData", true);
+function handleExportXlsxTableData() {
+  emit("exportXlsxTableData", true);
 }
 
 function checkChildRow(row: any, childTable: ChildTable): any[] {
@@ -417,7 +424,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 }
               }),
               ...(rowStatus === 'found' && {
-                onClick: () => handleExportXlxsTableData()
+                onClick: () => handleExportXlsxTableData()
               }),
             }">
             <span>Excel</span>
@@ -500,14 +507,15 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
           </tr>
         </thead>
         <tbody class="dynamic-table-tbody">
-          <template v-if="rowStatus === 'loading'">
+          <template v-if="(rowStatus === 'loading' || featureStore.globalLoading)">
             <tr>
               <td colspan="100">
                 <Spinner01 />
               </td>
             </tr>
           </template>
-          <template v-for="(row, index) in table.getRowModel().rows" :key="row.id" v-if="rowStatus === 'found'">
+          <template v-for="(row, index) in table.getRowModel().rows" :key="row.id"
+            v-if="rowStatus === 'found' && !featureStore.globalLoading">
             <tr :class="{
               'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index,
             }">
@@ -627,7 +635,8 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </div>
     <div class="card flex p-2 h-[60px] border-solid border-t border-[#d8d8d8]">
       <div class="flex items-center font-bold">
-        Display 1-{{ selectedPageNumber }} of total {{ totalCount }}
+        Display {{ typeof selectedPageNumber === "string" ? `1-${totalCount}` : `1-${selectedPageNumber}` }} of total {{
+          totalCount }}
         rows
       </div>
       <div class="flex justify-end grow" v-if="totalCount">

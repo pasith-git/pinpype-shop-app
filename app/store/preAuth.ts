@@ -7,8 +7,9 @@ export const usePreAuthStore = defineStore("pre-auth", () => {
   const loading = ref(false);
   const isAuthenticated = ref<undefined | boolean>(undefined);
   const activeUser = ref<User | undefined>(undefined);
+  const isForbidden = ref<boolean | undefined>(undefined);
 
   function checkPermission(requiredPermissions: string[]) {}
 
-  return { isExpired, checkpointIsCalled, loading, isAuthenticated, activeUser };
+  return { isExpired, checkpointIsCalled, loading, isAuthenticated, activeUser, isForbidden };
 });

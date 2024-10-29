@@ -57,6 +57,9 @@ const {
                 rowStatus.value = "not found";
             }
         },
+        onResponseError() {
+            rowStatus.value = "not found";
+        },
         onRefresh() {
             menuRefresh();
         },
@@ -85,7 +88,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
     const result = (menuData.value?.data || []).map((value, index) => ({
-        no: (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString(),
+        no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
         readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
         readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
         ...value,
@@ -173,12 +176,6 @@ const mainColumns = [
         id: "order_number",
         cell: (info) => info.getValue() || h(Null),
         header: () => "Order number",
-        footer: (props) => props.column.id,
-    }),
-    columnHelper.accessor("parent_id", {
-        id: "parent_id",
-        cell: (info) => info.getValue() || h(Null),
-        header: () => "Parent id",
         footer: (props) => props.column.id,
     }),
     columnHelper.accessor("readable_created_at", {
@@ -496,7 +493,12 @@ function handlePageSelectionChange(e: any) {
         delete dataTableFiltersCurrent["offset"];
         currentPage.value = 1;
     }
-    numberOfRowPerPage.value = e;
+
+    if (e === "ALL") {
+        delete dataTableFiltersCurrent["limit"];
+    }
+
+    numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountMenus.value) : e;
     dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
@@ -1025,22 +1027,30 @@ async function handleDeleteAll(indexes: number[]) {
         addToast(JSON.stringify(res.errors), "error");
     }
 }
+
+function handleExportXlsxTableData() {
+    exportTableToExcelFromJson(data.value)
+}
+
 const breadcrumbList = ref(
     generateBreadcrumb([
         { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
         { name: "menus", url: "/management/menus" },
     ]),
 );
+
 </script>
 <template>
     <PreLoad>
         <div class="management-breadcrumb mb-4">
             <Breadcrumb :breadcrumbList />
         </div>
-        <DataTable create-form-title="Create menu" update-form-title="Update menu" :rows="data" :rowStatus :childTables="[
-            { title: 'Permission', accessor: 'permission', type: 'object', columns: ['name'] },
-            { title: 'Sub menus', accessor: 'sub_menus', type: 'array', columns: ['title'] },
-        ]" :columns="menuColumns" :totalCount="totalCountMenus" v-model:globalSearch="globalSearch"
+        <DataTable id="menu-management" create-form-title="Create menu" update-form-title="Update menu" :rows="data"
+            :rowStatus :childTables="[
+                { title: 'Permission', accessor: 'permission', type: 'object', columns: ['name'] },
+                { title: 'Parent menu', accessor: 'parent_menu', type: 'object', columns: ['title'] },
+                { title: 'Sub menus', accessor: 'sub_menus', type: 'array', columns: ['title'] },
+            ]" :columns="menuColumns" :totalCount="totalCountMenus" v-model:globalSearch="globalSearch"
             @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
                 titleFieldFilter,
                 urlFieldFilter,
@@ -1073,6 +1083,7 @@ const breadcrumbList = ref(
                 subMenusUpdatedField,
                 permissionUpdatedField,
             ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
+            @exportXlsxTableData="handleExportXlsxTableData"
             @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
             @createdFormFieldsChange="handleCreatedFormFieldsChange"
             @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"

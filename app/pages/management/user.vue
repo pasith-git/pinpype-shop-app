@@ -57,6 +57,9 @@ const {
         rowStatus.value = "not found";
       }
     },
+    onResponseError() {
+      rowStatus.value = "not found";
+    },
     onRefresh() {
       userRefresh();
     },
@@ -92,7 +95,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (userData.value?.data || []).map((value, index) => ({
-    no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
+    no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
     ...(value.last_login && {
       readable_last_login: dayjs.utc(value.last_login).tz().format(dateStr.dateTime),
     }),
@@ -437,10 +440,22 @@ function handleResetFilters(e: any) {
 }
 
 function handlePageSelectionChange(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     limit: e,
-  }) as any;
+  } as any;
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  if (e === "ALL") {
+    delete dataTableFiltersCurrent["limit"];
+  }
+
+  numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountUsers.value) : e;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handlePaginationChange(e: any) {
@@ -935,6 +950,10 @@ async function handleDeleteAll(indexes: number[]) {
   }
 }
 
+function handleExportXlsxTableData() {
+  exportTableToExcelFromJson(data.value)
+}
+
 const breadcrumbList = ref(generateBreadcrumb([
   { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
   { name: "users", url: "/management/users" }]
@@ -974,7 +993,7 @@ const breadcrumbList = ref(generateBreadcrumb([
         rePasswordUpdatedField,
         profileImageUpdatedField,
       ]" :createdFormSchema="createdUserchema" :updatedFormSchema="updatedUserSchema"
-      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+      @exportXlsxTableData="handleExportXlsxTableData" @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
       @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
       @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
       @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"

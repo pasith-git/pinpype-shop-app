@@ -6,8 +6,16 @@ import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import { signUpSchema } from "@/schemas/auth.schema";
 import type { DynamicField } from "@/types/field";
+import NoPermissionAllowed from "~/components/NoPermissionAllowed.vue";
+import { RoleSystem } from "~/interfaces/models/role.model";
+import { useFeatureStore } from "~/store/feature";
+import { usePreAuthStore } from "~/store/preAuth";
 
 const { addToast } = useToast();
+
+const preAuthStore = usePreAuthStore();
+const preAuth = storeToRefs(preAuthStore);
+const featureStore = useFeatureStore();
 
 const usernameSignupField = ref<DynamicField>({
   name: "username",
@@ -94,15 +102,18 @@ async function handleSignUpSubmit(e: any) {
     addToast(JSON.stringify(resLogin.errors), "error");
   }
 }
+const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
+
 </script>
 
 <template>
+  <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />
   <div class="sign-up w-full h-full">
     <div class="sign-up-wrapper flex items-center justify-center w-full h-full overflow-auto p-2">
       <div class="sign-up-paper px-5 py-6 rounded m-auto w-[400px]">
         <div class="header">
-          <div class="title text-[2rem] font-500">Sign up</div>
-          <span class="text-xs font-light">Thank for trusting our services !</span>
+          <div class="title text-[2rem] font-500">B-LOAN</div>
+          <span class="text-xs font-light">Sign up !</span>
         </div>
         <div class="body mt-2">
           <DynamicForm :schema="signUpSchema" @input-change="handleSignUpChange" @submit="handleSignUpSubmit"

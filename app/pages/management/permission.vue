@@ -53,6 +53,9 @@ const {
         rowStatus.value = "not found";
       }
     },
+    onResponseError() {
+      rowStatus.value = "not found";
+    },
     onRefresh() {
       permissionRefresh();
     },
@@ -67,7 +70,7 @@ const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (permissionData.value?.data || []).map((value, index) => ({
-    no: (index + 1 + ((currentPage.value - 1) * dataTableFilters.value.limit)).toString(),
+    no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
     ...value,
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
@@ -388,10 +391,22 @@ function handleResetFilters(e: any) {
 }
 
 function handlePageSelectionChange(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     limit: e,
-  }) as any;
+  } as any;
+
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
+
+  if (e === "ALL") {
+    delete dataTableFiltersCurrent["limit"];
+  }
+
+  numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountPermissions.value) : e;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handlePaginationChange(e: any) {
@@ -615,6 +630,12 @@ async function handleDeleteAll(indexes: number[]) {
     addToast(JSON.stringify(res.errors), "error");
   }
 }
+
+function handleExportXlsxTableData() {
+  exportTableToExcelFromJson(data.value)
+}
+
+
 const breadcrumbList = ref(generateBreadcrumb([
   { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
   { name: "permissions", url: "/management/permissions" }]
@@ -638,10 +659,11 @@ const breadcrumbList = ref(generateBreadcrumb([
       v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[nameCreatedField, descriptionCreatedField]"
       :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]" :createdFormSchema="createPermissionSchema"
       :updatedFormSchema="updatePermissionSchema" @createdFormFieldsChange="handleCreatedFormFieldsChange"
-      @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-      @updatedFormFieldsChange="handleUpdatedFormFieldsChange" @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-      @updatedFormOnHidden="handleUpdatedFormOnHidden" @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
-      @deleteAll="handleDeleteAll" @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+      @exportXlsxTableData="handleExportXlsxTableData" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
       @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
       @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit" />
