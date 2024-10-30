@@ -469,6 +469,8 @@ const descriptionUpdatedField = ref<DynamicField>({
   type: "textarea",
   label: "Description",
   value: "",
+  canBeNull: true,
+  isNull: false,
   fieldControllerAttributes: {
     class: "col-span-full",
   },
@@ -533,7 +535,10 @@ function handleUpdatedFormFieldsChange(e: any) {
       break;
     case "description":
       {
-        descriptionUpdatedField.value.value = e.value;
+        descriptionUpdatedField.value.isNull = e.isNull;
+        if (e.value !== undefined) {
+          descriptionUpdatedField.value.value = e.value;
+        }
       }
       break;
   }
@@ -547,9 +552,12 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       method: "PUT",
       body: {
         name: e.name,
-        description: e.description || null,
-        ...(e.password && {
-          password: e.password,
+        ...(descriptionUpdatedField.value.isNull ? {
+          clear_description: true,
+        } : {
+          ...(e.description && {
+            description: e.description,
+          }),
         }),
       },
     },

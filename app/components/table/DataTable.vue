@@ -38,7 +38,7 @@ interface ChildTable {
 export type RowStatus = "idle" | "loading" | "not found" | "found";
 
 type DataTableProps = {
-  id?: string
+  id?: string;
   columns: AccessorKeyColumnDef<any, any>[];
   createForm?: any;
   updateForm?: any;
@@ -47,11 +47,11 @@ type DataTableProps = {
   totalCount?: string;
   createFormTitle: string;
   createdFormFields?: DynamicField[];
-  createdFormGroupFields?: { name: string, fieldList: DynamicField[] }[];
+  createdFormGroupFields?: { name: string; fieldList: DynamicField[] }[];
   createdFormSchema?: any;
   updateFormTitle: string;
   updatedFormFields?: DynamicField[];
-  updatedFormGroupFields?: { name: string, fieldList: DynamicField[] }[];
+  updatedFormGroupFields?: { name: string; fieldList: DynamicField[] }[];
   updatedFormSchema?: any;
   currentPage: number;
   numberOfRowPerPage: number;
@@ -307,11 +307,13 @@ function handleExportXlsxTableData() {
 
 function checkChildRow(row: any, childTable: ChildTable): any[] {
   const nestedRowValue = getNestedValue(row, childTable.accessor);
-  return childTable.type === "object" ? Object.values(nestedRowValue).length > 0 ? [nestedRowValue] : [] : nestedRowValue;
+  return childTable.type === "object"
+    ? Object.values(nestedRowValue).length > 0
+      ? [nestedRowValue]
+      : []
+    : nestedRowValue;
 }
-
 </script>
-
 
 <template>
   <!-- reset phrase -->
@@ -342,8 +344,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </template>
     <template #default>
       <DynamicForm :schema="createdFormSchema" :fieldList="createdFormFields" :group-field-list="createdFormGroupFields"
-        @input-change="handleCreatedFormFieldsChange" @submit="handleCreatedFormFieldsSubmit"
-        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-x-3`, ...(createForm?.form && { ...createForm.form }) }">
+        @input-change="handleCreatedFormFieldsChange" @submit="handleCreatedFormFieldsSubmit" :dynamicFormLayoutAttrs="{
+          class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-x-3`,
+          ...(createForm?.form && { ...createForm.form }),
+        }">
         <template #btn-submit>
           <Button label="Submit" type="submit" class="mt-3 w-full">Create</Button>
         </template>
@@ -370,8 +374,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </template>
     <template #default>
       <DynamicForm :schema="updatedFormSchema" :fieldList="updatedFormFields" :group-field-list="updatedFormGroupFields"
-        @input-change="handleUpdatedFormFieldsChange" @submit="handleUpdatedFormFieldsSubmit"
-        :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3`, ...(updateForm?.form && { ...updateForm.form }) }">
+        @input-change="handleUpdatedFormFieldsChange" @submit="handleUpdatedFormFieldsSubmit" :dynamicFormLayoutAttrs="{
+          class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3`,
+          ...(updateForm?.form && { ...updateForm.form }),
+        }">
         <template #btn-submit>
           <Button label="Submit" type="submit" class="mt-3 w-full">Update</Button>
         </template>
@@ -421,10 +427,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 style: {
                   cursor: 'not-allowed',
                   opacity: 0.4,
-                }
+                },
               }),
               ...(rowStatus === 'found' && {
-                onClick: () => handleExportXlsxTableData()
+                onClick: () => handleExportXlsxTableData(),
               }),
             }">
             <span>Excel</span>
@@ -450,8 +456,9 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 </button>
                 <span class="font-medium block mb-2">Filters</span>
                 <DynamicForm :fieldList="fieldsFilter" @input-change="handleFieldFilterChange"
-                  @submit="handleFilterSubmit"
-                  :dynamicFormLayoutAttrs="{ class: `grid grid-cols-2 gap-y-2 md-grid-cols-2 md:gap-2` }">
+                  @submit="handleFilterSubmit" :dynamicFormLayoutAttrs="{
+                    class: `grid grid-cols-2 gap-y-2 md-grid-cols-2 md:gap-2`,
+                  }">
                   <template #btn-submit>
                     <Button label="Submit" type="submit" size="small" class="mt-2 w-full !p-[0.5rem]">Find</Button>
                   </template>
@@ -473,7 +480,9 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 </button>
                 <span class="font-medium block mb-2">Sorts</span>
                 <DynamicForm :fieldList="fieldsSort" @input-change="handleFieldSortChange" @submit="handleSortSubmit"
-                  :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-y-1 md-grid-cols-1 md:gap-1` }">
+                  :dynamicFormLayoutAttrs="{
+                    class: `grid grid-cols-1 gap-y-1 md-grid-cols-1 md:gap-1`,
+                  }">
                   <template #btn-submit>
                     <Button label="Submit" type="submit" size="small" class="mt-2 w-full !p-[0.5rem]">Execute</Button>
                   </template>
@@ -490,7 +499,6 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </div>
 
     <div class="customized-scrollbar table-layout overflow-auto">
-
       <table class="customized-scrollbar table data-table border-collapse whitespace-nowrap min-w-full"
         :style="{ width: `${table.getCenterTotalSize()}px !important` }">
         <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
@@ -507,7 +515,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
           </tr>
         </thead>
         <tbody class="dynamic-table-tbody">
-          <template v-if="(rowStatus === 'loading' || featureStore.globalLoading)">
+          <template v-if="rowStatus === 'loading' || featureStore.globalLoading">
             <tr>
               <td colspan="100">
                 <Spinner01 />
@@ -518,13 +526,14 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             v-if="rowStatus === 'found' && !featureStore.globalLoading">
             <tr :class="{
               'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index,
+              'bg-[#ff8888] inner-border-red': row.original?.is_deleted,
             }">
               <td v-for="cell in row.getVisibleCells()" :key="cell.id"
                 class="border-solid border-b border-[#d8d8d8] row" :class="[cell.column.id]"
                 :style="{ width: `${cell.column.getSize()}px` }">
                 <div class="relative">
                   <template
-                    v-if="cell.getContext().getValue() && !cell.id.includes('image') && !cell.id.includes('icon')">
+                    v-if="cell.getContext().getValue() && !cell.id.includes('image') && !cell.id.includes('is_')">
                     <Tooltip :content="cell.getContext().getValue()?.toString() || ''" theme="customized">
                       <span class="overflow-hidden text-ellipsis">
                         <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
@@ -587,7 +596,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                             </thead>
                             <tbody>
                               <template v-if="checkChildRow(row.original, childTable).length > 0">
-                                <tr v-for="(childRow, index) in checkChildRow(row.original, childTable)" :key="index">
+                                <tr v-for="(childRow, index) in checkChildRow(
+                                  row.original,
+                                  childTable,
+                                )" :key="index">
                                   <td>
                                     <Tooltip :content="(index + 1).toString()" theme="customized">
                                       <span class="overflow-hidden text-ellipsis">
@@ -629,14 +641,16 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             </tr>
           </template>
         </tbody>
-        <tfoot>
-        </tfoot>
+        <tfoot></tfoot>
       </table>
     </div>
     <div class="card flex p-2 h-[60px] border-solid border-t border-[#d8d8d8]">
       <div class="flex items-center font-bold">
-        Display {{ typeof selectedPageNumber === "string" ? `1-${totalCount}` : `1-${selectedPageNumber}` }} of total {{
-          totalCount }}
+        Display
+        {{
+          typeof selectedPageNumber === "string" ? `1-${totalCount}` : `1-${selectedPageNumber}`
+        }}
+        of total {{ totalCount }}
         rows
       </div>
       <div class="flex justify-end grow" v-if="totalCount">

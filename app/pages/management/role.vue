@@ -508,6 +508,8 @@ const descriptionUpdatedField = ref<DynamicField>({
   type: "textarea",
   label: "Description",
   value: "",
+  canBeNull: true,
+  isNull: false,
   fieldControllerAttributes: {
     class: "col-span-full",
   },
@@ -522,6 +524,8 @@ const permissionsUpdatedField = ref<DynamicField>({
   type: "selector",
   label: "Permissions",
   value: "",
+  canBeNull: true,
+  isNull: false,
   fieldControllerAttributes: {
     class: "col-span-full",
   },
@@ -531,19 +535,6 @@ const permissionsUpdatedField = ref<DynamicField>({
     appendToBody: true,
     placeholder: "Permissions",
     label: "name",
-    class: "h-[40px]",
-  },
-});
-
-const clearPermissionsUpdatedField = ref<DynamicField>({
-  name: "clear-permissions",
-  type: "checkbox",
-  label: "Do you would like to clear permissions?",
-  value: false,
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
     class: "h-[40px]",
   },
 });
@@ -616,12 +607,18 @@ function handleUpdatedFormFieldsChange(e: any) {
       break;
     case "description":
       {
-        descriptionUpdatedField.value.value = e.value;
+        descriptionUpdatedField.value.isNull = e.isNull;
+        if (e.value !== undefined) {
+          descriptionUpdatedField.value.value = e.value;
+        }
       }
       break;
     case "permissions":
       {
-        permissionsUpdatedField.value.value = e.value.length > 0 ? e.value : "";
+        permissionsUpdatedField.value.isNull = e.isNull;
+        if (e.value !== undefined) {
+          permissionsUpdatedField.value.value = e.value.length > 0 ? e.value : "";
+        }
       }
       break;
   }
@@ -633,16 +630,20 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     method: "PUT",
     body: {
       name: e.name,
-      description: e.description || null,
-      ...(e["clear-permissions"]
-        ? {
-          clear_permissions: true,
-        }
-        : {
-          ...(e.permissions && {
-            permission_names: e.permissions.map((permission: any) => permission.name),
-          }),
+      ...(descriptionUpdatedField.value.isNull ? {
+        clear_description: true,
+      } : {
+        ...(e.description && {
+          description: e.description,
         }),
+      }),
+      ...(permissionsUpdatedField.value.isNull ? {
+        clear_permissions: true,
+      } : {
+        ...(e.permissions && {
+          permission_names: e.permissions.map((permission: any) => permission.name),
+        }),
+      }),
     },
   });
 
@@ -674,8 +675,9 @@ function handleUpdatedFormOnUpdatingData(e: any) {
 function handleUpdatedFormOnHidden(e: any) {
   nameUpdatedField.value.value = "";
   descriptionUpdatedField.value.value = "";
+  descriptionUpdatedField.value.isNull = false;
   permissionsUpdatedField.value.value = "";
-  clearPermissionsUpdatedField.value.value = false;
+  permissionsUpdatedField.value.isNull = false;
   permissionsUpdatedField.value.options = [];
 }
 
@@ -767,7 +769,6 @@ const breadcrumbList = ref(generateBreadcrumb([
           nameUpdatedField,
           descriptionUpdatedField,
           permissionsUpdatedField,
-          clearPermissionsUpdatedField,
         ]" :createdFormSchema="createRoleSchema" :updatedFormSchema="updateRoleSchema"
         @exportXlsxTableData="handleExportXlsxTableData" @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
         @createdFormFieldsChange="handleCreatedFormFieldsChange"

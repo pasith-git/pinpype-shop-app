@@ -22,6 +22,8 @@ import { filterArrayObjectByKey } from "@/utils/array";
 import Null from "~/components/feature/Null.vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
+import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
+import _ from "lodash";
 
 const { addToast } = useToast();
 
@@ -186,6 +188,24 @@ const mainColumns = [
     id: "email",
     cell: (info) => info.getValue() || h(Null),
     header: () => "Email",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("is_active", {
+    id: "is_active",
+    cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
+    header: () => "is active",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("is_deleted", {
+    id: "is_deleted",
+    cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
+    header: () => "Is deleted",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("is_superadmin", {
+    id: "is_superadmin",
+    cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
+    header: () => "Is superadmin",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_last_login", {
@@ -653,6 +673,42 @@ const profileImageUpdatedField = ref<DynamicField>({
   },
 });
 
+const isActiveUpdatedField = ref<DynamicField>({
+  name: "is_active",
+  type: "checkbox",
+  label: "Is active",
+  value: "",
+  inputAttributes: {
+    placeholder: "Is active",
+    class: "h-[40px]",
+  },
+});
+
+const isDeletedUpdatedField = ref<DynamicField>({
+  name: "is_deleted",
+  type: "checkbox",
+  label: "Is deleted",
+  value: "",
+  inputAttributes: {
+    placeholder: "Is deleted",
+    class: "h-[40px]",
+  },
+});
+
+const isSuperadminUpdatedField = ref<DynamicField>({
+  name: "is_superadmin",
+  type: "checkbox",
+  label: "Is superadmin",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Is superadmin",
+    class: "h-[40px]",
+  },
+});
+
 function handleCreatedFormFieldsChange(e: any) {
   switch (e.name) {
     case "username":
@@ -680,6 +736,7 @@ function handleCreatedFormFieldsChange(e: any) {
         profileImageCreatedField.value.value = e.value;
       }
       break;
+
   }
 }
 
@@ -689,7 +746,9 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     method: "post",
     body: {
       username: e.username,
-      email: e.email,
+      ...(e.email && {
+        email: e.email,
+      }),
       password: e.password,
       ...(e.groups && {
         group_names: e.groups.map((group: any) => group.name),
@@ -782,6 +841,21 @@ function handleUpdatedFormFieldsChange(e: any) {
         profileImageUpdatedField.value.value = e.value;
       }
       break;
+    case "is_active":
+      {
+        isActiveUpdatedField.value.value = e.value;
+      }
+      break;
+    case "is_deleted":
+      {
+        isDeletedUpdatedField.value.value = e.value;
+      }
+      break;
+    case "is_superadmin":
+      {
+        isSuperadminUpdatedField.value.value = e.value;
+      }
+      break;
   }
 }
 
@@ -818,15 +892,15 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
             role_names: e.roles.map((role: any) => role.name),
           }),
         }),
-        /* ...(userGroups && userGroups.length > 0 && e.groups.length === 0
-          ? {
-              clear_groups: true,
-            }
-          : {
-              ...(e.groups && {
-                group_names: e.groups.map((group: any) => group.name),
-              }),
-            }), */
+        ...(e.is_active !== "" && {
+          is_active: e.is_active,
+        }),
+        ...(e.is_deleted !== "" && {
+          is_deleted: e.is_deleted,
+        }),
+        ...(e.is_superadmin !== "" && {
+          is_superadmin: e.is_superadmin,
+        })
       },
     },
   );
@@ -879,6 +953,9 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   rePasswordUpdatedField.value.value = "";
   groupsUpdatedField.value.options = groupSelectors.value?.data || [];
   rolesUpdatedField.value.options = roleSelectors.value?.data || [];
+  isActiveUpdatedField.value.value = !!data.value[e]?.is_active;
+  isDeletedUpdatedField.value.value = !!data.value[e]?.is_deleted;
+  isSuperadminUpdatedField.value.value = !!data.value[e]?.is_superadmin;
 }
 
 function handleUpdatedFormOnHidden(e: any) {
@@ -886,6 +963,9 @@ function handleUpdatedFormOnHidden(e: any) {
   emailUpdatedField.value.value = "";
   groupsUpdatedField.value.value = "";
   rolesUpdatedField.value.value = "";
+  isActiveUpdatedField.value.value = false;
+  isDeletedUpdatedField.value.value = false;
+  isDeletedUpdatedField.value.value = false;
 
   groupsUpdatedField.value.isNull = false;
   rolesUpdatedField.value.isNull = false;
@@ -951,7 +1031,7 @@ async function handleDeleteAll(indexes: number[]) {
 }
 
 function handleExportXlsxTableData() {
-  exportTableToExcelFromJson(data.value)
+  exportTableToExcelFromJson(data.value.map(item => _.omit(item, ["is_active", "is_deleted", "is_superadmin"])))
 }
 
 const breadcrumbList = ref(generateBreadcrumb([
@@ -992,6 +1072,9 @@ const breadcrumbList = ref(generateBreadcrumb([
         passwordUpdatedField,
         rePasswordUpdatedField,
         profileImageUpdatedField,
+        isActiveUpdatedField,
+        isDeletedUpdatedField,
+        isSuperadminUpdatedField,
       ]" :createdFormSchema="createdUserchema" :updatedFormSchema="updatedUserSchema"
       @exportXlsxTableData="handleExportXlsxTableData" @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
       @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
