@@ -21,8 +21,19 @@ import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import type Permission from "~/interfaces/models/permission.model";
 import { useSideBarStore } from "~/store/sidebar";
+import { RoleSystem } from "~/interfaces/models/role.model";
+import { usePreAuthStore } from "~/store/preAuth";
+import { useFeatureStore } from "~/store/feature";
 
 const sideBarStore = useSideBarStore();
+
+const preAuthStore = usePreAuthStore();
+
+const featureStore = useFeatureStore();
+
+const preAuth = storeToRefs(preAuthStore);
+
+
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
@@ -1032,6 +1043,8 @@ function handleExportXlsxTableData() {
     exportTableToExcelFromJson(data.value)
 }
 
+const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
+
 const breadcrumbList = ref(
     generateBreadcrumb([
         { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
@@ -1039,60 +1052,67 @@ const breadcrumbList = ref(
     ]),
 );
 
+
+
 </script>
 <template>
     <PreLoad>
-        <div class="management-breadcrumb mb-4">
-            <Breadcrumb :breadcrumbList />
-        </div>
-        <DataTable id="menu-management" create-form-title="Create menu" update-form-title="Update menu" :rows="data"
-            :rowStatus :childTables="[
-                { title: 'Permission', accessor: 'permission', type: 'object', columns: ['name'] },
-                { title: 'Parent menu', accessor: 'parent_menu', type: 'object', columns: ['title'] },
-                { title: 'Sub menus', accessor: 'sub_menus', type: 'array', columns: ['title'] },
-            ]" :columns="menuColumns" :totalCount="totalCountMenus" v-model:globalSearch="globalSearch"
-            @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-                titleFieldFilter,
-                urlFieldFilter,
-                iconFieldFilter,
-                orderNumberFieldFilter,
-                createdAtBetweenFieldFilter,
-                updatedAtBetweenFieldFilter,
-            ]" :fieldsSort="[
-                titleFieldSort,
-                urlFieldSort,
-                iconFieldSort,
-                orderNumberFieldSort,
-                createdAtFieldSort,
-                updatedAtFieldSort,
-            ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-            v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
-                titleCreatedField,
-                urlCreatedField,
-                iconCreatedField,
-                orderNumberCreatedField,
-                parentMenuCreatedField,
-                subMenusCreatedField,
-                permissionCreatedField,
-            ]" :updatedFormFields="[
-                titleUpdatedField,
-                urlUpdatedField,
-                iconUpdatedField,
-                orderNumberUpdatedField,
-                parentMenuUpdatedField,
-                subMenusUpdatedField,
-                permissionUpdatedField,
-            ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
-            @exportXlsxTableData="handleExportXlsxTableData"
-            @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-            @createdFormFieldsChange="handleCreatedFormFieldsChange"
-            @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-            @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-            @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-            @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-            @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-            @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-            @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit"
-            @fieldSortChange="handleFieldSortChange" @sortSubmit="handleSortSubmit" />
+        <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />
+        <template v-else>
+            <div class="management-breadcrumb mb-4">
+                <Breadcrumb :breadcrumbList />
+            </div>
+            <DataTable id="menu-management" create-form-title="Create menu" update-form-title="Update menu" :rows="data"
+                :rowStatus :childTables="[
+                    { title: 'Permission', accessor: 'permission', type: 'object', columns: ['name'] },
+                    { title: 'Parent menu', accessor: 'parent_menu', type: 'object', columns: ['title'] },
+                    { title: 'Sub menus', accessor: 'sub_menus', type: 'array', columns: ['title'] },
+                ]" :columns="menuColumns" :totalCount="totalCountMenus" v-model:globalSearch="globalSearch"
+                @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+                    titleFieldFilter,
+                    urlFieldFilter,
+                    iconFieldFilter,
+                    orderNumberFieldFilter,
+                    createdAtBetweenFieldFilter,
+                    updatedAtBetweenFieldFilter,
+                ]" :fieldsSort="[
+                    titleFieldSort,
+                    urlFieldSort,
+                    iconFieldSort,
+                    orderNumberFieldSort,
+                    createdAtFieldSort,
+                    updatedAtFieldSort,
+                ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+                v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
+                    titleCreatedField,
+                    urlCreatedField,
+                    iconCreatedField,
+                    orderNumberCreatedField,
+                    parentMenuCreatedField,
+                    subMenusCreatedField,
+                    permissionCreatedField,
+                ]" :updatedFormFields="[
+                    titleUpdatedField,
+                    urlUpdatedField,
+                    iconUpdatedField,
+                    orderNumberUpdatedField,
+                    parentMenuUpdatedField,
+                    subMenusUpdatedField,
+                    permissionUpdatedField,
+                ]" :createdFormSchema="createdMenuSchema" :updatedFormSchema="updatedMenuSchema"
+                @exportXlsxTableData="handleExportXlsxTableData"
+                @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+                @createdFormFieldsChange="handleCreatedFormFieldsChange"
+                @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+                @createdFormOnHidden="handleCreatedFormOnHidden"
+                @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+                @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
+                @updatedFormOnHidden="handleUpdatedFormOnHidden"
+                @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+                @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+                @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+                @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit"
+                @fieldSortChange="handleFieldSortChange" @sortSubmit="handleSortSubmit" />
+        </template>
     </PreLoad>
 </template>

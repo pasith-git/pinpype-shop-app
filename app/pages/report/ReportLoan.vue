@@ -1,26 +1,22 @@
 <script setup lang="ts">
 import { type RowStatus } from "@/components/table/DataTable.vue";
 import { apiPath } from "@/constants/api.constant";
+import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import type DataTableFilter from "@/types/dataTableFilter";
-import { createColumnHelper, FlexRender, getCoreRowModel, getExpandedRowModel, useVueTable, type TableOptions, type TableOptionsWithReactiveData } from "@tanstack/vue-table";
+import { createColumnHelper, FlexRender, getCoreRowModel, getExpandedRowModel, useVueTable, type TableOptions } from "@tanstack/vue-table";
 import _ from "lodash";
 import Button from "primevue/button";
-import Breadcrumb from "~/components/Breadcrumb.vue";
+import DataNotFound from "~/components/DataNotFound.vue";
 import DynamicForm from "~/components/form/DynamicForm.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
 import Tooltip from "~/components/tooltips/Tooltip.vue";
-import type Currency from "~/interfaces/models/currency.model";
-import type Loan from "~/interfaces/models/loan.model";
-import type LoanDepartment from "~/interfaces/models/loanDepartment.model";
-import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
-import type { ReportCurrency, ReportLoan } from "~/interfaces/models/report.model";
-import { ReviewType } from "~/interfaces/models/reviewType.model";
-import type { DynamicField } from "~/types/field";
-import dayjs from "@/helpers/dayjs.helper";
 import { dateStr } from "~/constants/feature.constant";
-import DataNotFound from "~/components/DataNotFound.vue";
+import message from "~/constants/message.constant";
+import type LoanDepartment from "~/interfaces/models/loanDepartment.model";
+import type { ReportCurrency, ReportLoan } from "~/interfaces/models/report.model";
+import type { DynamicField } from "~/types/field";
 
 const { addToast } = useToast();
 
@@ -272,7 +268,8 @@ function clearSearch() {
 }
 
 function handleExportXlsxLoan() {
-    exportTableToExcel("#loan")
+    exportTableToExcelFromJson(data.value);
+    addToast(message.exported, "success");
 }
 
 

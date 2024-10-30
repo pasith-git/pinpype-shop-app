@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useToast } from "@/lib/toast/useToast";
 import { Icon } from "@iconify/vue";
 import {
   FlexRender,
@@ -20,13 +21,14 @@ import Popover from "primevue/popover";
 import Select from "primevue/select";
 import { useConfirm } from "primevue/useconfirm";
 import { computed, ref } from "vue";
+import message from "~/constants/message.constant";
+import { useFeatureStore } from "~/store/feature";
+import { usePreAuthStore } from "~/store/preAuth";
 import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 import Tooltip from "../tooltips/Tooltip.vue";
-import { useFeatureStore } from "~/store/feature";
-import { usePreAuthStore } from "~/store/preAuth";
 
 interface ChildTable {
   title?: string;
@@ -59,6 +61,8 @@ type DataTableProps = {
   fieldsSort: DynamicField[];
   childTables?: ChildTable[];
 };
+
+const { addToast } = useToast();
 
 const emit = defineEmits([
   "fieldFilterChange",
@@ -303,6 +307,7 @@ function handleGlobalSearchSubmit() {
 
 function handleExportXlsxTableData() {
   emit("exportXlsxTableData", true);
+  addToast(message.exported, "success");
 }
 
 function checkChildRow(row: any, childTable: ChildTable): any[] {
@@ -417,10 +422,6 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             <Icon icon="fa-solid:plus"></Icon>
             <span>Add</span>
           </Button>
-          <Button class="h-[35px]" size="small" severity="warn">
-            <Icon icon="fa-solid:file"></Icon>
-            <span>Export</span>
-          </Button>
           <button class="h-[35px] w-[70px] bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c]"
             v-bind="{
               ...(rowStatus === 'not found' && {
@@ -514,7 +515,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             <th class="actions">Actions</th>
           </tr>
         </thead>
-        <tbody class="dynamic-table-tbody">
+        <tbody class="parent-tbody dynamic-table-tbody">
           <template v-if="rowStatus === 'loading' || featureStore.globalLoading">
             <tr>
               <td colspan="100">
@@ -527,13 +528,14 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             <tr :class="{
               'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index,
               'bg-[#ff8888] inner-border-red': row.original?.is_deleted,
+              'parent-tr': true,
             }">
               <td v-for="cell in row.getVisibleCells()" :key="cell.id"
                 class="border-solid border-b border-[#d8d8d8] row" :class="[cell.column.id]"
                 :style="{ width: `${cell.column.getSize()}px` }">
                 <div class="relative">
                   <template
-                    v-if="cell.getContext().getValue() && !cell.id.includes('image') && !cell.id.includes('is_')">
+                    v-if="cell.getContext().getValue() && !cell.id.includes('image') && !cell.id.includes('file') && !cell.id.includes('is_')">
                     <Tooltip :content="cell.getContext().getValue()?.toString() || ''" theme="customized">
                       <span class="overflow-hidden text-ellipsis">
                         <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
@@ -759,23 +761,21 @@ th.check {
   min-width: 0.5%;
 }
 
-/* th[class~="image.profile_image_path"], td[class~="image.profile_image_path"]{
-  max-width: 50px;
-  padding: 0 !important;
-} */
-
 .table td.update,
 td.expand,
 td.actions,
 th.select,
 td.delete,
 td.no,
-td.icon,
 td.check {
   padding: 0 1rem !important;
   text-align: center !important;
   width: 0.5%;
   min-width: 0.5%;
+}
+
+.table .parent-tbody .parent-tr {
+  height: 60px !important;
 }
 
 .child-table-enter-active,

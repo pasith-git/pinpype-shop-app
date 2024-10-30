@@ -73,10 +73,10 @@ const isHovered = ref(false);
             <span>Download</span>
             <span>here !</span>
         </span>
-        <button class="file-icon justify-center align-center p-1" @mouseover="isHovered = true" type="button"
-            @mouseleave="isHovered = false" @click="download">
-            <Icon :icon="iconName" height="none" class="w-[30px] h-[30px]" />
-            <span class="extension">{{ extension }}</span>
+        <button class="file-icon justify-center align-center p-1 st-shadow rounded-md" @mouseover="isHovered = true"
+            type="button" @mouseleave="isHovered = false" @click="download">
+            <Icon :icon="iconName" height="none" class="w-[27px] h-[27px]" />
+            <!-- <span class="extension">{{ extension }}</span> -->
         </button>
     </div>
 

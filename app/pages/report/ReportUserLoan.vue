@@ -19,6 +19,8 @@ import type { DynamicField } from "~/types/field";
 import dayjs from "@/helpers/dayjs.helper";
 import { dateStr } from "~/constants/feature.constant";
 import DataNotFound from "~/components/DataNotFound.vue";
+import messageConstant from "~/constants/message.constant";
+import message from "~/constants/message.constant";
 
 const { addToast } = useToast();
 
@@ -279,7 +281,8 @@ function clearSearch() {
 }
 
 function handleExportXlsxUserLoan() {
-    exportTableToExcel("#table-user-loan")
+    exportTableToExcelFromJson(data.value);
+    addToast(message.exported, "success");
 }
 
 

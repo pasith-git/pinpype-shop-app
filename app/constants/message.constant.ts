@@ -5,6 +5,7 @@ const message = {
   loggedIn: "Logged in successfully",
   loggedOut: "Logged out successfully",
   registered: "Registered successfully",
+  exported: "Exported successfully",
 };
 
 export default message;

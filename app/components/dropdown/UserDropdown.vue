@@ -35,16 +35,22 @@ async function handleLogout() {
     <div class="user-dropdown-wrapper">
       <div class="header">
         <div class="user-header flex flex-col px-4 py-3">
-          <span class="username"><span class="">username: </span><span class="font-bold">{{ activeUser?.username
+          <span class="username"><span class="">Username: </span><span class="font-bold">{{ activeUser?.username
               }}</span></span>
-          <span class="email text-sm">{{ activeUser?.email }}</span>
+          <span class="email">{{ activeUser?.email }}</span>
         </div>
       </div>
       <div class="border-b-1 border-solid border-slate-200"></div>
       <div class="body">
-        <ul class="menu">
-          <li><button></button></li>
-          <li><button></button></li>
+        <ul class="menu flex flex-col items-start">
+          <li class="w-full"><button
+              class="w-full px-4 py-2 text-left hover:bg-[#3B82F6] hover:text-white transition-all"
+              :style="{ transitionDuration: '100ms' }">My profile</button>
+          </li>
+          <li class="w-full"><button
+              class="w-full px-4 py-2 text-left hover:bg-[#3B82F6] hover:text-white transition-all"
+              :style="{ transitionDuration: '100ms' }">Setting</button>
+          </li>
         </ul>
       </div>
       <div class="border-b-1 border-solid border-slate-200"></div>

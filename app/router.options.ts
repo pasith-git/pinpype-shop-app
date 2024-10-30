@@ -1,4 +1,6 @@
 import type { RouterConfig } from "nuxt/schema";
+import Admin from "./components/layouts/Admin.vue";
+import PageLoad from "./components/loaders/PageLoad.vue";
 import Login from "./pages/auth/signin.vue";
 import Signup from "./pages/auth/signup.vue";
 import Home from "./pages/home.vue";
@@ -14,11 +16,9 @@ import Menu from "./pages/management/menu.vue";
 import Permission from "./pages/management/permission.vue";
 import Role from "./pages/management/role.vue";
 import User from "./pages/management/user.vue";
-import Report from "./pages/report/report.vue";
-import Admin from "./components/layouts/Admin.vue";
-import PageLoad from "./components/loaders/PageLoad.vue";
+import MyProfile from "./pages/my-profile.vue";
 import MyApprovalList from "./pages/my-tasks/myApprovalList.vue";
-import NotFound from "./pages/notFound.vue";
+import Report from "./pages/report/report.vue";
 
 export default {
   routes: (_routes) => [
@@ -164,6 +164,14 @@ export default {
           path: "reports",
           components: {
             default: Report,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "my-profile",
+          path: "my-profile",
+          component: {
+            default: MyProfile,
             pageLoad: PageLoad,
           },
         },
