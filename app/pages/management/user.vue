@@ -24,6 +24,7 @@ import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
 import _ from "lodash";
+import Image from "primevue/image";
 
 const { addToast } = useToast();
 
@@ -72,18 +73,14 @@ watch(dataTableFilters, () => {
   userRefresh();
 });
 
-const { data: groupSelectors } = useAsyncData(`groupSelectors`, () => $ppFetch<Response<Group[]>>(
-  apiPath.group.selector,
-  {
+const { data: groupSelectors } = useAsyncData(`groupSelectors`, () =>
+  $ppFetch<Response<Group[]>>(apiPath.group.selector, {
     ignoreResponseError: true,
     method: "get",
-  },
-));
+  }),
+);
 
-const {
-  data: roleSelectors,
-  refresh: menuSelectorRefresh,
-} = useAsyncData(`menuSelectors`, () =>
+const { data: roleSelectors, refresh: menuSelectorRefresh } = useAsyncData(`menuSelectors`, () =>
   $ppFetch<Response<Role[]>>(apiPath.role.selector, {
     onRefresh() {
       menuSelectorRefresh();
@@ -92,12 +89,13 @@ const {
   }),
 );
 
-
 const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (userData.value?.data || []).map((value, index) => ({
-    no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
+    no: dataTableFilters.value.limit
+      ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString()
+      : (index + 1).toString(),
     ...(value.last_login && {
       readable_last_login: dayjs.utc(value.last_login).tz().format(dateStr.dateTime),
     }),
@@ -188,6 +186,20 @@ const mainColumns = [
     id: "email",
     cell: (info) => info.getValue() || h(Null),
     header: () => "Email",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("image.profile_image_path", {
+    id: "profile_image_path",
+    cell: (info) =>
+      info.getValue()
+        ? h(Image, {
+          preview: true,
+          width: '30px',
+          height: '30px',
+          src: `${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${info.getValue()}`,
+        })
+        : "",
+    header: () => "Profile image",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("is_active", {
@@ -664,6 +676,8 @@ const profileImageUpdatedField = ref<DynamicField>({
   type: "image",
   label: "Profile image",
   value: "",
+  canBeNull: true,
+  isNull: false,
   fieldControllerAttributes: {
     class: "col-span-full",
   },
@@ -736,7 +750,6 @@ function handleCreatedFormFieldsChange(e: any) {
         profileImageCreatedField.value.value = e.value;
       }
       break;
-
   }
 }
 
@@ -763,7 +776,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     const formData = new FormData();
     formData.append("image", e["profile-image"]);
     const resUploaded = await $ppFetch<Response<any>>(
-      apiPath.image.upload + "/" + resCreated.data.id + "/profile-image",
+      apiPath.image.upload + "/" + resCreated.data.id + "/user-profile-image",
       {
         ignoreResponseError: true,
         method: "post",
@@ -838,7 +851,13 @@ function handleUpdatedFormFieldsChange(e: any) {
       break;
     case "profile-image":
       {
-        profileImageUpdatedField.value.value = e.value;
+        profileImageUpdatedField.value.isNull = e.isNull;
+        if (e.isNull) {
+          profileImageUpdatedField.value.value = "";
+        }
+        if (e.value !== undefined) {
+          profileImageUpdatedField.value.value = e.value;
+        }
       }
       break;
     case "is_active":
@@ -868,30 +887,36 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       method: "PUT",
       body: {
         username: e.username,
-        ...(emailUpdatedField.value.isNull ? {
-          clear_email: true,
-        } : {
-          ...(e.mail && {
-            email: e.email,
-          })
-        }),
+        ...(emailUpdatedField.value.isNull
+          ? {
+            clear_email: true,
+          }
+          : {
+            ...(e.mail && {
+              email: e.email,
+            }),
+          }),
         ...(e.password && {
           password: e.password,
         }),
-        ...(groupsUpdatedField.value.isNull ? {
-          clear_groups: true,
-        } : {
-          ...(e.groups && {
-            group_names: e.groups.map((group: any) => group.name),
+        ...(groupsUpdatedField.value.isNull
+          ? {
+            clear_groups: true,
+          }
+          : {
+            ...(e.groups && {
+              group_names: e.groups.map((group: any) => group.name),
+            }),
           }),
-        }),
-        ...(rolesUpdatedField.value.isNull ? {
-          clear_roles: true,
-        } : {
-          ...(e.roles && {
-            role_names: e.roles.map((role: any) => role.name),
+        ...(rolesUpdatedField.value.isNull
+          ? {
+            clear_roles: true,
+          }
+          : {
+            ...(e.roles && {
+              role_names: e.roles.map((role: any) => role.name),
+            }),
           }),
-        }),
         ...(e.is_active !== "" && {
           is_active: e.is_active,
         }),
@@ -900,7 +925,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         }),
         ...(e.is_superadmin !== "" && {
           is_superadmin: e.is_superadmin,
-        })
+        }),
       },
     },
   );
@@ -909,7 +934,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     const formData = new FormData();
     formData.append("image", e["profile-image"]);
     const resUploaded = await $ppFetch<Response<any>>(
-      apiBaseUrl + apiPath.image.upload + "/" + idActiveUpdated.value + "/profile-image/upload",
+      apiBaseUrl + apiPath.image.upload + "/" + idActiveUpdated.value + "/user-profile-image",
       {
         ignoreResponseError: true,
         method: "post",
@@ -918,6 +943,19 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     );
     if (resUploaded.errors) {
       return addToast(JSON.stringify(resUploaded.errors), "error");
+    }
+  } else {
+    if (profileImageUpdatedField.value.defaultValue && profileImageUpdatedField.value.isNull) {
+      const resDeletedImage = await $ppFetch<Response<any>>(
+        apiBaseUrl + apiPath.image.delete + "/" + idActiveUpdated.value + "/user-profile-image",
+        {
+          ignoreResponseError: true,
+          method: "delete",
+        },
+      );
+      if (resDeletedImage.errors) {
+        return addToast(JSON.stringify(resDeletedImage.errors), "error");
+      }
     }
   }
 
@@ -945,7 +983,13 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     data.value[e]?.roles || [],
     "id",
   ).map((role) => ({ id: role.id, name: role.name }));
-  usernameUpdatedField.value.value = data.value[e]?.username || "";
+  const profileImagePath = data.value[e]?.image?.profile_image_path;
+  (profileImageUpdatedField.value.value = profileImagePath || ""),
+    console.log(profileImageUpdatedField);
+  (profileImageUpdatedField.value.defaultValue = profileImagePath
+    ? `${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${profileImagePath}`
+    : ""),
+    (usernameUpdatedField.value.value = data.value[e]?.username || "");
   emailUpdatedField.value.value = data.value[e]?.email || "";
   groupsUpdatedField.value.value = userGroups.length > 0 ? userGroups : "";
   rolesUpdatedField.value.value = userRoles.length > 0 ? userRoles : "";
@@ -959,6 +1003,9 @@ function handleUpdatedFormOnUpdatingData(e: any) {
 }
 
 function handleUpdatedFormOnHidden(e: any) {
+  (profileImageUpdatedField.value.value = ""),
+    (profileImageUpdatedField.value.defaultValue = ""),
+    (profileImageUpdatedField.value.isNull = false);
   usernameUpdatedField.value.value = "";
   emailUpdatedField.value.value = "";
   groupsUpdatedField.value.value = "";
@@ -1031,14 +1078,17 @@ async function handleDeleteAll(indexes: number[]) {
 }
 
 function handleExportXlsxTableData() {
-  exportTableToExcelFromJson(data.value.map(item => _.omit(item, ["is_active", "is_deleted", "is_superadmin"])))
+  exportTableToExcelFromJson(
+    data.value.map((item) => _.omit(item, ["is_active", "is_deleted", "is_superadmin"])),
+  );
 }
 
-const breadcrumbList = ref(generateBreadcrumb([
-  { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
-  { name: "users", url: "/management/users" }]
-))
-
+const breadcrumbList = ref(
+  generateBreadcrumb([
+    { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
+    { name: "users", url: "/management/users" },
+  ]),
+);
 </script>
 <template>
   <PreLoad>

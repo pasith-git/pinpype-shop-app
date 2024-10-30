@@ -850,6 +850,7 @@ function handleUpdatedFormFieldsChange(e: any) {
             {
                 parentMenuUpdatedField.value.isNull = e.isNull;
                 if (e.value !== undefined) {
+                    console.log(e.value);
                     parentMenuUpdatedField.value.value = e.value;
                 }
             }
@@ -897,7 +898,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                         clear_parent_menu: true,
                     }
                     : {
-                        ...(e.parent_menu.id && {
+                        ...(e.parent_menu && {
                             parent_menu_id: e.parent_menu.id,
                         }),
                     }),

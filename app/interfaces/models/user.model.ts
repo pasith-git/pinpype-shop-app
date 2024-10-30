@@ -1,5 +1,6 @@
 import type DataTable from "./dataTable.model";
 import type Group from "./group.model";
+import type Image from "./image.model";
 import type Loan from "./loan.model";
 import type Role from "./role.model";
 
@@ -24,4 +25,5 @@ export default interface User extends DataTable {
   is_deleted?: boolean;
   is_active?: boolean;
   is_superadmin?: boolean;
+  image?: Image;
 }

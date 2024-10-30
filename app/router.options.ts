@@ -16,7 +16,7 @@ import Menu from "./pages/management/menu.vue";
 import Permission from "./pages/management/permission.vue";
 import Role from "./pages/management/role.vue";
 import User from "./pages/management/user.vue";
-import MyProfile from "./pages/my-profile.vue";
+import MyProfile from "./pages/myProfile.vue";
 import MyApprovalList from "./pages/my-tasks/myApprovalList.vue";
 import Report from "./pages/report/report.vue";
 
@@ -170,7 +170,7 @@ export default {
         {
           name: "my-profile",
           path: "my-profile",
-          component: {
+          components: {
             default: MyProfile,
             pageLoad: PageLoad,
           },

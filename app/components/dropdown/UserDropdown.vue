@@ -28,6 +28,9 @@ async function handleLogout() {
     addToast(JSON.stringify(resLogout.errors), "error");
   }
 }
+
+const router = useRouter();
+
 </script>
 
 <template>
@@ -43,13 +46,14 @@ async function handleLogout() {
       <div class="border-b-1 border-solid border-slate-200"></div>
       <div class="body">
         <ul class="menu flex flex-col items-start">
-          <li class="w-full"><button
-              class="w-full px-4 py-2 text-left hover:bg-[#3B82F6] hover:text-white transition-all"
-              :style="{ transitionDuration: '100ms' }">My profile</button>
-          </li>
-          <li class="w-full"><button
-              class="w-full px-4 py-2 text-left hover:bg-[#3B82F6] hover:text-white transition-all"
-              :style="{ transitionDuration: '100ms' }">Setting</button>
+          <li class="w-full"><button @click="() => router.push('/my-profile')"
+              class="w-full px-4 py-2 text-left hover:bg-[#3B82F6] hover:text-white transition-all flex items-center"
+              :style="{ transitionDuration: '100ms' }">
+              <span class="mr-1.5 flex">
+                <Icon icon="gg:profile" height="none" :style="{ width: '25px', height: '25px' }" />
+              </span>
+              <span>My profile</span>
+            </button>
           </li>
         </ul>
       </div>

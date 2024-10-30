@@ -767,6 +767,7 @@ td.actions,
 th.select,
 td.delete,
 td.no,
+td.profile_image_path,
 td.check {
   padding: 0 1rem !important;
   text-align: center !important;

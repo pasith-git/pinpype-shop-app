@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { Icon } from "@iconify/vue";
+import Button from "primevue/button";
 
 type ImageInputProps = {
   defaultSrc?: string;
@@ -20,23 +22,22 @@ function onFileSelect(event: any) {
   reader.readAsDataURL(file);
   emit("onSelect", event?.files?.[0] || "");
 }
+
+function onRemoveImage() {
+  src.value = null;
+  emit("onSelect", "");
+}
+
 </script>
 
 <template>
-  <FileUpload
-    mode="basic"
-    @select="onFileSelect"
-    customUpload
-    auto
-    severity="secondary"
-    class="p-button-outlined"
-  />
+  <FileUpload mode="basic" @select="onFileSelect" customUpload auto severity="secondary" class="p-button-outlined" />
   <div class="image-cover flex justify-center w-full">
-    <img
-      v-if="src || defaultSrc"
-      :src="src || defaultSrc"
-      alt="Image"
-      class="mt-2 shadow-md rounded-xl w-55"
-    />
+    <img v-if="src || defaultSrc" :src="src || defaultSrc" alt="Image" class="mt-2 shadow-md rounded-xl w-55" />
+  </div>
+  <div class="flex justify-center mt-2">
+    <Button size="small" severity="danger" type="button" @click="onRemoveImage" v-if="src">
+      Remove
+    </Button>
   </div>
 </template>
