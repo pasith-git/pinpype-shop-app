@@ -13,7 +13,7 @@ type DynamicFormProps = {
 
 const inputRefsArray = ref<any>([]);
 
-const emit = defineEmits(["inputChange", "submit"]);
+const emit = defineEmits(["inputChange", "submit", "onInput"]);
 
 const props = defineProps<DynamicFormProps>();
 
@@ -31,6 +31,10 @@ function handleInputChange(e: any) {
   emit("inputChange", e);
 }
 
+function handleOnInput(e: any) {
+  emit("onInput", e);
+}
+
 console.log(errors);
 
 </script>
@@ -40,7 +44,7 @@ console.log(errors);
       <div class="dynamic-form-wrapper" v-bind="dynamicFormLayoutAttrs" v-if="fieldList && fieldList.length > 0">
         <div class="field-controller" v-for="({ fieldControllerAttributes, ...field }, index) in fieldList" :key="index"
           v-bind="fieldControllerAttributes">
-          <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange"
+          <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange" @on-input="handleOnInput"
             :ref="el => inputRefsArray[index] = el" />
         </div>
       </div>
@@ -54,7 +58,7 @@ console.log(errors);
         </div>
         <div class="field-controller" v-for="({ fieldControllerAttributes, ...field }, index) in groupField.fieldList"
           :key="index" v-bind="fieldControllerAttributes">
-          <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange"
+          <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange" @on-input="handleOnInput"
             :ref="el => inputRefsArray[index] = el" />
         </div>
       </div>

@@ -73,6 +73,7 @@ const emit = defineEmits([
   "pageSelectionChange",
   "resetFilters",
   "createdFormFieldsChange",
+  "onInput",
   "createdFormFieldsSubmit",
   "createdFormOnHidden",
   "createdFormOnUpdatingData",
@@ -272,6 +273,10 @@ function handleResetFilters() {
   emit("resetFilters", true);
 }
 
+function handleOnInput(e: any) {
+  emit("onInput", e);
+}
+
 function handleCreatedDialogOpen() {
   isCreatedDialogOpen.value = true;
   emit("createdFormOnUpdatingData");
@@ -318,6 +323,8 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       : []
     : nestedRowValue;
 }
+
+
 </script>
 
 <template>
@@ -349,7 +356,8 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </template>
     <template #default>
       <DynamicForm :schema="createdFormSchema" :fieldList="createdFormFields" :group-field-list="createdFormGroupFields"
-        @input-change="handleCreatedFormFieldsChange" @submit="handleCreatedFormFieldsSubmit" :dynamicFormLayoutAttrs="{
+        @on-input="handleOnInput" @input-change="handleCreatedFormFieldsChange" @submit="handleCreatedFormFieldsSubmit"
+        :dynamicFormLayoutAttrs="{
           class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-x-3`,
           ...(createForm?.form && { ...createForm.form }),
         }">
@@ -379,7 +387,8 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </template>
     <template #default>
       <DynamicForm :schema="updatedFormSchema" :fieldList="updatedFormFields" :group-field-list="updatedFormGroupFields"
-        @input-change="handleUpdatedFormFieldsChange" @submit="handleUpdatedFormFieldsSubmit" :dynamicFormLayoutAttrs="{
+        @on-input="handleOnInput" @input-change="handleUpdatedFormFieldsChange" @submit="handleUpdatedFormFieldsSubmit"
+        :dynamicFormLayoutAttrs="{
           class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3`,
           ...(updateForm?.form && { ...updateForm.form }),
         }">

@@ -6,6 +6,7 @@ const apiPath = {
     createOne: "/users",
     updateOne: "/users",
     selector: "/users/selectors",
+    bcelHrmSelector: "/users/bcel-hrm/selectors",
     delete: "/users",
   },
   role: {

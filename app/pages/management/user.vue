@@ -73,6 +73,17 @@ watch(dataTableFilters, () => {
   userRefresh();
 });
 
+const userBcelHrmQueryFilters = ref<DataTableFilter>({
+  limit: 50,
+})
+const { data: userBcelHrmSelectors } = useAsyncData(`userBcelHrmSelectors${userBcelHrmQueryFilters}`, () =>
+  $ppFetch<Response<User[]>>(apiPath.user.bcelHrmSelector, {
+    query: userBcelHrmQueryFilters.value,
+    ignoreResponseError: true,
+    method: "get",
+  }),
+);
+
 const { data: groupSelectors } = useAsyncData(`groupSelectors`, () =>
   $ppFetch<Response<Group[]>>(apiPath.group.selector, {
     ignoreResponseError: true,
@@ -198,7 +209,7 @@ const mainColumns = [
           height: '30px',
           src: `${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${info.getValue()}`,
         })
-        : "",
+        : h(Null),
     header: () => "Profile image",
     footer: (props) => props.column.id,
   }),
@@ -589,6 +600,59 @@ const profileImageCreatedField = ref<DynamicField>({
   },
 });
 
+const eidCreatedField = ref<DynamicField>({
+  name: "eid",
+  type: "selector",
+  label: "Eid",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full"
+  },
+  inputAttributes: {
+    label: "fullname",
+    placeholder: "Eid",
+    class: "h-[40px]",
+  },
+});
+
+
+const isActiveCreatedField = ref<DynamicField>({
+  name: "is_active",
+  type: "checkbox",
+  label: "Is active",
+  value: "",
+  disableLabel: true,
+  inputAttributes: {
+    placeholder: "Is active",
+    class: "h-[40px]",
+  },
+});
+
+const isDeletedCreatedField = ref<DynamicField>({
+  name: "is_deleted",
+  type: "checkbox",
+  label: "Is deleted",
+  value: "",
+  disableLabel: true,
+  inputAttributes: {
+    placeholder: "Is deleted",
+    class: "h-[40px]",
+  },
+});
+
+const isSuperadminCreatedField = ref<DynamicField>({
+  name: "is_superadmin",
+  type: "checkbox",
+  label: "Is superadmin",
+  value: "",
+  disableLabel: true,
+  inputAttributes: {
+    placeholder: "Is superadmin",
+    class: "h-[40px]",
+  },
+});
+
+
 const idActiveUpdated = ref();
 
 const usernameUpdatedField = ref<DynamicField>({
@@ -687,6 +751,17 @@ const profileImageUpdatedField = ref<DynamicField>({
   },
 });
 
+const eidUpdatedField = ref<DynamicField>({
+  name: "eid",
+  type: "selector",
+  label: "Eid",
+  value: "",
+  inputAttributes: {
+    placeholder: "Eid",
+    class: "h-[40px]",
+  },
+});
+
 const isActiveUpdatedField = ref<DynamicField>({
   name: "is_active",
   type: "checkbox",
@@ -703,6 +778,7 @@ const isDeletedUpdatedField = ref<DynamicField>({
   type: "checkbox",
   label: "Is deleted",
   value: "",
+  disableLabel: true,
   inputAttributes: {
     placeholder: "Is deleted",
     class: "h-[40px]",
@@ -714,9 +790,7 @@ const isSuperadminUpdatedField = ref<DynamicField>({
   type: "checkbox",
   label: "Is superadmin",
   value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
+  disableLabel: true,
   inputAttributes: {
     placeholder: "Is superadmin",
     class: "h-[40px]",
@@ -750,6 +824,16 @@ function handleCreatedFormFieldsChange(e: any) {
         profileImageCreatedField.value.value = e.value;
       }
       break;
+  }
+}
+
+async function handleOnInputChange(e: any) {
+  const value = e.value.target.value;
+  if (value) {
+    userBcelHrmQueryFilters.value = {
+      ...userBcelHrmQueryFilters.value,
+      filter_global: e,
+    }
   }
 }
 
@@ -807,6 +891,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 function handleCreatedFormOnUpdatingData() {
   groupsCreatedField.value.options = groupSelectors.value?.data;
   rolesCreatedField.value.options = roleSelectors.value?.data;
+  eidCreatedField.value.options = userBcelHrmSelectors.value?.data;
 }
 
 function handleCreatedFormOnHidden(e: any) {
@@ -816,6 +901,7 @@ function handleCreatedFormOnHidden(e: any) {
   rolesCreatedField.value.value = "";
   groupsCreatedField.value.options = [];
   rolesCreatedField.value.options = [];
+  eidCreatedField.value.options = [];
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -1113,6 +1199,10 @@ const breadcrumbList = ref(
         rolesCreatedField,
         passwordCreatedField,
         rePasswordCreatedField,
+        eidCreatedField,
+        isActiveCreatedField,
+        isDeletedCreatedField,
+        isSuperadminCreatedField,
         profileImageCreatedField,
       ]" :updatedFormFields="[
         usernameUpdatedField,
@@ -1121,10 +1211,11 @@ const breadcrumbList = ref(
         rolesUpdatedField,
         passwordUpdatedField,
         rePasswordUpdatedField,
-        profileImageUpdatedField,
+        eidUpdatedField,
         isActiveUpdatedField,
         isDeletedUpdatedField,
         isSuperadminUpdatedField,
+        profileImageUpdatedField,
       ]" :createdFormSchema="createdUserchema" :updatedFormSchema="updatedUserSchema"
       @exportXlsxTableData="handleExportXlsxTableData" @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
       @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
@@ -1134,6 +1225,6 @@ const breadcrumbList = ref(
       @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
       @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
       @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-      @sortSubmit="handleSortSubmit" />
+      @onInput="handleOnInputChange" @sortSubmit="handleSortSubmit" />
   </PreLoad>
 </template>

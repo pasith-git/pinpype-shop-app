@@ -15,7 +15,7 @@ import CheckBox from "../checkbox/CheckBox.vue";
 import { createPopper } from "@popperjs/core";
 import FileInput from "./FileInput.vue";
 
-const emit = defineEmits(["inputChange"]);
+const emit = defineEmits(["inputChange", "onInput"]);
 
 const allProps = defineProps<Omit<DynamicField, "fieldControllerAttributes">>();
 
@@ -69,6 +69,10 @@ function handleInputChange(e: any) {
 
 function handleSetNullChange(e: any) {
   emit("inputChange", { name: name.value, isNull: e });
+}
+
+function handleOnInput(e: any) {
+  emit("onInput", { name: name.value, value: e });
 }
 
 /* const selectable = (options: any[]) => {
@@ -126,13 +130,13 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
 <template>
   <div class="field flex flex-col h-full">
     <template v-if="!disableLabel">
-      <label :for="name" class="mb-1 block font-bold text-sm" v-if="type !== 'checkbox' && type !== 'sort'" :style="{
+      <label :for="name" class="mb-1 block font-bold text-sm min-h-[20px]" v-if="type !== 'sort'" :style="{
         ...(isNull && {
           pointerEvents: 'none',
         })
       }">{{
-        label
-        }}</label>
+        type !== 'checkbox' ? label : ""
+      }}</label>
     </template>
     <div class="field-wrapper flex" v-bind="fieldWrapperAttributes">
       <div class="field-input w-full" :style="{
@@ -194,8 +198,8 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
         <template v-if="type === 'selector'">
           <v-select :options="dynamicOptions" :deselectFromDropdown="true" :model-value="inputValue"
-            @update:model-value="handleInputChange" class="customized-selector" @search:focus="isFocus = true"
-            @search:blur="isFocus = false" :class="{
+            @input="handleOnInput" @update:model-value="handleInputChange" class="customized-selector"
+            @search:focus="isFocus = true" @search:blur="isFocus = false" :class="{
               'p-success': !errorMessage && inputValue,
               'p-invalid': errorMessage,
               'p-focus': isFocus,
