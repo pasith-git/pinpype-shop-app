@@ -76,13 +76,25 @@ watch(dataTableFilters, () => {
 const userBcelHrmQueryFilters = ref<DataTableFilter>({
   limit: 50,
 })
-const { data: userBcelHrmSelectors } = useAsyncData(`userBcelHrmSelectors${userBcelHrmQueryFilters}`, () =>
+
+const { data: userBcelHrmSelectorData, refresh: userBcelHrmSelectorRefresh } = useAsyncData(`userBcelHrmSelectors:${userBcelHrmQueryFilters.value}`, () =>
   $ppFetch<Response<User[]>>(apiPath.user.bcelHrmSelector, {
+    onRefresh() {
+      userBcelHrmSelectorRefresh();
+    },
     query: userBcelHrmQueryFilters.value,
     ignoreResponseError: true,
     method: "get",
   }),
 );
+
+const userBcelHrmSelectors = computed(() => userBcelHrmSelectorData.value?.data?.map(value => {
+  return {
+    ...value,
+    fullname: `${value.username} | ${value.fullname}`,
+    _fullname: value.fullname,
+  }
+}) || []);
 
 const { data: groupSelectors } = useAsyncData(`groupSelectors`, () =>
   $ppFetch<Response<Group[]>>(apiPath.group.selector, {
@@ -199,7 +211,7 @@ const mainColumns = [
     header: () => "Email",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("image.profile_image_path", {
+  columnHelper.accessor(row => row.image?.profile_image_path, {
     id: "profile_image_path",
     cell: (info) =>
       info.getValue()
@@ -600,8 +612,8 @@ const profileImageCreatedField = ref<DynamicField>({
   },
 });
 
-const eidCreatedField = ref<DynamicField>({
-  name: "eid",
+const bcelHrmCreatedField = ref<DynamicField>({
+  name: "bcel_hrm",
   type: "selector",
   label: "Eid",
   value: "",
@@ -610,11 +622,11 @@ const eidCreatedField = ref<DynamicField>({
   },
   inputAttributes: {
     label: "fullname",
+    inputId: "eid",
     placeholder: "Eid",
     class: "h-[40px]",
   },
 });
-
 
 const isActiveCreatedField = ref<DynamicField>({
   name: "is_active",
@@ -751,12 +763,16 @@ const profileImageUpdatedField = ref<DynamicField>({
   },
 });
 
-const eidUpdatedField = ref<DynamicField>({
-  name: "eid",
+const bcelHrmUpdatedField = ref<DynamicField>({
+  name: "bcel_hrm",
   type: "selector",
   label: "Eid",
   value: "",
+  canBeNull: true,
+  isNull: false,
   inputAttributes: {
+    inputId: "eid",
+    label: "fullname",
     placeholder: "Eid",
     class: "h-[40px]",
   },
@@ -824,17 +840,48 @@ function handleCreatedFormFieldsChange(e: any) {
         profileImageCreatedField.value.value = e.value;
       }
       break;
+    case "is_active":
+      {
+        isActiveCreatedField.value.value = e.value;
+      }
+      break;
+    case "is_deleted":
+      {
+        isDeletedCreatedField.value.value = e.value;
+      }
+      break;
+    case "is_superadmin":
+      {
+        isSuperadminCreatedField.value.value = e.value;
+      }
+      break;
+    case "bcel_hrm":
+      {
+        bcelHrmCreatedField.value.value = e.value;
+      }
+      break;
   }
 }
 
-async function handleOnInputChange(e: any) {
-  const value = e.value.target.value;
-  if (value) {
-    userBcelHrmQueryFilters.value = {
-      ...userBcelHrmQueryFilters.value,
-      filter_global: e,
-    }
+const refetchBcelHrmSelectors = _.debounce((value: string) => {
+  userBcelHrmQueryFilters.value = {
+    ...userBcelHrmQueryFilters.value,
+    filter_global: value,
+  };
+  if (!value) {
+    delete userBcelHrmQueryFilters.value.filter_global
   }
+
+  userBcelHrmSelectorRefresh().then(_ => {
+    bcelHrmCreatedField.value = {
+      ...bcelHrmCreatedField.value,
+      options: userBcelHrmSelectors.value,
+    };
+  })
+}, 3000);
+
+async function handleOnSearchChange(e: any) {
+  refetchBcelHrmSelectors(e.value.target.value);
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
@@ -842,16 +889,33 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     ignoreResponseError: true,
     method: "post",
     body: {
-      username: e.username,
+      ...(e.username && {
+        username: e.username,
+      }),
       ...(e.email && {
         email: e.email,
       }),
-      password: e.password,
+      ...(e.password && {
+        password: e.password,
+      }),
       ...(e.groups && {
         group_names: e.groups.map((group: any) => group.name),
       }),
       ...(e.roles && {
         role_names: e.roles.map((role: any) => role.name),
+      }),
+      ...(e.is_active !== "" && {
+        is_active: e.is_active,
+      }),
+      ...(e.is_deleted !== "" && {
+        is_deleted: e.is_deleted,
+      }),
+      ...(e.is_superadmin !== "" && {
+        is_superadmin: e.is_superadmin,
+      }),
+      ...(e.bcel_hrm.id && {
+        eid: e.bcel_hrm.eid,
+        fullname: e.bcel_hrm.fullname,
       }),
     },
   });
@@ -889,9 +953,9 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 }
 
 function handleCreatedFormOnUpdatingData() {
-  groupsCreatedField.value.options = groupSelectors.value?.data;
-  rolesCreatedField.value.options = roleSelectors.value?.data;
-  eidCreatedField.value.options = userBcelHrmSelectors.value?.data;
+  groupsCreatedField.value.options = groupSelectors.value?.data || [];
+  rolesCreatedField.value.options = roleSelectors.value?.data || [];
+  bcelHrmCreatedField.value.options = userBcelHrmSelectors.value;
 }
 
 function handleCreatedFormOnHidden(e: any) {
@@ -901,7 +965,8 @@ function handleCreatedFormOnHidden(e: any) {
   rolesCreatedField.value.value = "";
   groupsCreatedField.value.options = [];
   rolesCreatedField.value.options = [];
-  eidCreatedField.value.options = [];
+  bcelHrmCreatedField.value.options = [];
+  bcelHrmCreatedField.value.isNull = false;
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -961,6 +1026,26 @@ function handleUpdatedFormFieldsChange(e: any) {
         isSuperadminUpdatedField.value.value = e.value;
       }
       break;
+    case "bcel_hrm":
+      {
+        bcelHrmCreatedField.value.value = e.isNull;
+        if (e.value !== undefined) {
+          bcelHrmCreatedField.value.value = e.value;
+        }
+        if (!e.value) {
+          userBcelHrmQueryFilters.value = {
+            ...userBcelHrmQueryFilters.value,
+            filter_global: "",
+          };
+
+          userBcelHrmSelectorRefresh().then(_ => {
+            bcelHrmUpdatedField.value = {
+              ...bcelHrmUpdatedField.value,
+              options: userBcelHrmSelectors.value,
+            };
+          })
+        }
+      } break;
   }
 }
 
@@ -972,7 +1057,9 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       ignoreResponseError: true,
       method: "PUT",
       body: {
-        username: e.username,
+        ...(e.username && {
+          username: e.username,
+        }),
         ...(emailUpdatedField.value.isNull
           ? {
             clear_email: true,
@@ -1012,6 +1099,16 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         ...(e.is_superadmin !== "" && {
           is_superadmin: e.is_superadmin,
         }),
+        ...(bcelHrmUpdatedField.value.isNull
+          ? {
+            clear_bcel_hrm: true,
+          }
+          : {
+            ...(e.bcel_hrm.id && {
+              eid: e.bcel_hrm.eid,
+              fullname: e.bcel_hrm.fullname,
+            }),
+          }),
       },
     },
   );
@@ -1070,12 +1167,32 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     "id",
   ).map((role) => ({ id: role.id, name: role.name }));
   const profileImagePath = data.value[e]?.image?.profile_image_path;
-  (profileImageUpdatedField.value.value = profileImagePath || ""),
-    console.log(profileImageUpdatedField);
-  (profileImageUpdatedField.value.defaultValue = profileImagePath
+  profileImageUpdatedField.value.value = profileImagePath || "";
+  profileImageUpdatedField.value.defaultValue = profileImagePath
     ? `${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${profileImagePath}`
-    : ""),
-    (usernameUpdatedField.value.value = data.value[e]?.username || "");
+    : "";
+
+  let bcelHrm = null;
+  if (data.value[e]?.eid)
+    userBcelHrmQueryFilters.value = {
+      ...userBcelHrmQueryFilters.value,
+      filter_global: data.value[e]?.eid || "",
+    };
+
+  userBcelHrmSelectorRefresh().then(_ => {
+    bcelHrmUpdatedField.value = {
+      ...bcelHrmUpdatedField.value,
+      options: userBcelHrmSelectors.value,
+    };
+    bcelHrm = userBcelHrmSelectors.value.find(
+      (selector) => selector.eid === data.value[e]?.eid,
+    );
+    bcelHrmUpdatedField.value.value = bcelHrm || "";
+  })
+
+
+
+  usernameUpdatedField.value.value = data.value[e]?.username || "";
   emailUpdatedField.value.value = data.value[e]?.email || "";
   groupsUpdatedField.value.value = userGroups.length > 0 ? userGroups : "";
   rolesUpdatedField.value.value = userRoles.length > 0 ? userRoles : "";
@@ -1086,12 +1203,13 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   isActiveUpdatedField.value.value = !!data.value[e]?.is_active;
   isDeletedUpdatedField.value.value = !!data.value[e]?.is_deleted;
   isSuperadminUpdatedField.value.value = !!data.value[e]?.is_superadmin;
+  bcelHrmUpdatedField.value.options = userBcelHrmSelectors.value || [];
 }
 
 function handleUpdatedFormOnHidden(e: any) {
-  (profileImageUpdatedField.value.value = ""),
-    (profileImageUpdatedField.value.defaultValue = ""),
-    (profileImageUpdatedField.value.isNull = false);
+  profileImageUpdatedField.value.value = "";
+  profileImageUpdatedField.value.defaultValue = "";
+  profileImageUpdatedField.value.isNull = false;
   usernameUpdatedField.value.value = "";
   emailUpdatedField.value.value = "";
   groupsUpdatedField.value.value = "";
@@ -1099,6 +1217,10 @@ function handleUpdatedFormOnHidden(e: any) {
   isActiveUpdatedField.value.value = false;
   isDeletedUpdatedField.value.value = false;
   isDeletedUpdatedField.value.value = false;
+
+  bcelHrmUpdatedField.value.value = "";
+  bcelHrmUpdatedField.value.isNull = false;
+  bcelHrmUpdatedField.value.options = [];
 
   groupsUpdatedField.value.isNull = false;
   rolesUpdatedField.value.isNull = false;
@@ -1199,7 +1321,7 @@ const breadcrumbList = ref(
         rolesCreatedField,
         passwordCreatedField,
         rePasswordCreatedField,
-        eidCreatedField,
+        bcelHrmCreatedField,
         isActiveCreatedField,
         isDeletedCreatedField,
         isSuperadminCreatedField,
@@ -1211,7 +1333,7 @@ const breadcrumbList = ref(
         rolesUpdatedField,
         passwordUpdatedField,
         rePasswordUpdatedField,
-        eidUpdatedField,
+        bcelHrmUpdatedField,
         isActiveUpdatedField,
         isDeletedUpdatedField,
         isSuperadminUpdatedField,
@@ -1225,6 +1347,6 @@ const breadcrumbList = ref(
       @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
       @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
       @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-      @onInput="handleOnInputChange" @sortSubmit="handleSortSubmit" />
+      @onInput="handleOnSearchChange" @sortSubmit="handleSortSubmit" />
   </PreLoad>
 </template>

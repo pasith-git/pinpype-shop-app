@@ -6,6 +6,7 @@ import {
   getCoreRowModel,
   getExpandedRowModel,
   useVueTable,
+  type AccessorColumnDef,
   type AccessorKeyColumnDef,
   type ExpandedState,
   type RowSelectionState,
@@ -41,7 +42,7 @@ export type RowStatus = "idle" | "loading" | "not found" | "found";
 
 type DataTableProps = {
   id?: string;
-  columns: AccessorKeyColumnDef<any, any>[];
+  columns: AccessorKeyColumnDef<any, any>[] | AccessorColumnDef<any, any>[];
   createForm?: any;
   updateForm?: any;
   rows: any[];
@@ -74,6 +75,7 @@ const emit = defineEmits([
   "resetFilters",
   "createdFormFieldsChange",
   "onInput",
+  "onSearch",
   "createdFormFieldsSubmit",
   "createdFormOnHidden",
   "createdFormOnUpdatingData",
@@ -273,9 +275,7 @@ function handleResetFilters() {
   emit("resetFilters", true);
 }
 
-function handleOnInput(e: any) {
-  emit("onInput", e);
-}
+
 
 function handleCreatedDialogOpen() {
   isCreatedDialogOpen.value = true;
@@ -310,10 +310,21 @@ function handleGlobalSearchSubmit() {
   emit("globalSearchSubmit", true);
 }
 
+function handleOnInput(e: any) {
+  emit("onInput", e);
+}
+
+function handleOnSearch(e: any) {
+  emit("onSearch", e);
+}
+
+
 function handleExportXlsxTableData() {
   emit("exportXlsxTableData", true);
   addToast(message.exported, "success");
 }
+
+
 
 function checkChildRow(row: any, childTable: ChildTable): any[] {
   const nestedRowValue = getNestedValue(row, childTable.accessor);
@@ -356,8 +367,8 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </template>
     <template #default>
       <DynamicForm :schema="createdFormSchema" :fieldList="createdFormFields" :group-field-list="createdFormGroupFields"
-        @on-input="handleOnInput" @input-change="handleCreatedFormFieldsChange" @submit="handleCreatedFormFieldsSubmit"
-        :dynamicFormLayoutAttrs="{
+        @on-search="handleOnSearch" @on-input="handleOnInput" @input-change="handleCreatedFormFieldsChange"
+        @submit="handleCreatedFormFieldsSubmit" :dynamicFormLayoutAttrs="{
           class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-x-3`,
           ...(createForm?.form && { ...createForm.form }),
         }">
@@ -387,8 +398,8 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
     </template>
     <template #default>
       <DynamicForm :schema="updatedFormSchema" :fieldList="updatedFormFields" :group-field-list="updatedFormGroupFields"
-        @on-input="handleOnInput" @input-change="handleUpdatedFormFieldsChange" @submit="handleUpdatedFormFieldsSubmit"
-        :dynamicFormLayoutAttrs="{
+        @on-search="handleOnSearch" @on-input="handleOnInput" @input-change="handleUpdatedFormFieldsChange"
+        @submit="handleUpdatedFormFieldsSubmit" :dynamicFormLayoutAttrs="{
           class: `grid grid-cols-2 gap-3 md-grid-cols-2 md:gap-3`,
           ...(updateForm?.form && { ...updateForm.form }),
         }">

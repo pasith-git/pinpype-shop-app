@@ -23,7 +23,7 @@ import Report from "./pages/report/report.vue";
 export default {
   routes: (_routes) => [
     {
-      path: "/home",
+      path: "/",
       component: Home,
     },
     {

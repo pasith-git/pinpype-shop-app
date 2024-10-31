@@ -13,7 +13,7 @@ type DynamicFormProps = {
 
 const inputRefsArray = ref<any>([]);
 
-const emit = defineEmits(["inputChange", "submit", "onInput"]);
+const emit = defineEmits(["inputChange", "submit", "onInput", "onSearch"]);
 
 const props = defineProps<DynamicFormProps>();
 
@@ -35,6 +35,11 @@ function handleOnInput(e: any) {
   emit("onInput", e);
 }
 
+function handleOnSearch(e: any) {
+  emit("onSearch", e);
+}
+
+
 console.log(errors);
 
 </script>
@@ -45,7 +50,7 @@ console.log(errors);
         <div class="field-controller" v-for="({ fieldControllerAttributes, ...field }, index) in fieldList" :key="index"
           v-bind="fieldControllerAttributes">
           <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange" @on-input="handleOnInput"
-            :ref="el => inputRefsArray[index] = el" />
+            @on-search="handleOnSearch" :ref="el => inputRefsArray[index] = el" />
         </div>
       </div>
       <div
@@ -59,7 +64,7 @@ console.log(errors);
         <div class="field-controller" v-for="({ fieldControllerAttributes, ...field }, index) in groupField.fieldList"
           :key="index" v-bind="fieldControllerAttributes">
           <DynamicInput v-bind="{ index, ...field }" @input-change="handleInputChange" @on-input="handleOnInput"
-            :ref="el => inputRefsArray[index] = el" />
+            @on-search="handleOnSearch" :ref="el => inputRefsArray[index] = el" />
         </div>
       </div>
       <slot name="under-form" />

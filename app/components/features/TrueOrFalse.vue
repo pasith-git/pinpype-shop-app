@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Icon } from "@iconify/vue";
 type TrueOrFalseProps = {
-    trueOrFalse?: boolean;
+    trueOrFalse?: any;
 }
 defineProps<TrueOrFalseProps>();
 </script>

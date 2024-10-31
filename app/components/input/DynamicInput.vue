@@ -15,11 +15,11 @@ import CheckBox from "../checkbox/CheckBox.vue";
 import { createPopper } from "@popperjs/core";
 import FileInput from "./FileInput.vue";
 
-const emit = defineEmits(["inputChange", "onInput"]);
+const emit = defineEmits(["inputChange", "onInput", "onSearch"]);
 
 const allProps = defineProps<Omit<DynamicField, "fieldControllerAttributes">>();
 
-const { options, rule, value, defaultValue, suffixIcon, ...restProps } = allProps;
+const { rule, value, defaultValue, suffixIcon, ...restProps } = allProps;
 
 const inputAttributes = computed<any>(() => {
   return {
@@ -31,6 +31,9 @@ const inputAttributes = computed<any>(() => {
 const name = toRef(restProps, "name");
 
 const propValue = toRef(allProps, "value");
+
+const options = toRef(allProps, "options");
+
 
 const {
   value: inputValue,
@@ -75,26 +78,24 @@ function handleOnInput(e: any) {
   emit("onInput", { name: name.value, value: e });
 }
 
-/* const selectable = (options: any[]) => {
-  const labelKey = inputAttributes?.label || "label";
-  return inputValue.value
-    ? !options.includes((option: any) => option[labelKey] === inputValue.value[labelKey])
-    : true;
-}; */
+function handleOnSearch(e: any) {
+  emit("onSearch", { name: name.value, value: e });
+}
 
-const dynamicOptions = computed(() => inputAttributes.value?.multiple ? options?.filter((option) => {
+const dynamicOptions = computed(() => inputAttributes.value?.multiple ? options.value?.filter((option) => {
   const label = inputAttributes.value?.label || "label";
   const value = inputValue.value
   return value
     ? !value.some((value: any) => value[label] === option[label])
     : true;
-}) : options?.filter((option) => {
+}) : options.value?.filter((option) => {
   const label = inputAttributes.value?.label || "label";
   const value = inputValue.value
   return value
     ? value[label] !== option[label]
     : true;
 }));
+
 
 function withPopper(dropdownList: any, component: any, { width }: any) {
   dropdownList.style.width = width
@@ -136,7 +137,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         })
       }">{{
         type !== 'checkbox' ? label : ""
-      }}</label>
+        }}</label>
     </template>
     <div class="field-wrapper flex" v-bind="fieldWrapperAttributes">
       <div class="field-input w-full" :style="{
@@ -147,7 +148,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
       }" v-bind="inputWrapperAttributes">
         <template v-if="type === 'string'">
           <IconField>
-            <InputText :id="name" fluid :model-value="inputValue" v-bind="{ ...restProps, ...inputAttributes }"
+            <InputText v-bind="{ ...restProps, ...inputAttributes }" :id="name" fluid :model-value="inputValue"
               @update:model-value="handleInputChange" @blur="handleBlur" :invalid="!!errorMessage"
               :class="{ 'p-success': !errorMessage && inputValue }" />
             <InputIcon v-if="suffixIcon">
@@ -157,16 +158,16 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
         <template v-if="type === 'number'">
           <IconField>
-            <InputNumber :id="name" fluid :format="true" :minFractionDigits="2" :maxFractionDigits="2"
-              :model-value="inputValue" v-bind="{ ...restProps, ...inputAttributes }"
+            <InputNumber v-bind="{ ...restProps, ...inputAttributes }" :id="name" fluid :format="true"
+              :minFractionDigits="2" :maxFractionDigits="2" :model-value="inputValue"
               @update:model-value="handleInputChange" @blur="handleBlur" :invalid="!!errorMessage"
               :inputClass="{ 'p-success': !errorMessage && inputValue }"
               :class="{ 'p-success': !errorMessage && inputValue }" />
           </IconField>
         </template>
         <template v-if="type === 'textarea'">
-          <Textarea :id="name" class="resize-none" fluid :model-value="inputValue"
-            v-bind="{ ...restProps, ...inputAttributes }" @update:model-value="handleInputChange" @blur="handleBlur"
+          <Textarea v-bind="{ ...restProps, ...inputAttributes }" :id="name" class="resize-none" fluid
+            :model-value="inputValue" @update:model-value="handleInputChange" @blur="handleBlur"
             :invalid="!!errorMessage" :class="{ 'p-success': !errorMessage && inputValue }" />
         </template>
         <template v-if="type === 'image'">
@@ -176,34 +177,35 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
         <template v-if="type === 'password'">
           <IconField>
-            <Password :id="name" fluid :feedback="false" toggle-mask :model-value="inputValue"
+            <Password v-bind="{ ...restProps, ...inputAttributes }" :id="name" fluid :feedback="false" toggle-mask
+              :model-value="inputValue"
               :pt="{ maskIcon: { class: 'cursor-pointer' }, unmaskIcon: { class: 'cursor-pointer' } }"
-              v-bind="{ ...restProps, ...inputAttributes }" @update:model-value="handleInputChange" @blur="handleBlur"
-              :invalid="!!errorMessage" :input-class="{ 'p-success': !errorMessage && inputValue }"
+              @update:model-value="handleInputChange" @blur="handleBlur" :invalid="!!errorMessage"
+              :input-class="{ 'p-success': !errorMessage && inputValue }"
               :class="{ 'p-success': !errorMessage && inputValue }" />
           </IconField>
         </template>
         <template v-if="type === 'checkbox'">
           <div class="flex items-center">
-            <Checkbox :input-id="label" :model-value="inputValue" @update:model-value="handleInputChange" binary
-              variant="filled" v-bind="{ ...restProps, ...inputAttributes }" :invalid="!!errorMessage"
+            <Checkbox v-bind="{ ...restProps, ...inputAttributes }" :input-id="label" :model-value="inputValue"
+              @update:model-value="handleInputChange" binary variant="filled" :invalid="!!errorMessage"
               :class="{ 'p-success': !errorMessage && inputValue, 'items-center': true }" />
             <label :for="name" class="ml-2 font-bold text-sm">{{ label }}</label>
           </div>
         </template>
         <template v-if="type === 'date'">
-          <DatePicker showButtonBar :id="name" fluid :feedback="false" toggle-mask :model-value="inputValue"
-            v-bind="{ ...restProps, ...inputAttributes }" @update:model-value="handleInputChange"
+          <DatePicker v-bind="{ ...restProps, ...inputAttributes }" showButtonBar :id="name" fluid :feedback="false"
+            toggle-mask :model-value="inputValue" @update:model-value="handleInputChange"
             :inputClass="{ 'p-success': !errorMessage && inputValue, 'p-invalid': errorMessage }" />
         </template>
         <template v-if="type === 'selector'">
-          <v-select :options="dynamicOptions" :deselectFromDropdown="true" :model-value="inputValue"
-            @input="handleOnInput" @update:model-value="handleInputChange" class="customized-selector"
-            @search:focus="isFocus = true" @search:blur="isFocus = false" :class="{
+          <v-select v-bind="{ ...restProps, ...inputAttributes }" :deselectFromDropdown="true" :model-value="inputValue"
+            :filterable="false" @search="handleOnSearch" @input="handleOnInput" @update:model-value="handleInputChange"
+            class="customized-selector" @search:focus="isFocus = true" @search:blur="isFocus = false" :class="{
               'p-success': !errorMessage && inputValue,
               'p-invalid': errorMessage,
               'p-focus': isFocus,
-            }" v-bind="{ ...restProps, ...inputAttributes }" append-to-body :calculate-position="withPopper">
+            }" :options="dynamicOptions" append-to-body :calculate-position="withPopper">
             <template #open-indicator="{ attributes }">
               <span v-bind="attributes" class="flex">
                 <Icon icon="fa-solid:angle-down" />
