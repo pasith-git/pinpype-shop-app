@@ -62,6 +62,12 @@ export const useAuthStore = defineStore("auth", () => {
       onResponse(response) {
         options?.onResponse?.(response);
       },
+      onResponseError(context) {
+        if (context.response.status === 403) {
+          preAuthStore.isForbidden = true;
+        }
+        options?.onResponseError?.(context);
+      },
     });
   }
 

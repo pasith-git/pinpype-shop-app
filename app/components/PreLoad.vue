@@ -11,4 +11,7 @@ const preAuthStore = usePreAuthStore();
     <template v-if="!preAuthStore.loading && preAuthStore.isAuthenticated">
         <slot />
     </template>
+    <template v-if="!preAuthStore.loading && preAuthStore.isForbidden">
+        <slot name="forbidden" />
+    </template>
 </template>

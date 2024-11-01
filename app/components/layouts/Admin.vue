@@ -2,6 +2,7 @@
 import LeftSideBar from "@/components/sections/LeftSideBar.vue";
 import NavBar from "@/components/sections/NavBar.vue";
 import { usePreAuthStore } from "~/store/preAuth";
+import Forbidden from "../features/Forbidden.vue";
 const preAuthStore = usePreAuthStore();
 </script>
 
@@ -20,6 +21,9 @@ const preAuthStore = usePreAuthStore();
                     <router-view />
                 </div>
             </div>
+        </template>
+        <template v-if="!preAuthStore.loading && preAuthStore.isForbidden && !preAuthStore.isAuthenticated">
+            <Forbidden />
         </template>
     </div>
 </template>

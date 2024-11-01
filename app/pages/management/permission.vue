@@ -19,6 +19,15 @@ import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
+import { RoleSystem } from "~/interfaces/models/role.model";
+import { usePreAuthStore } from "~/store/preAuth";
+import { useFeatureStore } from "~/store/feature";
+
+const preAuthStore = usePreAuthStore();
+
+const featureStore = useFeatureStore();
+
+const preAuth = storeToRefs(preAuthStore);
 
 const { addToast } = useToast();
 
@@ -643,6 +652,7 @@ function handleExportXlsxTableData() {
   exportTableToExcelFromJson(data.value)
 }
 
+const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
 
 const breadcrumbList = ref(generateBreadcrumb([
   { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
@@ -652,28 +662,33 @@ const breadcrumbList = ref(generateBreadcrumb([
 </script>
 <template>
   <PreLoad>
-    <div class="management-breadcrumb mb-4">
-      <Breadcrumb :breadcrumbList />
-    </div>
-    <DataTable create-form-title="Create permission" update-form-title="Update permission" :rows="data" :rowStatus
-      :columns="permissionColumns" :totalCount="totalCountPermissions" v-model:globalSearch="globalSearch"
-      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-        namefieldFilter,
-        descriptionFieldFilter,
-        createdAtBetweenFieldFilter,
-        updatedAtBetweenFieldFilter,
-      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-      :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[nameCreatedField, descriptionCreatedField]"
-      :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]" :createdFormSchema="createPermissionSchema"
-      :updatedFormSchema="updatePermissionSchema" @createdFormFieldsChange="handleCreatedFormFieldsChange"
-      @exportXlsxTableData="handleExportXlsxTableData" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-      @sortSubmit="handleSortSubmit" />
+    <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />
+    <template v-else>
+      <div class="management-breadcrumb mb-4">
+        <Breadcrumb :breadcrumbList />
+      </div>
+      <DataTable create-form-title="Create permission" update-form-title="Update permission" :rows="data" :rowStatus
+        :columns="permissionColumns" :totalCount="totalCountPermissions" v-model:globalSearch="globalSearch"
+        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+          namefieldFilter,
+          descriptionFieldFilter,
+          createdAtBetweenFieldFilter,
+          updatedAtBetweenFieldFilter,
+        ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
+        :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+        :createdFormFields="[nameCreatedField, descriptionCreatedField]"
+        :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]" :createdFormSchema="createPermissionSchema"
+        :updatedFormSchema="updatePermissionSchema" @createdFormFieldsChange="handleCreatedFormFieldsChange"
+        @exportXlsxTableData="handleExportXlsxTableData" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+        @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+        @sortSubmit="handleSortSubmit" />
+    </template>
+
   </PreLoad>
 </template>

@@ -23,7 +23,7 @@ const ToastPlugin: ToastPlugin = {
       toast.className = `toast toast-${type}`;
 
       const iconToast = h(Icon, {
-        class: "mr-3",
+        class: "mr-2",
         icon: type === "success" ? "fa6-solid:circle-check" : "fa6-solid:circle-xmark",
         style: {
           color: type === "success" ? "#28a745" : "#dc3545",

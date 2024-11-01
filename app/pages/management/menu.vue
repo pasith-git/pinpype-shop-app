@@ -16,7 +16,7 @@ import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
-import { compile, h } from "vue";
+import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import type Permission from "~/interfaces/models/permission.model";
@@ -1052,8 +1052,6 @@ const breadcrumbList = ref(
         { name: "menus", url: "/management/menus" },
     ]),
 );
-
-
 
 </script>
 <template>

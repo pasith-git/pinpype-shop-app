@@ -19,6 +19,7 @@ import User from "./pages/management/user.vue";
 import MyProfile from "./pages/myProfile.vue";
 import MyApprovalList from "./pages/my-tasks/myApprovalList.vue";
 import Report from "./pages/report/report.vue";
+import UnAuth from "./components/layouts/UnAuth.vue";
 
 export default {
   routes: (_routes) => [
@@ -31,18 +32,24 @@ export default {
       path: "/",
       meta: {
         middleware: "unauth",
-        layout: "unauthen",
       },
+      component: UnAuth,
       children: [
         {
-          name: "auth.sign-in",
+          name: "sign-in",
           path: "sign-in",
-          component: Login,
+          components: {
+            default: Login,
+            pageLoad: PageLoad,
+          },
         },
         {
-          name: "auth.sign-up",
+          name: "sign-up",
           path: "sign-up",
-          component: Signup,
+          components: {
+            default: Signup,
+            pageLoad: PageLoad,
+          },
         },
       ],
     },

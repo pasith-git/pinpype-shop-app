@@ -21,10 +21,19 @@ import { filterArrayObjectByKey } from "@/utils/array";
 import Null from "~/components/feature/Null.vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
+import { RoleSystem } from "@/interfaces/models/role.model";
+import { usePreAuthStore } from "~/store/preAuth";
+import { useFeatureStore } from "~/store/feature";
 
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
+
+const preAuthStore = usePreAuthStore();
+
+const featureStore = useFeatureStore();
+
+const preAuth = storeToRefs(preAuthStore);
 
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
@@ -723,6 +732,8 @@ function handleExportXlsxTableData() {
   exportTableToExcelFromJson(data.value)
 }
 
+const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
+
 const breadcrumbList = ref(generateBreadcrumb([
   { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
   { name: "groups", url: "/management/groups" }]
@@ -731,33 +742,38 @@ const breadcrumbList = ref(generateBreadcrumb([
 </script>
 <template>
   <PreLoad>
-    <div class="management-breadcrumb mb-4">
-      <Breadcrumb :breadcrumbList />
-    </div>
-    <DataTable create-form-title="Create group" update-form-title="Update group"
-      :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
-      :columns="groupColumns" :totalCount="totalCountGroups" v-model:globalSearch="globalSearch"
-      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-        namefieldFilter,
-        descriptionFieldFilter,
-        createdAtBetweenFieldFilter,
-        updatedAtBetweenFieldFilter,
-      ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-      :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-      :createdFormFields="[nameCreatedField, descriptionCreatedField, rolesCreatedField]" :updatedFormFields="[
-        nameUpdatedField,
-        descriptionUpdatedField,
-        rolesUpdatedField,
-      ]" :createdFormSchema="createdGroupchema" :updatedFormSchema="updatedGroupSchema"
-      @exportXlsxTableData="handleExportXlsxTableData" @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-      @sortSubmit="handleSortSubmit" />
+    <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />
+    <template v-else>
+      <div class="management-breadcrumb mb-4">
+        <Breadcrumb :breadcrumbList />
+      </div>
+      <DataTable create-form-title="Create group" update-form-title="Update group"
+        :childTables="[{ accessor: 'roles', type: 'array', columns: ['name'] }]" :rows="data" :rowStatus
+        :columns="groupColumns" :totalCount="totalCountGroups" v-model:globalSearch="globalSearch"
+        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+          namefieldFilter,
+          descriptionFieldFilter,
+          createdAtBetweenFieldFilter,
+          updatedAtBetweenFieldFilter,
+        ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
+        :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+        :createdFormFields="[nameCreatedField, descriptionCreatedField, rolesCreatedField]" :updatedFormFields="[
+          nameUpdatedField,
+          descriptionUpdatedField,
+          rolesUpdatedField,
+        ]" :createdFormSchema="createdGroupchema" :updatedFormSchema="updatedGroupSchema"
+        @exportXlsxTableData="handleExportXlsxTableData" @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+        @createdFormFieldsChange="handleCreatedFormFieldsChange"
+        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
+        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
+        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
+        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
+        @sortSubmit="handleSortSubmit" />
+    </template>
+
   </PreLoad>
 </template>

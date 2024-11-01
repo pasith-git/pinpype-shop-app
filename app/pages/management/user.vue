@@ -25,14 +25,26 @@ import PreLoad from "~/components/PreLoad.vue";
 import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
 import _ from "lodash";
 import Image from "primevue/image";
+import { RoleSystem } from "@/interfaces/models/role.model";
+import { usePreAuthStore } from "~/store/preAuth";
 
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
 
+const preAuthStore = usePreAuthStore();
+
+
+const preAuth = storeToRefs(preAuthStore);
+
+
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
+
+const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
+
+console.log(preAuth.activeUser.value?.role_names);
 
 const rowStatus = ref<RowStatus>("idle");
 
@@ -225,24 +237,26 @@ const mainColumns = [
     header: () => "Profile image",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("is_active", {
-    id: "is_active",
-    cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
-    header: () => "is active",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("is_deleted", {
-    id: "is_deleted",
-    cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
-    header: () => "Is deleted",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("is_superadmin", {
-    id: "is_superadmin",
-    cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
-    header: () => "Is superadmin",
-    footer: (props) => props.column.id,
-  }),
+  ...(isRoleAllowed.value ? [
+    columnHelper.accessor("is_active", {
+      id: "is_active",
+      cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
+      header: () => "is active",
+      footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("is_deleted", {
+      id: "is_deleted",
+      cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
+      header: () => "Is deleted",
+      footer: (props) => props.column.id,
+    }),
+    columnHelper.accessor("is_superadmin", {
+      id: "is_superadmin",
+      cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
+      header: () => "Is superadmin",
+      footer: (props) => props.column.id,
+    }),
+  ] : []),
   columnHelper.accessor("readable_last_login", {
     id: "readable_last_login",
     cell: (info) => info.getValue() || h(Null),
@@ -615,7 +629,7 @@ const profileImageCreatedField = ref<DynamicField>({
 const bcelHrmCreatedField = ref<DynamicField>({
   name: "bcel_hrm",
   type: "selector",
-  label: "Eid",
+  label: "Employees",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full"
@@ -766,10 +780,13 @@ const profileImageUpdatedField = ref<DynamicField>({
 const bcelHrmUpdatedField = ref<DynamicField>({
   name: "bcel_hrm",
   type: "selector",
-  label: "Eid",
+  label: "Employees",
   value: "",
   canBeNull: true,
   isNull: false,
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
   inputAttributes: {
     inputId: "eid",
     label: "fullname",
@@ -783,6 +800,7 @@ const isActiveUpdatedField = ref<DynamicField>({
   type: "checkbox",
   label: "Is active",
   value: "",
+  disableLabel: true,
   inputAttributes: {
     placeholder: "Is active",
     class: "h-[40px]",
@@ -877,8 +895,15 @@ const refetchBcelHrmSelectors = _.debounce((value: string) => {
       ...bcelHrmCreatedField.value,
       options: userBcelHrmSelectors.value,
     };
+
+    bcelHrmUpdatedField.value = {
+      ...bcelHrmUpdatedField.value,
+      options: userBcelHrmSelectors.value,
+    };
+
   })
-}, 3000);
+}, 2000);
+
 
 async function handleOnSearchChange(e: any) {
   refetchBcelHrmSelectors(e.value.target.value);
@@ -915,7 +940,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       }),
       ...(e.bcel_hrm.id && {
         eid: e.bcel_hrm.eid,
-        fullname: e.bcel_hrm.fullname,
+        fullname: e.bcel_hrm._fullname,
       }),
     },
   });
@@ -1028,22 +1053,15 @@ function handleUpdatedFormFieldsChange(e: any) {
       break;
     case "bcel_hrm":
       {
-        bcelHrmCreatedField.value.value = e.isNull;
+        bcelHrmUpdatedField.value.isNull = e.isNull;
         if (e.value !== undefined) {
-          bcelHrmCreatedField.value.value = e.value;
+          bcelHrmUpdatedField.value.value = e.value;
         }
-        if (!e.value) {
+        if (!e.value && bcelHrmUpdatedField.value.value) {
           userBcelHrmQueryFilters.value = {
             ...userBcelHrmQueryFilters.value,
             filter_global: "",
           };
-
-          userBcelHrmSelectorRefresh().then(_ => {
-            bcelHrmUpdatedField.value = {
-              ...bcelHrmUpdatedField.value,
-              options: userBcelHrmSelectors.value,
-            };
-          })
         }
       } break;
   }
@@ -1101,12 +1119,13 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         }),
         ...(bcelHrmUpdatedField.value.isNull
           ? {
-            clear_bcel_hrm: true,
+            clear_EID: true,
+            clear_fullname: true,
           }
           : {
             ...(e.bcel_hrm.id && {
               eid: e.bcel_hrm.eid,
-              fullname: e.bcel_hrm.fullname,
+              fullname: e.bcel_hrm._fullname,
             }),
           }),
       },
