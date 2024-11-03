@@ -14,6 +14,7 @@ import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
+import Drawer from "primevue/drawer";
 import qs from "qs";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
@@ -21,6 +22,8 @@ import Null from "~/components/feature/Null.vue";
 import FileIcon from "~/components/FileIcon.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import type Currency from "~/interfaces/models/currency.model";
+import type LoanApproval from "~/interfaces/models/loanApproval.model";
+import { LoanApprovalStatus } from "~/interfaces/models/loanApproval.model";
 import type LoanDepartment from "~/interfaces/models/loanDepartment.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import type LoanType from "~/interfaces/models/loanType.model";
@@ -172,6 +175,60 @@ const data = computed(() => {
 
 const columnHelper = createColumnHelper<Loan>();
 
+const isDisplayingProgresses = ref(false);
+
+const loanProgressTypeShowing = ref<any>();
+
+async function handleShowLoanProgresses(loanId: any) {
+  const loan = await $ppFetch<Response<Loan[]>>(apiPath.loan.getAll, {
+    query: {
+      filter_equal_by_id: loanId,
+      include_fields: ["id", "loan_approvals"],
+    },
+  });
+
+  const sortloanProgressTypes = (loanProgressTypeList: LoanProgressType[]) => {
+    return loanProgressTypeList.sort((a, b) => {
+      if (a.order_number !== b.order_number) {
+        return b.order_number - a.order_number;
+      } else {
+        return b.id - a.id;
+      }
+    });
+  };
+
+  loanProgressTypeShowing.value = {
+    ...(loanProgressTypeSelectors.value as any),
+    data: sortloanProgressTypes(
+      loanProgressTypeSelectors.value?.data.map((lp: any) => ({
+        ...lp,
+        is_approved: loan.data[0]?.loan_approvals?.find((la) => la.loan_progress_type_id === lp.id)
+          ?.status,
+      })) || [],
+    ),
+  };
+
+  isDisplayingProgresses.value = true;
+}
+
+const showLoanProgressColumn = columnHelper.accessor("show_loan_approval_progresses", {
+  enableResizing: false,
+  header: ({ table }) => {
+    return null;
+  },
+  cell: ({ row }) => {
+    return (
+      <button
+        onClick={() => handleShowLoanProgresses(row.original.id)}
+        class={{ "flex items-center": true }}
+      >
+        <Icon icon={"mingcute:eye-line"} class={{ "flex items-center": true }} />
+      </button>
+    );
+  },
+  footer: (props) => props.column.id,
+});
+
 const expandColumn = columnHelper.accessor("expand", {
   enableResizing: false,
   header: ({ table }) => {
@@ -220,7 +277,7 @@ const selectColumn = columnHelper.accessor("select", {
   footer: (props) => props.column.id,
 });
 
-const mainColumns = [
+const mainColumns: any[] = [
   columnHelper.accessor("no", {
     enableResizing: false,
     id: "no",
@@ -327,6 +384,7 @@ const loanColumns = ref([...mainColumns]);
 watch(rowStatus, () => {
   loanColumns.value = [
     /* ...(rowStatus.value === "found" ? [expandColumn] : []), */
+    ...(rowStatus.value === "found" ? [showLoanProgressColumn] : []),
     ...(rowStatus.value === "found" ? [selectColumn] : []),
     ...mainColumns,
   ];
@@ -2178,6 +2236,50 @@ const breadcrumbList = ref(
 </script>
 <template>
   <PreLoad>
+    <Drawer
+      v-model:visible="isDisplayingProgresses"
+      header="Progresses"
+      class="!w-[30rem] drawer-progresses"
+    >
+      <Timeline
+        :value="loanProgressTypeShowing?.data || []"
+        align="alternate"
+        class="w-full md:w-80"
+      >
+        <template #marker="slotProps">
+          <span
+            class="flex w-8 h-8 items-center justify-center rounded-full z-10 shadow-sm border border-solid border-[#e2e8f0]"
+          >
+            <Icon
+              icon="mdi:check-bold"
+              class="flex text-[var(--default-success)]"
+              v-if="slotProps.item.is_approved === LoanApprovalStatus.APPROVED"
+            />
+            <Icon
+              icon="mdi:times"
+              class="flex text-[var(--default-failed)]"
+              v-if="slotProps.item.is_approved === LoanApprovalStatus.REJECTED"
+            />
+            <Icon
+              icon="weui:time-filled"
+              class="flex text-[var(--default-warning)]"
+              v-if="slotProps.item.is_approved === LoanApprovalStatus.PENDING"
+              height="none"
+              :style="{ width: '24px', height: '24px' }"
+            />
+            <Icon
+              icon="rivet-icons:question-mark-solid"
+              v-if="!slotProps.item.is_approved"
+              height="none"
+              :style="{ width: '24px', height: '24px' }"
+            />
+          </span>
+        </template>
+        <template #content="slotProps">
+          {{ slotProps.item.name }}
+        </template>
+      </Timeline>
+    </Drawer>
     <div class="management-breadcrumb mb-4">
       <Breadcrumb :breadcrumbList />
     </div>

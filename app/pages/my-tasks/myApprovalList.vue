@@ -224,7 +224,7 @@ async function handleApprovalCardEvent(e: any) {
         const loanApproval: LoanApproval = e.value;
         const loan = await $ppFetch<Response<Loan[]>>(apiPath.loan.getAll, {
           query: {
-            filter_filter_equal_by_id: loanApproval.loan_id,
+            filter_equal_by_id: loanApproval.loan_id,
             include_fields: ["id", "loan_approvals"],
           },
         });

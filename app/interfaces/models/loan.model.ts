@@ -46,4 +46,5 @@ export default interface Loan extends DataTable {
   result_consideration?: LoanProgressType;
   loan_approvals?: LoanApproval[];
   readable_loan_deparment_name_with_code?: string;
+  show_loan_approval_progresses?: string;
 }
