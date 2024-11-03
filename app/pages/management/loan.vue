@@ -326,7 +326,7 @@ const loanColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
   loanColumns.value = [
-    ...(rowStatus.value === "found" ? [expandColumn] : []),
+    /* ...(rowStatus.value === "found" ? [expandColumn] : []), */
     ...(rowStatus.value === "found" ? [selectColumn] : []),
     ...mainColumns,
   ];

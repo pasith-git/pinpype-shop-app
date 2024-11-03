@@ -252,7 +252,7 @@ const loanApprovalColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
   loanApprovalColumns.value = [
-    ...(rowStatus.value === "found" ? [expandColumn] : []),
+    /* ...(rowStatus.value === "found" ? [expandColumn] : []), */
     ...(rowStatus.value === "found" ? [selectColumn] : []),
     ...mainColumns,
   ];
@@ -1277,7 +1277,7 @@ function handleExportXlsxTableData() {
 
 const breadcrumbList = ref(
   generateBreadcrumb([
-    { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
+    { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
     { name: "loan approvals", url: "/management/loan-approvals" },
   ]),
 );
