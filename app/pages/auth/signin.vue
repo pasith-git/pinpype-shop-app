@@ -10,7 +10,6 @@ import type { DynamicField } from "@/types/field";
 
 const { addToast } = useToast();
 
-
 const usernameSignInField = ref<DynamicField>({
   name: "username",
   type: "string",
@@ -71,7 +70,7 @@ async function handleSignInSubmit(e: any) {
     passwordSignInField.value.disableErrorMessage = false;
     addToast(message.loggedIn + "...", "success");
     setTimeout(() => {
-      window.location.href = "/management/home";
+      window.location.href = "/";
       signInLoading.value = false;
     }, 1000);
   } else {
@@ -83,8 +82,6 @@ async function handleSignInSubmit(e: any) {
     signInLoading.value = false;
   }
 }
-
-
 </script>
 
 <template>
@@ -96,13 +93,20 @@ async function handleSignInSubmit(e: any) {
           <span class="text-xs font-light">Sign in !</span>
         </div>
         <div class="body mt-2">
-          <DynamicForm :schema="signInSchema" @input-change="handleSignInChange" @submit="handleSignInSubmit"
-            class="mt-0" :fieldList="[usernameSignInField, passwordSignInField]"
-            :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-1 md-grid-cols-1 md:gap-x-3` }">
+          <DynamicForm
+            :schema="signInSchema"
+            @input-change="handleSignInChange"
+            @submit="handleSignInSubmit"
+            class="mt-0"
+            :fieldList="[usernameSignInField, passwordSignInField]"
+            :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-1 md-grid-cols-1 md:gap-x-3` }"
+          >
             <template #under-form>
               <div class="mt-1">
-                <span class="text-xs"><span class="font-bold">Your BCEL HRM's account.</span>
-                  <!-- <span class="font-bold underline ml-1"><a href="/sign-up">Sign up</a></span> --></span>
+                <span class="text-xs"
+                  ><span class="font-bold">Your BCEL HRM account.</span>
+                  <!-- <span class="font-bold underline ml-1"><a href="/sign-up">Sign up</a></span> --></span
+                >
               </div>
             </template>
             <template #btn-submit>

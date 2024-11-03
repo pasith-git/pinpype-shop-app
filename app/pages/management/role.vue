@@ -78,19 +78,20 @@ watch(dataTableFilters, () => {
   roleRefresh();
 });
 
-const { data: permissionSelectors } = useAsyncData(`permissionSelectors`, () => $ppFetch<Response<Permission[]>>(
-  apiPath.permission.selector,
-  {
+const { data: permissionSelectors } = useAsyncData(`permissionSelectors`, () =>
+  $ppFetch<Response<Permission[]>>(apiPath.permission.selector, {
     ignoreResponseError: true,
     method: "get",
-  },
-));
+  }),
+);
 
 const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (roleData.value?.data || []).map((value, index) => ({
-    no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
+    no: dataTableFilters.value.limit
+      ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString()
+      : (index + 1).toString(),
     ...value,
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
@@ -341,31 +342,31 @@ function handleFieldSortChange(e: any) {
 function handleFilterSubmit(e: any) {
   const createdAtBetween =
     e.filter_date_time_between_by_created_at &&
-      e.filter_date_time_between_by_created_at.length === 2
+    e.filter_date_time_between_by_created_at.length === 2
       ? [
-        dayjs
-          .utc(e.filter_date_time_between_by_created_at[0])
-          .second(0)
-          .format(dateStr.dbDatetime),
-        dayjs
-          .utc(e.filter_date_time_between_by_created_at[1])
-          .second(59)
-          .format(dateStr.dbDatetime),
-      ].join(", ")
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
       : "";
   const updatedAtBetween =
     e.filter_date_time_between_by_updated_at &&
-      e.filter_date_time_between_by_updated_at.length === 2
+    e.filter_date_time_between_by_updated_at.length === 2
       ? [
-        dayjs
-          .utc(e.filter_date_time_between_by_updated_at[0])
-          .second(0)
-          .format(dateStr.dbDatetime),
-        dayjs
-          .utc(e.filter_date_time_between_by_updated_at[1])
-          .second(59)
-          .format(dateStr.dbDatetime),
-      ].join(", ")
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
       : "";
 
   const dataTableFiltersCurrent = {
@@ -630,20 +631,24 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     method: "PUT",
     body: {
       name: e.name,
-      ...(descriptionUpdatedField.value.isNull ? {
-        clear_description: true,
-      } : {
-        ...(e.description && {
-          description: e.description,
-        }),
-      }),
-      ...(permissionsUpdatedField.value.isNull ? {
-        clear_permissions: true,
-      } : {
-        ...(e.permissions && {
-          permission_names: e.permissions.map((permission: any) => permission.name),
-        }),
-      }),
+      ...(descriptionUpdatedField.value.isNull
+        ? {
+            clear_description: true,
+          }
+        : {
+            ...(e.description && {
+              description: e.description,
+            }),
+          }),
+      ...(permissionsUpdatedField.value.isNull
+        ? {
+            clear_permissions: true,
+          }
+        : {
+            ...(e.permissions && {
+              permission_names: e.permissions.map((permission: any) => permission.name),
+            }),
+          }),
     },
   });
 
@@ -709,7 +714,7 @@ async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.role.delete +
-    qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -735,16 +740,22 @@ async function handleDeleteAll(indexes: number[]) {
 }
 
 function handleExportXlsxTableData() {
-  exportTableToExcelFromJson(data.value)
+  exportTableToExcelFromJson(data.value);
 }
 
-const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
+const isRoleAllowed = computed(() =>
+  hasAtLeastOnePermissionOrRole(
+    [RoleSystem.SUPERADMIN],
+    preAuth.activeUser.value?.role_names || [],
+  ),
+);
 
-const breadcrumbList = ref(generateBreadcrumb([
-  { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
-  { name: "roles", url: "/management/roles" }]
-))
-
+const breadcrumbList = ref(
+  generateBreadcrumb([
+    { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
+    { name: "roles", url: "/management/roles" },
+  ]),
+);
 </script>
 
 <template>
@@ -754,32 +765,53 @@ const breadcrumbList = ref(generateBreadcrumb([
       <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
       </div>
-      <DataTable create-form-title="Create role" update-form-title="Update role" id="role-management"
-        :childTables="[{ title: 'Permissions', accessor: 'permissions', type: 'array', columns: ['name'] }]"
-        :rows="data" :rowStatus :columns="roleColumns" :totalCount="totalCountRoles" v-model:globalSearch="globalSearch"
-        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+      <DataTable
+        create-form-title="Create role"
+        update-form-title="Update role"
+        id="role-management"
+        :childTables="[
+          { title: 'Permissions', accessor: 'permissions', type: 'array', columns: ['name'] },
+        ]"
+        :rows="data"
+        :rowStatus
+        :columns="roleColumns"
+        :totalCount="totalCountRoles"
+        v-model:globalSearch="globalSearch"
+        @globalSearchSubmit="handleGlobalSearchSubmit"
+        :fieldsFilter="[
           namefieldFilter,
           descriptionFieldFilter,
           createdAtBetweenFieldFilter,
           updatedAtBetweenFieldFilter,
-        ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-        :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+        ]"
+        :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
+        :numberOfRowPerPage
+        :currentPage
+        v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-        :createdFormFields="[nameCreatedField, descriptionCreatedField, permissionsCreatedField]" :updatedFormFields="[
-          nameUpdatedField,
-          descriptionUpdatedField,
-          permissionsUpdatedField,
-        ]" :createdFormSchema="createRoleSchema" :updatedFormSchema="updateRoleSchema"
-        @exportXlsxTableData="handleExportXlsxTableData" @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+        :createdFormFields="[nameCreatedField, descriptionCreatedField, permissionsCreatedField]"
+        :updatedFormFields="[nameUpdatedField, descriptionUpdatedField, permissionsUpdatedField]"
+        :createdFormSchema="createRoleSchema"
+        :updatedFormSchema="updateRoleSchema"
+        @exportXlsxTableData="handleExportXlsxTableData"
+        @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
         @createdFormFieldsChange="handleCreatedFormFieldsChange"
-        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
+        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+        @createdFormOnHidden="handleCreatedFormOnHidden"
         @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-        @sortSubmit="handleSortSubmit" />
+        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
+        @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
+        @deleteAll="handleDeleteAll"
+        @deleteOne="handleDeleteOne"
+        @pageSelectionChange="handlePageSelectionChange"
+        @paginationChange="handlePaginationChange"
+        @fieldFilterChange="handleFieldFilterChange"
+        @resetFilters="handleResetFilters"
+        @filterSubmit="handleFilterSubmit"
+        @fieldSortChange="handleFieldSortChange"
+        @sortSubmit="handleSortSubmit"
+      />
     </template>
   </PreLoad>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import UserDropdown from "../dropdown/UserDropdown.vue";
 import { ref } from "vue";
+import LangDropdown from "../LangDropdown.vue";
 const vDropdownRef = ref<any>(null);
 
 onMounted(() => {
@@ -15,12 +16,15 @@ onMounted(() => {
       <div class="nav-bar-left-panel grow">
         <ul class="nav-bar-menu flex gap-1 font-bold">
           <li class="nav-bar-item">
-            <NuxtLink to="/management/loan-types">About us</NuxtLink>
+            <NuxtLink to="/about-us">{{ $t("aboutUs") }}</NuxtLink>
           </li>
         </ul>
       </div>
       <div class="nav-bar-right-panel flex items-center">
-        <VDropdown :distance="5" :skidding="-65" ref="vDropdownRef">
+        <div class="lang-dropdown mr-3">
+          <LangDropdown />
+        </div>
+        <VDropdown :distance="5" :skidding="-65" ref="vDropdownRef" auto-hide>
           <button class="user-options flex items-center">
             <span class="i-fa6-regular:circle-user text-2xl" />
           </button>

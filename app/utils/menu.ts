@@ -57,3 +57,29 @@ export function generateMenu(menus: Menu[]): Menu[] {
 
   return menuTree;
 }
+
+export const generateUniqueMenuItemsWithUrl = (items: Menu[]): Menu[] => {
+  const seenUrls = new Set<string>();
+
+  const result = items.filter((item) => {
+    if (item.url && !seenUrls.has(item.url)) {
+      seenUrls.add(item.url);
+      return true;
+    }
+    return false;
+  });
+
+  const sortMenus = (menuList: Menu[]) => {
+    menuList.sort((a, b) => {
+      if (a.order_number !== b.order_number) {
+        return b.order_number - a.order_number;
+      } else {
+        return b.id - a.id;
+      }
+    });
+  };
+
+  sortMenus(result);
+
+  return result;
+};

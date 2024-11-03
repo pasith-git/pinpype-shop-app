@@ -24,7 +24,7 @@ const { rule, value, defaultValue, suffixIcon, ...restProps } = allProps;
 const inputAttributes = computed<any>(() => {
   return {
     ...allProps.inputAttributes,
-    label: allProps.inputAttributes?.label || 'label',
+    label: allProps.inputAttributes?.label || "label",
   };
 });
 
@@ -33,7 +33,6 @@ const name = toRef(restProps, "name");
 const propValue = toRef(allProps, "value");
 
 const options = toRef(allProps, "options");
-
 
 const {
   value: inputValue,
@@ -45,9 +44,9 @@ const {
   initialValue: propValue.value,
 });
 
-watch(propValue, newValue => {
+watch(propValue, (newValue) => {
   inputValue.value = newValue;
-})
+});
 
 const isFocus = ref(false);
 /* handling input sort type */
@@ -68,7 +67,7 @@ function handleSort(inputSortValue: string) {
 function handleInputChange(e: any) {
   inputValue.value = e;
   emit("inputChange", { name: name.value, value: e });
-};
+}
 
 function handleSetNullChange(e: any) {
   emit("inputChange", { name: name.value, isNull: e });
@@ -82,75 +81,85 @@ function handleOnSearch(e: any) {
   emit("onSearch", { name: name.value, value: e });
 }
 
-const dynamicOptions = computed(() => inputAttributes.value?.multiple ? options.value?.filter((option) => {
-  const label = inputAttributes.value?.label || "label";
-  const value = inputValue.value
-  return value
-    ? !value.some((value: any) => value[label] === option[label])
-    : true;
-}) : options.value?.filter((option) => {
-  const label = inputAttributes.value?.label || "label";
-  const value = inputValue.value
-  return value
-    ? value[label] !== option[label]
-    : true;
-}));
-
+const dynamicOptions = computed(() =>
+  inputAttributes.value?.multiple
+    ? options.value?.filter((option) => {
+        const label = inputAttributes.value?.label || "label";
+        const value = inputValue.value;
+        return value ? !value.some((value: any) => value[label] === option[label]) : true;
+      })
+    : options.value?.filter((option) => {
+        const label = inputAttributes.value?.label || "label";
+        const value = inputValue.value;
+        return value ? value[label] !== option[label] : true;
+      }),
+);
 
 function withPopper(dropdownList: any, component: any, { width }: any) {
-  dropdownList.style.width = width
+  dropdownList.style.width = width;
   const popper = createPopper(component.$refs.toggle, dropdownList, {
     placement: "bottom",
     modifiers: [
       {
-        name: 'offset',
+        name: "offset",
         options: {
           offset: [0, -1],
         },
       },
       {
-        name: 'toggleClass',
+        name: "toggleClass",
         enabled: true,
-        phase: 'write',
+        phase: "write",
         fn({ state }: any) {
-          component.$el.classList.toggle(
-            'drop-up',
-            state.placement === 'top'
-          )
+          component.$el.classList.toggle("drop-up", state.placement === "top");
         },
       },
     ],
-  })
-  return () => popper.destroy()
+  });
+  return () => popper.destroy();
 }
 
 const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorMessage);
-
 </script>
 
 <template>
   <div class="field flex flex-col h-full">
     <template v-if="!disableLabel">
-      <label :for="name" class="mb-1 block font-bold text-sm min-h-[20px]" v-if="type !== 'sort'" :style="{
-        ...(isNull && {
-          pointerEvents: 'none',
-        })
-      }">{{
-        type !== 'checkbox' ? label : ""
-        }}</label>
+      <label
+        :for="name"
+        class="mb-1 block font-bold text-sm min-h-[20px]"
+        v-if="type !== 'sort'"
+        :style="{
+          ...(isNull && {
+            pointerEvents: 'none',
+          }),
+        }"
+        >{{ type !== "checkbox" ? label : "" }}</label
+      >
     </template>
     <div class="field-wrapper flex" v-bind="fieldWrapperAttributes">
-      <div class="field-input w-full" :style="{
-        ...(isNull && {
-          pointerEvents: 'none',
-          opacity: 0.4,
-        }),
-      }" v-bind="inputWrapperAttributes">
+      <div
+        class="field-input w-full"
+        :style="{
+          ...(isNull && {
+            pointerEvents: 'none',
+            opacity: 0.4,
+          }),
+        }"
+        v-bind="inputWrapperAttributes"
+      >
         <template v-if="type === 'string'">
           <IconField>
-            <InputText v-bind="{ ...restProps, ...inputAttributes }" :id="name" fluid :model-value="inputValue"
-              @update:model-value="handleInputChange" @blur="handleBlur" :invalid="!!errorMessage"
-              :class="{ 'p-success': !errorMessage && inputValue }" />
+            <InputText
+              v-bind="{ ...restProps, ...inputAttributes }"
+              :id="name"
+              fluid
+              :model-value="inputValue"
+              @update:model-value="handleInputChange"
+              @blur="handleBlur"
+              :invalid="!!errorMessage"
+              :class="{ 'p-success': !errorMessage && inputValue }"
+            />
             <InputIcon v-if="suffixIcon">
               <Icon :icon="suffixIcon" />
             </InputIcon>
@@ -158,17 +167,42 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
         <template v-if="type === 'number'">
           <IconField>
-            <InputNumber v-bind="{ ...restProps, ...inputAttributes }" :id="name" fluid :format="true"
-              :minFractionDigits="2" :maxFractionDigits="2" :model-value="inputValue"
-              @update:model-value="handleInputChange" @blur="handleBlur" :invalid="!!errorMessage"
+            <InputNumber
+              v-bind="{ ...restProps, ...inputAttributes }"
+              :id="name"
+              fluid
+              :format="true"
+              :minFractionDigits="
+                typeof inputAttributes.minFractionDigits !== 'undefined'
+                  ? inputAttributes.minFractionDigits
+                  : 2
+              "
+              :maxFractionDigits="
+                typeof inputAttributes.maxFractionDigits !== 'undefined'
+                  ? inputAttributes.maxFractionDigits
+                  : 2
+              "
+              :model-value="inputValue"
+              @update:model-value="handleInputChange"
+              @blur="handleBlur"
+              :invalid="!!errorMessage"
               :inputClass="{ 'p-success': !errorMessage && inputValue }"
-              :class="{ 'p-success': !errorMessage && inputValue }" />
+              :class="{ 'p-success': !errorMessage && inputValue }"
+            />
           </IconField>
         </template>
         <template v-if="type === 'textarea'">
-          <Textarea v-bind="{ ...restProps, ...inputAttributes }" :id="name" class="resize-none" fluid
-            :model-value="inputValue" @update:model-value="handleInputChange" @blur="handleBlur"
-            :invalid="!!errorMessage" :class="{ 'p-success': !errorMessage && inputValue }" />
+          <Textarea
+            v-bind="{ ...restProps, ...inputAttributes }"
+            :id="name"
+            class="resize-none"
+            fluid
+            :model-value="inputValue"
+            @update:model-value="handleInputChange"
+            @blur="handleBlur"
+            :invalid="!!errorMessage"
+            :class="{ 'p-success': !errorMessage && inputValue }"
+          />
         </template>
         <template v-if="type === 'image'">
           <div class="flex flex-col">
@@ -177,35 +211,74 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
         <template v-if="type === 'password'">
           <IconField>
-            <Password v-bind="{ ...restProps, ...inputAttributes }" :id="name" fluid :feedback="false" toggle-mask
+            <Password
+              v-bind="{ ...restProps, ...inputAttributes }"
+              :id="name"
+              fluid
+              :feedback="false"
+              toggle-mask
               :model-value="inputValue"
-              :pt="{ maskIcon: { class: 'cursor-pointer' }, unmaskIcon: { class: 'cursor-pointer' } }"
-              @update:model-value="handleInputChange" @blur="handleBlur" :invalid="!!errorMessage"
+              :pt="{
+                maskIcon: { class: 'cursor-pointer' },
+                unmaskIcon: { class: 'cursor-pointer' },
+              }"
+              @update:model-value="handleInputChange"
+              @blur="handleBlur"
+              :invalid="!!errorMessage"
               :input-class="{ 'p-success': !errorMessage && inputValue }"
-              :class="{ 'p-success': !errorMessage && inputValue }" />
+              :class="{ 'p-success': !errorMessage && inputValue }"
+            />
           </IconField>
         </template>
         <template v-if="type === 'checkbox'">
           <div class="flex items-center">
-            <Checkbox v-bind="{ ...restProps, ...inputAttributes }" :input-id="label" :model-value="inputValue"
-              @update:model-value="handleInputChange" binary variant="filled" :invalid="!!errorMessage"
-              :class="{ 'p-success': !errorMessage && inputValue, 'items-center': true }" />
+            <Checkbox
+              v-bind="{ ...restProps, ...inputAttributes }"
+              :input-id="label"
+              :model-value="inputValue"
+              @update:model-value="handleInputChange"
+              binary
+              variant="filled"
+              :invalid="!!errorMessage"
+              :class="{ 'p-success': !errorMessage && inputValue, 'items-center': true }"
+            />
             <label :for="name" class="ml-2 font-bold text-sm">{{ label }}</label>
           </div>
         </template>
         <template v-if="type === 'date'">
-          <DatePicker v-bind="{ ...restProps, ...inputAttributes }" showButtonBar :id="name" fluid :feedback="false"
-            toggle-mask :model-value="inputValue" @update:model-value="handleInputChange"
-            :inputClass="{ 'p-success': !errorMessage && inputValue, 'p-invalid': errorMessage }" />
+          <DatePicker
+            v-bind="{ ...restProps, ...inputAttributes }"
+            showButtonBar
+            :id="name"
+            fluid
+            :feedback="false"
+            toggle-mask
+            :model-value="inputValue"
+            @update:model-value="handleInputChange"
+            :inputClass="{ 'p-success': !errorMessage && inputValue, 'p-invalid': errorMessage }"
+          />
         </template>
         <template v-if="type === 'selector'">
-          <v-select v-bind="{ ...restProps, ...inputAttributes }" :deselectFromDropdown="true" :model-value="inputValue"
-            :filterable="false" @search="handleOnSearch" @input="handleOnInput" @update:model-value="handleInputChange"
-            class="customized-selector" @search:focus="isFocus = true" @search:blur="isFocus = false" :class="{
+          <v-select
+            v-bind="{ ...restProps, ...inputAttributes }"
+            :deselectFromDropdown="true"
+            :model-value="inputValue"
+            :filterable="false"
+            @search="handleOnSearch"
+            @input="handleOnInput"
+            @update:model-value="handleInputChange"
+            class="customized-selector"
+            @search:focus="isFocus = true"
+            @search:blur="isFocus = false"
+            :class="{
               'p-success': !errorMessage && inputValue,
               'p-invalid': errorMessage,
               'p-focus': isFocus,
-            }" :options="dynamicOptions" append-to-body :calculate-position="withPopper">
+            }"
+            :options="dynamicOptions"
+            append-to-body
+            :calculate-position="withPopper"
+          >
             <template #open-indicator="{ attributes }">
               <span v-bind="attributes" class="flex">
                 <Icon icon="fa-solid:angle-down" />
@@ -214,8 +287,12 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             <template #selected-option-container="{ option, deselect, multiple, disabled }">
               <div class="vs__selected flex items-center !bg-transparent">
                 <span>{{ option[inputAttributes?.label || "label"] }}</span>
-                <button v-if="multiple" type="button" class="flex p-1 text-[var(--default-failed)] text-xs z-10"
-                  @click="deselect(option)">
+                <button
+                  v-if="multiple"
+                  type="button"
+                  class="flex p-1 text-[var(--default-failed)] text-xs z-10"
+                  @click="deselect(option)"
+                >
                   <Icon icon="fa-solid:times" />
                 </button>
               </div>
@@ -223,12 +300,19 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
           </v-select>
         </template>
         <template v-if="type === 'file'">
-          <FileInput v-on:on-select="handleInputChange" :file-path="defaultValue" :data="additionValue" />
+          <FileInput
+            v-on:on-select="handleInputChange"
+            :file-path="defaultValue"
+            :data="additionValue"
+          />
         </template>
         <template v-if="type === 'sort'">
           <div class="flex items-end">
-            <button type="button" @click="handleSort(inputValue)"
-              class="flex w-full p-2 hover:bg-gray-400 hover:text-white rounded">
+            <button
+              type="button"
+              @click="handleSort(inputValue)"
+              class="flex w-full p-2 hover:bg-gray-400 hover:text-white rounded"
+            >
               <div :for="name" class="grow leading-none text-left text-sm">{{ label }}</div>
               <template v-if="inputValue === 'desc'">
                 <Icon icon="fa-solid:sort-alpha-up" />
@@ -247,7 +331,10 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         <CheckBox @on-change="handleSetNullChange" />
       </div>
     </div>
-    <div class="error-message text-sm font-400 text-[var(--default-failed)]" v-if="!disableErrorMessage">
+    <div
+      class="error-message text-sm font-400 text-[var(--default-failed)]"
+      v-if="!disableErrorMessage"
+    >
       {{ fieldErrorMessage || allProps.errorMessage }}
     </div>
   </div>

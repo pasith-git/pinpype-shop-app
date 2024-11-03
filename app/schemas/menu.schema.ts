@@ -3,7 +3,7 @@ import zod from "zod";
 export const createdMenuSchema = zod
   .object({
     title: zod.string().min(1).max(255).trim(),
-    url: zodPathSchema.or(zod.literal("", { message: "Required" })),
+    url: zodPathSchema.or(zod.literal("/")).or(zod.literal("", { message: "Required" })),
     icon: zod
       .string()
       .min(1)
@@ -33,7 +33,7 @@ export const createdMenuSchema = zod
 export const updatedMenuSchema = zod
   .object({
     title: zod.string().min(1).max(255).trim(),
-    url: zodPathSchema.or(zod.literal("", { message: "Required" })),
+    url: zodPathSchema.or(zod.literal("/")).or(zod.literal("", { message: "Required" })),
     icon: zod
       .string()
       .min(1)

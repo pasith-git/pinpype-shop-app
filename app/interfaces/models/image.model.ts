@@ -6,7 +6,7 @@ export default interface Image extends DataTable {
   readable_updated_at?: string;
   created_at: Date;
   updated_at: Date;
-  is_deleted?: boolean;
+  is_deleted?: number;
   user_id?: number;
   profile_image_path?: string;
 }

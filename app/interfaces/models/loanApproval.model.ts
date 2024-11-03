@@ -21,7 +21,7 @@ export default interface LoanApproval extends DataTable {
   updated_at: Date;
   readable_created_at?: string;
   readable_updated_at?: string;
-  is_deleted?: boolean;
+  is_deleted?: number;
   approved_by_id: number;
   approved_by: User;
   loan_id: number;

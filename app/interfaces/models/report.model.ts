@@ -19,11 +19,22 @@ export interface ReportUserLoan extends User {
 }
 
 export interface ReportLoan extends LoanDepartment {
+  total_loan?: number;
+  readable_total_loan?: string;
   [key: string]: any;
 }
 
 export interface ReportCurrency extends Currency {
-  total_currency?: string;
+  total_currency?: number;
   readable_total_currency?: string;
+  total_loan?: number;
+  readable_total_loan?: string;
   [key: string]: any;
+}
+
+export interface ReportOverall {
+  user_count: number;
+  loan_count: number;
+  loan_department_count: number;
+  loan_approval_pending_count: number;
 }

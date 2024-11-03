@@ -34,15 +34,18 @@ const { $ppFetch } = useNuxtApp();
 
 const preAuthStore = usePreAuthStore();
 
-
 const preAuth = storeToRefs(preAuthStore);
-
 
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
 
-const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
+const isRoleAllowed = computed(() =>
+  hasAtLeastOnePermissionOrRole(
+    [RoleSystem.SUPERADMIN],
+    preAuth.activeUser.value?.role_names || [],
+  ),
+);
 
 console.log(preAuth.activeUser.value?.role_names);
 
@@ -87,42 +90,66 @@ watch(dataTableFilters, () => {
 
 const userBcelHrmQueryFilters = ref<DataTableFilter>({
   limit: 50,
-})
+});
 
-const { data: userBcelHrmSelectorData, refresh: userBcelHrmSelectorRefresh } = useAsyncData(`userBcelHrmSelectors:${userBcelHrmQueryFilters.value}`, () =>
-  $ppFetch<Response<User[]>>(apiPath.user.bcelHrmSelector, {
-    onRefresh() {
-      userBcelHrmSelectorRefresh();
-    },
-    query: userBcelHrmQueryFilters.value,
-    ignoreResponseError: true,
-    method: "get",
-  }),
+const { data: userBcelHrmSelectorData, refresh: refreshUserBcelHrmSelector } = useAsyncData(
+  `userBcelHrmSelectors:${userBcelHrmQueryFilters.value}`,
+  () =>
+    $ppFetch<Response<User[]>>(apiPath.user.bcelHrmSelector, {
+      onRefresh() {
+        refreshUserBcelHrmSelector();
+      },
+      query: userBcelHrmQueryFilters.value,
+      ignoreResponseError: true,
+      method: "get",
+    }),
+  { immediate: false },
 );
 
-const userBcelHrmSelectors = computed(() => userBcelHrmSelectorData.value?.data?.map(value => {
-  return {
-    ...value,
-    fullname: `${value.username} | ${value.fullname}`,
-    _fullname: value.fullname,
+const userBcelHrmSelectors = computed(
+  () =>
+    userBcelHrmSelectorData.value?.data?.map((value) => {
+      return {
+        ...value,
+        fullname: `${value.username} | ${value.fullname}`,
+        _fullname: value.fullname,
+      };
+    }) || [],
+);
+
+const { data: groupSelectors, refresh: refreshGroupSelectors } = useAsyncData(
+  `groupSelectors`,
+  () =>
+    $ppFetch<Response<Group[]>>(apiPath.group.selector, {
+      ignoreResponseError: true,
+      method: "get",
+    }),
+  {
+    immediate: false,
+  },
+);
+
+const { data: roleSelectors, refresh: refreshRoleSelector } = useAsyncData(
+  `roleSelectors`,
+  () =>
+    $ppFetch<Response<Role[]>>(apiPath.role.selector, {
+      onRefresh() {
+        refreshRoleSelector();
+      },
+      ignoreResponseError: true,
+    }),
+  {
+    immediate: false,
+  },
+);
+
+onMounted(() => {
+  if (isRoleAllowed.value) {
+    refreshGroupSelectors();
+    refreshGroupSelectors();
+    refreshUserBcelHrmSelector();
   }
-}) || []);
-
-const { data: groupSelectors } = useAsyncData(`groupSelectors`, () =>
-  $ppFetch<Response<Group[]>>(apiPath.group.selector, {
-    ignoreResponseError: true,
-    method: "get",
-  }),
-);
-
-const { data: roleSelectors, refresh: menuSelectorRefresh } = useAsyncData(`menuSelectors`, () =>
-  $ppFetch<Response<Role[]>>(apiPath.role.selector, {
-    onRefresh() {
-      menuSelectorRefresh();
-    },
-    ignoreResponseError: true,
-  }),
-);
+});
 
 const currentPage = ref(1);
 
@@ -199,12 +226,16 @@ const mainColumns = [
     header: () => "No",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("eid", {
-    id: "eid",
-    cell: (info) => info.getValue() || h(Null),
-    header: () => "EID",
-    footer: (props) => props.column.id,
-  }),
+  ...(isRoleAllowed.value
+    ? [
+        columnHelper.accessor("eid", {
+          id: "eid",
+          cell: (info) => info.getValue() || h(Null),
+          header: () => "EID",
+          footer: (props) => props.column.id,
+        }),
+      ]
+    : []),
   columnHelper.accessor("username", {
     id: "username",
     cell: (info) => info.getValue(),
@@ -217,72 +248,83 @@ const mainColumns = [
     header: () => "Full name",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("email", {
-    id: "email",
-    cell: (info) => info.getValue() || h(Null),
-    header: () => "Email",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor(row => row.image?.profile_image_path, {
+  ...(isRoleAllowed.value
+    ? [
+        columnHelper.accessor("email", {
+          id: "email",
+          cell: (info) => info.getValue() || h(Null),
+          header: () => "Email",
+          footer: (props) => props.column.id,
+        }),
+      ]
+    : []),
+  columnHelper.accessor((row) => row.image?.profile_image_path, {
     id: "profile_image_path",
     cell: (info) =>
       info.getValue()
         ? h(Image, {
-          preview: true,
-          width: '30px',
-          height: '30px',
-          src: `${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${info.getValue()}`,
-        })
+            preview: true,
+            width: "30px",
+            height: "30px",
+            src: `${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${info.getValue()}`,
+          })
         : h(Null),
     header: () => "Profile image",
     footer: (props) => props.column.id,
   }),
-  ...(isRoleAllowed.value ? [
-    columnHelper.accessor("is_active", {
-      id: "is_active",
-      cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
-      header: () => "is active",
-      footer: (props) => props.column.id,
-    }),
-    columnHelper.accessor("is_deleted", {
-      id: "is_deleted",
-      cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
-      header: () => "Is deleted",
-      footer: (props) => props.column.id,
-    }),
-    columnHelper.accessor("is_superadmin", {
-      id: "is_superadmin",
-      cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
-      header: () => "Is superadmin",
-      footer: (props) => props.column.id,
-    }),
-  ] : []),
-  columnHelper.accessor("readable_last_login", {
-    id: "readable_last_login",
-    cell: (info) => info.getValue() || h(Null),
-    header: () => "Last login",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("readable_created_at", {
-    id: "readable_created_at",
-    cell: (info) => info.getValue(),
-    header: () => "Created at",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("readable_updated_at", {
-    id: "readable_updated_at",
-    cell: (info) => info.getValue(),
-    header: () => "Updated at",
-    footer: (props) => props.column.id,
-  }),
+  ...(isRoleAllowed.value
+    ? [
+        columnHelper.accessor("is_active", {
+          id: "is_active",
+          cell: (info) => h(TrueOrFalse, { trueOrFalse: !!info.getValue() }),
+          header: () => "is active",
+          footer: (props) => props.column.id,
+        }),
+        columnHelper.accessor("is_deleted", {
+          id: "is_deleted",
+          cell: (info) => h(TrueOrFalse, { trueOrFalse: !!info.getValue() }),
+          header: () => "Is deleted",
+          footer: (props) => props.column.id,
+        }),
+        columnHelper.accessor("is_superadmin", {
+          id: "is_superadmin",
+          cell: (info) => h(TrueOrFalse, { trueOrFalse: !!info.getValue() }),
+          header: () => "Is superadmin",
+          footer: (props) => props.column.id,
+        }),
+      ]
+    : []),
+
+  ...(isRoleAllowed.value
+    ? [
+        columnHelper.accessor("readable_last_login", {
+          id: "readable_last_login",
+          cell: (info) => info.getValue() || h(Null),
+          header: () => "Last login",
+          footer: (props) => props.column.id,
+        }),
+        columnHelper.accessor("readable_created_at", {
+          id: "readable_created_at",
+          cell: (info) => info.getValue(),
+          header: () => "Created at",
+          footer: (props) => props.column.id,
+        }),
+        columnHelper.accessor("readable_updated_at", {
+          id: "readable_updated_at",
+          cell: (info) => info.getValue(),
+          header: () => "Updated at",
+          footer: (props) => props.column.id,
+        }),
+      ]
+    : []),
 ];
 
 const userColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
   userColumns.value = [
-    ...(rowStatus.value === "found" ? [expandColumn] : []),
-    ...(rowStatus.value === "found" ? [selectColumn] : []),
+    ...(rowStatus.value === "found" && isRoleAllowed.value ? [expandColumn] : []),
+    ...(rowStatus.value === "found" && isRoleAllowed.value ? [selectColumn] : []),
     ...mainColumns,
   ];
 });
@@ -436,32 +478,32 @@ function handleFieldSortChange(e: any) {
 function handleFilterSubmit(e: any) {
   const createdAtBetween =
     e.filter_date_time_between_by_created_at &&
-      e.filter_date_time_between_by_created_at.length === 2
+    e.filter_date_time_between_by_created_at.length === 2
       ? [
-        dayjs
-          .utc(e.filter_date_time_between_by_created_at[0])
-          .second(0)
-          .format(dateStr.dbDatetime),
-        dayjs
-          .utc(e.filter_date_time_between_by_created_at[1])
-          .second(59)
-          .format(dateStr.dbDatetime),
-      ].join(", ")
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
       : "";
 
   const updatedAtBetween =
     e.filter_date_time_between_by_updated_at &&
-      e.filter_date_time_between_by_updated_at.length === 2
+    e.filter_date_time_between_by_updated_at.length === 2
       ? [
-        dayjs
-          .utc(e.filter_date_time_between_by_updated_at[0])
-          .second(0)
-          .format(dateStr.dbDatetime),
-        dayjs
-          .utc(e.filter_date_time_between_by_updated_at[1])
-          .second(59)
-          .format(dateStr.dbDatetime),
-      ].join(", ")
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
       : "";
 
   const dataTableFiltersCurrent = {
@@ -632,7 +674,7 @@ const bcelHrmCreatedField = ref<DynamicField>({
   label: "Employees",
   value: "",
   fieldControllerAttributes: {
-    class: "col-span-full"
+    class: "col-span-full",
   },
   inputAttributes: {
     label: "fullname",
@@ -677,7 +719,6 @@ const isSuperadminCreatedField = ref<DynamicField>({
     class: "h-[40px]",
   },
 });
-
 
 const idActiveUpdated = ref();
 
@@ -887,10 +928,10 @@ const refetchBcelHrmSelectors = _.debounce((value: string) => {
     filter_global: value,
   };
   if (!value) {
-    delete userBcelHrmQueryFilters.value.filter_global
+    delete userBcelHrmQueryFilters.value.filter_global;
   }
 
-  userBcelHrmSelectorRefresh().then(_ => {
+  refreshUserBcelHrmSelector().then((_) => {
     bcelHrmCreatedField.value = {
       ...bcelHrmCreatedField.value,
       options: userBcelHrmSelectors.value,
@@ -900,10 +941,8 @@ const refetchBcelHrmSelectors = _.debounce((value: string) => {
       ...bcelHrmUpdatedField.value,
       options: userBcelHrmSelectors.value,
     };
-
-  })
+  });
 }, 2000);
-
 
 async function handleOnSearchChange(e: any) {
   refetchBcelHrmSelectors(e.value.target.value);
@@ -1063,7 +1102,8 @@ function handleUpdatedFormFieldsChange(e: any) {
             filter_global: "",
           };
         }
-      } break;
+      }
+      break;
   }
 }
 
@@ -1080,34 +1120,34 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         }),
         ...(emailUpdatedField.value.isNull
           ? {
-            clear_email: true,
-          }
+              clear_email: true,
+            }
           : {
-            ...(e.mail && {
-              email: e.email,
+              ...(e.mail && {
+                email: e.email,
+              }),
             }),
-          }),
         ...(e.password && {
           password: e.password,
         }),
         ...(groupsUpdatedField.value.isNull
           ? {
-            clear_groups: true,
-          }
+              clear_groups: true,
+            }
           : {
-            ...(e.groups && {
-              group_names: e.groups.map((group: any) => group.name),
+              ...(e.groups && {
+                group_names: e.groups.map((group: any) => group.name),
+              }),
             }),
-          }),
         ...(rolesUpdatedField.value.isNull
           ? {
-            clear_roles: true,
-          }
+              clear_roles: true,
+            }
           : {
-            ...(e.roles && {
-              role_names: e.roles.map((role: any) => role.name),
+              ...(e.roles && {
+                role_names: e.roles.map((role: any) => role.name),
+              }),
             }),
-          }),
         ...(e.is_active !== "" && {
           is_active: e.is_active,
         }),
@@ -1119,15 +1159,15 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         }),
         ...(bcelHrmUpdatedField.value.isNull
           ? {
-            clear_EID: true,
-            clear_fullname: true,
-          }
+              clear_EID: true,
+              clear_fullname: true,
+            }
           : {
-            ...(e.bcel_hrm.id && {
-              eid: e.bcel_hrm.eid,
-              fullname: e.bcel_hrm._fullname,
+              ...(e.bcel_hrm.id && {
+                eid: e.bcel_hrm.eid,
+                fullname: e.bcel_hrm._fullname,
+              }),
             }),
-          }),
       },
     },
   );
@@ -1198,18 +1238,14 @@ function handleUpdatedFormOnUpdatingData(e: any) {
       filter_global: data.value[e]?.eid || "",
     };
 
-  userBcelHrmSelectorRefresh().then(_ => {
+  refreshUserBcelHrmSelector().then((_) => {
     bcelHrmUpdatedField.value = {
       ...bcelHrmUpdatedField.value,
       options: userBcelHrmSelectors.value,
     };
-    bcelHrm = userBcelHrmSelectors.value.find(
-      (selector) => selector.eid === data.value[e]?.eid,
-    );
+    bcelHrm = userBcelHrmSelectors.value.find((selector) => selector.eid === data.value[e]?.eid);
     bcelHrmUpdatedField.value.value = bcelHrm || "";
-  })
-
-
+  });
 
   usernameUpdatedField.value.value = data.value[e]?.username || "";
   emailUpdatedField.value.value = data.value[e]?.email || "";
@@ -1274,12 +1310,70 @@ async function handleDeleteOne(index: number) {
   }
 }
 
+async function handleDeleteAllForever(indexes: number[]) {
+  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
+  const res = await $ppFetch<Response<any>>(
+    apiBaseUrl +
+      apiPath.user.delete +
+      "/permanent" +
+      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+    {
+      ignoreResponseError: true,
+      method: "DELETE",
+    },
+  );
+
+  if (!res.errors) {
+    addToast(message.deletedForever, "success");
+    const dataTableFiltersCurrent = dataTableFilters.value;
+    if (currentPage.value > 1) {
+      delete dataTableFiltersCurrent["offset"];
+    }
+    dataTableFilters.value = {
+      ...dataTableFiltersCurrent,
+    };
+
+    dataTableFilters.value = {
+      ...dataTableFilters.value,
+    };
+  } else {
+    addToast(JSON.stringify(res.errors), "error");
+  }
+}
+
+async function handleDeleteOneForever(index: number) {
+  const res = await $ppFetch<Response<any>>(
+    apiBaseUrl + apiPath.user.delete + "/" + data.value[index]?.id + "/permanent",
+    {
+      ignoreResponseError: true,
+      method: "DELETE",
+    },
+  );
+
+  if (!res.errors) {
+    addToast(message.deletedForever, "success");
+    const dataTableFiltersCurrent = dataTableFilters.value;
+    if (currentPage.value > 1) {
+      delete dataTableFiltersCurrent["offset"];
+    }
+    dataTableFilters.value = {
+      ...dataTableFiltersCurrent,
+    };
+
+    dataTableFilters.value = {
+      ...dataTableFilters.value,
+    };
+  } else {
+    addToast(JSON.stringify(res.errors), "error");
+  }
+}
+
 async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiBaseUrl +
-    apiPath.user.delete +
-    qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+      apiPath.user.delete +
+      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -1312,7 +1406,7 @@ function handleExportXlsxTableData() {
 
 const breadcrumbList = ref(
   generateBreadcrumb([
-    { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
+    { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
     { name: "users", url: "/management/users" },
   ]),
 );
@@ -1322,17 +1416,33 @@ const breadcrumbList = ref(
     <div class="management-breadcrumb mb-4">
       <Breadcrumb :breadcrumbList />
     </div>
-    <DataTable create-form-title="Create user" update-form-title="Update user" :childTables="[
-      { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
-      { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },
-    ]" :rows="data" :rowStatus :columns="userColumns" :totalCount="totalCountUsers" v-model:globalSearch="globalSearch"
-      @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+    <DataTable
+      create-form-title="Create user"
+      update-form-title="Update user"
+      :childTables="[
+        { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
+        { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },
+      ]"
+      :rows="data"
+      :rowStatus
+      :columns="userColumns"
+      :totalCount="totalCountUsers"
+      v-model:globalSearch="globalSearch"
+      @globalSearchSubmit="handleGlobalSearchSubmit"
+      :fieldsFilter="[
         usernamefieldFilter,
         emailFieldFilter,
-        createdAtBetweenFieldFilter,
-        updatedAtBetweenFieldFilter,
-      ]" :fieldsSort="[usernameFieldSort, emailFieldSort, createdAtFieldSort, updatedAtFieldSort]" :numberOfRowPerPage
-      :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen" v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+        ...(isRoleAllowed ? [createdAtBetweenFieldFilter, updatedAtBetweenFieldFilter] : []),
+      ]"
+      :fieldsSort="[
+        usernameFieldSort,
+        emailFieldSort,
+        ...(isRoleAllowed ? [createdAtFieldSort, updatedAtFieldSort] : []),
+      ]"
+      :numberOfRowPerPage
+      :currentPage
+      v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
       :createdFormFields="[
         usernameCreatedField,
         emailCreatedField,
@@ -1345,7 +1455,8 @@ const breadcrumbList = ref(
         isDeletedCreatedField,
         isSuperadminCreatedField,
         profileImageCreatedField,
-      ]" :updatedFormFields="[
+      ]"
+      :updatedFormFields="[
         usernameUpdatedField,
         emailUpdatedField,
         groupsUpdatedField,
@@ -1357,15 +1468,34 @@ const breadcrumbList = ref(
         isDeletedUpdatedField,
         isSuperadminUpdatedField,
         profileImageUpdatedField,
-      ]" :createdFormSchema="createdUserchema" :updatedFormSchema="updatedUserSchema"
-      @exportXlsxTableData="handleExportXlsxTableData" @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-      @createdFormFieldsChange="handleCreatedFormFieldsChange" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-      @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-      @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-      @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-      @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-      @onInput="handleOnSearchChange" @sortSubmit="handleSortSubmit" />
+      ]"
+      :createdFormSchema="createdUserchema"
+      :updatedFormSchema="updatedUserSchema"
+      @exportXlsxTableData="handleExportXlsxTableData"
+      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+      @createdFormFieldsChange="handleCreatedFormFieldsChange"
+      @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+      @createdFormOnHidden="handleCreatedFormOnHidden"
+      @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
+      @updatedFormOnHidden="handleUpdatedFormOnHidden"
+      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
+      @deleteAll="handleDeleteAll"
+      @deleteOne="handleDeleteOne"
+      @deleteAllForever="handleDeleteAllForever"
+      @deleteOneForever="handleDeleteOneForever"
+      @pageSelectionChange="handlePageSelectionChange"
+      @paginationChange="handlePaginationChange"
+      @fieldFilterChange="handleFieldFilterChange"
+      @resetFilters="handleResetFilters"
+      @filterSubmit="handleFilterSubmit"
+      @fieldSortChange="handleFieldSortChange"
+      @onInput="handleOnSearchChange"
+      @sortSubmit="handleSortSubmit"
+      :disabledAction="!isRoleAllowed"
+      :disabledCreating="!isRoleAllowed"
+      :disabledUpdating="!isRoleAllowed"
+      :disabledDeleting="!isRoleAllowed"
+    />
   </PreLoad>
 </template>

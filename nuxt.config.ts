@@ -8,7 +8,24 @@ export default defineNuxtConfig({
     compatibilityVersion: 4,
   },
   devtools: { enabled: false },
-  modules: ["@unocss/nuxt", "@primevue/nuxt-module", "@pinia/nuxt", "@vee-validate/nuxt"],
+  modules: [
+    "@nuxtjs/i18n",
+    "@unocss/nuxt",
+    "@primevue/nuxt-module",
+    "@pinia/nuxt",
+    "@vee-validate/nuxt",
+    "@nuxtjs/i18n",
+  ],
+  i18n: {
+    vueI18n: "./i18n.config.ts",
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: "i18n_redirected",
+      cookieCrossOrigin: true,
+      redirectOn: "root",
+      alwaysRedirect: false,
+    },
+  },
   primevue: {
     importTheme: { from: "@/themes.ts" },
   },

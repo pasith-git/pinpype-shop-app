@@ -9,5 +9,5 @@ export default interface Currency extends DataTable {
   updated_at: Date;
   readable_created_at?: string;
   readable_updated_at?: string;
-  is_deleted?: boolean;
+  is_deleted?: number;
 }

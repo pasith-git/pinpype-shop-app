@@ -22,7 +22,7 @@ export default interface User extends DataTable {
   roles?: Role[];
   groups?: Group[];
   reported_loans?: Loan[];
-  is_deleted?: boolean;
+  is_deleted?: number;
   is_active?: boolean;
   is_superadmin?: boolean;
   image?: Image;

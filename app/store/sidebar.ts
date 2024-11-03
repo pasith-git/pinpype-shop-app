@@ -12,20 +12,19 @@ export const useSideBarStore = defineStore("sidebar", () => {
   async function fetchSideBar() {
     loading.value = true;
     try {
-      const {
-        data: menuData,
-        status,
-        refresh: menuRefresh,
-      } = await $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
+      $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
         credentials: "include",
         ignoreResponseError: true,
         method: "get",
         onResponse(data: any) {
           menus.value = generateMenu(data.response._data.data);
+          loading.value = false;
+        },
+        onReponseError(context: any) {
+          loading.value = false;
         },
       });
     } finally {
-      loading.value = false;
     }
   }
 

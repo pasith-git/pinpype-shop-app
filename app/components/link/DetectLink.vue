@@ -1,22 +1,21 @@
 <script setup lang="ts">
 type DetectLinkProps = {
-    to?: string
-}
-defineProps<DetectLinkProps>()
-defineSlots<any>()
+  to?: string;
+};
+defineProps<DetectLinkProps>();
+defineSlots<any>();
 defineOptions({
-    inheritAttrs: false,
-})
-
+  inheritAttrs: false,
+});
 </script>
 
 <template>
-    <template v-if="to">
-        <NuxtLink :to v-slot="routerLinkSlots">
-            <slot v-bind="{ ...$attrs, ...routerLinkSlots }"></slot>
-        </NuxtLink>
-    </template>
-    <template v-else>
-        <slot />
-    </template>
+  <template v-if="to">
+    <NuxtLink :to v-slot="routerLinkSlots">
+      <slot v-bind="{ ...$attrs, ...routerLinkSlots }"></slot>
+    </NuxtLink>
+  </template>
+  <template v-else>
+    <slot />
+  </template>
 </template>

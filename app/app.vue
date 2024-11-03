@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import PageLoad from './components/loaders/PageLoad.vue';
 import "@/assets/scrollbar.css";
+import { useI18n } from "vue-i18n";
 
+const { setLocale } = useI18n();
+
+onMounted(() => {
+  const lang = localStorage.getItem("lang");
+  if (lang) {
+    setLocale(lang);
+  }
+});
 </script>
 <template>
   <NuxtRouteAnnouncer />

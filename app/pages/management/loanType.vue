@@ -23,7 +23,7 @@ const { addToast } = useToast();
 const { $ppFetch } = useNuxtApp();
 
 const dataTableFilters = ref<DataTableFilter>({
-    limit: 10,
+  limit: 10,
 });
 
 const rowStatus = ref<RowStatus>("idle");
@@ -33,627 +33,645 @@ const globalSearch = ref("");
 const totalCountLoanTypes = ref("");
 const numberOfRowPerPage = ref(10);
 const {
-    data: loanTypeData,
-    status,
-    refresh: loanTypeRefresh,
+  data: loanTypeData,
+  status,
+  refresh: loanTypeRefresh,
 } = useAsyncData(`data:${dataTableFilters.value}`, () =>
-    $ppFetch<Response<LoanType[]>>(apiPath.loanType.getAll, {
-        query: dataTableFilters.value,
-        onRequest() {
-            rowStatus.value = "loading";
-        },
-        onResponse(context: any) {
-            const xTotalLength = context.response.headers.get("X-total-length");
-            totalCountLoanTypes.value = xTotalLength !== "0" ? xTotalLength || "" : "";
-            if (totalCountLoanTypes.value) {
-                rowStatus.value = "found";
-            } else {
-                rowStatus.value = "not found";
-            }
-        },
-        onResponseError() {
-            rowStatus.value = "not found";
-        },
-        onRefresh() {
-            loanTypeRefresh();
-        },
-    }),
+  $ppFetch<Response<LoanType[]>>(apiPath.loanType.getAll, {
+    query: dataTableFilters.value,
+    onRequest() {
+      rowStatus.value = "loading";
+    },
+    onResponse(context: any) {
+      const xTotalLength = context.response.headers.get("X-total-length");
+      totalCountLoanTypes.value = xTotalLength !== "0" ? xTotalLength || "" : "";
+      if (totalCountLoanTypes.value) {
+        rowStatus.value = "found";
+      } else {
+        rowStatus.value = "not found";
+      }
+    },
+    onResponseError() {
+      rowStatus.value = "not found";
+    },
+    onRefresh() {
+      loanTypeRefresh();
+    },
+  }),
 );
 
 watch(dataTableFilters, () => {
-    loanTypeRefresh();
+  loanTypeRefresh();
 });
 
 const currentPage = ref(1);
 
 const data = computed(() => {
-    const result = (loanTypeData.value?.data || []).map((value, index) => ({
-        no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
-        readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
-        readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
-        ...value,
-    }));
-    return result;
+  const result = (loanTypeData.value?.data || []).map((value, index) => ({
+    no: dataTableFilters.value.limit
+      ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString()
+      : (index + 1).toString(),
+    readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
+    readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
+    ...value,
+  }));
+  return result;
 });
 
 const columnHelper = createColumnHelper<LoanType>();
 
 const selectColumn = columnHelper.accessor("select", {
-    enableResizing: false,
-    header: ({ table }: { table: any }) => {
-        return h(Checkbox, {
-            binary: true,
-            modelValue: table.getIsAllRowsSelected(),
-            indeterminate: table.getIsSomeRowsSelected(),
-            onChange: table.getToggleAllRowsSelectedHandler(),
-        });
-    },
-    cell: ({ row }) => {
-        return h(Checkbox, {
-            binary: true,
-            modelValue: row.getIsSelected(),
-            onChange: row.getToggleSelectedHandler(),
-        });
-    },
-    footer: (props) => props.column.id,
+  enableResizing: false,
+  header: ({ table }: { table: any }) => {
+    return h(Checkbox, {
+      binary: true,
+      modelValue: table.getIsAllRowsSelected(),
+      indeterminate: table.getIsSomeRowsSelected(),
+      onChange: table.getToggleAllRowsSelectedHandler(),
+    });
+  },
+  cell: ({ row }) => {
+    return h(Checkbox, {
+      binary: true,
+      modelValue: row.getIsSelected(),
+      onChange: row.getToggleSelectedHandler(),
+    });
+  },
+  footer: (props) => props.column.id,
 });
 
 const mainColumns = [
-    columnHelper.accessor("no", {
-        enableResizing: false,
-        id: "no",
-        cell: (info) => info.getValue(),
-        header: () => "No",
-        footer: (props) => props.column.id,
-    }),
-    columnHelper.accessor("name", {
-        id: "name",
-        cell: (info) => info.getValue(),
-        header: () => "Name",
-        footer: (props) => props.column.id,
-    }),
-    columnHelper.accessor("description", {
-        id: "description",
-        cell: (info) => info.getValue() || h(Null),
-        header: () => "Description",
-        footer: (props) => props.column.id,
-    }),
-    columnHelper.accessor("readable_created_at", {
-        id: "readable_created_at",
-        cell: (info) => info.getValue(),
-        header: () => "Created at",
-        footer: (props) => props.column.id,
-    }),
-    columnHelper.accessor("readable_updated_at", {
-        id: "readable_updated_at",
-        cell: (info) => info.getValue(),
-        header: () => "Updated at",
-        footer: (props) => props.column.id,
-    }),
+  columnHelper.accessor("no", {
+    enableResizing: false,
+    id: "no",
+    cell: (info) => info.getValue(),
+    header: () => "No",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("name", {
+    id: "name",
+    cell: (info) => info.getValue(),
+    header: () => "Name",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("description", {
+    id: "description",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "Description",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("readable_created_at", {
+    id: "readable_created_at",
+    cell: (info) => info.getValue(),
+    header: () => "Created at",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("readable_updated_at", {
+    id: "readable_updated_at",
+    cell: (info) => info.getValue(),
+    header: () => "Updated at",
+    footer: (props) => props.column.id,
+  }),
 ];
 
 const loanTypeColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
-    loanTypeColumns.value = [...(rowStatus.value === "found" ? [selectColumn] : []), ...mainColumns];
+  loanTypeColumns.value = [...(rowStatus.value === "found" ? [selectColumn] : []), ...mainColumns];
 });
 
 const nameFieldFilter = ref<DynamicField>({
-    name: "filter_like_by_name",
-    type: "string",
-    label: "Name",
-    value: "",
-    fieldControllerAttributes: {
-        class: "col-span-full"
-    },
-    inputAttributes: {
-        placeholder: "Name",
-        class: "h-[40px]",
-    },
+  name: "filter_like_by_name",
+  type: "string",
+  label: "Name",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Name",
+    class: "h-[40px]",
+  },
 });
 
 const descriptionFieldFilter = ref<DynamicField>({
-    name: "filter_like_by_description",
-    type: "textarea",
-    label: "Description",
-    value: "",
-    fieldControllerAttributes: {
-        class: "col-span-full"
-    },
-    inputAttributes: {
-        placeholder: "Description",
-        class: "h-[100px]",
-    },
+  name: "filter_like_by_description",
+  type: "textarea",
+  label: "Description",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Description",
+    class: "h-[100px]",
+  },
 });
 
 const createdAtBetweenFieldFilter = ref<DynamicField>({
-    name: "filter_date_time_between_by_created_at",
-    type: "date",
-    label: "Created at",
-    value: "",
-    fieldControllerAttributes: {
-        class: "col-span-full",
-    },
-    inputAttributes: {
-        showTime: true,
-        selectionMode: "range",
-        placeholder: "Created at (between)",
-        class: "h-[40px]",
-    },
+  name: "filter_date_time_between_by_created_at",
+  type: "date",
+  label: "Created at",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    showTime: true,
+    selectionMode: "range",
+    placeholder: "Created at (between)",
+    class: "h-[40px]",
+  },
 });
 
 const updatedAtBetweenFieldFilter = ref<DynamicField>({
-    name: "filter_date_time_between_by_updated_at",
-    type: "date",
-    label: "Updated at",
-    value: "",
-    fieldControllerAttributes: {
-        class: "col-span-full",
-    },
-    inputAttributes: {
-        showTime: true,
-        selectionMode: "range",
-        placeholder: "Updated at (between)",
-        class: "h-[40px]",
-    },
+  name: "filter_date_time_between_by_updated_at",
+  type: "date",
+  label: "Updated at",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    showTime: true,
+    selectionMode: "range",
+    placeholder: "Updated at (between)",
+    class: "h-[40px]",
+  },
 });
 
 const nameFieldSort = ref<DynamicField>({
-    name: "sort_by_name",
-    type: "sort",
-    label: "Name",
-    value: "",
+  name: "sort_by_name",
+  type: "sort",
+  label: "Name",
+  value: "",
 });
 
 const descriptionFieldSort = ref<DynamicField>({
-    name: "sort_by_description",
-    type: "sort",
-    label: "Capital",
-    value: "",
+  name: "sort_by_description",
+  type: "sort",
+  label: "Capital",
+  value: "",
 });
 
 const createdAtFieldSort = ref<DynamicField>({
-    name: "sort_by_created_at",
-    type: "sort",
-    label: "created_at",
-    value: "",
+  name: "sort_by_created_at",
+  type: "sort",
+  label: "created_at",
+  value: "",
 });
 
 const updatedAtFieldSort = ref<DynamicField>({
-    name: "sort_by_updated_at",
-    type: "sort",
-    label: "updated_at",
-    value: "",
+  name: "sort_by_updated_at",
+  type: "sort",
+  label: "updated_at",
+  value: "",
 });
 
 function handleFieldFilterChange(e: any) {
-    switch (e.name) {
-        case "filter_like_by_name":
-            {
-                nameFieldFilter.value.value = e.value;
-            }
-            break;
-        case "filter_like_by_description":
-            {
-                descriptionFieldFilter.value.value = e.value;
-            }
-            break;
-        case "filter_date_time_between_by_created_at":
-            {
-                createdAtBetweenFieldFilter.value.value = e.value;
-            }
-            break;
-        case "filter_date_time_between_by_updated_at":
-            {
-                updatedAtBetweenFieldFilter.value.value = e.value;
-            }
-            break;
-    }
+  switch (e.name) {
+    case "filter_like_by_name":
+      {
+        nameFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_like_by_description":
+      {
+        descriptionFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_date_time_between_by_created_at":
+      {
+        createdAtBetweenFieldFilter.value.value = e.value;
+      }
+      break;
+    case "filter_date_time_between_by_updated_at":
+      {
+        updatedAtBetweenFieldFilter.value.value = e.value;
+      }
+      break;
+  }
 }
 
 function handleGlobalSearchSubmit() {
-    const dataTableFiltersCurrent = {
-        ...dataTableFilters.value,
-        filter_global: globalSearch.value,
-    } as any;
+  const dataTableFiltersCurrent = {
+    ...dataTableFilters.value,
+    filter_global: globalSearch.value,
+  } as any;
 
-    if (currentPage.value > 1) {
-        delete dataTableFiltersCurrent["offset"];
-        currentPage.value = 1;
-    }
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
 
-    dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
 function handleFieldSortChange(e: any) {
-    switch (e.name) {
-        case "sort_by_name":
-            {
-                nameFieldSort.value.value = e.value;
-            }
-            break;
-        case "sort_by_description":
-            {
-                descriptionFieldSort.value.value = e.value;
-            }
-            break;
-        case "sort_by_created_at":
-            {
-                createdAtFieldSort.value.value = e.value;
-            }
-            break;
-        case "sort_by_updated_at":
-            {
-                updatedAtFieldSort.value.value = e.value;
-            }
-            break;
-    }
+  switch (e.name) {
+    case "sort_by_name":
+      {
+        nameFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_description":
+      {
+        descriptionFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_created_at":
+      {
+        createdAtFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_updated_at":
+      {
+        updatedAtFieldSort.value.value = e.value;
+      }
+      break;
+  }
 }
 
 function handleFilterSubmit(e: any) {
-    const createdAtBetween =
-        e.filter_date_time_between_by_created_at &&
-            e.filter_date_time_between_by_created_at.length === 2
-            ? [
-                dayjs
-                    .utc(e.filter_date_time_between_by_created_at[0])
-                    .second(0)
-                    .format(dateStr.dbDatetime),
-                dayjs
-                    .utc(e.filter_date_time_between_by_created_at[1])
-                    .second(59)
-                    .format(dateStr.dbDatetime),
-            ].join(", ")
-            : "";
+  const createdAtBetween =
+    e.filter_date_time_between_by_created_at &&
+    e.filter_date_time_between_by_created_at.length === 2
+      ? [
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
+      : "";
 
-    const updatedAtBetween =
-        e.filter_date_time_between_by_updated_at &&
-            e.filter_date_time_between_by_updated_at.length === 2
-            ? [
-                dayjs
-                    .utc(e.filter_date_time_between_by_updated_at[0])
-                    .second(0)
-                    .format(dateStr.dbDatetime),
-                dayjs
-                    .utc(e.filter_date_time_between_by_updated_at[1])
-                    .second(59)
-                    .format(dateStr.dbDatetime),
-            ].join(", ")
-            : "";
+  const updatedAtBetween =
+    e.filter_date_time_between_by_updated_at &&
+    e.filter_date_time_between_by_updated_at.length === 2
+      ? [
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
+      : "";
 
-    const dataTableFiltersCurrent = {
-        ...dataTableFilters.value,
-        ...e,
-        ...(createdAtBetween && {
-            filter_date_time_between_by_created_at: createdAtBetween,
-        }),
-        ...(updatedAtBetween && {
-            filter_date_time_between_by_updated_at: updatedAtBetween,
-        }),
-    };
+  const dataTableFiltersCurrent = {
+    ...dataTableFilters.value,
+    ...e,
+    ...(createdAtBetween && {
+      filter_date_time_between_by_created_at: createdAtBetween,
+    }),
+    ...(updatedAtBetween && {
+      filter_date_time_between_by_updated_at: updatedAtBetween,
+    }),
+  };
 
-    if (currentPage.value > 1) {
-        delete dataTableFiltersCurrent["offset"];
-        currentPage.value = 1;
-    }
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
 
-    dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
 }
 
 function handleSortSubmit(e: any) {
-    dataTableFilters.value = removeObjectKeysWithFalsyValues({
-        ...dataTableFilters.value,
-        ...e,
-    }) as any;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    ...e,
+  }) as any;
 }
 
 function handleResetFilters(e: any) {
-    nameFieldFilter.value.value = "";
-    descriptionFieldFilter.value.value = "";
-    createdAtBetweenFieldFilter.value.value = "";
-    updatedAtBetweenFieldFilter.value.value = "";
+  nameFieldFilter.value.value = "";
+  descriptionFieldFilter.value.value = "";
+  createdAtBetweenFieldFilter.value.value = "";
+  updatedAtBetweenFieldFilter.value.value = "";
 
-    descriptionFieldSort.value.value = "";
-    createdAtFieldSort.value.value = "";
-    updatedAtFieldSort.value.value = "";
+  descriptionFieldSort.value.value = "";
+  createdAtFieldSort.value.value = "";
+  updatedAtFieldSort.value.value = "";
 
-    globalSearch.value = "";
+  globalSearch.value = "";
 
-    dataTableFilters.value = {
-        limit: 10,
-    };
+  dataTableFilters.value = {
+    limit: 10,
+  };
 }
 
 function handlePageSelectionChange(e: any) {
-    const dataTableFiltersCurrent = {
-        ...dataTableFilters.value,
-        limit: e,
-    } as any;
+  const dataTableFiltersCurrent = {
+    ...dataTableFilters.value,
+    limit: e,
+  } as any;
 
-    if (currentPage.value > 1) {
-        delete dataTableFiltersCurrent["offset"];
-        currentPage.value = 1;
-    }
+  if (currentPage.value > 1) {
+    delete dataTableFiltersCurrent["offset"];
+    currentPage.value = 1;
+  }
 
-    if (e === "ALL") {
-        delete dataTableFiltersCurrent["limit"];
-    }
+  if (e === "ALL") {
+    delete dataTableFiltersCurrent["limit"];
+  }
 
-    numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountLoanTypes.value) : e;
-    dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+  numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountLoanTypes.value) : e;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 function handlePaginationChange(e: any) {
-    dataTableFilters.value = removeObjectKeysWithFalsyValues({
-        ...dataTableFilters.value,
-        offset: (e - 1) * numberOfRowPerPage.value,
-    }) as any;
-    currentPage.value = e;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    offset: (e - 1) * numberOfRowPerPage.value,
+  }) as any;
+  currentPage.value = e;
 }
 
 const isCreatedDialogOpen = ref(false);
 const isUpdatedDialogOpen = ref(false);
 
 const nameCreatedField = ref<DynamicField>({
-    name: "name",
-    type: "string",
-    label: "Name",
-    value: "",
-    fieldControllerAttributes: {
-        class: "col-span-full",
-    },
-    inputAttributes: {
-        placeholder: "Name",
-        class: "h-[40px]",
-    },
+  name: "name",
+  type: "string",
+  label: "Name",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Name",
+    class: "h-[40px]",
+  },
 });
 
 const descriptionCreatedField = ref<DynamicField>({
-    name: "description",
-    type: "textarea",
-    label: "Description",
-    value: "",
-    fieldControllerAttributes: {
-        class: "col-span-full",
-    },
-    inputAttributes: {
-        placeholder: "Description",
-        class: "h-[100px]",
-    },
+  name: "description",
+  type: "textarea",
+  label: "Description",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Description",
+    class: "h-[100px]",
+  },
 });
 
 const idActiveUpdated = ref();
 
 const nameUpdatedField = ref<DynamicField>({
-    name: "name",
-    type: "string",
-    label: "Name",
-    value: "",
-    fieldControllerAttributes: {
-        class: "col-span-full"
-    },
-    inputAttributes: {
-        placeholder: "Name",
-        class: "h-[40px]",
-    },
+  name: "name",
+  type: "string",
+  label: "Name",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Name",
+    class: "h-[40px]",
+  },
 });
 
 const descriptionUpdatedField = ref<DynamicField>({
-    name: "description",
-    type: "textarea",
-    label: "Description",
-    value: "",
-    isNull: false,
-    canBeNull: true,
-    fieldControllerAttributes: {
-        class: "col-span-full",
-    },
-    inputAttributes: {
-        placeholder: "Description",
-        class: "h-[100px]",
-    },
+  name: "description",
+  type: "textarea",
+  label: "Description",
+  value: "",
+  isNull: false,
+  canBeNull: true,
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Description",
+    class: "h-[100px]",
+  },
 });
 
 function handleCreatedFormFieldsChange(e: any) {
-    switch (e.name) {
-        case "name":
-            {
-                nameCreatedField.value.value = e.value;
-            }
-            break;
-        case "description":
-            {
-                descriptionCreatedField.value.value = e.value;
-            }
-            break;
-    }
+  switch (e.name) {
+    case "name":
+      {
+        nameCreatedField.value.value = e.value;
+      }
+      break;
+    case "description":
+      {
+        descriptionCreatedField.value.value = e.value;
+      }
+      break;
+  }
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-    const resCreated = await $ppFetch<Response<any>>(apiPath.loanType.createOne, {
-        ignoreResponseError: true,
-        method: "post",
-        body: {
-            name: e.name,
-            description: e.description,
-        },
-    });
+  const resCreated = await $ppFetch<Response<any>>(apiPath.loanType.createOne, {
+    ignoreResponseError: true,
+    method: "post",
+    body: {
+      name: e.name,
+      description: e.description,
+    },
+  });
 
-    if (!resCreated.errors) {
-        addToast(message.created, "success");
-        isCreatedDialogOpen.value = false;
-        const dataTableFiltersCurrent = dataTableFilters.value;
-        if (currentPage.value > 1) {
-            delete dataTableFiltersCurrent["offset"];
-        }
-        dataTableFilters.value = {
-            ...dataTableFiltersCurrent,
-        };
-    } else {
-        addToast(JSON.stringify(resCreated.errors), "error");
+  if (!resCreated.errors) {
+    addToast(message.created, "success");
+    isCreatedDialogOpen.value = false;
+    const dataTableFiltersCurrent = dataTableFilters.value;
+    if (currentPage.value > 1) {
+      delete dataTableFiltersCurrent["offset"];
     }
+    dataTableFilters.value = {
+      ...dataTableFiltersCurrent,
+    };
+  } else {
+    addToast(JSON.stringify(resCreated.errors), "error");
+  }
 }
 
 function handleCreatedFormOnHidden(e: any) {
-    nameCreatedField.value.value = "";
-    descriptionCreatedField.value.value = "";
+  nameCreatedField.value.value = "";
+  descriptionCreatedField.value.value = "";
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
-    switch (e.name) {
-        case "name":
-            {
-                nameUpdatedField.value.value = e.value;
-            }
-            break;
-        case "description":
-            {
-                descriptionUpdatedField.value.isNull = e.isNull;
-                if (e.value !== undefined) {
-                    descriptionUpdatedField.value.value = e.value;
-                }
-            }
-            break;
-    }
+  switch (e.name) {
+    case "name":
+      {
+        nameUpdatedField.value.value = e.value;
+      }
+      break;
+    case "description":
+      {
+        descriptionUpdatedField.value.isNull = e.isNull;
+        if (e.value !== undefined) {
+          descriptionUpdatedField.value.value = e.value;
+        }
+      }
+      break;
+  }
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-    /* const loanTypeGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
-    const resUpdated = await $ppFetch<Response<any>>(
-        apiPath.loanType.updateOne + "/" + idActiveUpdated.value,
-        {
-            ignoreResponseError: true,
-            method: "PUT",
-            body: {
-                ...(descriptionUpdatedField.value.isNull ? {
-                    clear_description: true,
-                } : {
-                    ...(e.description && {
-                        description: e.description,
-                    })
-                })
-            },
-        },
-    );
+  /* const loanTypeGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
+  const resUpdated = await $ppFetch<Response<any>>(
+    apiPath.loanType.updateOne + "/" + idActiveUpdated.value,
+    {
+      ignoreResponseError: true,
+      method: "PUT",
+      body: {
+        ...(descriptionUpdatedField.value.isNull
+          ? {
+              clear_description: true,
+            }
+          : {
+              ...(e.description && {
+                description: e.description,
+              }),
+            }),
+      },
+    },
+  );
 
-    if (!resUpdated.errors) {
-        addToast(message.updated, "success");
-        isUpdatedDialogOpen.value = false;
+  if (!resUpdated.errors) {
+    addToast(message.updated, "success");
+    isUpdatedDialogOpen.value = false;
 
-        dataTableFilters.value = {
-            ...dataTableFilters.value,
-        };
-    } else {
-        addToast(JSON.stringify(resUpdated.errors), "error");
-    }
+    dataTableFilters.value = {
+      ...dataTableFilters.value,
+    };
+  } else {
+    addToast(JSON.stringify(resUpdated.errors), "error");
+  }
 }
 
 function handleUpdatedFormOnUpdatingData(e: any) {
-    idActiveUpdated.value = data.value[e]?.id || "";
-    nameUpdatedField.value.value = data.value[e]?.name || "";
-    descriptionUpdatedField.value.value = data.value[e]?.description || "";
+  idActiveUpdated.value = data.value[e]?.id || "";
+  nameUpdatedField.value.value = data.value[e]?.name || "";
+  descriptionUpdatedField.value.value = data.value[e]?.description || "";
 }
 
 function handleUpdatedFormOnHidden(e: any) {
-    idActiveUpdated.value = "";
-    nameUpdatedField.value.value = "";
-    descriptionUpdatedField.value.value = "";
+  idActiveUpdated.value = "";
+  nameUpdatedField.value.value = "";
+  descriptionUpdatedField.value.value = "";
 }
 
 async function handleDeleteOne(index: number) {
-    const res = await $ppFetch<Response<any>>(apiPath.loanType.delete + "/" + data.value[index]?.id, {
-        ignoreResponseError: true,
-        method: "DELETE",
-    });
+  const res = await $ppFetch<Response<any>>(apiPath.loanType.delete + "/" + data.value[index]?.id, {
+    ignoreResponseError: true,
+    method: "DELETE",
+  });
 
-    if (!res.errors) {
-        addToast(message.deleted, "success");
-        const dataTableFiltersCurrent = dataTableFilters.value;
-        if (currentPage.value > 1) {
-            delete dataTableFiltersCurrent["offset"];
-        }
-        dataTableFilters.value = {
-            ...dataTableFiltersCurrent,
-        };
-
-        dataTableFilters.value = {
-            ...dataTableFilters.value,
-        };
-    } else {
-        addToast(JSON.stringify(res.errors), "error");
+  if (!res.errors) {
+    addToast(message.deleted, "success");
+    const dataTableFiltersCurrent = dataTableFilters.value;
+    if (currentPage.value > 1) {
+      delete dataTableFiltersCurrent["offset"];
     }
+    dataTableFilters.value = {
+      ...dataTableFiltersCurrent,
+    };
+
+    dataTableFilters.value = {
+      ...dataTableFilters.value,
+    };
+  } else {
+    addToast(JSON.stringify(res.errors), "error");
+  }
 }
 
 async function handleDeleteAll(indexes: number[]) {
-    const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-    const res = await $ppFetch<Response<any>>(
-        apiPath.loanType.delete +
-        qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-        {
-            ignoreResponseError: true,
-            method: "DELETE",
-        },
-    );
+  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
+  const res = await $ppFetch<Response<any>>(
+    apiPath.loanType.delete +
+      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+    {
+      ignoreResponseError: true,
+      method: "DELETE",
+    },
+  );
 
-    if (!res.errors) {
-        addToast(message.deleted, "success");
-        const dataTableFiltersCurrent = dataTableFilters.value;
-        if (currentPage.value > 1) {
-            delete dataTableFiltersCurrent["offset"];
-        }
-        dataTableFilters.value = {
-            ...dataTableFiltersCurrent,
-        };
-
-        dataTableFilters.value = {
-            ...dataTableFilters.value,
-        };
-    } else {
-        addToast(JSON.stringify(res.errors), "error");
+  if (!res.errors) {
+    addToast(message.deleted, "success");
+    const dataTableFiltersCurrent = dataTableFilters.value;
+    if (currentPage.value > 1) {
+      delete dataTableFiltersCurrent["offset"];
     }
+    dataTableFilters.value = {
+      ...dataTableFiltersCurrent,
+    };
+
+    dataTableFilters.value = {
+      ...dataTableFilters.value,
+    };
+  } else {
+    addToast(JSON.stringify(res.errors), "error");
+  }
 }
 
 function handleExportXlsxTableData() {
-    exportTableToExcelFromJson(data.value)
+  exportTableToExcelFromJson(data.value);
 }
 
-const breadcrumbList = ref(generateBreadcrumb([
-    { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
-    { name: "loan types", url: "/management/loan-types" }]
-))
-
+const breadcrumbList = ref(
+  generateBreadcrumb([
+    { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
+    { name: "loan types", url: "/management/loan-types" },
+  ]),
+);
 </script>
 <template>
-    <PreLoad></PreLoad>
-    <div class="management-breadcrumb mb-4">
-        <Breadcrumb :breadcrumbList />
-    </div>
-    <DataTable create-form-title="Create loan type" update-form-title="Update loan type" :rows="data" :rowStatus
-        :columns="loanTypeColumns" :totalCount="totalCountLoanTypes" v-model:globalSearch="globalSearch"
-        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
-            nameFieldFilter,
-            descriptionFieldFilter,
-            createdAtBetweenFieldFilter,
-            updatedAtBetweenFieldFilter,
-        ]" :fieldsSort="[
-            nameFieldSort,
-            descriptionFieldSort,
-            createdAtFieldSort,
-            updatedAtFieldSort,
-        ]" :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen" :createdFormFields="[
-            nameCreatedField,
-            descriptionCreatedField,
-        ]" :updatedFormFields="[
-            nameUpdatedField,
-            descriptionUpdatedField,
-        ]" :createdFormSchema="createdLoanTypeSchema" :updatedFormSchema="updatedLoanTypeSchema"
-        @exportXlsxTableData="handleExportXlsxTableData" @createdFormFieldsChange="handleCreatedFormFieldsChange"
-        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit" @createdFormOnHidden="handleCreatedFormOnHidden"
-        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-        @sortSubmit="handleSortSubmit" />
+  <PreLoad></PreLoad>
+  <div class="management-breadcrumb mb-4">
+    <Breadcrumb :breadcrumbList />
+  </div>
+  <DataTable
+    create-form-title="Create loan type"
+    update-form-title="Update loan type"
+    :rows="data"
+    :rowStatus
+    :columns="loanTypeColumns"
+    :totalCount="totalCountLoanTypes"
+    v-model:globalSearch="globalSearch"
+    @globalSearchSubmit="handleGlobalSearchSubmit"
+    :fieldsFilter="[
+      nameFieldFilter,
+      descriptionFieldFilter,
+      createdAtBetweenFieldFilter,
+      updatedAtBetweenFieldFilter,
+    ]"
+    :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
+    :numberOfRowPerPage
+    :currentPage
+    v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+    v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+    :createdFormFields="[nameCreatedField, descriptionCreatedField]"
+    :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]"
+    :createdFormSchema="createdLoanTypeSchema"
+    :updatedFormSchema="updatedLoanTypeSchema"
+    @exportXlsxTableData="handleExportXlsxTableData"
+    @createdFormFieldsChange="handleCreatedFormFieldsChange"
+    @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+    @createdFormOnHidden="handleCreatedFormOnHidden"
+    @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+    @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
+    @updatedFormOnHidden="handleUpdatedFormOnHidden"
+    @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
+    @deleteAll="handleDeleteAll"
+    @deleteOne="handleDeleteOne"
+    @pageSelectionChange="handlePageSelectionChange"
+    @paginationChange="handlePaginationChange"
+    @fieldFilterChange="handleFieldFilterChange"
+    @resetFilters="handleResetFilters"
+    @filterSubmit="handleFilterSubmit"
+    @fieldSortChange="handleFieldSortChange"
+    @sortSubmit="handleSortSubmit"
+  />
 </template>

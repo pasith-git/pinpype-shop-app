@@ -79,7 +79,9 @@ const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (permissionData.value?.data || []).map((value, index) => ({
-    no: dataTableFilters.value.limit ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString() : (index + 1).toString(),
+    no: dataTableFilters.value.limit
+      ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString()
+      : (index + 1).toString(),
     ...value,
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
@@ -328,31 +330,31 @@ function handleFieldSortChange(e: any) {
 function handleFilterSubmit(e: any) {
   const createdAtBetween =
     e.filter_date_time_between_by_created_at &&
-      e.filter_date_time_between_by_created_at.length === 2
+    e.filter_date_time_between_by_created_at.length === 2
       ? [
-        dayjs
-          .utc(e.filter_date_time_between_by_created_at[0])
-          .second(0)
-          .format(dateStr.dbDatetime),
-        dayjs
-          .utc(e.filter_date_time_between_by_created_at[1])
-          .second(59)
-          .format(dateStr.dbDatetime),
-      ].join(", ")
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_created_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
       : "";
   const updatedAtBetween =
     e.filter_date_time_between_by_updated_at &&
-      e.filter_date_time_between_by_updated_at.length === 2
+    e.filter_date_time_between_by_updated_at.length === 2
       ? [
-        dayjs
-          .utc(e.filter_date_time_between_by_updated_at[0])
-          .second(0)
-          .format(dateStr.dbDatetime),
-        dayjs
-          .utc(e.filter_date_time_between_by_updated_at[1])
-          .second(59)
-          .format(dateStr.dbDatetime),
-      ].join(", ")
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[0])
+            .second(0)
+            .format(dateStr.dbDatetime),
+          dayjs
+            .utc(e.filter_date_time_between_by_updated_at[1])
+            .second(59)
+            .format(dateStr.dbDatetime),
+        ].join(", ")
       : "";
 
   const dataTableFiltersCurrent = {
@@ -561,13 +563,15 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       method: "PUT",
       body: {
         name: e.name,
-        ...(descriptionUpdatedField.value.isNull ? {
-          clear_description: true,
-        } : {
-          ...(e.description && {
-            description: e.description,
-          }),
-        }),
+        ...(descriptionUpdatedField.value.isNull
+          ? {
+              clear_description: true,
+            }
+          : {
+              ...(e.description && {
+                description: e.description,
+              }),
+            }),
       },
     },
   );
@@ -590,7 +594,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   descriptionUpdatedField.value.value = data.value[e]?.description || "";
 }
 
-function handleUpdatedFormOnHidden(e: any) { }
+function handleUpdatedFormOnHidden(e: any) {}
 
 async function handleDeleteOne(index: number) {
   const res = await $ppFetch<Response<any>>(
@@ -623,7 +627,7 @@ async function handleDeleteAll(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.permission.delete +
-    qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -649,16 +653,22 @@ async function handleDeleteAll(indexes: number[]) {
 }
 
 function handleExportXlsxTableData() {
-  exportTableToExcelFromJson(data.value)
+  exportTableToExcelFromJson(data.value);
 }
 
-const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
+const isRoleAllowed = computed(() =>
+  hasAtLeastOnePermissionOrRole(
+    [RoleSystem.SUPERADMIN],
+    preAuth.activeUser.value?.role_names || [],
+  ),
+);
 
-const breadcrumbList = ref(generateBreadcrumb([
-  { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
-  { name: "permissions", url: "/management/permissions" }]
-))
-
+const breadcrumbList = ref(
+  generateBreadcrumb([
+    { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
+    { name: "permissions", url: "/management/permissions" },
+  ]),
+);
 </script>
 <template>
   <PreLoad>
@@ -667,28 +677,48 @@ const breadcrumbList = ref(generateBreadcrumb([
       <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
       </div>
-      <DataTable create-form-title="Create permission" update-form-title="Update permission" :rows="data" :rowStatus
-        :columns="permissionColumns" :totalCount="totalCountPermissions" v-model:globalSearch="globalSearch"
-        @globalSearchSubmit="handleGlobalSearchSubmit" :fieldsFilter="[
+      <DataTable
+        create-form-title="Create permission"
+        update-form-title="Update permission"
+        :rows="data"
+        :rowStatus
+        :columns="permissionColumns"
+        :totalCount="totalCountPermissions"
+        v-model:globalSearch="globalSearch"
+        @globalSearchSubmit="handleGlobalSearchSubmit"
+        :fieldsFilter="[
           namefieldFilter,
           descriptionFieldFilter,
           createdAtBetweenFieldFilter,
           updatedAtBetweenFieldFilter,
-        ]" :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-        :numberOfRowPerPage :currentPage v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+        ]"
+        :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
+        :numberOfRowPerPage
+        :currentPage
+        v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
         :createdFormFields="[nameCreatedField, descriptionCreatedField]"
-        :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]" :createdFormSchema="createPermissionSchema"
-        :updatedFormSchema="updatePermissionSchema" @createdFormFieldsChange="handleCreatedFormFieldsChange"
-        @exportXlsxTableData="handleExportXlsxTableData" @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-        @createdFormOnHidden="handleCreatedFormOnHidden" @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
-        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit" @updatedFormOnHidden="handleUpdatedFormOnHidden"
-        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData" @deleteAll="handleDeleteAll"
-        @deleteOne="handleDeleteOne" @pageSelectionChange="handlePageSelectionChange"
-        @paginationChange="handlePaginationChange" @fieldFilterChange="handleFieldFilterChange"
-        @resetFilters="handleResetFilters" @filterSubmit="handleFilterSubmit" @fieldSortChange="handleFieldSortChange"
-        @sortSubmit="handleSortSubmit" />
+        :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]"
+        :createdFormSchema="createPermissionSchema"
+        :updatedFormSchema="updatePermissionSchema"
+        @createdFormFieldsChange="handleCreatedFormFieldsChange"
+        @exportXlsxTableData="handleExportXlsxTableData"
+        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+        @createdFormOnHidden="handleCreatedFormOnHidden"
+        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
+        @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
+        @deleteAll="handleDeleteAll"
+        @deleteOne="handleDeleteOne"
+        @pageSelectionChange="handlePageSelectionChange"
+        @paginationChange="handlePaginationChange"
+        @fieldFilterChange="handleFieldFilterChange"
+        @resetFilters="handleResetFilters"
+        @filterSubmit="handleFilterSubmit"
+        @fieldSortChange="handleFieldSortChange"
+        @sortSubmit="handleSortSubmit"
+      />
     </template>
-
   </PreLoad>
 </template>
