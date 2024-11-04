@@ -33,6 +33,9 @@ const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
 
+const isCreating = ref(false);
+const isUpdating = ref(false);
+
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
@@ -507,28 +510,33 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const res = await $ppFetch<Response<any>>(apiPath.permission.createOne, {
-    ignoreResponseError: true,
-    method: "post",
-    body: {
-      name: e.name,
-      description: e.description || undefined,
-      password: e.password,
-    },
-  });
+  isCreating.value = true;
+  try {
+    const res = await $ppFetch<Response<any>>(apiPath.permission.createOne, {
+      ignoreResponseError: true,
+      method: "post",
+      body: {
+        name: e.name,
+        description: e.description || undefined,
+        password: e.password,
+      },
+    });
 
-  if (!res.errors) {
-    addToast(message.created, "success");
-    isCreatedDialogOpen.value = false;
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
+    if (!res.errors) {
+      addToast(message.created, "success");
+      isCreatedDialogOpen.value = false;
+      const dataTableFiltersCurrent = dataTableFilters.value;
+      if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+      }
+      dataTableFilters.value = {
+        ...dataTableFiltersCurrent,
+      };
+    } else {
+      addToast(JSON.stringify(res.errors), "error");
     }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+  } finally {
+    isCreating.value = false;
   }
 }
 
@@ -556,35 +564,40 @@ function handleUpdatedFormFieldsChange(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  const res = await $ppFetch<Response<any>>(
-    apiPath.permission.updateOne + "/" + idActiveUpdated.value,
-    {
-      ignoreResponseError: true,
-      method: "PUT",
-      body: {
-        name: e.name,
-        ...(descriptionUpdatedField.value.isNull
-          ? {
-              clear_description: true,
-            }
-          : {
-              ...(e.description && {
-                description: e.description,
+  isUpdating.value = true;
+  try {
+    const res = await $ppFetch<Response<any>>(
+      apiPath.permission.updateOne + "/" + idActiveUpdated.value,
+      {
+        ignoreResponseError: true,
+        method: "PUT",
+        body: {
+          name: e.name,
+          ...(descriptionUpdatedField.value.isNull
+            ? {
+                clear_description: true,
+              }
+            : {
+                ...(e.description && {
+                  description: e.description,
+                }),
               }),
-            }),
+        },
       },
-    },
-  );
+    );
 
-  if (!res.errors) {
-    addToast(message.updated, "success");
-    isUpdatedDialogOpen.value = false;
+    if (!res.errors) {
+      addToast(message.updated, "success");
+      isUpdatedDialogOpen.value = false;
 
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+      dataTableFilters.value = {
+        ...dataTableFilters.value,
+      };
+    } else {
+      addToast(JSON.stringify(res.errors), "error");
+    }
+  } finally {
+    isUpdating.value = false;
   }
 }
 
@@ -718,6 +731,8 @@ const breadcrumbList = ref(
         @filterSubmit="handleFilterSubmit"
         @fieldSortChange="handleFieldSortChange"
         @sortSubmit="handleSortSubmit"
+        :is-creating
+        :is-updating
       />
     </template>
   </PreLoad>

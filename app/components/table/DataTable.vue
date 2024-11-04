@@ -27,9 +27,9 @@ import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
-import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 import Tooltip from "../tooltips/Tooltip.vue";
+import Spinner01 from "../loaders/Spinner01.vue";
 
 interface ChildTable {
   title?: string;
@@ -65,6 +65,8 @@ type DataTableProps = {
   disabledCreating?: boolean;
   disabledUpdating?: boolean;
   disabledDeleting?: boolean;
+  isCreating?: boolean;
+  isUpdating?: boolean;
 };
 
 const { addToast } = useToast();
@@ -439,7 +441,12 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
         }"
       >
         <template #btn-submit>
-          <Button label="Submit" type="submit" class="mt-3 w-full">Create</Button>
+          <Button label="Submit" type="submit" class="mt-3 w-full">
+            <template v-if="isCreating">
+              <Spinner01 :loader-attributes="{ class: `!w-[20px] !h-[20px] !bg-white` }" />
+            </template>
+            <template v-else>Create</template>
+          </Button>
         </template>
       </DynamicForm>
     </template>
@@ -489,7 +496,12 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
         }"
       >
         <template #btn-submit>
-          <Button label="Submit" type="submit" class="mt-3 w-full">Update</Button>
+          <Button label="Submit" type="submit" class="mt-3 w-full"
+            ><template v-if="isUpdating">
+              <Spinner01 :loader-attributes="{ class: `!w-[20px] !h-[20px] !bg-white` }" />
+            </template>
+            <template v-else>Update</template></Button
+          >
         </template>
       </DynamicForm>
     </template>

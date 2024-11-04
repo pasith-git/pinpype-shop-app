@@ -23,6 +23,9 @@ const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
 
+const isCreating = ref(false);
+const isUpdating = ref(false);
+
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
@@ -530,28 +533,33 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const resCreated = await $ppFetch<Response<any>>(apiPath.currency.createOne, {
-    ignoreResponseError: true,
-    method: "post",
-    body: {
-      name: e.name,
-      code: e.code,
-      symbol: e.symbol,
-    },
-  });
+  isCreating.value = true;
+  try {
+    const resCreated = await $ppFetch<Response<any>>(apiPath.currency.createOne, {
+      ignoreResponseError: true,
+      method: "post",
+      body: {
+        name: e.name,
+        code: e.code,
+        symbol: e.symbol,
+      },
+    });
 
-  if (!resCreated.errors) {
-    addToast(message.created, "success");
-    isCreatedDialogOpen.value = false;
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
+    if (!resCreated.errors) {
+      addToast(message.created, "success");
+      isCreatedDialogOpen.value = false;
+      const dataTableFiltersCurrent = dataTableFilters.value;
+      if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+      }
+      dataTableFilters.value = {
+        ...dataTableFiltersCurrent,
+      };
+    } else {
+      addToast(JSON.stringify(resCreated.errors), "error");
     }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-  } else {
-    addToast(JSON.stringify(resCreated.errors), "error");
+  } finally {
+    isCreating.value = false;
   }
 }
 
@@ -585,36 +593,40 @@ function handleUpdatedFormFieldsChange(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  /* const currencyGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
-  const resUpdated = await $ppFetch<Response<any>>(
-    apiPath.currency.updateOne + "/" + idActiveUpdated.value,
-    {
-      ignoreResponseError: true,
-      method: "PUT",
-      body: {
-        code: e.code,
-        ...(symbolUpdatedField.value.isNull
-          ? {
-              clear_symbol: true,
-            }
-          : {
-              ...(e.symbol && {
-                symbol: e.symbol,
+  isUpdating.value = true;
+  try {
+    const resUpdated = await $ppFetch<Response<any>>(
+      apiPath.currency.updateOne + "/" + idActiveUpdated.value,
+      {
+        ignoreResponseError: true,
+        method: "PUT",
+        body: {
+          code: e.code,
+          ...(symbolUpdatedField.value.isNull
+            ? {
+                clear_symbol: true,
+              }
+            : {
+                ...(e.symbol && {
+                  symbol: e.symbol,
+                }),
               }),
-            }),
+        },
       },
-    },
-  );
+    );
 
-  if (!resUpdated.errors) {
-    addToast(message.updated, "success");
-    isUpdatedDialogOpen.value = false;
+    if (!resUpdated.errors) {
+      addToast(message.updated, "success");
+      isUpdatedDialogOpen.value = false;
 
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(resUpdated.errors), "error");
+      dataTableFilters.value = {
+        ...dataTableFilters.value,
+      };
+    } else {
+      addToast(JSON.stringify(resUpdated.errors), "error");
+    }
+  } finally {
+    isUpdating.value = false;
   }
 }
 
@@ -808,6 +820,8 @@ const breadcrumbList = ref(
       @filterSubmit="handleFilterSubmit"
       @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit"
+      :is-creating
+      :is-updating
     />
   </PreLoad>
 </template>

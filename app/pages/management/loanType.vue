@@ -22,6 +22,9 @@ const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
 
+const isCreating = ref(false);
+const isUpdating = ref(false);
+
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
@@ -471,27 +474,32 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const resCreated = await $ppFetch<Response<any>>(apiPath.loanType.createOne, {
-    ignoreResponseError: true,
-    method: "post",
-    body: {
-      name: e.name,
-      description: e.description,
-    },
-  });
+  isCreating.value = true;
+  try {
+    const resCreated = await $ppFetch<Response<any>>(apiPath.loanType.createOne, {
+      ignoreResponseError: true,
+      method: "post",
+      body: {
+        name: e.name,
+        description: e.description,
+      },
+    });
 
-  if (!resCreated.errors) {
-    addToast(message.created, "success");
-    isCreatedDialogOpen.value = false;
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
+    if (!resCreated.errors) {
+      addToast(message.created, "success");
+      isCreatedDialogOpen.value = false;
+      const dataTableFiltersCurrent = dataTableFilters.value;
+      if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+      }
+      dataTableFilters.value = {
+        ...dataTableFiltersCurrent,
+      };
+    } else {
+      addToast(JSON.stringify(resCreated.errors), "error");
     }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-  } else {
-    addToast(JSON.stringify(resCreated.errors), "error");
+  } finally {
+    isCreating.value = false;
   }
 }
 
@@ -519,35 +527,39 @@ function handleUpdatedFormFieldsChange(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  /* const loanTypeGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
-  const resUpdated = await $ppFetch<Response<any>>(
-    apiPath.loanType.updateOne + "/" + idActiveUpdated.value,
-    {
-      ignoreResponseError: true,
-      method: "PUT",
-      body: {
-        ...(descriptionUpdatedField.value.isNull
-          ? {
-              clear_description: true,
-            }
-          : {
-              ...(e.description && {
-                description: e.description,
+  isUpdating.value = true;
+  try {
+    const resUpdated = await $ppFetch<Response<any>>(
+      apiPath.loanType.updateOne + "/" + idActiveUpdated.value,
+      {
+        ignoreResponseError: true,
+        method: "PUT",
+        body: {
+          ...(descriptionUpdatedField.value.isNull
+            ? {
+                clear_description: true,
+              }
+            : {
+                ...(e.description && {
+                  description: e.description,
+                }),
               }),
-            }),
+        },
       },
-    },
-  );
+    );
 
-  if (!resUpdated.errors) {
-    addToast(message.updated, "success");
-    isUpdatedDialogOpen.value = false;
+    if (!resUpdated.errors) {
+      addToast(message.updated, "success");
+      isUpdatedDialogOpen.value = false;
 
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(resUpdated.errors), "error");
+      dataTableFilters.value = {
+        ...dataTableFilters.value,
+      };
+    } else {
+      addToast(JSON.stringify(resUpdated.errors), "error");
+    }
+  } finally {
+    isUpdating.value = false;
   }
 }
 
@@ -673,5 +685,7 @@ const breadcrumbList = ref(
     @filterSubmit="handleFilterSubmit"
     @fieldSortChange="handleFieldSortChange"
     @sortSubmit="handleSortSubmit"
+    :is-creating
+    :is-updating
   />
 </template>

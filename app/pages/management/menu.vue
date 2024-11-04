@@ -37,6 +37,9 @@ const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
 
+const isCreating = ref(false);
+const isUpdating = ref(false);
+
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
@@ -762,41 +765,46 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const resCreated = await $ppFetch<Response<any>>(apiPath.menu.createOne, {
-    ignoreResponseError: true,
-    method: "post",
-    body: {
-      title: e.title,
-      url: e.url,
-      icon: e.icon,
-      order_number: e.order_number,
-      ...(e.parent_menu.id && {
-        parent_menu_id: e.parent_menu.id,
-      }),
-      ...(e.sub_menus && {
-        sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
-      }),
-      ...(e.permission && {
-        permission_id: e.permission.id,
-      }),
-    },
-  });
+  isCreating.value = true;
+  try {
+    const resCreated = await $ppFetch<Response<any>>(apiPath.menu.createOne, {
+      ignoreResponseError: true,
+      method: "post",
+      body: {
+        title: e.title,
+        url: e.url,
+        icon: e.icon,
+        order_number: e.order_number,
+        ...(e.parent_menu.id && {
+          parent_menu_id: e.parent_menu.id,
+        }),
+        ...(e.sub_menus && {
+          sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+        }),
+        ...(e.permission && {
+          permission_id: e.permission.id,
+        }),
+      },
+    });
 
-  if (!resCreated.errors) {
-    addToast(message.created, "success");
-    isCreatedDialogOpen.value = false;
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-      currentPage.value = 1;
+    if (!resCreated.errors) {
+      addToast(message.created, "success");
+      isCreatedDialogOpen.value = false;
+      const dataTableFiltersCurrent = dataTableFilters.value;
+      if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+        currentPage.value = 1;
+      }
+      dataTableFilters.value = {
+        ...dataTableFiltersCurrent,
+      };
+      menuSelectorRefresh();
+      sideBarStore.fetchSideBar();
+    } else {
+      addToast(JSON.stringify(resCreated.errors), "error");
     }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-    menuSelectorRefresh();
-    sideBarStore.fetchSideBar();
-  } else {
-    addToast(JSON.stringify(resCreated.errors), "error");
+  } finally {
+    isCreating.value = false;
   }
 }
 
@@ -876,64 +884,69 @@ function handleUpdatedFormFieldsChange(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  const resUpdated = await $ppFetch<Response<any>>(
-    apiPath.menu.updateOne + "/" + idActiveUpdated.value,
-    {
-      ignoreResponseError: true,
-      method: "PUT",
-      body: {
-        title: e.title,
-        url: e.url,
-        icon: e.icon,
-        order_number: e.order_number,
-        ...(urlUpdatedField.value.isNull && {
-          clear_url: true,
-        }),
-        ...(iconUpdatedField.value.isNull && {
-          clear_icon: true,
-        }),
-        ...(parentMenuUpdatedField.value.isNull
-          ? {
-              clear_parent_menu: true,
-            }
-          : {
-              ...(e.parent_menu.id && {
-                parent_menu_id: e.parent_menu.id,
+  isUpdating.value = true;
+  try {
+    const resUpdated = await $ppFetch<Response<any>>(
+      apiPath.menu.updateOne + "/" + idActiveUpdated.value,
+      {
+        ignoreResponseError: true,
+        method: "PUT",
+        body: {
+          title: e.title,
+          url: e.url,
+          icon: e.icon,
+          order_number: e.order_number,
+          ...(urlUpdatedField.value.isNull && {
+            clear_url: true,
+          }),
+          ...(iconUpdatedField.value.isNull && {
+            clear_icon: true,
+          }),
+          ...(parentMenuUpdatedField.value.isNull
+            ? {
+                clear_parent_menu: true,
+              }
+            : {
+                ...(e.parent_menu.id && {
+                  parent_menu_id: e.parent_menu.id,
+                }),
               }),
-            }),
-        ...(subMenusUpdatedField.value.isNull
-          ? {
-              clear_sub_menus: true,
-            }
-          : {
-              ...(e.sub_menus && {
-                sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+          ...(subMenusUpdatedField.value.isNull
+            ? {
+                clear_sub_menus: true,
+              }
+            : {
+                ...(e.sub_menus && {
+                  sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+                }),
               }),
-            }),
-        ...(permissionUpdatedField.value.isNull
-          ? {
-              clear_permission: true,
-            }
-          : {
-              ...(e.permission && {
-                permission_id: e.permission.id,
+          ...(permissionUpdatedField.value.isNull
+            ? {
+                clear_permission: true,
+              }
+            : {
+                ...(e.permission && {
+                  permission_id: e.permission.id,
+                }),
               }),
-            }),
+        },
       },
-    },
-  );
+    );
 
-  if (!resUpdated.errors) {
-    addToast(message.updated, "success");
-    isUpdatedDialogOpen.value = false;
+    if (!resUpdated.errors) {
+      addToast(message.updated, "success");
+      isUpdatedDialogOpen.value = false;
 
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-    menuSelectorRefresh();
-    sideBarStore.fetchSideBar();
-  } else {
-    addToast(JSON.stringify(resUpdated.errors), "error");
+      dataTableFilters.value = {
+        ...dataTableFilters.value,
+      };
+      menuSelectorRefresh();
+      sideBarStore.fetchSideBar();
+    } else {
+      addToast(JSON.stringify(resUpdated.errors), "error");
+    }
+  } finally {
+    isUpdating.value = false;
   }
 }
 
@@ -1198,6 +1211,8 @@ const breadcrumbList = ref(
         @filterSubmit="handleFilterSubmit"
         @fieldSortChange="handleFieldSortChange"
         @sortSubmit="handleSortSubmit"
+        :is-creating
+        :is-updating
       />
     </template>
   </PreLoad>
