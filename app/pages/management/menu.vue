@@ -33,6 +33,13 @@ const featureStore = useFeatureStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
+const isRoleAllowed = computed(() =>
+  hasAtLeastOnePermissionOrRole(
+    [RoleSystem.SUPERADMIN],
+    preAuth.activeUser.value?.role_names || [],
+  ),
+);
+
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
@@ -1102,13 +1109,6 @@ function handleExportXlsxTableData() {
   exportTableToExcelFromJson(data.value);
 }
 
-const isRoleAllowed = computed(() =>
-  hasAtLeastOnePermissionOrRole(
-    [RoleSystem.SUPERADMIN],
-    preAuth.activeUser.value?.role_names || [],
-  ),
-);
-
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
@@ -1198,6 +1198,7 @@ const breadcrumbList = ref(
         @filterSubmit="handleFilterSubmit"
         @fieldSortChange="handleFieldSortChange"
         @sortSubmit="handleSortSubmit"
+        :disabled-deleting-forever="!isRoleAllowed"
       />
     </template>
   </PreLoad>

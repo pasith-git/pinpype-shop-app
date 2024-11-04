@@ -64,6 +64,7 @@ type DataTableProps = {
   disabledAction?: boolean;
   disabledCreating?: boolean;
   disabledUpdating?: boolean;
+  disabledDeletingForever?: boolean;
   disabledDeleting?: boolean;
 };
 
@@ -167,11 +168,15 @@ const items = ref([
         label: "Delete",
         icon: "fa-solid:trash",
       },
-      {
-        action: "delete forever",
-        label: "Delete forver",
-        icon: "fa-solid:trash",
-      },
+      ...(!props.disabledDeletingForever
+        ? [
+            {
+              action: "delete forever",
+              label: "Delete forver",
+              icon: "fa-solid:trash",
+            },
+          ]
+        : []),
     ],
   },
 ]);

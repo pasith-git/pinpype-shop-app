@@ -27,18 +27,17 @@ import _ from "lodash";
 import Image from "primevue/image";
 import { RoleSystem } from "@/interfaces/models/role.model";
 import { usePreAuthStore } from "~/store/preAuth";
+import { useFeatureStore } from "~/store/feature";
+
+const preAuthStore = usePreAuthStore();
+
+const featureStore = useFeatureStore();
+
+const preAuth = storeToRefs(preAuthStore);
 
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
-
-const preAuthStore = usePreAuthStore();
-
-const preAuth = storeToRefs(preAuthStore);
-
-const dataTableFilters = ref<DataTableFilter>({
-  limit: 10,
-});
 
 const isRoleAllowed = computed(() =>
   hasAtLeastOnePermissionOrRole(
@@ -46,6 +45,10 @@ const isRoleAllowed = computed(() =>
     preAuth.activeUser.value?.role_names || [],
   ),
 );
+
+const dataTableFilters = ref<DataTableFilter>({
+  limit: 10,
+});
 
 console.log(preAuth.activeUser.value?.role_names);
 
@@ -1496,6 +1499,7 @@ const breadcrumbList = ref(
       :disabledCreating="!isRoleAllowed"
       :disabledUpdating="!isRoleAllowed"
       :disabledDeleting="!isRoleAllowed"
+      :disabled-deleting-forever="!isRoleAllowed"
     />
   </PreLoad>
 </template>

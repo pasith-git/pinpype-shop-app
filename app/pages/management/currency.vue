@@ -18,6 +18,15 @@ import qs from "qs";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
+import { RoleSystem } from "~/interfaces/models/role.model";
+import { useFeatureStore } from "~/store/feature";
+import { usePreAuthStore } from "~/store/preAuth";
+
+const preAuthStore = usePreAuthStore();
+
+const featureStore = useFeatureStore();
+
+const preAuth = storeToRefs(preAuthStore);
 
 const { addToast } = useToast();
 
@@ -746,6 +755,13 @@ function handleExportXlsxTableData() {
   exportTableToExcelFromJson(data.value);
 }
 
+const isRoleAllowed = computed(() =>
+  hasAtLeastOnePermissionOrRole(
+    [RoleSystem.SUPERADMIN],
+    preAuth.activeUser.value?.role_names || [],
+  ),
+);
+
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
@@ -808,6 +824,7 @@ const breadcrumbList = ref(
       @filterSubmit="handleFilterSubmit"
       @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit"
+      :disabled-deleting-forever="!isRoleAllowed"
     />
   </PreLoad>
 </template>

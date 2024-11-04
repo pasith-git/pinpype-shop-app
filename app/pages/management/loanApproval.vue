@@ -26,11 +26,27 @@ import FileIcon from "~/components/FileIcon.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import type Loan from "~/interfaces/models/loan.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
+import { RoleSystem } from "~/interfaces/models/role.model";
 import type User from "~/interfaces/models/user.model";
+import { useFeatureStore } from "~/store/feature";
+import { usePreAuthStore } from "~/store/preAuth";
+
+const preAuthStore = usePreAuthStore();
+
+const featureStore = useFeatureStore();
+
+const preAuth = storeToRefs(preAuthStore);
 
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
+
+const isRoleAllowed = computed(() =>
+  hasAtLeastOnePermissionOrRole(
+    [RoleSystem.SUPERADMIN],
+    preAuth.activeUser.value?.role_names || [],
+  ),
+);
 
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
@@ -1271,6 +1287,63 @@ async function handleDeleteAll(indexes: number[]) {
   }
 }
 
+async function handleDeleteOneForever(index: number) {
+  const res = await $ppFetch<Response<any>>(
+    apiPath.loanApproval.delete + "/" + data.value[index]?.id + "/permanent",
+    {
+      ignoreResponseError: true,
+      method: "DELETE",
+    },
+  );
+
+  if (!res.errors) {
+    addToast(message.deleted, "success");
+    const dataTableFiltersCurrent = dataTableFilters.value;
+    if (currentPage.value > 1) {
+      delete dataTableFiltersCurrent["offset"];
+    }
+    dataTableFilters.value = {
+      ...dataTableFiltersCurrent,
+    };
+
+    dataTableFilters.value = {
+      ...dataTableFilters.value,
+    };
+  } else {
+    addToast(JSON.stringify(res.errors), "error");
+  }
+}
+
+async function handleDeleteAllForever(indexes: number[]) {
+  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
+  const res = await $ppFetch<Response<any>>(
+    apiPath.loanApproval.delete +
+      "/permanent" +
+      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+    {
+      ignoreResponseError: true,
+      method: "DELETE",
+    },
+  );
+
+  if (!res.errors) {
+    addToast(message.deleted, "success");
+    const dataTableFiltersCurrent = dataTableFilters.value;
+    if (currentPage.value > 1) {
+      delete dataTableFiltersCurrent["offset"];
+    }
+    dataTableFilters.value = {
+      ...dataTableFiltersCurrent,
+    };
+
+    dataTableFilters.value = {
+      ...dataTableFilters.value,
+    };
+  } else {
+    addToast(JSON.stringify(res.errors), "error");
+  }
+}
+
 function handleExportXlsxTableData() {
   exportTableToExcelFromJson(data.value);
 }
@@ -1360,6 +1433,8 @@ const breadcrumbList = ref(
       @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
       @deleteAll="handleDeleteAll"
       @deleteOne="handleDeleteOne"
+      @deleteAllForever="handleDeleteAllForever"
+      @deleteOneForever="handleDeleteOneForever"
       @pageSelectionChange="handlePageSelectionChange"
       @paginationChange="handlePaginationChange"
       @fieldFilterChange="handleFieldFilterChange"
@@ -1367,6 +1442,7 @@ const breadcrumbList = ref(
       @filterSubmit="handleFilterSubmit"
       @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit"
+      :disabled-deleting-forever="!isRoleAllowed"
     />
   </PreLoad>
 </template>
