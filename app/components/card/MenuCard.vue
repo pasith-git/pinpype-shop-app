@@ -6,6 +6,7 @@ import type Menu from "~/interfaces/models/menu.model";
 type MenuCardProps = Partial<Menu>;
 
 const router = useRouter();
+const route = useRoute();
 
 defineProps<MenuCardProps>();
 </script>
@@ -28,7 +29,7 @@ defineProps<MenuCardProps>();
         @click="router.push(url as string)"
         class="p-2 text-center w-full rounded-md bg-[#F4F5F9] border border-[#E0E1E9] border-solid hover:text-green-700 hover:border-green-500 transition-all"
       >
-        {{ $t("Head to this page") }}
+        {{ $t(route.path === url ? "You're on this page" : "Head to this page") }}
       </button>
     </div>
   </div>

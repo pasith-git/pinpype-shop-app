@@ -39,6 +39,17 @@ const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
 
+const isCreating = ref(false);
+const isUpdating = ref(false);
+
+const preAuthStore = usePreAuthStore();
+
+const preAuth = storeToRefs(preAuthStore);
+
+const dataTableFilters = ref<DataTableFilter>({
+  limit: 10,
+});
+
 const isRoleAllowed = computed(() =>
   hasAtLeastOnePermissionOrRole(
     [RoleSystem.SUPERADMIN],
@@ -148,6 +159,7 @@ const { data: roleSelectors, refresh: refreshRoleSelector } = useAsyncData(
 
 onMounted(() => {
   if (isRoleAllowed.value) {
+    refreshRoleSelector();
     refreshGroupSelectors();
     refreshGroupSelectors();
     refreshUserBcelHrmSelector();
@@ -952,70 +964,75 @@ async function handleOnSearchChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const resCreated = await $ppFetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
-    ignoreResponseError: true,
-    method: "post",
-    body: {
-      ...(e.username && {
-        username: e.username,
-      }),
-      ...(e.email && {
-        email: e.email,
-      }),
-      ...(e.password && {
-        password: e.password,
-      }),
-      ...(e.groups && {
-        group_names: e.groups.map((group: any) => group.name),
-      }),
-      ...(e.roles && {
-        role_names: e.roles.map((role: any) => role.name),
-      }),
-      ...(e.is_active !== "" && {
-        is_active: e.is_active,
-      }),
-      ...(e.is_deleted !== "" && {
-        is_deleted: e.is_deleted,
-      }),
-      ...(e.is_superadmin !== "" && {
-        is_superadmin: e.is_superadmin,
-      }),
-      ...(e.bcel_hrm.id && {
-        eid: e.bcel_hrm.eid,
-        fullname: e.bcel_hrm._fullname,
-      }),
-    },
-  });
-
-  if (e["profile-image"]) {
-    const formData = new FormData();
-    formData.append("image", e["profile-image"]);
-    const resUploaded = await $ppFetch<Response<any>>(
-      apiPath.image.upload + "/" + resCreated.data.id + "/user-profile-image",
-      {
-        ignoreResponseError: true,
-        method: "post",
-        body: formData,
+  isCreating.value = true;
+  try {
+    const resCreated = await $ppFetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
+      ignoreResponseError: true,
+      method: "post",
+      body: {
+        ...(e.username && {
+          username: e.username,
+        }),
+        ...(e.email && {
+          email: e.email,
+        }),
+        ...(e.password && {
+          password: e.password,
+        }),
+        ...(e.groups && {
+          group_names: e.groups.map((group: any) => group.name),
+        }),
+        ...(e.roles && {
+          role_names: e.roles.map((role: any) => role.name),
+        }),
+        ...(e.is_active !== "" && {
+          is_active: e.is_active,
+        }),
+        ...(e.is_deleted !== "" && {
+          is_deleted: e.is_deleted,
+        }),
+        ...(e.is_superadmin !== "" && {
+          is_superadmin: e.is_superadmin,
+        }),
+        ...(e.bcel_hrm.id && {
+          eid: e.bcel_hrm.eid,
+          fullname: e.bcel_hrm._fullname,
+        }),
       },
-    );
-    if (resUploaded.errors) {
-      return addToast(JSON.stringify(resUploaded.errors), "error");
-    }
-  }
+    });
 
-  if (!resCreated.errors) {
-    addToast(message.created, "success");
-    isCreatedDialogOpen.value = false;
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-      currentPage.value = 1;
+    if (e["profile-image"]) {
+      const formData = new FormData();
+      formData.append("image", e["profile-image"]);
+      const resUploaded = await $ppFetch<Response<any>>(
+        apiPath.image.upload + "/" + resCreated.data.id + "/user-profile-image",
+        {
+          ignoreResponseError: true,
+          method: "post",
+          body: formData,
+        },
+      );
+      if (resUploaded.errors) {
+        return addToast(JSON.stringify(resUploaded.errors), "error");
+      }
     }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-  } else {
-    addToast(JSON.stringify(resCreated.errors), "error");
+
+    if (!resCreated.errors) {
+      addToast(message.created, "success");
+      isCreatedDialogOpen.value = false;
+      const dataTableFiltersCurrent = dataTableFilters.value;
+      if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+        currentPage.value = 1;
+      }
+      dataTableFilters.value = {
+        ...dataTableFiltersCurrent,
+      };
+    } else {
+      addToast(JSON.stringify(resCreated.errors), "error");
+    }
+  } finally {
+    isCreating.value = false;
   }
 }
 
@@ -1111,108 +1128,112 @@ function handleUpdatedFormFieldsChange(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  /* const userGroups = data.value.find((value) => value.id === idActiveUpdated.value)?.groups; */
-  const resUpdated = await $ppFetch<Response<any>>(
-    apiBaseUrl + apiPath.user.updateOne + "/" + idActiveUpdated.value,
-    {
-      ignoreResponseError: true,
-      method: "PUT",
-      body: {
-        ...(e.username && {
-          username: e.username,
-        }),
-        ...(emailUpdatedField.value.isNull
-          ? {
-              clear_email: true,
-            }
-          : {
-              ...(e.mail && {
-                email: e.email,
-              }),
-            }),
-        ...(e.password && {
-          password: e.password,
-        }),
-        ...(groupsUpdatedField.value.isNull
-          ? {
-              clear_groups: true,
-            }
-          : {
-              ...(e.groups && {
-                group_names: e.groups.map((group: any) => group.name),
-              }),
-            }),
-        ...(rolesUpdatedField.value.isNull
-          ? {
-              clear_roles: true,
-            }
-          : {
-              ...(e.roles && {
-                role_names: e.roles.map((role: any) => role.name),
-              }),
-            }),
-        ...(e.is_active !== "" && {
-          is_active: e.is_active,
-        }),
-        ...(e.is_deleted !== "" && {
-          is_deleted: e.is_deleted,
-        }),
-        ...(e.is_superadmin !== "" && {
-          is_superadmin: e.is_superadmin,
-        }),
-        ...(bcelHrmUpdatedField.value.isNull
-          ? {
-              clear_EID: true,
-              clear_fullname: true,
-            }
-          : {
-              ...(e.bcel_hrm.id && {
-                eid: e.bcel_hrm.eid,
-                fullname: e.bcel_hrm._fullname,
-              }),
-            }),
-      },
-    },
-  );
-
-  if (e["profile-image"]) {
-    const formData = new FormData();
-    formData.append("image", e["profile-image"]);
-    const resUploaded = await $ppFetch<Response<any>>(
-      apiBaseUrl + apiPath.image.upload + "/" + idActiveUpdated.value + "/user-profile-image",
+  isUpdating.value = true;
+  try {
+    const resUpdated = await $ppFetch<Response<any>>(
+      apiBaseUrl + apiPath.user.updateOne + "/" + idActiveUpdated.value,
       {
         ignoreResponseError: true,
-        method: "post",
-        body: formData,
+        method: "PUT",
+        body: {
+          ...(e.username && {
+            username: e.username,
+          }),
+          ...(emailUpdatedField.value.isNull
+            ? {
+                clear_email: true,
+              }
+            : {
+                ...(e.mail && {
+                  email: e.email,
+                }),
+              }),
+          ...(e.password && {
+            password: e.password,
+          }),
+          ...(groupsUpdatedField.value.isNull
+            ? {
+                clear_groups: true,
+              }
+            : {
+                ...(e.groups && {
+                  group_names: e.groups.map((group: any) => group.name),
+                }),
+              }),
+          ...(rolesUpdatedField.value.isNull
+            ? {
+                clear_roles: true,
+              }
+            : {
+                ...(e.roles && {
+                  role_names: e.roles.map((role: any) => role.name),
+                }),
+              }),
+          ...(e.is_active !== "" && {
+            is_active: e.is_active,
+          }),
+          ...(e.is_deleted !== "" && {
+            is_deleted: e.is_deleted,
+          }),
+          ...(e.is_superadmin !== "" && {
+            is_superadmin: e.is_superadmin,
+          }),
+          ...(bcelHrmUpdatedField.value.isNull
+            ? {
+                clear_EID: true,
+                clear_fullname: true,
+              }
+            : {
+                ...(e.bcel_hrm.id && {
+                  eid: e.bcel_hrm.eid,
+                  fullname: e.bcel_hrm._fullname,
+                }),
+              }),
+        },
       },
     );
-    if (resUploaded.errors) {
-      return addToast(JSON.stringify(resUploaded.errors), "error");
-    }
-  } else {
-    if (profileImageUpdatedField.value.defaultValue && profileImageUpdatedField.value.isNull) {
-      const resDeletedImage = await $ppFetch<Response<any>>(
-        apiBaseUrl + apiPath.image.delete + "/" + idActiveUpdated.value + "/user-profile-image",
+
+    if (e["profile-image"]) {
+      const formData = new FormData();
+      formData.append("image", e["profile-image"]);
+      const resUploaded = await $ppFetch<Response<any>>(
+        apiBaseUrl + apiPath.image.upload + "/" + idActiveUpdated.value + "/user-profile-image",
         {
           ignoreResponseError: true,
-          method: "delete",
+          method: "post",
+          body: formData,
         },
       );
-      if (resDeletedImage.errors) {
-        return addToast(JSON.stringify(resDeletedImage.errors), "error");
+      if (resUploaded.errors) {
+        return addToast(JSON.stringify(resUploaded.errors), "error");
+      }
+    } else {
+      if (profileImageUpdatedField.value.defaultValue && profileImageUpdatedField.value.isNull) {
+        const resDeletedImage = await $ppFetch<Response<any>>(
+          apiBaseUrl + apiPath.image.delete + "/" + idActiveUpdated.value + "/user-profile-image",
+          {
+            ignoreResponseError: true,
+            method: "delete",
+          },
+        );
+        if (resDeletedImage.errors) {
+          return addToast(JSON.stringify(resDeletedImage.errors), "error");
+        }
       }
     }
-  }
 
-  if (!resUpdated.errors) {
-    addToast(message.updated, "success");
-    isUpdatedDialogOpen.value = false;
+    if (!resUpdated.errors) {
+      addToast(message.updated, "success");
+      isUpdatedDialogOpen.value = false;
 
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(resUpdated.errors), "error");
+      dataTableFilters.value = {
+        ...dataTableFilters.value,
+      };
+    } else {
+      addToast(JSON.stringify(resUpdated.errors), "error");
+    }
+  } finally {
+    isUpdating.value = false;
   }
 }
 
@@ -1500,6 +1521,8 @@ const breadcrumbList = ref(
       :disabledUpdating="!isRoleAllowed"
       :disabledDeleting="!isRoleAllowed"
       :disabled-deleting-forever="!isRoleAllowed"
+      :is-creating
+      :is-updating
     />
   </PreLoad>
 </template>

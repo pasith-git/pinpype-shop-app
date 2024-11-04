@@ -40,9 +40,19 @@ const featureStore = useFeatureStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
+const isRoleAllowed = computed(() =>
+  hasAtLeastOnePermissionOrRole(
+    [RoleSystem.SUPERADMIN],
+    preAuth.activeUser.value?.role_names || [],
+  ),
+);
+
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
+
+const isCreating = ref(false);
+const isUpdating = ref(false);
 
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
@@ -1630,98 +1640,103 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const resCreated = await $ppFetch<Response<any>>(apiPath.loan.createOne, {
-    ignoreResponseError: true,
-    method: "post",
-    body: {
-      los_document_number: e.los_document_number,
-      ...(e.offered_by && {
-        offered_by: e.offered_by,
-      }),
-      ...(e.else_offered_by && {
-        else_offered_by: e.else_offered_by,
-      }),
-      loan_target: e.loan_target,
-      loan_amount: e.loan_amount,
-      ...(e.review_type && {
-        review_type: e.review_type.id,
-      }),
-      ...(e.document_number && {
-        document_number: documentNumberCreatedField.value.value,
-      }),
-      ...(e.description && {
-        description: e.description,
-      }),
-      ...(e.all_task_completed_date && {
-        all_task_completed_date: dayjs
-          .utc(e.all_task_completed_date)
-          .second(0)
-          .format(dateStr.dbDatetimeWithoutSecond),
-      }),
-      ...(e.review_completed_date && {
-        review_completed_date: dayjs
-          .utc(e.review_completed_date)
-          .second(0)
-          .format(dateStr.dbDatetimeWithoutSecond),
-      }),
-      ...(e.document_received_date && {
-        document_received_date: dayjs
-          .utc(e.document_received_date)
-          .second(0)
-          .format(dateStr.dbDatetimeWithoutSecond),
-      }),
-      ...(e.currency && {
-        currency_id: e.currency.id,
-      }),
-      ...(e.loan_department && {
-        loan_department_id: e.loan_department.id,
-      }),
-      ...(e.loan_progress_type && {
-        loan_progress_type_id: e.loan_progress_type.id,
-      }),
-      ...(e.loan_type && {
-        loan_type_id: e.loan_type.id,
-      }),
-      ...(e.reported_by && {
-        reported_by_id: e.reported_by.id,
-      }),
-      ...(e.responsible_by && {
-        responsible_by_id: e.responsible_by.id,
-      }),
-      ...(e.result_consideration && {
-        result_consideration_id: e.result_consideration.id,
-      }),
-    },
-  });
+  isCreating.value = true;
+  try {
+    const resCreated = await $ppFetch<Response<any>>(apiPath.loan.createOne, {
+      ignoreResponseError: true,
+      method: "post",
+      body: {
+        los_document_number: e.los_document_number,
+        ...(e.offered_by && {
+          offered_by: e.offered_by,
+        }),
+        ...(e.else_offered_by && {
+          else_offered_by: e.else_offered_by,
+        }),
+        loan_target: e.loan_target,
+        loan_amount: e.loan_amount,
+        ...(e.review_type && {
+          review_type: e.review_type.id,
+        }),
+        ...(e.document_number && {
+          document_number: documentNumberCreatedField.value.value,
+        }),
+        ...(e.description && {
+          description: e.description,
+        }),
+        ...(e.all_task_completed_date && {
+          all_task_completed_date: dayjs
+            .utc(e.all_task_completed_date)
+            .second(0)
+            .format(dateStr.dbDatetimeWithoutSecond),
+        }),
+        ...(e.review_completed_date && {
+          review_completed_date: dayjs
+            .utc(e.review_completed_date)
+            .second(0)
+            .format(dateStr.dbDatetimeWithoutSecond),
+        }),
+        ...(e.document_received_date && {
+          document_received_date: dayjs
+            .utc(e.document_received_date)
+            .second(0)
+            .format(dateStr.dbDatetimeWithoutSecond),
+        }),
+        ...(e.currency && {
+          currency_id: e.currency.id,
+        }),
+        ...(e.loan_department && {
+          loan_department_id: e.loan_department.id,
+        }),
+        ...(e.loan_progress_type && {
+          loan_progress_type_id: e.loan_progress_type.id,
+        }),
+        ...(e.loan_type && {
+          loan_type_id: e.loan_type.id,
+        }),
+        ...(e.reported_by && {
+          reported_by_id: e.reported_by.id,
+        }),
+        ...(e.responsible_by && {
+          responsible_by_id: e.responsible_by.id,
+        }),
+        ...(e.result_consideration && {
+          result_consideration_id: e.result_consideration.id,
+        }),
+      },
+    });
 
-  if (!resCreated.errors) {
-    if (e["document_file"]) {
-      const formData = new FormData();
-      formData.append("file", e["document_file"]);
-      const resUploaded = await $ppFetch<Response<any>>(
-        apiPath.file.upload + "/" + resCreated.data.id + "/document",
-        {
-          ignoreResponseError: true,
-          method: "post",
-          body: formData,
-        },
-      );
-      if (resUploaded.errors) {
-        return addToast(JSON.stringify(resUploaded.errors), "error");
+    if (!resCreated.errors) {
+      if (e["document_file"]) {
+        const formData = new FormData();
+        formData.append("file", e["document_file"]);
+        const resUploaded = await $ppFetch<Response<any>>(
+          apiPath.file.upload + "/" + resCreated.data.id + "/document",
+          {
+            ignoreResponseError: true,
+            method: "post",
+            body: formData,
+          },
+        );
+        if (resUploaded.errors) {
+          return addToast(JSON.stringify(resUploaded.errors), "error");
+        }
       }
-    }
 
-    addToast(message.created, "success");
-    isCreatedDialogOpen.value = false;
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
+      addToast(message.created, "success");
+      isCreatedDialogOpen.value = false;
+      const dataTableFiltersCurrent = dataTableFilters.value;
+      if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+      }
+      dataTableFilters.value = {
+        ...dataTableFiltersCurrent,
+      };
+    } else {
+      addToast(JSON.stringify(resCreated.errors), "error");
     }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-  } else {
-    addToast(JSON.stringify(resCreated.errors), "error");
+  } finally {
+    isCreating.value = false;
   }
 }
 
@@ -1913,158 +1928,163 @@ function handleUpdatedFormFieldsChange(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  const resUpdated = await $ppFetch<Response<any>>(
-    apiPath.loan.updateOne + "/" + idActiveUpdated.value,
-    {
-      ignoreResponseError: true,
-      method: "PUT",
-      body: {
-        los_document_number: e.los_document_number,
-        ...(e.document_number && {
-          document_number: e.document_number,
-        }),
-        ...(offeredByUpdatedField.value.isNull
-          ? {
-              clear_offered_by: true,
-            }
-          : {
-              ...(e.offered_by && {
-                offered_by: e.offered_by,
+  isUpdating.value = true;
+  try {
+    const resUpdated = await $ppFetch<Response<any>>(
+      apiPath.loan.updateOne + "/" + idActiveUpdated.value,
+      {
+        ignoreResponseError: true,
+        method: "PUT",
+        body: {
+          los_document_number: e.los_document_number,
+          ...(e.document_number && {
+            document_number: e.document_number,
+          }),
+          ...(offeredByUpdatedField.value.isNull
+            ? {
+                clear_offered_by: true,
+              }
+            : {
+                ...(e.offered_by && {
+                  offered_by: e.offered_by,
+                }),
               }),
-            }),
-        ...(elseOfferedByUpdatedField.value.isNull
-          ? {
-              clear_else_offered_by: true,
-            }
-          : {
-              ...(e.else_offered_by && {
-                else_offered_by: e.else_offered_by,
+          ...(elseOfferedByUpdatedField.value.isNull
+            ? {
+                clear_else_offered_by: true,
+              }
+            : {
+                ...(e.else_offered_by && {
+                  else_offered_by: e.else_offered_by,
+                }),
               }),
-            }),
-        loan_target: e.loan_target,
-        loan_amount: e.loan_amount,
-        ...(e.review_type && {
-          review_type: e.review_type.id,
-        }),
-        ...(descriptionUpdatedField.value.isNull
-          ? {
-              clear_description: true,
-            }
-          : {
-              ...(e.description && {
-                description: e.description,
+          loan_target: e.loan_target,
+          loan_amount: e.loan_amount,
+          ...(e.review_type && {
+            review_type: e.review_type.id,
+          }),
+          ...(descriptionUpdatedField.value.isNull
+            ? {
+                clear_description: true,
+              }
+            : {
+                ...(e.description && {
+                  description: e.description,
+                }),
               }),
-            }),
-        ...(allTaskCompletedDateUpdatedField.value.isNull
-          ? {
-              clear_all_task_completed_date: true,
-            }
-          : {
-              ...(e.all_task_completed_date && {
-                all_task_completed_date: dayjs
-                  .utc(e.all_task_completed_date)
-                  .second(0)
-                  .format(dateStr.dbDatetimeWithoutSecond),
+          ...(allTaskCompletedDateUpdatedField.value.isNull
+            ? {
+                clear_all_task_completed_date: true,
+              }
+            : {
+                ...(e.all_task_completed_date && {
+                  all_task_completed_date: dayjs
+                    .utc(e.all_task_completed_date)
+                    .second(0)
+                    .format(dateStr.dbDatetimeWithoutSecond),
+                }),
               }),
-            }),
 
-        ...(reviewCompletedDateUpdatedField.value.isNull
-          ? {
-              clear_review_completed_date: true,
-            }
-          : {
-              ...(e.review_completed_date && {
-                review_completed_date: dayjs
-                  .utc(e.review_completed_date)
-                  .second(0)
-                  .format(dateStr.dbDatetimeWithoutSecond),
+          ...(reviewCompletedDateUpdatedField.value.isNull
+            ? {
+                clear_review_completed_date: true,
+              }
+            : {
+                ...(e.review_completed_date && {
+                  review_completed_date: dayjs
+                    .utc(e.review_completed_date)
+                    .second(0)
+                    .format(dateStr.dbDatetimeWithoutSecond),
+                }),
               }),
-            }),
 
-        ...(documentReceivedDateUpdatedField.value.isNull
-          ? {
-              clear_document_received_date: true,
-            }
-          : {
-              ...(e.document_received_date && {
-                document_received_date: dayjs
-                  .utc(e.document_received_date)
-                  .second(0)
-                  .format(dateStr.dbDatetimeWithoutSecond),
+          ...(documentReceivedDateUpdatedField.value.isNull
+            ? {
+                clear_document_received_date: true,
+              }
+            : {
+                ...(e.document_received_date && {
+                  document_received_date: dayjs
+                    .utc(e.document_received_date)
+                    .second(0)
+                    .format(dateStr.dbDatetimeWithoutSecond),
+                }),
               }),
-            }),
-        ...(e.currency && {
-          currency_id: e.currency.id,
-        }),
-        ...(e.loan_department && {
-          loan_department_id: e.loan_department.id,
-        }),
-        ...(e.loan_progress_type && {
-          loan_progress_type_id: e.loan_progress_type.id,
-        }),
-        ...(e.loan_type && {
-          loan_type_id: e.loan_type.id,
-        }),
-        ...(e.reported_by && {
-          reported_by_id: e.reported_by.id,
-        }),
-        ...(e.responsible_by && {
-          responsible_by_id: e.responsible_by.id,
-        }),
-        ...(resultConsiderationUpdatedField.value.isNull
-          ? {
-              clear_result_consideration: true,
-            }
-          : {
-              ...(e.result_consideration && {
-                result_consideration_id: e.result_consideration.id,
+          ...(e.currency && {
+            currency_id: e.currency.id,
+          }),
+          ...(e.loan_department && {
+            loan_department_id: e.loan_department.id,
+          }),
+          ...(e.loan_progress_type && {
+            loan_progress_type_id: e.loan_progress_type.id,
+          }),
+          ...(e.loan_type && {
+            loan_type_id: e.loan_type.id,
+          }),
+          ...(e.reported_by && {
+            reported_by_id: e.reported_by.id,
+          }),
+          ...(e.responsible_by && {
+            responsible_by_id: e.responsible_by.id,
+          }),
+          ...(resultConsiderationUpdatedField.value.isNull
+            ? {
+                clear_result_consideration: true,
+              }
+            : {
+                ...(e.result_consideration && {
+                  result_consideration_id: e.result_consideration.id,
+                }),
               }),
-            }),
-      },
-    },
-  );
-
-  if (!resUpdated.errors) {
-    if (documentFileUpdatedField.value.isNull) {
-      const resDeleted = await $ppFetch<Response<any>>(
-        apiPath.file.delete + "/" + resUpdated.data.id + "/document",
-        {
-          ignoreResponseError: true,
-          method: "delete",
         },
-      );
-      if (resDeleted.errors) {
-        return addToast(JSON.stringify(resDeleted.errors), "error");
-      }
-    } else {
-      if (e["document_file"]) {
-        const formData = new FormData();
-        formData.append("file", e["document_file"]);
-        const resUploaded = await $ppFetch<Response<any>>(
-          apiPath.file.upload + "/" + resUpdated.data.id + "/document",
+      },
+    );
+
+    if (!resUpdated.errors) {
+      if (documentFileUpdatedField.value.isNull) {
+        const resDeleted = await $ppFetch<Response<any>>(
+          apiPath.file.delete + "/" + resUpdated.data.id + "/document",
           {
             ignoreResponseError: true,
-            method: "post",
-            body: formData,
+            method: "delete",
           },
         );
-        if (resUploaded.errors) {
-          return addToast(JSON.stringify(resUploaded.errors), "error");
+        if (resDeleted.errors) {
+          return addToast(JSON.stringify(resDeleted.errors), "error");
+        }
+      } else {
+        if (e["document_file"]) {
+          const formData = new FormData();
+          formData.append("file", e["document_file"]);
+          const resUploaded = await $ppFetch<Response<any>>(
+            apiPath.file.upload + "/" + resUpdated.data.id + "/document",
+            {
+              ignoreResponseError: true,
+              method: "post",
+              body: formData,
+            },
+          );
+          if (resUploaded.errors) {
+            return addToast(JSON.stringify(resUploaded.errors), "error");
+          }
         }
       }
-    }
 
-    addToast(message.updated, "success");
-    isUpdatedDialogOpen.value = false;
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
+      addToast(message.updated, "success");
+      isUpdatedDialogOpen.value = false;
+      const dataTableFiltersCurrent = dataTableFilters.value;
+      if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+      }
+      dataTableFilters.value = {
+        ...dataTableFiltersCurrent,
+      };
+    } else {
+      addToast(JSON.stringify(resUpdated.errors), "error");
     }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-  } else {
-    addToast(JSON.stringify(resUpdated.errors), "error");
+  } finally {
+    isUpdating.value = false;
   }
 }
 
@@ -2293,13 +2313,6 @@ function handleExportXlsxTableData() {
   exportTableToExcelFromJson(data.value);
 }
 
-const isRoleAllowed = computed(() =>
-  hasAtLeastOnePermissionOrRole(
-    [RoleSystem.SUPERADMIN],
-    preAuth.activeUser.value?.role_names || [],
-  ),
-);
-
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
@@ -2507,6 +2520,8 @@ const breadcrumbList = ref(
       @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit"
       :disabled-deleting-forever="!isRoleAllowed"
+      :is-creating
+      :is-updating
     />
   </PreLoad>
 </template>

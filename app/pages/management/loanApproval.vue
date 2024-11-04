@@ -47,6 +47,8 @@ const isRoleAllowed = computed(() =>
     preAuth.activeUser.value?.role_names || [],
   ),
 );
+const isCreating = ref(false);
+const isUpdating = ref(false);
 
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
@@ -913,68 +915,73 @@ function handleCreatedFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  const resCreated = await $ppFetch<Response<any>>(apiPath.loanApproval.createOne, {
-    ignoreResponseError: true,
-    method: "post",
-    body: {
-      ...(e.title && {
-        title: e.title,
-      }),
-      ...(e.comment && {
-        comment: e.comment,
-      }),
-      ...(e.status && {
-        status: e.status.id,
-      }),
-      ...(e.approve_completed_date && {
-        approve_completed_date: dayjs
-          .utc(e.approve_completed_date)
-          .second(0)
-          .format(dateStr.dbDatetimeWithoutSecond),
-      }),
-      ...(e.approved_by && {
-        approved_by_id: e.approved_by.id,
-      }),
-      ...(e.loan && {
-        loan_id: e.loan.id,
-      }),
-      ...(e.loan_progress_type && {
-        loan_progress_type_id: e.loan_progress_type.id,
-      }),
-      ...(e.sent_by && {
-        sent_by_id: e.sent_by.id,
-      }),
-    },
-  });
+  isCreating.value = true;
+  try {
+    const resCreated = await $ppFetch<Response<any>>(apiPath.loanApproval.createOne, {
+      ignoreResponseError: true,
+      method: "post",
+      body: {
+        ...(e.title && {
+          title: e.title,
+        }),
+        ...(e.comment && {
+          comment: e.comment,
+        }),
+        ...(e.status && {
+          status: e.status.id,
+        }),
+        ...(e.approve_completed_date && {
+          approve_completed_date: dayjs
+            .utc(e.approve_completed_date)
+            .second(0)
+            .format(dateStr.dbDatetimeWithoutSecond),
+        }),
+        ...(e.approved_by && {
+          approved_by_id: e.approved_by.id,
+        }),
+        ...(e.loan && {
+          loan_id: e.loan.id,
+        }),
+        ...(e.loan_progress_type && {
+          loan_progress_type_id: e.loan_progress_type.id,
+        }),
+        ...(e.sent_by && {
+          sent_by_id: e.sent_by.id,
+        }),
+      },
+    });
 
-  if (!resCreated.errors) {
-    if (e["document_file"]) {
-      const formData = new FormData();
-      formData.append("file", e["document_file"]);
-      const resUploaded = await $ppFetch<Response<any>>(
-        apiPath.file.upload + "/" + resCreated.data.id + "/approval",
-        {
-          ignoreResponseError: true,
-          method: "post",
-          body: formData,
-        },
-      );
-      if (resUploaded.errors) {
-        return addToast(JSON.stringify(resUploaded.errors), "error");
+    if (!resCreated.errors) {
+      if (e["document_file"]) {
+        const formData = new FormData();
+        formData.append("file", e["document_file"]);
+        const resUploaded = await $ppFetch<Response<any>>(
+          apiPath.file.upload + "/" + resCreated.data.id + "/approval",
+          {
+            ignoreResponseError: true,
+            method: "post",
+            body: formData,
+          },
+        );
+        if (resUploaded.errors) {
+          return addToast(JSON.stringify(resUploaded.errors), "error");
+        }
       }
-    }
 
-    addToast(message.created, "success");
-    isCreatedDialogOpen.value = false;
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
+      addToast(message.created, "success");
+      isCreatedDialogOpen.value = false;
+      const dataTableFiltersCurrent = dataTableFilters.value;
+      if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+      }
+      dataTableFilters.value = {
+        ...dataTableFiltersCurrent,
+      };
+    } else {
+      addToast(JSON.stringify(resCreated.errors), "error");
     }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-  } else {
-    addToast(JSON.stringify(resCreated.errors), "error");
+  } finally {
+    isCreating.value = false;
   }
 }
 
@@ -1063,102 +1070,107 @@ function handleUpdatedFormFieldsChange(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  const resUpdated = await $ppFetch<Response<any>>(
-    apiPath.loanApproval.updateOne + "/" + idActiveUpdated.value,
-    {
-      ignoreResponseError: true,
-      method: "PUT",
-      body: {
-        ...(commentUpdatedField.value.isNull
-          ? {
-              clear_comment: true,
-            }
-          : {
-              ...(e.comment && {
-                comment: e.comment,
+  isUpdating.value = true;
+  try {
+    const resUpdated = await $ppFetch<Response<any>>(
+      apiPath.loanApproval.updateOne + "/" + idActiveUpdated.value,
+      {
+        ignoreResponseError: true,
+        method: "PUT",
+        body: {
+          ...(commentUpdatedField.value.isNull
+            ? {
+                clear_comment: true,
+              }
+            : {
+                ...(e.comment && {
+                  comment: e.comment,
+                }),
               }),
-            }),
-        ...(e.status && {
-          status: e.status.id,
-        }),
-        ...(titleUpdatedField.value.isNull
-          ? {
-              clear_title: true,
-            }
-          : {
-              ...(e.title && {
-                title: e.title,
+          ...(e.status && {
+            status: e.status.id,
+          }),
+          ...(titleUpdatedField.value.isNull
+            ? {
+                clear_title: true,
+              }
+            : {
+                ...(e.title && {
+                  title: e.title,
+                }),
               }),
-            }),
-        ...(approvedByUpdatedField.value.isNull
-          ? {
-              clear_approve_completed_date: true,
-            }
-          : {
-              ...(e.approve_completed_date && {
-                approve_completed_date: dayjs
-                  .utc(e.approve_completed_date)
-                  .second(0)
-                  .format(dateStr.dbDatetimeWithoutSecond),
+          ...(approvedByUpdatedField.value.isNull
+            ? {
+                clear_approve_completed_date: true,
+              }
+            : {
+                ...(e.approve_completed_date && {
+                  approve_completed_date: dayjs
+                    .utc(e.approve_completed_date)
+                    .second(0)
+                    .format(dateStr.dbDatetimeWithoutSecond),
+                }),
               }),
-            }),
-        ...(e.approved_by && {
-          approved_by_id: e.approved_by.id,
-        }),
-        ...(e.sent_by && {
-          sent_by_id: e.sent_by.id,
-        }),
-        ...(e.loan_progress_type && {
-          loan_progress_type_id: e.loan_progress_type.id,
-        }),
-        ...(e.loan && {
-          loan_id: e.loan.id,
-        }),
-      },
-    },
-  );
-
-  if (!resUpdated.errors) {
-    if (documentFileUpdatedField.value.isNull) {
-      const resDeleted = await $ppFetch<Response<any>>(
-        apiPath.file.delete + "/" + resUpdated.data.id + "/document",
-        {
-          ignoreResponseError: true,
-          method: "delete",
+          ...(e.approved_by && {
+            approved_by_id: e.approved_by.id,
+          }),
+          ...(e.sent_by && {
+            sent_by_id: e.sent_by.id,
+          }),
+          ...(e.loan_progress_type && {
+            loan_progress_type_id: e.loan_progress_type.id,
+          }),
+          ...(e.loan && {
+            loan_id: e.loan.id,
+          }),
         },
-      );
-      if (resDeleted.errors) {
-        return addToast(JSON.stringify(resDeleted.errors), "error");
-      }
-    } else {
-      if (e["document_file"]) {
-        const formData = new FormData();
-        formData.append("file", e["document_file"]);
-        const resUploaded = await $ppFetch<Response<any>>(
-          apiPath.file.upload + "/" + resUpdated.data.id + "/approval",
+      },
+    );
+
+    if (!resUpdated.errors) {
+      if (documentFileUpdatedField.value.isNull) {
+        const resDeleted = await $ppFetch<Response<any>>(
+          apiPath.file.delete + "/" + resUpdated.data.id + "/document",
           {
             ignoreResponseError: true,
-            method: "post",
-            body: formData,
+            method: "delete",
           },
         );
-        if (resUploaded.errors) {
-          return addToast(JSON.stringify(resUploaded.errors), "error");
+        if (resDeleted.errors) {
+          return addToast(JSON.stringify(resDeleted.errors), "error");
+        }
+      } else {
+        if (e["document_file"]) {
+          const formData = new FormData();
+          formData.append("file", e["document_file"]);
+          const resUploaded = await $ppFetch<Response<any>>(
+            apiPath.file.upload + "/" + resUpdated.data.id + "/approval",
+            {
+              ignoreResponseError: true,
+              method: "post",
+              body: formData,
+            },
+          );
+          if (resUploaded.errors) {
+            return addToast(JSON.stringify(resUploaded.errors), "error");
+          }
         }
       }
-    }
 
-    addToast(message.updated, "success");
-    isUpdatedDialogOpen.value = false;
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
+      addToast(message.updated, "success");
+      isUpdatedDialogOpen.value = false;
+      const dataTableFiltersCurrent = dataTableFilters.value;
+      if (currentPage.value > 1) {
+        delete dataTableFiltersCurrent["offset"];
+      }
+      dataTableFilters.value = {
+        ...dataTableFiltersCurrent,
+      };
+    } else {
+      addToast(JSON.stringify(resUpdated.errors), "error");
     }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-  } else {
-    addToast(JSON.stringify(resUpdated.errors), "error");
+  } finally {
+    isUpdating.value = false;
   }
 }
 
@@ -1443,6 +1455,8 @@ const breadcrumbList = ref(
       @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit"
       :disabled-deleting-forever="!isRoleAllowed"
+      :is-creating
+      :is-updating
     />
   </PreLoad>
 </template>
