@@ -42,14 +42,6 @@ const { $ppFetch } = useNuxtApp();
 const isCreating = ref(false);
 const isUpdating = ref(false);
 
-const preAuthStore = usePreAuthStore();
-
-const preAuth = storeToRefs(preAuthStore);
-
-const dataTableFilters = ref<DataTableFilter>({
-  limit: 10,
-});
-
 const isRoleAllowed = computed(() =>
   hasAtLeastOnePermissionOrRole(
     [RoleSystem.SUPERADMIN],
@@ -60,8 +52,6 @@ const isRoleAllowed = computed(() =>
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
 });
-
-console.log(preAuth.activeUser.value?.role_names);
 
 const rowStatus = ref<RowStatus>("idle");
 

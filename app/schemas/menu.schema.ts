@@ -14,7 +14,8 @@ export const createdMenuSchema = zod
       .number()
       .min(0)
       .max(99999999999)
-      .or(zod.literal(null, { message: "Required" })),
+      .or(zod.literal(null, { message: "Required" }))
+      .or(zod.literal(undefined)),
     parent_menu: zod
       .record(zod.any())
       .or(zod.literal(null, { message: "Required" }))
@@ -40,7 +41,7 @@ export const updatedMenuSchema = zod
       .max(255)
       .trim()
       .or(zod.literal("", { message: "Required" })),
-    order_number: zod.number().min(0).max(99999999999),
+    order_number: zod.number().min(0).max(99999999999).or(zod.literal(undefined)),
     parent_menu: zod
       .record(zod.any())
       .or(zod.literal(null, { message: "Required" }))

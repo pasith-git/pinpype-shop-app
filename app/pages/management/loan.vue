@@ -230,7 +230,30 @@ async function handleShowLoanProgresses(loanId: any) {
   isDisplayingProgresses.value = true;
 }
 
-const showLoanProgressColumn = columnHelper.accessor("show_loan_approval_progresses", {
+const showLoanApprovalDetailsColumn = columnHelper.accessor("show_loan_approval_details", {
+  enableResizing: false,
+  header: ({ table }) => {
+    return null;
+  },
+  cell: ({ row }) => {
+    return (
+      <button
+        onClick={() => navigateTo({ name: "loan-details", params: { id: row.original.id } })}
+        class={{ "flex items-center": true }}
+      >
+        <Icon
+          icon={"mdi:file-find"}
+          class={{ "flex items-center": true }}
+          height="none"
+          style={{ width: "20px", height: "20px" }}
+        />
+      </button>
+    );
+  },
+  footer: (props) => props.column.id,
+});
+
+const showLoanApprovalProgressesColumn = columnHelper.accessor("show_loan_approval_progresses", {
   enableResizing: false,
   header: ({ table }) => {
     return null;
@@ -241,7 +264,12 @@ const showLoanProgressColumn = columnHelper.accessor("show_loan_approval_progres
         onClick={() => handleShowLoanProgresses(row.original.id)}
         class={{ "flex items-center": true }}
       >
-        <Icon icon={"mingcute:eye-line"} class={{ "flex items-center": true }} />
+        <Icon
+          icon={"mingcute:eye-line"}
+          class={{ "flex items-center": true }}
+          height="none"
+          style={{ width: "20px", height: "20px" }}
+        />
       </button>
     );
   },
@@ -403,7 +431,8 @@ const loanColumns = ref([...mainColumns]);
 watch(rowStatus, () => {
   loanColumns.value = [
     /* ...(rowStatus.value === "found" ? [expandColumn] : []), */
-    ...(rowStatus.value === "found" ? [showLoanProgressColumn] : []),
+    ...(rowStatus.value === "found" ? [showLoanApprovalDetailsColumn] : []),
+    ...(rowStatus.value === "found" ? [showLoanApprovalProgressesColumn] : []),
     ...(rowStatus.value === "found" ? [selectColumn] : []),
     ...mainColumns,
   ];

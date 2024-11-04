@@ -495,6 +495,7 @@ function handleResetFilters(e: any) {
   urlFieldSort.value.value = "";
   iconFieldSort.value.value = "";
   orderNumberFieldSort.value.value = "";
+  orderNumberCreatedField;
   createdAtFieldSort.value.value = "";
   updatedAtFieldSort.value.value = "";
 
@@ -572,7 +573,7 @@ const orderNumberCreatedField = ref<DynamicField>({
   name: "order_number",
   type: "number",
   label: "Order number",
-  value: "",
+  value: undefined,
   inputAttributes: {
     minFractionDigits: 0,
     maxFractionDigits: 0,
@@ -670,7 +671,7 @@ const orderNumberUpdatedField = ref<DynamicField>({
   name: "order_number",
   type: "number",
   label: "Order number",
-  value: "",
+  value: undefined,
   inputAttributes: {
     minFractionDigits: 0,
     maxFractionDigits: 0,
@@ -825,7 +826,7 @@ function handleCreatedFormOnHidden(e: any) {
   titleCreatedField.value.value = "";
   urlCreatedField.value.value = "";
   iconCreatedField.value.value = "";
-  orderNumberCreatedField.value.value = 0;
+  orderNumberCreatedField.value.value = undefined;
   parentMenuCreatedField.value.value = "";
   subMenusCreatedField.value.value = "";
   parentMenuCreatedField.value.options = [];
@@ -975,7 +976,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   titleUpdatedField.value.value = data.value[e]?.title || "";
   urlUpdatedField.value.value = data.value[e]?.url || "";
   iconUpdatedField.value.value = data.value[e]?.icon || "";
-  orderNumberUpdatedField.value.value = data.value[e]?.order_number || 0;
+  orderNumberUpdatedField.value.value = data.value[e]?.order_number || undefined;
   parentMenuUpdatedField.value.value = data.value[e]?.parent_menu?.id ? parentMenu : "";
   subMenusUpdatedField.value.value = subMenus.length > 0 ? subMenus : "";
   parentMenuUpdatedField.value.options = menuSelectors.value?.data || [];
@@ -989,7 +990,7 @@ function handleUpdatedFormOnHidden(e: any) {
   titleUpdatedField.value.value = "";
   urlUpdatedField.value.value = "";
   iconUpdatedField.value.value = "";
-  orderNumberUpdatedField.value.value = 0;
+  orderNumberUpdatedField.value.value = undefined;
   parentMenuUpdatedField.value.value = "";
   subMenusUpdatedField.value.value = "";
   parentMenuUpdatedField.value.options = [];

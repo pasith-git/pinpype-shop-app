@@ -9,7 +9,6 @@ import { Icon } from "@iconify/vue";
 const props = defineProps<MenuItemSideBarProps>();
 
 const route = useRoute();
-console.log(route.path);
 
 const { toggleMenuItem, isLeftSideBarExpanded } = inject("left-side-bar") as {
   toggleMenuItem: (id: string) => void;

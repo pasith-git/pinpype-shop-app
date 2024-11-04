@@ -20,6 +20,7 @@ import UnAuth from "./components/layouts/UnAuth.vue";
 import User from "./pages/management/user.vue";
 import Home from "./pages/home.vue";
 import AboutUs from "./pages/aboutUs.vue";
+import LoanDetails from "./pages/LoanDetails.vue";
 
 export default {
   routes: (_routes) => [
@@ -164,6 +165,14 @@ export default {
           path: "/my-profile",
           components: {
             default: MyProfile,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "loan-details",
+          path: "/loan-details/:id",
+          components: {
+            default: LoanDetails,
             pageLoad: PageLoad,
           },
         },
