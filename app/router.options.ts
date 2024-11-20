@@ -25,6 +25,14 @@ import LoanDetails from "./pages/LoanDetails.vue";
 export default {
   routes: (_routes) => [
     {
+      name: "user-not-active",
+      path: "/user-not-active",
+      components: {
+        default: import("@/components/notActive.vue"),
+        pageLoad: PageLoad,
+      },
+    },
+    {
       name: "default-layout",
       path: "",
       meta: {

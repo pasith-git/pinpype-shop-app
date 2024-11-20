@@ -8,9 +8,6 @@ export const createRoleSchema = zod
       .min(1)
       .trim()
       .or(zod.literal("", { message: "Required" })),
-    permissions: zod
-      .array(zod.record(zod.any(), { message: "Required" }))
-      .or(zod.literal("", { message: "Required" })),
   })
   .strict();
 
@@ -22,9 +19,5 @@ export const updateRoleSchema = zod
       .min(1)
       .trim()
       .or(zod.literal("", { message: "Required" })),
-    permissions: zod
-      .array(zod.record(zod.any(), { message: "Required" }))
-      .or(zod.literal("", { message: "Required" })),
-    "clear-permissions": zod.boolean(),
   })
   .strict();

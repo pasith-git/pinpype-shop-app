@@ -62,6 +62,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         },
         onResponseError: async (error) => {
           try {
+            window.location.href = "/user-not-active";
             console.error("Error response received:", error);
             options.onResponseError?.(error);
             featureStore.globalLoading = true;

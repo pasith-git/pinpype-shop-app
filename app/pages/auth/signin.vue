@@ -51,7 +51,7 @@ function handleSignInChange(e: any) {
 const signInLoading = ref(false);
 
 async function handleSignInSubmit(e: any) {
-  const resLogin = await $fetch<Response<any>>(apiBaseUrl + apiPath.auth.bcelHrmLogin, {
+  const resLogin = await $fetch<Response<any>>(apiBaseUrl + apiPath.auth.login, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",
@@ -70,7 +70,7 @@ async function handleSignInSubmit(e: any) {
     passwordSignInField.value.disableErrorMessage = false;
     addToast(message.loggedIn + "...", "success");
     setTimeout(() => {
-      window.location.href = "/";
+      window.location.href = "/management/loans";
       signInLoading.value = false;
     }, 1000);
   } else {

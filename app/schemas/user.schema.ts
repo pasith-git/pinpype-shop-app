@@ -13,9 +13,6 @@ export const createdUserchema = zod
     username: zod.string().min(1).trim(),
     password: zodPasswordSchema,
     "re-password": zod.string(),
-    groups: zod
-      .array(zod.record(zod.any(), { message: "Required" }))
-      .or(zod.literal("", { message: "Required" })),
     roles: zod
       .array(zod.record(zod.any(), { message: "Required" }))
       .or(zod.literal("", { message: "Required" })),
@@ -31,7 +28,6 @@ export const createdUserchema = zod
     bcel_hrm: zod.any(),
     is_deleted: zod.any(),
     is_active: zod.any(),
-    is_superadmin: zod.any(),
   })
   .strict()
   .refine((data) => data.password === data["re-password"], {
@@ -50,9 +46,6 @@ export const updatedUserSchema = zod
     username: zod.string().min(1).trim(),
     password: zodPasswordSchema.or(zod.literal("", { message: "Required" })),
     "re-password": zod.string(),
-    groups: zod
-      .array(zod.record(zod.any(), { message: "Required" }))
-      .or(zod.literal("", { message: "Required" })),
     roles: zod
       .array(zod.record(zod.any(), { message: "Required" }))
       .or(zod.literal("", { message: "Required" })),
@@ -68,7 +61,6 @@ export const updatedUserSchema = zod
     bcel_hrm: zod.any(),
     is_deleted: zod.any(),
     is_active: zod.any(),
-    is_superadmin: zod.any(),
   })
   .strict()
   .refine((data) => data.password === data["re-password"], {

@@ -99,7 +99,7 @@ const userBcelHrmQueryFilters = ref<DataTableFilter>({
 const { data: userBcelHrmSelectorData, refresh: refreshUserBcelHrmSelector } = useAsyncData(
   `userBcelHrmSelectors:${userBcelHrmQueryFilters.value}`,
   () =>
-    $ppFetch<Response<User[]>>(apiPath.user.bcelHrmSelector, {
+    $ppFetch<Response<User[]>>(apiPath.user.getAll, {
       onRefresh() {
         refreshUserBcelHrmSelector();
       },
@@ -124,7 +124,7 @@ const userBcelHrmSelectors = computed(
 const { data: groupSelectors, refresh: refreshGroupSelectors } = useAsyncData(
   `groupSelectors`,
   () =>
-    $ppFetch<Response<Group[]>>(apiPath.group.selector, {
+    $ppFetch<Response<Group[]>>(apiPath.group.getAll, {
       ignoreResponseError: true,
       method: "get",
     }),
@@ -136,7 +136,7 @@ const { data: groupSelectors, refresh: refreshGroupSelectors } = useAsyncData(
 const { data: roleSelectors, refresh: refreshRoleSelector } = useAsyncData(
   `roleSelectors`,
   () =>
-    $ppFetch<Response<Role[]>>(apiPath.role.selector, {
+    $ppFetch<Response<Role[]>>(apiPath.role.getAll, {
       onRefresh() {
         refreshRoleSelector();
       },
@@ -150,8 +150,6 @@ const { data: roleSelectors, refresh: refreshRoleSelector } = useAsyncData(
 onMounted(() => {
   if (isRoleAllowed.value) {
     refreshRoleSelector();
-    refreshGroupSelectors();
-    refreshGroupSelectors();
     refreshUserBcelHrmSelector();
   }
 });
@@ -335,7 +333,7 @@ watch(rowStatus, () => {
 });
 
 const usernamefieldFilter = ref<DynamicField>({
-  name: "filter_like_by_username",
+  name: "filter_like_by_fullname",
   type: "string",
   label: "Username",
   value: "",
@@ -418,7 +416,7 @@ const updatedAtFieldSort = ref<DynamicField>({
 
 function handleFieldFilterChange(e: any) {
   switch (e.name) {
-    case "filter_like_by_username":
+    case "filter_like_by_fullname":
       {
         usernamefieldFilter.value.value = e.value;
       }
@@ -679,7 +677,7 @@ const bcelHrmCreatedField = ref<DynamicField>({
   label: "Employees",
   value: "",
   fieldControllerAttributes: {
-    class: "col-span-full",
+    class: "h-[40px]",
   },
   inputAttributes: {
     label: "fullname",
@@ -831,7 +829,7 @@ const bcelHrmUpdatedField = ref<DynamicField>({
   canBeNull: true,
   isNull: false,
   fieldControllerAttributes: {
-    class: "col-span-full",
+    class: "h-[40px]",
   },
   inputAttributes: {
     inputId: "eid",
@@ -955,6 +953,7 @@ async function handleOnSearchChange(e: any) {
 
 async function handleCreatedFormFieldsSubmit(e: any) {
   isCreating.value = true;
+
   try {
     const resCreated = await $ppFetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
       ignoreResponseError: true,
@@ -1119,6 +1118,8 @@ function handleUpdatedFormFieldsChange(e: any) {
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
+  console.log(e);
+  
   try {
     const resUpdated = await $ppFetch<Response<any>>(
       apiBaseUrl + apiPath.user.updateOne + "/" + idActiveUpdated.value,
@@ -1134,7 +1135,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                 clear_email: true,
               }
             : {
-                ...(e.mail && {
+                ...(e.email && {
                   email: e.email,
                 }),
               }),
@@ -1299,7 +1300,7 @@ function handleUpdatedFormOnHidden(e: any) {
 
 async function handleDeleteOne(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiBaseUrl + apiPath.user.delete + "/" + data.value[index]?.id,
+    apiBaseUrl + apiPath.user.delete + "?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -1357,7 +1358,7 @@ async function handleDeleteAllForever(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiBaseUrl + apiPath.user.delete + "/" + data.value[index]?.id + "/permanent",
+    apiBaseUrl + apiPath.user.delete + "/forever" + "?id=" + data.value[index]?.id ,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -1433,10 +1434,7 @@ const breadcrumbList = ref(
     <DataTable
       create-form-title="Create user"
       update-form-title="Update user"
-      :childTables="[
-        { accessor: 'groups', title: 'groups', type: 'array', columns: ['name'] },
-        { accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] },
-      ]"
+      :childTables="[{ accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] }]"
       :rows="data"
       :rowStatus
       :columns="userColumns"
@@ -1460,27 +1458,23 @@ const breadcrumbList = ref(
       :createdFormFields="[
         usernameCreatedField,
         emailCreatedField,
-        groupsCreatedField,
         rolesCreatedField,
         passwordCreatedField,
         rePasswordCreatedField,
         bcelHrmCreatedField,
         isActiveCreatedField,
         isDeletedCreatedField,
-        isSuperadminCreatedField,
         profileImageCreatedField,
       ]"
       :updatedFormFields="[
         usernameUpdatedField,
         emailUpdatedField,
-        groupsUpdatedField,
         rolesUpdatedField,
         passwordUpdatedField,
         rePasswordUpdatedField,
         bcelHrmUpdatedField,
         isActiveUpdatedField,
         isDeletedUpdatedField,
-        isSuperadminUpdatedField,
         profileImageUpdatedField,
       ]"
       :createdFormSchema="createdUserchema"

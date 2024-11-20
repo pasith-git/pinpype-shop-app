@@ -87,8 +87,8 @@ watch(dataTableFilters, () => {
   roleRefresh();
 });
 
-const { data: permissionSelectors } = useAsyncData(`permissionSelectors`, () =>
-  $ppFetch<Response<Permission[]>>(apiPath.permission.selector, {
+const { data: roleSelectors } = useAsyncData(`roleSelectors`, () =>
+  $ppFetch<Response<Permission[]>>(apiPath.role.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
@@ -196,7 +196,7 @@ const roleColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
   roleColumns.value = [
-    ...(rowStatus.value === "found" ? [expandColumn] : []),
+    // ...(rowStatus.value === "found" ? [expandColumn] : []),
     ...(rowStatus.value === "found" ? [selectColumn] : []),
     ...mainColumns,
   ];
@@ -539,7 +539,7 @@ const permissionsUpdatedField = ref<DynamicField>({
   fieldControllerAttributes: {
     class: "col-span-full",
   },
-  options: permissionSelectors.value?.data || [],
+  options: roleSelectors.value?.data || [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
@@ -603,7 +603,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 }
 
 function handleCreatedFormOnUpdatingData() {
-  permissionsCreatedField.value.options = permissionSelectors.value?.data || [];
+  permissionsCreatedField.value.options = roleSelectors.value?.data || [];
 }
 
 function handleCreatedFormOnHidden(e: any) {
@@ -688,7 +688,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 
 function handleUpdatedFormOnUpdatingData(e: any) {
   const rolePermissions = filterArrayObjectByKey(
-    permissionSelectors.value?.data || [],
+    roleSelectors.value?.data || [],
     data.value[e]?.permissions || [],
     "id",
   ).map((permisson) => ({ id: permisson.id, name: permisson.name }));
@@ -696,7 +696,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   nameUpdatedField.value.value = data.value[e]?.name || "";
   descriptionUpdatedField.value.value = data.value[e]?.description || "";
   permissionsUpdatedField.value.value = rolePermissions.length > 0 ? rolePermissions : "";
-  permissionsUpdatedField.value.options = permissionSelectors.value?.data || [];
+  permissionsUpdatedField.value.options = roleSelectors.value?.data || [];
 }
 
 function handleUpdatedFormOnHidden(e: any) {
@@ -709,7 +709,7 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.role.delete + "/" + data.value[index]?.id, {
+  const res = await $ppFetch<Response<any>>(apiPath.role.delete + "?id=" + data.value[index]?.id, {
     ignoreResponseError: true,
     method: "DELETE",
   });
@@ -763,7 +763,7 @@ async function handleDeleteAll(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.role.delete + "/" + data.value[index]?.id + "/permanent",
+    apiPath.role.delete + "/forever" + "?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -792,7 +792,7 @@ async function handleDeleteAllForever(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.role.delete +
-      "/permanent" +
+      "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
@@ -841,9 +841,6 @@ const breadcrumbList = ref(
         create-form-title="Create role"
         update-form-title="Update role"
         id="role-management"
-        :childTables="[
-          { title: 'Permissions', accessor: 'permissions', type: 'array', columns: ['name'] },
-        ]"
         :rows="data"
         :rowStatus
         :columns="roleColumns"
@@ -861,8 +858,8 @@ const breadcrumbList = ref(
         :currentPage
         v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-        :createdFormFields="[nameCreatedField, descriptionCreatedField, permissionsCreatedField]"
-        :updatedFormFields="[nameUpdatedField, descriptionUpdatedField, permissionsUpdatedField]"
+        :createdFormFields="[nameCreatedField, descriptionCreatedField]"
+        :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]"
         :createdFormSchema="createRoleSchema"
         :updatedFormSchema="updateRoleSchema"
         @exportXlsxTableData="handleExportXlsxTableData"
