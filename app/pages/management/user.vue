@@ -289,12 +289,12 @@ const mainColumns = [
           header: () => "Is deleted",
           footer: (props) => props.column.id,
         }),
-        columnHelper.accessor("is_superadmin", {
-          id: "is_superadmin",
-          cell: (info) => h(TrueOrFalse, { trueOrFalse: !!info.getValue() }),
-          header: () => "Is superadmin",
-          footer: (props) => props.column.id,
-        }),
+        // columnHelper.accessor("is_superadmin", {
+        //   id: "is_superadmin",
+        //   cell: (info) => h(TrueOrFalse, { trueOrFalse: !!info.getValue() }),
+        //   header: () => "Is superadmin",
+        //   footer: (props) => props.column.id,
+        // }),
       ]
     : []),
 
@@ -1057,14 +1057,6 @@ function handleUpdatedFormFieldsChange(e: any) {
         }
       }
       break;
-    case "groups":
-      {
-        groupsUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          groupsUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
-        }
-      }
-      break;
     case "roles":
       {
         rolesUpdatedField.value.isNull = e.isNull;
@@ -1142,22 +1134,13 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
           ...(e.password && {
             password: e.password,
           }),
-          ...(groupsUpdatedField.value.isNull
-            ? {
-                clear_groups: true,
-              }
-            : {
-                ...(e.groups && {
-                  group_names: e.groups.map((group: any) => group.name),
-                }),
-              }),
           ...(rolesUpdatedField.value.isNull
             ? {
                 clear_roles: true,
               }
             : {
                 ...(e.roles && {
-                  role_names: e.roles.map((role: any) => role.name),
+                  role_ids: e.roles.map((role: any) => role.id),
                 }),
               }),
           ...(e.is_active !== "" && {
@@ -1330,7 +1313,7 @@ async function handleDeleteAllForever(indexes: number[]) {
   const res = await $ppFetch<Response<any>>(
     apiBaseUrl +
       apiPath.user.delete +
-      "/permanent" +
+      "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
@@ -1464,7 +1447,7 @@ const breadcrumbList = ref(
         bcelHrmCreatedField,
         isActiveCreatedField,
         isDeletedCreatedField,
-        profileImageCreatedField,
+        // profileImageCreatedField,
       ]"
       :updatedFormFields="[
         usernameUpdatedField,
@@ -1475,7 +1458,7 @@ const breadcrumbList = ref(
         bcelHrmUpdatedField,
         isActiveUpdatedField,
         isDeletedUpdatedField,
-        profileImageUpdatedField,
+        // profileImageUpdatedField,
       ]"
       :createdFormSchema="createdUserchema"
       :updatedFormSchema="updatedUserSchema"

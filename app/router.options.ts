@@ -28,7 +28,7 @@ export default {
       name: "user-not-active",
       path: "/user-not-active",
       components: {
-        default: import("@/components/notActive.vue"),
+        default: () => import("@/components/notActive.vue"),
         pageLoad: PageLoad,
       },
     },

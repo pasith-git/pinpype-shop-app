@@ -9,6 +9,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
       .fetchUnAuth()
       .then((_) => {
         window.location.replace("/");
+        
       })
       .catch(() => {
         preAuthStore.loading = false;

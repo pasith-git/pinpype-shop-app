@@ -4,7 +4,6 @@ import { Icon } from "@iconify/vue";
 <template>
   <div class="grid place-items-center w-full h-full">
     <div class="no-permissions-allowed flex flex-col justify-center items-center h-full pb-10">
-      <span class="font-bold text-[2rem] text-center">Your account is unactivated!</span>
       <span class="mt-3 px-3 text-[1.5rem] py-2 rounded-[50px] amazon-shadow">
         <Icon
           icon="lucide:search-x"
@@ -13,6 +12,8 @@ import { Icon } from "@iconify/vue";
           :style="{ width: '50px', height: '50px' }"
         />
       </span>
+      <span class="font-bold text-[2rem] text-center my-5">Your account is unactivated!</span>
+      <span class="text-center text-coolgray">Please contact the administrator</span>
     </div>
   </div>
 </template>

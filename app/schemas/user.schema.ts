@@ -16,15 +16,15 @@ export const createdUserchema = zod
     roles: zod
       .array(zod.record(zod.any(), { message: "Required" }))
       .or(zod.literal("", { message: "Required" })),
-    "profile-image": zod
-      .instanceof(File)
-      .refine((file) => acceptedMimeTypes.includes(file.type), {
-        message: "Invalid file type. Only JPEG and PNG are allowed.",
-      })
-      .refine((file) => file.size <= maxImageSize, {
-        message: `File is too large. Maximum size is ${maxImageSize / (1024 * 1024)} MB.`,
-      })
-      .or(zod.literal("", { message: "Required" })),
+    // "profile-image": zod
+    //   .instanceof(File)
+    //   .refine((file) => acceptedMimeTypes.includes(file.type), {
+    //     message: "Invalid file type. Only JPEG and PNG are allowed.",
+    //   })
+    //   .refine((file) => file.size <= maxImageSize, {
+    //     message: `File is too large. Maximum size is ${maxImageSize / (1024 * 1024)} MB.`,
+    //   })
+    //   .or(zod.literal("", { message: "Required" })),
     bcel_hrm: zod.any(),
     is_deleted: zod.any(),
     is_active: zod.any(),
@@ -49,15 +49,15 @@ export const updatedUserSchema = zod
     roles: zod
       .array(zod.record(zod.any(), { message: "Required" }))
       .or(zod.literal("", { message: "Required" })),
-    "profile-image": zod
-      .instanceof(File)
-      .refine((file) => acceptedMimeTypes.includes(file.type), {
-        message: "Invalid file type. Only JPEG and PNG are allowed.",
-      })
-      .refine((file) => file.size <= maxImageSize, {
-        message: `File is too large. Maximum size is ${maxImageSize / (1024 * 1024)} MB.`,
-      })
-      .or(zod.literal("", { message: "Required" })),
+    // "profile-image": zod
+    //   .instanceof(File)
+    //   .refine((file) => acceptedMimeTypes.includes(file.type), {
+    //     message: "Invalid file type. Only JPEG and PNG are allowed.",
+    //   })
+    //   .refine((file) => file.size <= maxImageSize, {
+    //     message: `File is too large. Maximum size is ${maxImageSize / (1024 * 1024)} MB.`,
+    //   })
+    //   .or(zod.literal("", { message: "Required" })),
     bcel_hrm: zod.any(),
     is_deleted: zod.any(),
     is_active: zod.any(),

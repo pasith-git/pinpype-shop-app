@@ -62,7 +62,6 @@ export default defineNuxtPlugin((nuxtApp) => {
         },
         onResponseError: async (error) => {
           try {
-            window.location.href = "/user-not-active";
             console.error("Error response received:", error);
             options.onResponseError?.(error);
             featureStore.globalLoading = true;
@@ -84,6 +83,9 @@ export default defineNuxtPlugin((nuxtApp) => {
                 if (preAuthStore.checkpointIsCalled) {
                   router.replace("/sign-in");
                 }
+              }
+              if (!preAuthStore.isAuthenticated) {
+                router.push({ name: "user-not-active" });
               }
             }
           } catch (e) {

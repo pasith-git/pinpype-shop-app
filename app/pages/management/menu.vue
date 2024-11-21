@@ -19,11 +19,11 @@ import qs from "qs";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
-import type Permission from "~/interfaces/models/permission.model";
 import { useSideBarStore } from "~/store/sidebar";
 import { RoleSystem } from "~/interfaces/models/role.model";
 import { usePreAuthStore } from "~/store/preAuth";
 import { useFeatureStore } from "~/store/feature";
+import type Role from "~/interfaces/models/role.model";
 
 const sideBarStore = useSideBarStore();
 
@@ -91,14 +91,14 @@ watch(dataTableFilters, () => {
 });
 
 const { data: menuSelectors, refresh: menuSelectorRefresh } = useAsyncData(`menuSelectors`, () =>
-  $ppFetch<Response<Menu[]>>(apiPath.menu.selector, {
+  $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
 );
 
-const { data: permissionSelectors } = useAsyncData(`permissionSelectors`, () =>
-  $ppFetch<Response<Permission[]>>(apiPath.permission.selector, {
+const { data: roleSelectors } = useAsyncData(`roleSelectors`, () =>
+  $ppFetch<Response<Role[]>>(apiPath.role.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
@@ -611,10 +611,10 @@ const subMenusCreatedField = ref<DynamicField>({
   },
 });
 
-const permissionCreatedField = ref<DynamicField>({
-  name: "permission",
+const roleCreatedField = ref<DynamicField>({
+  name: "role",
   type: "selector",
-  label: "Permission",
+  label: "Role",
   value: "",
   options: [],
   fieldControllerAttributes: {
@@ -622,7 +622,7 @@ const permissionCreatedField = ref<DynamicField>({
   },
   inputAttributes: {
     appendToBody: true,
-    placeholder: "Permission",
+    placeholder: "Role",
     label: "name",
     class: "h-[40px]",
   },
@@ -713,10 +713,10 @@ const subMenusUpdatedField = ref<DynamicField>({
   },
 });
 
-const permissionUpdatedField = ref<DynamicField>({
-  name: "permission",
+const roleUpdatedField = ref<DynamicField>({
+  name: "role",
   type: "selector",
-  label: "Permission",
+  label: "Role",
   value: "",
   canBeNull: true,
   isNull: false,
@@ -726,7 +726,7 @@ const permissionUpdatedField = ref<DynamicField>({
   },
   inputAttributes: {
     appendToBody: true,
-    placeholder: "Permission",
+    placeholder: "Role",
     label: "name",
     class: "h-[40px]",
   },
@@ -764,9 +764,9 @@ function handleCreatedFormFieldsChange(e: any) {
         subMenusCreatedField.value.value = e.value;
       }
       break;
-    case "permission":
+    case "role":
       {
-        permissionCreatedField.value.value = e.value;
+        roleCreatedField.value.value = e.value;
       }
       break;
   }
@@ -789,8 +789,8 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         ...(e.sub_menus && {
           sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
         }),
-        ...(e.permission && {
-          permission_id: e.permission.id,
+        ...(e.role && {
+          role_id: e.role.id,
         }),
       },
     });
@@ -819,7 +819,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 function handleCreatedFormOnUpdatingData() {
   parentMenuCreatedField.value.options = menuSelectors.value?.data;
   subMenusCreatedField.value.options = menuSelectors.value?.data;
-  permissionCreatedField.value.options = permissionSelectors.value?.data;
+  roleCreatedField.value.options = roleSelectors.value?.data;
 }
 
 function handleCreatedFormOnHidden(e: any) {
@@ -831,8 +831,8 @@ function handleCreatedFormOnHidden(e: any) {
   subMenusCreatedField.value.value = "";
   parentMenuCreatedField.value.options = [];
   subMenusCreatedField.value.options = [];
-  permissionCreatedField.value.value = "";
-  permissionCreatedField.value.options = [];
+  roleCreatedField.value.value = "";
+  roleCreatedField.value.options = [];
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
@@ -880,11 +880,11 @@ function handleUpdatedFormFieldsChange(e: any) {
       }
       break;
 
-    case "permission":
+    case "role":
       {
-        permissionUpdatedField.value.isNull = e.isNull;
+        roleUpdatedField.value.isNull = e.isNull;
         if (e.value !== undefined) {
-          permissionUpdatedField.value.value = e.value;
+          roleUpdatedField.value.value = e.value;
         }
       }
       break;
@@ -928,13 +928,13 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                   sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
                 }),
               }),
-          ...(permissionUpdatedField.value.isNull
+          ...(roleUpdatedField.value.isNull
             ? {
-                clear_permission: true,
+                clear_role: true,
               }
             : {
-                ...(e.permission && {
-                  permission_id: e.permission.id,
+                ...(e.role && {
+                  role_id: e.role.id,
                 }),
               }),
         },
@@ -969,9 +969,10 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     "id",
   ).map((sub_menu) => ({ id: sub_menu.id, title: sub_menu.title }));
 
-  const permission = permissionSelectors.value?.data.find(
-    (selector) => selector.id === data.value[e]?.permission_id,
-  );
+  const roleID = (data.value[e] as any)?.role_id;
+
+  const role = roleSelectors.value?.data.find((selector) => selector.id === roleID);
+
   idActiveUpdated.value = data.value[e]?.id || "";
   titleUpdatedField.value.value = data.value[e]?.title || "";
   urlUpdatedField.value.value = data.value[e]?.url || "";
@@ -981,8 +982,8 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   subMenusUpdatedField.value.value = subMenus.length > 0 ? subMenus : "";
   parentMenuUpdatedField.value.options = menuSelectors.value?.data || [];
   subMenusUpdatedField.value.options = menuSelectors.value?.data || [];
-  permissionUpdatedField.value.value = permission || "";
-  permissionUpdatedField.value.options = permissionSelectors.value?.data || [];
+  roleUpdatedField.value.value = role || "";
+  roleUpdatedField.value.options = roleSelectors.value?.data || [];
 }
 
 function handleUpdatedFormOnHidden(e: any) {
@@ -995,13 +996,13 @@ function handleUpdatedFormOnHidden(e: any) {
   subMenusUpdatedField.value.value = "";
   parentMenuUpdatedField.value.options = [];
   subMenusUpdatedField.value.options = [];
-  permissionUpdatedField.value.value = "";
-  permissionUpdatedField.value.options = [];
+  roleUpdatedField.value.value = "";
+  roleUpdatedField.value.options = [];
 
   urlUpdatedField.value.isNull = false;
   iconUpdatedField.value.isNull = false;
   parentMenuUpdatedField.value.isNull = false;
-  permissionUpdatedField.value.isNull = false;
+  roleUpdatedField.value.isNull = false;
   subMenusUpdatedField.value.isNull = false;
 }
 
@@ -1144,7 +1145,7 @@ const breadcrumbList = ref(
         :rows="data"
         :rowStatus
         :childTables="[
-          { title: 'Permission', accessor: 'permission', type: 'object', columns: ['name'] },
+          { title: 'Role', accessor: 'role', type: 'object', columns: ['name'] },
           { title: 'Parent menu', accessor: 'parent_menu', type: 'object', columns: ['title'] },
           { title: 'Sub menus', accessor: 'sub_menus', type: 'array', columns: ['title'] },
         ]"
@@ -1179,7 +1180,7 @@ const breadcrumbList = ref(
           orderNumberCreatedField,
           parentMenuCreatedField,
           subMenusCreatedField,
-          permissionCreatedField,
+          roleCreatedField,
         ]"
         :updatedFormFields="[
           titleUpdatedField,
@@ -1188,7 +1189,7 @@ const breadcrumbList = ref(
           orderNumberUpdatedField,
           parentMenuUpdatedField,
           subMenusUpdatedField,
-          permissionUpdatedField,
+          roleUpdatedField,
         ]"
         :createdFormSchema="createdMenuSchema"
         :updatedFormSchema="updatedMenuSchema"
