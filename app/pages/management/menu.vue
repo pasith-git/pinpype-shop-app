@@ -70,6 +70,7 @@ const {
     },
     onResponse(context: any) {
       const xTotalLength = context.response.headers.get("X-total-length");
+
       totalCountMenus.value = xTotalLength !== "0" ? xTotalLength || "" : "";
       if (totalCountMenus.value) {
         rowStatus.value = "found";
@@ -618,7 +619,7 @@ const roleCreatedField = ref<DynamicField>({
   value: "",
   options: [],
   fieldControllerAttributes: {
-    class: "col-span-full",
+    class: "h-[40px]",
   },
   inputAttributes: {
     appendToBody: true,
@@ -722,7 +723,7 @@ const roleUpdatedField = ref<DynamicField>({
   isNull: false,
   options: [],
   fieldControllerAttributes: {
-    class: "col-span-full",
+    class: "h-[40px]",
   },
   inputAttributes: {
     appendToBody: true,
@@ -784,10 +785,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         icon: e.icon,
         order_number: e.order_number,
         ...(e.parent_menu.id && {
-          parent_menu_id: e.parent_menu.id,
-        }),
-        ...(e.sub_menus && {
-          sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+          parent_id: e.parent_menu.id,
         }),
         ...(e.role && {
           role_id: e.role.id,
@@ -916,16 +914,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
               }
             : {
                 ...(e.parent_menu.id && {
-                  parent_menu_id: e.parent_menu.id,
-                }),
-              }),
-          ...(subMenusUpdatedField.value.isNull
-            ? {
-                clear_sub_menus: true,
-              }
-            : {
-                ...(e.sub_menus && {
-                  sub_menu_ids: e.sub_menus.map((sub_menu: any) => sub_menu.id),
+                  parent_id: e.parent_menu.id,
                 }),
               }),
           ...(roleUpdatedField.value.isNull
@@ -1007,7 +996,7 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.menu.delete + "/" + data.value[index]?.id, {
+  const res = await $ppFetch<Response<any>>(apiPath.menu.delete + "?id=" + data.value[index]?.id, {
     ignoreResponseError: true,
     method: "DELETE",
   });
@@ -1063,7 +1052,7 @@ async function handleDeleteAll(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.menu.delete + "/" + data.value[index]?.id + "/permanent",
+    apiPath.menu.delete + "/forever?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -1147,7 +1136,7 @@ const breadcrumbList = ref(
         :childTables="[
           { title: 'Role', accessor: 'role', type: 'object', columns: ['name'] },
           { title: 'Parent menu', accessor: 'parent_menu', type: 'object', columns: ['title'] },
-          { title: 'Sub menus', accessor: 'sub_menus', type: 'array', columns: ['title'] },
+          // { title: 'Sub menus', accessor: 'sub_menus', type: 'array', columns: ['title'] },
         ]"
         :columns="menuColumns"
         :totalCount="totalCountMenus"
@@ -1179,7 +1168,6 @@ const breadcrumbList = ref(
           iconCreatedField,
           orderNumberCreatedField,
           parentMenuCreatedField,
-          subMenusCreatedField,
           roleCreatedField,
         ]"
         :updatedFormFields="[
@@ -1188,7 +1176,6 @@ const breadcrumbList = ref(
           iconUpdatedField,
           orderNumberUpdatedField,
           parentMenuUpdatedField,
-          subMenusUpdatedField,
           roleUpdatedField,
         ]"
         :createdFormSchema="createdMenuSchema"

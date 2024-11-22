@@ -77,15 +77,15 @@ export default defineNuxtPlugin((nuxtApp) => {
                 console.log("Session cookie refreshed. Retrying original request...");
                 preAuthStore.isForbidden = false;
                 options.onRefresh?.();
+                if (!preAuthStore.isAuthenticated) {
+                  router.push({ name: "user-not-active" });
+                }
               } else {
                 console.log("Session cookie has expired");
                 options.onExpired?.();
                 if (preAuthStore.checkpointIsCalled) {
                   router.replace("/sign-in");
                 }
-              }
-              if (!preAuthStore.isAuthenticated) {
-                router.push({ name: "user-not-active" });
               }
             }
           } catch (e) {

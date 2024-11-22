@@ -664,7 +664,7 @@ function handleUpdatedFormOnHidden(e: any) {
 
 async function handleDeleteOne(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.loanDepartment.delete + "/" + data.value[index]?.id,
+    apiPath.loanDepartment.delete + "?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -720,7 +720,7 @@ async function handleDeleteAll(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.loanDepartment.delete + "/" + data.value[index]?.id + "/permanent",
+    apiPath.loanDepartment.delete + "/forever?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -749,7 +749,7 @@ async function handleDeleteAllForever(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.loanDepartment.delete +
-      "/permanent" +
+      "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,

@@ -804,13 +804,13 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                 <td colspan="100" class="!h-0 !p-0">
                   <Transition name="child-table">
                     <div v-if="row.getIsExpanded()">
-                      <div class="p-5">
+                      <div class="p-5 flex gap-5">
                         <div
                           class="wrapper"
                           v-for="(childTable, index) in childTables"
                           :key="index"
                           :class="{
-                            ...(index !== 0 && { 'mt-5': true }),
+                            ...(index !== 0 && { 'mt-0': true }),
                           }"
                         >
                           <table class="w-auto st-shadow rounded">

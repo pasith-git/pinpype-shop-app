@@ -74,6 +74,11 @@ const breadcrumbList = ref(
 );
 
 const activeUser = computed(() => userData.value?.data?.[0] || null);
+
+function setDefaultImage(event: Event) {
+  const target = event.target as HTMLImageElement;
+  target.src = "/avatar.png";
+}
 </script>
 <template>
   <PreLoad>
@@ -89,13 +94,31 @@ const activeUser = computed(() => userData.value?.data?.[0] || null);
             <img
               class="w-[50px] h-[50px] rounded-[50px] st-shadow"
               :src="`${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${activeUser.image?.profile_image_path}`"
+              @error="setDefaultImage"
             />
           </div>
           <div class="flex flex-col">
-            <span class="font-bold text-lg">{{ activeUser.username }}</span>
+            <div class="flex">
+              <span class="font-bold text-lg">{{ activeUser.username }}</span>
+              <Divider layout="vertical" />
+              <span class="font-bold text-lg">{{ activeUser.fullname }}</span>
+            </div>
             <span class="text-sm font-bold color-[var(--default-semi-text)]">{{
               activeUser.email
             }}</span>
+          </div>
+        </div>
+        <div
+          class="profile-details amazon-shadow p-4 rounded grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-2 2xl-grid-cols-2 md:gap-x-3"
+        >
+          <div class="flex flex-col">
+            <span class="font-bold">ບົດບາດ</span>
+            <span
+              class="text-sm font-bold color-[var(--default-semi-text)]"
+              v-for="role in activeUser.roles"
+            >
+              {{ role.name.toUpperCase() }}
+            </span>
           </div>
         </div>
         <div

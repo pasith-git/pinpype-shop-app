@@ -550,6 +550,9 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         ignoreResponseError: true,
         method: "PUT",
         body: {
+          ...(e.name && {
+            name: e.name,
+          }),
           ...(descriptionUpdatedField.value.isNull
             ? {
                 clear_description: true,
@@ -591,7 +594,7 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.loanType.delete + "/" + data.value[index]?.id, {
+  const res = await $ppFetch<Response<any>>(apiPath.loanType.delete + "?id=" + data.value[index]?.id, {
     ignoreResponseError: true,
     method: "DELETE",
   });
@@ -645,7 +648,7 @@ async function handleDeleteAll(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.loanType.delete + "/" + data.value[index]?.id + "/permanent",
+    apiPath.loanType.delete + "/forever?id=" + data.value[index]?.id ,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -670,11 +673,12 @@ async function handleDeleteOneForever(index: number) {
   }
 }
 
+
 async function handleDeleteAllForever(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.loanType.delete +
-      "/permanent" +
+      "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,

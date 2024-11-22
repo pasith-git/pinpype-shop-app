@@ -45,7 +45,7 @@ const {
   status,
   refresh: myLoanApprovalRefresh,
 } = useAsyncData(`data:${dataTableFilters.value}`, () =>
-  $ppFetch<Response<LoanApproval[]>>(apiPath.loanApproval.getAllMyTasks, {
+  $ppFetch<Response<LoanApproval[]>>(apiPath.loanApproval.getAll, {
     query: dataTableFilters.value,
     onRequest() {
       rowStatus.value = "loading";
@@ -66,7 +66,7 @@ const {
 );
 
 const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () =>
-  $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.selector, {
+  $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),

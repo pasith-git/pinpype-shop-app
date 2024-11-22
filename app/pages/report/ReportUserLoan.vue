@@ -67,7 +67,7 @@ watch(dataTableFilters, () => {
 const currentPage = ref(1);
 
 const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () =>
-    $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.selector, {
+    $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.getAll, {
         ignoreResponseError: true,
         method: "get",
     })

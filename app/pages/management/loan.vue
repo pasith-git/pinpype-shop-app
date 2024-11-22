@@ -97,14 +97,14 @@ watch(dataTableFilters, () => {
 });
 
 const { data: currencySelectors } = useAsyncData(`currencySelectors`, () =>
-  $ppFetch<Response<Currency[]>>(apiPath.currency.selector, {
+  $ppFetch<Response<Currency[]>>(apiPath.currency.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
 );
 
 const { data: loanDepartmentSelectors } = useAsyncData(`loanDepartmentSelectors`, () =>
-  $ppFetch<Response<LoanDepartment[]>>(apiPath.loanDepartment.selector, {
+  $ppFetch<Response<LoanDepartment[]>>(apiPath.loanDepartment.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
@@ -118,21 +118,21 @@ const mutatedLoanDepartmentSelectors = computed(() =>
 );
 
 const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () =>
-  $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.selector, {
+  $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
 );
 
 const { data: loanTypeSelectors } = useAsyncData(`loanTypeSelectors `, () =>
-  $ppFetch<Response<LoanType[]>>(apiPath.loanType.selector, {
+  $ppFetch<Response<LoanType[]>>(apiPath.loanType.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
 );
 
 const { data: userSelectors } = useAsyncData(`userSelectors`, () =>
-  $ppFetch<Response<User[]>>(apiPath.user.selector, {
+  $ppFetch<Response<User[]>>(apiPath.user.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
