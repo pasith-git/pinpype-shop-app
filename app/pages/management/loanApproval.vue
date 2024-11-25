@@ -922,9 +922,9 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       ignoreResponseError: true,
       method: "post",
       body: {
-        ...(e.title && {
-          title: e.title,
-        }),
+        // ...(e.title && {
+        //   title: e.title,
+        // }),
         ...(e.comment && {
           comment: e.comment,
         }),

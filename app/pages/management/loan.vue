@@ -33,6 +33,7 @@ import { RoleSystem } from "~/interfaces/models/role.model";
 import type User from "~/interfaces/models/user.model";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
+import _ from "lodash";
 
 const preAuthStore = usePreAuthStore();
 
@@ -431,7 +432,7 @@ const loanColumns = ref([...mainColumns]);
 watch(rowStatus, () => {
   loanColumns.value = [
     /* ...(rowStatus.value === "found" ? [expandColumn] : []), */
-    ...(rowStatus.value === "found" ? [showLoanApprovalDetailsColumn] : []),
+    // ...(rowStatus.value === "found" ? [showLoanApprovalDetailsColumn] : []),
     ...(rowStatus.value === "found" ? [showLoanApprovalProgressesColumn] : []),
     ...(rowStatus.value === "found" ? [selectColumn] : []),
     ...mainColumns,
@@ -1697,19 +1698,19 @@ async function handleCreatedFormFieldsSubmit(e: any) {
           all_task_completed_date: dayjs
             .utc(e.all_task_completed_date)
             .second(0)
-            .format(dateStr.dbDatetimeWithoutSecond),
+            .format(dateStr.dbDatetimeWithoutSecondSlash),
         }),
         ...(e.review_completed_date && {
           review_completed_date: dayjs
             .utc(e.review_completed_date)
             .second(0)
-            .format(dateStr.dbDatetimeWithoutSecond),
+            .format(dateStr.dbDatetimeWithoutSecondSlash),
         }),
         ...(e.document_received_date && {
           document_received_date: dayjs
             .utc(e.document_received_date)
             .second(0)
-            .format(dateStr.dbDatetimeWithoutSecond),
+            .format(dateStr.dbDatetimeWithoutSecondSlash),
         }),
         ...(e.currency && {
           currency_id: e.currency.id,
@@ -2454,20 +2455,20 @@ const breadcrumbList = ref(
       v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
       :createdFormGroupFields="[
         {
-          name: 'General',
+          name: $t(_.capitalize('General')),
           fieldList: [
             loanDepartmentsCreatedField,
             documentNumberCreatedField,
             responsibleByCreatedField,
             losDocumentNumberCreatedField,
             documentReceivedDateCreatedField,
-            permissionCreatedField,
+            // permissionCreatedField,
             reviewTypeCreatedField,
             documentFileCreatedField,
           ],
         },
         {
-          name: 'Customer details and Offer',
+          name: $t(_.capitalize('Customer details and Offer')),
           fieldList: [
             offeredByCreatedField,
             elseOfferedByCreatedField,
@@ -2481,7 +2482,7 @@ const breadcrumbList = ref(
           name: 'Document progress',
           fieldList: [
             reviewCompletedDateCreatedField,
-            loanProgressTypeCreatedField,
+            // loanProgressTypeCreatedField,
             allTaskCompletedDateCreatedField,
             reportedByCreatedField,
             descriptionCreatedField,
@@ -2498,7 +2499,7 @@ const breadcrumbList = ref(
             responsibleByUpdatedField,
             losDocumentNumberUpdatedField,
             documentReceivedDateUpdatedField,
-            permissionUpdatedField,
+            // permissionUpdatedField,
             reviewTypeUpdatedField,
             documentFileUpdatedField,
           ],
@@ -2518,7 +2519,7 @@ const breadcrumbList = ref(
           name: 'Document progress',
           fieldList: [
             reviewCompletedDateUpdatedField,
-            loanProgressTypeUpdatedField,
+            // loanProgressTypeUpdatedField,
             allTaskCompletedDateUpdatedField,
             reportedByUpdatedField,
             descriptionUpdatedField,

@@ -172,16 +172,18 @@ async function handleApprovalCardEvent(e: any) {
       {
         const status = e.value;
         const resApproved = await $ppFetch<Response<any>>(
-          apiPath.loanApproval.updateOne + "/" + e.id,
+          apiPath.features.approved ,
           {
             ignoreResponseError: true,
-            method: "PUT",
+            method: "POST",
             body: {
               ...(status === LoanApprovalStatus.APPROVED && {
-                is_approved: true,
+                loan_approval_id: e.id,
+                status: LoanApprovalStatus.APPROVED,
               }),
               ...(status === LoanApprovalStatus.REJECTED && {
-                is_rejected: true,
+                loan_approval_id: e.id,
+                status: LoanApprovalStatus.REJECTED,
               }),
               ...(e.comment && {
                 comment: e.comment,
@@ -400,6 +402,7 @@ function handleFormSearchChange(e: any) {
     <div v-if="rowStatus === 'loading'" class="mt-2 min-h-[500px] flex items-center justify-center">
       <Spinner01 />
     </div>
+
     <div
       class="my-tasks-approval-lists overflow-auto grid"
       v-if="rowStatus !== 'loading' && rowStatus === 'found'"
@@ -426,6 +429,7 @@ function handleFormSearchChange(e: any) {
         />
       </div>
     </div>
+
     <div class="mt-2 min-h-[500px] flex flex-col" v-if="rowStatus === 'not found'">
       <DataNotFound class="my-auto" />
       <TriDot />

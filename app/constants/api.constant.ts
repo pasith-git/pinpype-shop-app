@@ -1,3 +1,5 @@
+import { features } from "process";
+
 const apiBaseUrl = "http://localhost:8085/v1";
 
 const apiPath = {
@@ -108,9 +110,14 @@ const apiPath = {
     getAllMyTasks: "/loan-approvals/me",
   },
   report: {
+    getAll: "/reports",
     overall: "/reports/overall",
     userLoan: "/reports/user-loans",
     userCount: "/reports/user-count",
+  },
+  features: {
+    approved: "/features/approve-loan",
+    send: "/features/send-loan",
   },
 };
 

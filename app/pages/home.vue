@@ -35,7 +35,7 @@ const {
   status: reportOverallStatus,
   refresh: reportOverallRefresh,
 } = useAsyncData(`reportTotalData:${dataTableFilters.value}`, () =>
-  $ppFetch<Response<ReportOverall>>(apiPath.report.overall, {
+  $ppFetch<Response<ReportOverall>>(apiPath.report.getAll, {
     query: dataTableFilters.value,
     onRequest() {
       rowStatus.value = "loading";

@@ -4,6 +4,7 @@ export const dateStr = {
   dateTime: "DD-MM-YYYY HH:mm:ss",
   dbDatetime: "YYYY-MM-DD HH:mm:ss",
   dbDatetimeWithoutSecond: "YYYY-MM-DD HH:mm",
+  dbDatetimeWithoutSecondSlash: "DD/MM/YYYY HH:mm",
   dbDate: "YYYY-MM-DD",
 };
 

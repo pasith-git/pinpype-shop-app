@@ -30,15 +30,14 @@ export const createdLoanSchema = zod
     review_type: zod.record(zod.any(), { message: "Required" }),
     currency: zod.record(zod.any(), { message: "Required" }),
     loan_department: zod.record(zod.any(), { message: "Required" }),
-    loan_progress_type: zod.record(zod.any(), { message: "Required" }),
+    // loan_progress_type: zod.record(zod.any(), { message: "Required" }),
     loan_type: zod.record(zod.any(), { message: "Required" }),
     reported_by: zod.record(zod.any(), { message: "Required" }),
     responsible_by: zod.record(zod.any(), { message: "Required" }),
     permission: zod.any(),
-    result_consideration: zod
-      .record(zod.any())
-      .or(zod.literal(null, { message: "Required" }))
-      .or(zod.literal("", { message: "Required" })),
+    result_consideration: zod.record(zod.any(), { message: "Required" }),
+    // .or(zod.literal(null, { message: "Required" }))
+    // .or(zod.literal("", { message: "Required" })),
   })
   .strict();
 
@@ -74,9 +73,9 @@ export const updatedLoanSchema = zod
     loan_department: zod
       .record(zod.any(), { message: "Required" })
       .or(zod.literal(null, { message: "Required" })),
-    loan_progress_type: zod
-      .record(zod.any(), { message: "Required" })
-      .or(zod.literal(null, { message: "Required" })),
+    // loan_progress_type: zod
+    //   .record(zod.any(), { message: "Required" })
+    //   .or(zod.literal(null, { message: "Required" })),
     loan_type: zod
       .record(zod.any(), { message: "Required" })
       .or(zod.literal(null, { message: "Required" })),
