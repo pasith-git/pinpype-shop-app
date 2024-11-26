@@ -133,31 +133,31 @@ const mainColumns = [
   columnHelper.accessor("name", {
     id: "name",
     cell: (info) => info.getValue(),
-    header: () => "Name",
+    header: "Name",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("order_number", {
     id: "order_number",
     cell: (info) => info.getValue(),
-    header: () => "Order number",
+    header: "Order number",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("description", {
     id: "description",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Description",
+    header: "Description",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_created_at", {
     id: "readable_created_at",
     cell: (info) => info.getValue(),
-    header: () => "Created at",
+    header: "Created at",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_updated_at", {
     id: "readable_updated_at",
     cell: (info) => info.getValue(),
-    header: () => "Updated at",
+    header: "Updated at",
     footer: (props) => props.column.id,
   }),
 ];

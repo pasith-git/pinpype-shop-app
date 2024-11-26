@@ -213,10 +213,10 @@ const mainColumns = [
     header: () => "No",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("title", {
-    id: "title",
+  columnHelper.accessor("loan.document_number", {
+    id: "document_number",
     cell: (info) => info.getValue(),
-    header: () => "Title",
+    header: () => "Document number",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("comment", {
@@ -646,6 +646,9 @@ const statusCreatedField = ref<DynamicField>({
   label: "Status",
   value: "",
   options: [],
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
   inputAttributes: {
     placeholder: "Status",
     class: "h-[40px]",
@@ -768,6 +771,9 @@ const statusUpdatedField = ref<DynamicField>({
   label: "Status",
   value: "",
   options: [],
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
   inputAttributes: {
     placeholder: "Status",
     class: "h-[40px]",
@@ -928,14 +934,12 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         ...(e.comment && {
           comment: e.comment,
         }),
-        ...(e.status && {
-          status: e.status.id,
-        }),
+        status: LoanApprovalStatus.PENDING,
         ...(e.approve_completed_date && {
-          approve_completed_date: dayjs
+          approved_completed_date: dayjs
             .utc(e.approve_completed_date)
             .second(0)
-            .format(dateStr.dbDatetimeWithoutSecond),
+            .format(dateStr.dbDatetimeWithoutSecondSlash),
         }),
         ...(e.approved_by && {
           approved_by_id: e.approved_by.id,
@@ -1106,10 +1110,10 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
               }
             : {
                 ...(e.approve_completed_date && {
-                  approve_completed_date: dayjs
+                  approved_completed_date: dayjs
                     .utc(e.approve_completed_date)
                     .second(0)
-                    .format(dateStr.dbDatetimeWithoutSecond),
+                    .format(dateStr.dbDatetimeWithoutSecondSlash),
                 }),
               }),
           ...(e.approved_by && {
@@ -1412,8 +1416,8 @@ const breadcrumbList = ref(
       v-model:isCreatedDialogOpen="isCreatedDialogOpen"
       v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
       :createdFormFields="[
-        titleCreatedField,
-        statusCreatedField,
+        // titleCreatedField,/
+        // statusCreatedField,
         commentCreatedField,
         approvedByCreatedField,
         approveCompletedDateCreatedField,
@@ -1423,7 +1427,7 @@ const breadcrumbList = ref(
         documentFileCreatedField,
       ]"
       :updatedFormFields="[
-        titleUpdatedField,
+        // titleUpdatedField,
         statusUpdatedField,
         commentUpdatedField,
         approvedByUpdatedField,

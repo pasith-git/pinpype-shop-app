@@ -129,25 +129,25 @@ const mainColumns = [
   columnHelper.accessor("name", {
     id: "name",
     cell: (info) => info.getValue(),
-    header: () => "Name",
+    header: "Name",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("description", {
     id: "description",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Description",
+    header: "Description",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_created_at", {
     id: "readable_created_at",
     cell: (info) => info.getValue(),
-    header: () => "Created at",
+    header: "Created at",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_updated_at", {
     id: "readable_updated_at",
     cell: (info) => info.getValue(),
-    header: () => "Updated at",
+    header: "Updated at",
     footer: (props) => props.column.id,
   }),
 ];
@@ -594,10 +594,13 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.loanType.delete + "?id=" + data.value[index]?.id, {
-    ignoreResponseError: true,
-    method: "DELETE",
-  });
+  const res = await $ppFetch<Response<any>>(
+    apiPath.loanType.delete + "?id=" + data.value[index]?.id,
+    {
+      ignoreResponseError: true,
+      method: "DELETE",
+    },
+  );
 
   if (!res.errors) {
     addToast(message.deleted, "success");
@@ -648,7 +651,7 @@ async function handleDeleteAll(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.loanType.delete + "/forever?id=" + data.value[index]?.id ,
+    apiPath.loanType.delete + "/forever?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -672,7 +675,6 @@ async function handleDeleteOneForever(index: number) {
     addToast(JSON.stringify(res.errors), "error");
   }
 }
-
 
 async function handleDeleteAllForever(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);

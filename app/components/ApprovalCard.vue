@@ -16,6 +16,7 @@ import DynamicForm from "./form/DynamicForm.vue";
 import Tooltip from "./tooltips/Tooltip.vue";
 import TriDot from "./TriDot.vue";
 import Null from "./feature/Null.vue";
+import _ from "lodash";
 
 type ApprovalCardProps = {
   data: LoanApproval;
@@ -137,15 +138,17 @@ const isEyePlusHovered = ref(false);
       </button>
       <div class="approval-details flex flex-col gap-y-3">
         <div class="loan-amount">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">Loan amount:</span>
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+            >{{ $t("Loan amount") }}:</span
+          >
           <span class="font-bold text-lg">
             {{ formatNumber(data.loan?.loan_amount) }} {{ data.loan?.currency?.symbol }}</span
           >
         </div>
         <div class="sent-by truncate flex">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">Progress:</span>
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold">{{ $t("Progress") }}:</span>
           <span class="truncate">
-            <Tooltip :content="data.loan_progress_type?.name">
+            <Tooltip :content="data.loan_progress_type?.name || ''">
               <span class="truncate">
                 {{ data.loan_progress_type?.name }}
               </span>
@@ -153,7 +156,7 @@ const isEyePlusHovered = ref(false);
           </span>
         </div>
         <div class="status">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">Status:</span>
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold">{{ $t("Status") }}:</span>
           <span
             class="font-bold text-white rounded-sm py-1 px-1.5"
             :class="{
@@ -179,7 +182,7 @@ const isEyePlusHovered = ref(false);
             <TabList :pt="{ activeBar: { class: `!w-auto` } }">
               <Tab value="0" :pt="{ root: { class: `!p-0 !pb-2 w-auto grow` } }">Files</Tab>
               <Tab value="1" :pt="{ root: { class: `!p-0 !pb-2 w-auto grow` } }">{{
-                data.status === LoanApprovalStatus.PENDING ? `Comment` : `Details`
+                data.status === LoanApprovalStatus.PENDING ? `Comment` : `${$t("Details")}`
               }}</Tab>
             </TabList>
             <TabPanels>

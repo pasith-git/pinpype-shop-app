@@ -93,6 +93,7 @@ const data = computed(() => {
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
   }));
+  console.log("result", result);
   return result;
 });
 
@@ -171,26 +172,23 @@ async function handleApprovalCardEvent(e: any) {
     case "approve":
       {
         const status = e.value;
-        const resApproved = await $ppFetch<Response<any>>(
-          apiPath.features.approved ,
-          {
-            ignoreResponseError: true,
-            method: "POST",
-            body: {
-              ...(status === LoanApprovalStatus.APPROVED && {
-                loan_approval_id: e.id,
-                status: LoanApprovalStatus.APPROVED,
-              }),
-              ...(status === LoanApprovalStatus.REJECTED && {
-                loan_approval_id: e.id,
-                status: LoanApprovalStatus.REJECTED,
-              }),
-              ...(e.comment && {
-                comment: e.comment,
-              }),
-            },
+        const resApproved = await $ppFetch<Response<any>>(apiPath.features.approved, {
+          ignoreResponseError: true,
+          method: "POST",
+          body: {
+            ...(status === LoanApprovalStatus.APPROVED && {
+              loan_approval_id: e.id,
+              status: LoanApprovalStatus.APPROVED,
+            }),
+            ...(status === LoanApprovalStatus.REJECTED && {
+              loan_approval_id: e.id,
+              status: LoanApprovalStatus.REJECTED,
+            }),
+            ...(e.comment && {
+              comment: e.comment,
+            }),
           },
-        );
+        });
         if (!resApproved.errors) {
           if (e["document_file"]) {
             const formData = new FormData();

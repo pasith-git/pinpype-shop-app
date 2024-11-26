@@ -14,6 +14,7 @@ import InputIcon from "primevue/inputicon";
 import CheckBox from "../checkbox/CheckBox.vue";
 import { createPopper } from "@popperjs/core";
 import FileInput from "./FileInput.vue";
+import _ from "lodash";
 
 const emit = defineEmits(["inputChange", "onInput", "onSearch"]);
 
@@ -134,7 +135,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             pointerEvents: 'none',
           }),
         }"
-        >{{ type !== "checkbox" ? label : "" }}</label
+        >{{ type !== "checkbox" ? $t(label) : "" }}</label
       >
     </template>
     <div class="field-wrapper flex" v-bind="fieldWrapperAttributes">
@@ -154,6 +155,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               v-bind="{ ...restProps, ...inputAttributes }"
               :id="name"
               fluid
+              :placeholder="$t(inputAttributes.placeholder || '')"
               :model-value="inputValue"
               @update:model-value="handleInputChange"
               @blur="handleBlur"
@@ -171,6 +173,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               v-bind="{ ...restProps, ...inputAttributes }"
               :id="name"
               fluid
+              :placeholder="$t(inputAttributes.placeholder || '')"
               :format="true"
               :minFractionDigits="
                 typeof inputAttributes.minFractionDigits !== 'undefined'
@@ -197,6 +200,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             :id="name"
             class="resize-none"
             fluid
+            :placeholder="$t(inputAttributes.placeholder || '')"
             :model-value="inputValue"
             @update:model-value="handleInputChange"
             @blur="handleBlur"
@@ -251,6 +255,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             showButtonBar
             :id="name"
             fluid
+            :placeholder="$t(inputAttributes.placeholder || '')"
             :feedback="false"
             toggle-mask
             :model-value="inputValue"
@@ -270,6 +275,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             class="customized-selector"
             @search:focus="isFocus = true"
             @search:blur="isFocus = false"
+            :placeholder="$t(inputAttributes.placeholder || '')"
             :class="{
               'p-success': !errorMessage && inputValue,
               'p-invalid': errorMessage,

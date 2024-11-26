@@ -169,13 +169,13 @@ const mainLoanColumns = [
   columnHelper.accessor("readable_loan_deparment_name_with_code", {
     id: "readable_loan_deparment_name_with_code",
     cell: (info) => info.getValue(),
-    header: () => "Loan department",
+    header: "Loan departments",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("total_loan", {
     id: "total_loan",
     cell: (info) => info.getValue(),
-    header: () => "Total loan",
+    header: "Total loans",
     footer: (props) => props.column.id,
   }),
 ];
@@ -335,7 +335,11 @@ function handleExportXlsxLoan() {
             <th v-for="header in headerGroup.headers" :key="header.id" :class="[header.id]">
               <FlexRender
                 v-if="!header.isPlaceholder"
-                :render="header.column.columnDef.header"
+                :render="
+                  typeof header.column.columnDef.header === 'string'
+                    ? $t(header.column.columnDef.header)
+                    : header.column.columnDef.header
+                "
                 :props="header.getContext()"
               />
               <div

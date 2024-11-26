@@ -21,6 +21,7 @@ import PreLoad from "~/components/PreLoad.vue";
 import { RoleSystem } from "~/interfaces/models/role.model";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
+import _ from "lodash";
 
 const preAuthStore = usePreAuthStore();
 
@@ -128,31 +129,31 @@ const mainColumns = [
   columnHelper.accessor("name", {
     id: "name",
     cell: (info) => info.getValue(),
-    header: () => "Name",
+    header: "Name",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("code", {
     id: "code",
     cell: (info) => info.getValue(),
-    header: () => "Code",
+    header: "Code",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("symbol", {
     id: "Symbol",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Symbol",
+    header: "Symbol",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_created_at", {
     id: "readable_created_at",
     cell: (info) => info.getValue(),
-    header: () => "Created at",
+    header: "Created at",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_updated_at", {
     id: "readable_updated_at",
     cell: (info) => info.getValue(),
-    header: () => "Updated at",
+    header: "Updated at",
     footer: (props) => props.column.id,
   }),
 ];

@@ -234,7 +234,7 @@ const mainColumns = [
         columnHelper.accessor("eid", {
           id: "eid",
           cell: (info) => info.getValue() || h(Null),
-          header: () => "EID",
+          header: "EID",
           footer: (props) => props.column.id,
         }),
       ]
@@ -248,7 +248,7 @@ const mainColumns = [
   columnHelper.accessor("fullname", {
     id: "fullname",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Full name",
+    header: "Full name",
     footer: (props) => props.column.id,
   }),
   ...(isRoleAllowed.value
@@ -272,7 +272,7 @@ const mainColumns = [
             src: `${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${info.getValue()}`,
           })
         : h(Null),
-    header: () => "Profile image",
+    header: "Profile image",
     footer: (props) => props.column.id,
   }),
   ...(isRoleAllowed.value
@@ -1111,7 +1111,7 @@ function handleUpdatedFormFieldsChange(e: any) {
 async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
   console.log(e);
-  
+
   try {
     const resUpdated = await $ppFetch<Response<any>>(
       apiBaseUrl + apiPath.user.updateOne + "/" + idActiveUpdated.value,
@@ -1341,7 +1341,7 @@ async function handleDeleteAllForever(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiBaseUrl + apiPath.user.delete + "/forever" + "?id=" + data.value[index]?.id ,
+    apiBaseUrl + apiPath.user.delete + "/forever" + "?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",

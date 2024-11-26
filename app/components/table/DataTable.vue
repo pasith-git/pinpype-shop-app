@@ -694,9 +694,14 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             <th v-for="header in headerGroup.headers" :key="header.id" :class="[header.id]">
               <FlexRender
                 v-if="!header.isPlaceholder"
-                :render="header.column.columnDef.header"
+                :render="
+                  typeof header.column.columnDef.header === 'string'
+                    ? $t(header.column.columnDef.header)
+                    : header.column.columnDef.header
+                "
                 :props="header.getContext()"
               />
+              <!-- <pre>{{ typeof header.column.columnDef.header }}</pre> -->
               <div
                 v-if="header.column.getCanResize()"
                 :class="{ resizer: true, ltr: true, isResizing: header.column.getIsResizing() }"

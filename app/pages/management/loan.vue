@@ -34,6 +34,11 @@ import type User from "~/interfaces/models/user.model";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 import _ from "lodash";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
+
+const $t = t;
 
 const preAuthStore = usePreAuthStore();
 
@@ -2011,7 +2016,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                   all_task_completed_date: dayjs
                     .utc(e.all_task_completed_date)
                     .second(0)
-                    .format(dateStr.dbDatetimeWithoutSecond),
+                    .format(dateStr.dbDatetimeWithoutSecondSlash),
                 }),
               }),
 
@@ -2024,7 +2029,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                   review_completed_date: dayjs
                     .utc(e.review_completed_date)
                     .second(0)
-                    .format(dateStr.dbDatetimeWithoutSecond),
+                    .format(dateStr.dbDatetimeWithoutSecondSlash),
                 }),
               }),
 
@@ -2037,7 +2042,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                   document_received_date: dayjs
                     .utc(e.document_received_date)
                     .second(0)
-                    .format(dateStr.dbDatetimeWithoutSecond),
+                    .format(dateStr.dbDatetimeWithoutSecondSlash),
                 }),
               }),
           ...(e.currency && {
@@ -2230,7 +2235,7 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.loan.delete + "/" + data.value[index]?.id, {
+  const res = await $ppFetch<Response<any>>(apiPath.loan.delete + "?id=" + data.value[index]?.id, {
     ignoreResponseError: true,
     method: "DELETE",
   });
@@ -2284,7 +2289,7 @@ async function handleDeleteAll(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.loan.delete + "/" + data.value[index]?.id + "/permanent",
+    apiPath.loan.delete + "/forever?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -2313,7 +2318,7 @@ async function handleDeleteAllForever(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.loan.delete +
-      "/permanent" +
+      "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
@@ -2479,7 +2484,7 @@ const breadcrumbList = ref(
           ],
         },
         {
-          name: 'Document progress',
+          name: $t(_.capitalize('Document progress')),
           fieldList: [
             reviewCompletedDateCreatedField,
             // loanProgressTypeCreatedField,
