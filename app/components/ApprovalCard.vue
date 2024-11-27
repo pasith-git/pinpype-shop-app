@@ -174,7 +174,7 @@ const isEyePlusHovered = ref(false);
           >
         </div>
         <div class="sent-by" ref="b">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">Sent by:</span>
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold">{{ $t("Sent by") }}:</span>
           <span>{{ data.sent_by?.username }}</span>
         </div>
         <div class="features w-full mt-4">
@@ -253,14 +253,14 @@ const isEyePlusHovered = ref(false);
             class="py-1 px-1 bg-[var(--default-blue)] rounded text-white w-full flex justify-center items-center opacity-90 hover:opacity-100 transition-opacity"
           >
             <Icon icon="mdi:check-bold" class="flex mr-1 items" />
-            <span>Approve</span>
+            <span>{{ $t("Approve") }}</span>
           </button>
           <button
             @click="(e) => confirmPopperToggle(e, LoanApprovalStatus.REJECTED)"
             class="p-1 px-1 rounded w-full border border-solid border-[#d8d8d8] flex justify-center items-center hover:bg-[var(--default-failed)] hover:text-white transition-all"
           >
             <Icon icon="mdi:times" class="flex mr-1 items" />
-            <span>Reject</span>
+            <span>{{ $t("Reject") }}</span>
           </button>
         </template>
       </div>

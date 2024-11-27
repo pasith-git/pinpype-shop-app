@@ -153,6 +153,14 @@ export default {
           },
         },
         {
+          name: "management-loan-pending-approvals",
+          path: "/management/loan-pending-approvals",
+          components: {
+            default: () => import("./pages/management/loanPendingApproval.vue"),
+            pageLoad: PageLoad,
+          },
+        },
+        {
           name: "my-tasks-approval-lists",
           path: "/my-tasks/approval-lists",
           components: {

@@ -98,7 +98,6 @@ const { data: loanSelectors } = useAsyncData(`loanSelectors`, () =>
     method: "get",
   }),
 );
-// ເຫັນດີ
 
 const mutatedLoanSelectors = computed(() =>
   (loanSelectors.value?.data || []).map((v) => ({
@@ -216,25 +215,25 @@ const mainColumns = [
   columnHelper.accessor("loan.document_number", {
     id: "document_number",
     cell: (info) => info.getValue(),
-    header: () => "Document number",
+    header: "Document number",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("comment", {
     id: "comment",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Comment",
+    header: "Comment",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("status", {
     id: "status",
     cell: (info) => info.getValue(),
-    header: () => "Status",
+    header: "Status",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_approve_completed_date", {
     id: "readable_approve_completed_date",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Approve completed date",
+    header: "Approve completed date",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("file_path", {
@@ -244,7 +243,7 @@ const mainColumns = [
         ? h(FileIcon, { filePath: info.getValue() || "", data: info.row.original })
         : h(Null);
     },
-    header: () => "Document file",
+    header: "Document file",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("is_deleted", {
@@ -271,7 +270,7 @@ const loanApprovalColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
   loanApprovalColumns.value = [
-    /* ...(rowStatus.value === "found" ? [expandColumn] : []), */
+    // ...(rowStatus.value === "found" ? [expandColumn] : []),
     ...(rowStatus.value === "found" ? [selectColumn] : []),
     ...mainColumns,
   ];
@@ -684,7 +683,7 @@ const approvedByCreatedField = ref<DynamicField>({
 const loanCreatedField = ref<DynamicField>({
   name: "loan",
   type: "selector",
-  label: "Loan",
+  label: "Loans",
   value: "",
   options: [],
   inputAttributes: {
@@ -809,7 +808,7 @@ const approvedByUpdatedField = ref<DynamicField>({
 const loanUpdatedField = ref<DynamicField>({
   name: "loan",
   type: "selector",
-  label: "Loan",
+  label: "Loans",
   value: "",
   options: [],
   inputAttributes: {

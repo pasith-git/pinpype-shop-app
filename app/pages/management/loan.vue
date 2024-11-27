@@ -341,7 +341,7 @@ const mainColumns: any[] = [
   columnHelper.accessor("document_number", {
     id: "document_number",
     cell: (info) => info.getValue(),
-    header: () => "Document number",
+    header: "Document number",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("file_path", {
@@ -349,67 +349,67 @@ const mainColumns: any[] = [
     cell: (info) => {
       return info.getValue() ? h(FileIcon, { filePath: info.getValue() || "" }) : h(Null);
     },
-    header: () => "Document file",
+    header: "Document file",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("los_document_number", {
     id: "los_document_number",
     cell: (info) => info.getValue(),
-    header: () => "LOS document number",
+    header: "LOS document number",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("loan_target", {
     id: "loan_target",
     cell: (info) => info.getValue(),
-    header: () => "Loan target",
+    header: "Loan target",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_loan_amount", {
     id: "readable_loan_amount",
     cell: (info) => info.getValue(),
-    header: () => "Loan amount",
+    header: "Loan amount",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("description", {
     id: "description",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Description",
+    header: "Description",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("review_type", {
     id: "review_type",
     cell: (info) => info.getValue(),
-    header: () => "Review type",
+    header: "Review type",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("offered_by", {
     id: "offered_by",
     cell: (info) => info.getValue(),
-    header: () => "Offered by",
+    header: "Offered by",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("else_offered_by", {
     id: "else_offered_by",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Also offered by",
+    header: "Also offered by",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_review_completed_date", {
     id: "readable_review_completed_date",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Review completed date",
+    header: "Review completed date",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_document_received_date", {
     id: "readable_document_received_date",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Document received date",
+    header: "Document received date",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_all_task_completed_date", {
     id: "readable_all_task_completed_date",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "All task completed date",
+    header: "All task completed date",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("is_deleted", {
