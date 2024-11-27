@@ -5,7 +5,7 @@ import { usePreAuthStore } from "~/store/preAuth";
 import { useToast } from "@/lib/toast/useToast";
 import { RoleSystem } from "~/interfaces/models/role.model";
 import type DataTableFilter from "~/types/dataTableFilter";
-import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
+import { type RowStatus } from "@/components/table/DataTable.vue";
 import type Response from "~/interfaces/models/response.model";
 import type LoanApproval from "~/interfaces/models/loanApproval.model";
 import { apiPath } from "~/constants/api.constant";
@@ -16,6 +16,7 @@ import { h } from "vue";
 import Null from "~/components/feature/Null.vue";
 import FileIcon from "~/components/FileIcon.vue";
 import Checkbox from "primevue/checkbox";
+import Column from "primevue/column";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import type { DynamicField } from "~/types/field";
 import { LoanApprovalStatus } from "@/interfaces/models/loanApproval.model";
@@ -409,13 +410,19 @@ const breadcrumbList = ref(
     { name: "loan pending approvals", url: "/management/loan-pending-approvals" },
   ]),
 );
+
+const selectedProduct = ref();
+
+watchEffect(() => {
+  console.log(selectedProduct.value);
+});
 </script>
 <template>
   <PreLoad>
     <div class="management-breadcrumb mb-4">
       <Breadcrumb :breadcrumbList />
     </div>
-    <DataTable
+    <!-- <DataTable
       create-form-title=""
       update-form-title=""
       :rows="data"
@@ -436,7 +443,24 @@ const breadcrumbList = ref(
       @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit"
       :disabled-deleting-forever="!isRoleAllowed"
-    />
+    /> -->
+
+    <div>
+      <pre>{{ data }}</pre>
+      <DataTable
+        v-model:selection="selectedProduct"
+        :value="data"
+        selectionMode="single"
+        :metaKeySelection="false"
+        dataKey="id"
+        showGridlines
+      >
+        <Column field="loan_id" header="loan_id"></Column>
+        <Column field="status" header="status"></Column>
+        <Column field="approved_by_id" header="approved_by_id"></Column>
+        <Column field="loan_progress_type_id" header="loan_progress_type_id"></Column>
+      </DataTable>
+    </div>
   </PreLoad>
 </template>
 
