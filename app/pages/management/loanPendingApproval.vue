@@ -27,6 +27,7 @@ import Paginator from "primevue/paginator";
 import Dropdown from "primevue/dropdown";
 import type { DataTablePageEvent } from "primevue/datatable";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
+import Card from "primevue/card";
 
 const preAuthStore = usePreAuthStore();
 
@@ -494,49 +495,67 @@ watchEffect(() => {
     </InputGroup>
     <div class="grid md:grid-cols-3 gap-3">
       <!-- <pre>{{ data }}</pre> -->
-      <DataTable
-        v-model:selection="selectedProduct"
-        :value="data"
-        selectionMode="single"
-        :metaKeySelection="false"
-        dataKey="id"
-        showGridlines
-        :paginator="true"
-        :rows="dataTableFilters.limit"
-        :totalRecords="data.length"
-        @page="onPageChange"
-        class="col-span-2"
-      >
-        <Column field="loan.document_number" :header="$t('Document number')"></Column>
-        <Column field="status" :header="$t('Status')"></Column>
-        <Column field="approved_by_id" :header="$t('Approved by')"></Column>
-        <Column field="loan_progress_type_id" :header="$t('Loan progress types')"></Column>
-        <template #paginatorstart>
-          <span class="font-bold">
-            ສະແດງ {{ currentFirst }} - {{ currentLast }} ແຖວ ຈາກທັງໝົດ {{ data.length }} ແຖວ
-          </span>
+      <Card class="col-span-2 drop-shadow-md">
+        <template #content>
+          <DataTable
+            v-model:selection="selectedProduct"
+            :value="data"
+            selectionMode="single"
+            :metaKeySelection="false"
+            dataKey="id"
+            :paginator="true"
+            :rows="dataTableFilters.limit"
+            :totalRecords="data.length"
+            @page="onPageChange"
+          >
+            <Column field="loan.document_number" :header="$t('Document number')"></Column>
+            <Column field="status" :header="$t('Status')"></Column>
+            <Column field="approved_by_id" :header="$t('Approved by')"></Column>
+            <Column field="loan_progress_type_id" :header="$t('Loan progress types')"></Column>
+            <template #paginatorstart>
+              <span class="font-bold">
+                ສະແດງ {{ currentFirst }} - {{ currentLast }} ແຖວ ຈາກທັງໝົດ {{ data.length }} ແຖວ
+              </span>
+            </template>
+            <template #paginatorend>
+              <Dropdown
+                v-model="dataTableFilters.limit"
+                :options="[3, 10, 20]"
+                @change="onRowsChange"
+                placeholder="Rows per page"
+              />
+            </template>
+          </DataTable>
         </template>
-        <template #paginatorend>
-          <Dropdown
-            v-model="dataTableFilters.limit"
-            :options="[3, 10, 20]"
-            @change="onRowsChange"
-            placeholder="Rows per page"
-          />
+      </Card>
+      <Card class="drop-shadow-md">
+        <template #content>
+          <section class="font-bold text-lg text-center mb-3">
+            {{ $t("Document number") }} :
+            <span class="text-red-600">{{ selectedProduct?.loan?.document_number }}</span>
+          </section>
+          <section class="">
+            <div v-for="(item, idx) in loanProgressType?.data" :key="idx" class="py-3">
+              <span class="font-semibold flex items-center">
+                <Icon
+                  :icon="
+                    item.order_number <= selectedProduct?.loan_progress_type?.order_number
+                      ? 'fluent-color:checkmark-circle-48'
+                      : 'fluent-color:question-circle-48'
+                  "
+                  size="1.5em"
+                  class="mr-2"
+                />
+                {{ item.name }}
+              </span>
+              <div class="flex items-center gap-x-2">
+                <img alt="img" src="/avatar.png" style="width: 48px" />
+                <span>User Approved</span>
+              </div>
+            </div>
+          </section>
         </template>
-      </DataTable>
-      <div>
-        <section class="font-bold text-lg text-center mb-3">
-          {{ $t("Document number") }} :
-          <span class="text-red-600">{{ selectedProduct?.loan?.document_number }}</span>
-        </section>
-        <section class="">
-          <div v-for="(item, idx) in loanProgressType?.data" :key="idx" class="py-3">
-            <span class="font-semibold">ລໍຖ້າອະນຸມັດຂັ້ນ {{ item.name }}</span>
-            <div>User Approved</div>
-          </div>
-        </section>
-      </div>
+      </Card>
     </div>
   </PreLoad>
 </template>
