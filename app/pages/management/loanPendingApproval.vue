@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Icon } from "@iconify/vue";
 import PreLoad from "~/components/PreLoad.vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import { usePreAuthStore } from "~/store/preAuth";
@@ -20,6 +21,12 @@ import Column from "primevue/column";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import type { DynamicField } from "~/types/field";
 import { LoanApprovalStatus } from "@/interfaces/models/loanApproval.model";
+import DynamicForm from "~/components/form/DynamicForm.vue";
+import _ from "lodash";
+import Paginator from "primevue/paginator";
+import Dropdown from "primevue/dropdown";
+import type { DataTablePageEvent } from "primevue/datatable";
+import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 
 const preAuthStore = usePreAuthStore();
 
@@ -78,6 +85,13 @@ const {
 watch(dataTableFilters, () => {
   loanApprovalRefresh();
 });
+
+const { data: loanProgressType } = useAsyncData(`loanProgressType`, () =>
+  $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.getAll, {
+    ignoreResponseError: true,
+    method: "get",
+  }),
+);
 
 const statusSelectors = ref(
   Object.values(LoanApprovalStatus).map((v) => ({
@@ -404,6 +418,20 @@ function handleSortSubmit(e: any) {
   }) as any;
 }
 
+const currentPagePrime = ref(0);
+const onPageChange = (event: DataTablePageEvent) => {
+  currentPagePrime.value = event.page;
+  dataTableFilters.value.limit = event.rows;
+};
+const currentFirst = computed(() => currentPagePrime.value * dataTableFilters.value.limit + 1);
+const currentLast = computed(() =>
+  Math.min((currentPagePrime.value + 1) * dataTableFilters.value.limit, data.value.length),
+);
+
+const onRowsChange = () => {
+  currentPage.value = 0;
+};
+
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/management/home", onlyIcon: "ic:baseline-home" },
@@ -414,7 +442,9 @@ const breadcrumbList = ref(
 const selectedProduct = ref();
 
 watchEffect(() => {
-  console.log(selectedProduct.value);
+  // console.log(selectedProduct.value);
+  // console.log(totalCountLoanApprovals.value);
+  // console.log(currentPage.value);
 });
 </script>
 <template>
@@ -445,8 +475,25 @@ watchEffect(() => {
       :disabled-deleting-forever="!isRoleAllowed"
     /> -->
 
-    <div>
-      <pre>{{ data }}</pre>
+    <InputGroup class="max-h-[40px] max-w-[500px] mb-5">
+      <InputText
+        placeholder="Global search... (Hit the enter key)"
+        v-model="globalSearch"
+        @keyup.enter="handleGlobalSearchSubmit"
+      />
+      <InputGroupAddon
+        class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all"
+      >
+        <button
+          class="flex w-full h-full items-center justify-center text-white"
+          @click="handleGlobalSearchSubmit"
+        >
+          <Icon icon="fa-solid:search" />
+        </button>
+      </InputGroupAddon>
+    </InputGroup>
+    <div class="grid md:grid-cols-3 gap-3">
+      <!-- <pre>{{ data }}</pre> -->
       <DataTable
         v-model:selection="selectedProduct"
         :value="data"
@@ -454,12 +501,42 @@ watchEffect(() => {
         :metaKeySelection="false"
         dataKey="id"
         showGridlines
+        :paginator="true"
+        :rows="dataTableFilters.limit"
+        :totalRecords="data.length"
+        @page="onPageChange"
+        class="col-span-2"
       >
-        <Column field="loan_id" header="loan_id"></Column>
-        <Column field="status" header="status"></Column>
-        <Column field="approved_by_id" header="approved_by_id"></Column>
-        <Column field="loan_progress_type_id" header="loan_progress_type_id"></Column>
+        <Column field="loan.document_number" :header="$t('Document number')"></Column>
+        <Column field="status" :header="$t('Status')"></Column>
+        <Column field="approved_by_id" :header="$t('Approved by')"></Column>
+        <Column field="loan_progress_type_id" :header="$t('Loan progress types')"></Column>
+        <template #paginatorstart>
+          <span class="font-bold">
+            ສະແດງ {{ currentFirst }} - {{ currentLast }} ແຖວ ຈາກທັງໝົດ {{ data.length }} ແຖວ
+          </span>
+        </template>
+        <template #paginatorend>
+          <Dropdown
+            v-model="dataTableFilters.limit"
+            :options="[3, 10, 20]"
+            @change="onRowsChange"
+            placeholder="Rows per page"
+          />
+        </template>
       </DataTable>
+      <div>
+        <section class="font-bold text-lg text-center mb-3">
+          {{ $t("Document number") }} :
+          <span class="text-red-600">{{ selectedProduct?.loan?.document_number }}</span>
+        </section>
+        <section class="">
+          <div v-for="(item, idx) in loanProgressType?.data" :key="idx" class="py-3">
+            <span class="font-semibold">ລໍຖ້າອະນຸມັດຂັ້ນ {{ item.name }}</span>
+            <div>User Approved</div>
+          </div>
+        </section>
+      </div>
     </div>
   </PreLoad>
 </template>

@@ -24,6 +24,8 @@ import PreLoad from "~/components/PreLoad.vue";
 import { RoleSystem } from "~/interfaces/models/role.model";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
+import { Icon } from "@iconify/vue";
+import type Role from "~/interfaces/models/role.model";
 
 const preAuthStore = usePreAuthStore();
 
@@ -84,6 +86,26 @@ const {
 
 watch(dataTableFilters, () => {
   loanProgressTypeRefresh();
+});
+
+const { data: roleSelectors, refresh: refreshRoleSelector } = useAsyncData(
+  `roleSelectors`,
+  () =>
+    $ppFetch<Response<Role[]>>(apiPath.role.getAll, {
+      onRefresh() {
+        refreshRoleSelector();
+      },
+      ignoreResponseError: true,
+    }),
+  {
+    immediate: false,
+  },
+);
+
+onMounted(() => {
+  if (isRoleAllowed.value) {
+    refreshRoleSelector();
+  }
 });
 
 const currentPage = ref(1);
@@ -162,10 +184,39 @@ const mainColumns = [
   }),
 ];
 
+const expandColumn = columnHelper.accessor("expand", {
+  enableResizing: false,
+  header: ({ table }) => {
+    return (
+      <button
+        onClick={table.getToggleAllRowsExpandedHandler()}
+        class={{ "flex items-center": true }}
+      >
+        <Icon
+          icon={"fa-solid:angle-right"}
+          class={{ "rotate-90": table.getIsAllRowsExpanded(), "flex items-center": true }}
+        />
+      </button>
+    );
+  },
+  cell: ({ row }) => {
+    return (
+      <button onClick={row.getToggleExpandedHandler()} class={{ "flex items-center": true }}>
+        <Icon
+          icon={"fa-solid:angle-right"}
+          class={{ "rotate-90": row.getIsExpanded(), "flex items-center": true }}
+        />
+      </button>
+    );
+  },
+  footer: (props) => props.column.id,
+});
+
 const loanProgressTypeColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
   loanProgressTypeColumns.value = [
+    ...(rowStatus.value === "found" && isRoleAllowed.value ? [expandColumn] : []),
     ...(rowStatus.value === "found" ? [selectColumn] : []),
     ...mainColumns,
   ];
@@ -477,6 +528,24 @@ const orderNumberCreatedField = ref<DynamicField>({
   },
 });
 
+const rolesCreatedField = ref<DynamicField>({
+  name: "roles",
+  type: "selector",
+  label: "Roles",
+  value: "",
+  options: [],
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    multiple: true,
+    appendToBody: true,
+    placeholder: "Roles",
+    label: "name",
+    class: "h-[40px]",
+  },
+});
+
 const descriptionCreatedField = ref<DynamicField>({
   name: "description",
   type: "textarea",
@@ -547,6 +616,11 @@ function handleCreatedFormFieldsChange(e: any) {
         orderNumberCreatedField.value.value = e.value;
       }
       break;
+    case "roles":
+      {
+        rolesCreatedField.value.value = e.value;
+      }
+      break;
     case "description":
       {
         descriptionCreatedField.value.value = e.value;
@@ -564,6 +638,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       body: {
         name: e.name,
         order_number: e.order_number,
+        role_ids: e.roles.map((role: any) => role.id),
         description: e.description,
       },
     });
@@ -589,6 +664,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 function handleCreatedFormOnHidden(e: any) {
   nameCreatedField.value.value = "";
   orderNumberCreatedField.value.value = 0;
+  rolesCreatedField.value.options = [];
   descriptionCreatedField.value.value = "";
 }
 
@@ -656,18 +732,24 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     isUpdating.value = false;
   }
 }
+function handleCreatedFormOnUpdatingData() {
+  rolesCreatedField.value.options = roleSelectors.value?.data || [];
+}
 
 function handleUpdatedFormOnUpdatingData(e: any) {
   idActiveUpdated.value = data.value[e]?.id || "";
   nameUpdatedField.value.value = data.value[e]?.name || "";
   orderNumberUpdatedField.value.value = data.value[e]?.order_number || 0;
+  rolesCreatedField.value.options = roleSelectors.value?.data || [];
   descriptionUpdatedField.value.value = data.value[e]?.description || "";
+  console.log(roleSelectors.value?.data);
 }
 
 function handleUpdatedFormOnHidden(e: any) {
   idActiveUpdated.value = "";
   nameUpdatedField.value.value = "";
   orderNumberUpdatedField.value.value = 0;
+  rolesCreatedField.value.options = [];
   descriptionUpdatedField.value.value = "";
 }
 
@@ -802,6 +884,7 @@ const breadcrumbList = ref(
     <DataTable
       create-form-title="Create loan progress type"
       update-form-title="Update loan progress type"
+      :childTables="[{ accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] }]"
       :rows="data"
       :rowStatus
       :columns="loanProgressTypeColumns"
@@ -826,11 +909,17 @@ const breadcrumbList = ref(
       :currentPage
       v-model:isCreatedDialogOpen="isCreatedDialogOpen"
       v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-      :createdFormFields="[nameCreatedField, orderNumberCreatedField, descriptionCreatedField]"
+      :createdFormFields="[
+        nameCreatedField,
+        orderNumberCreatedField,
+        rolesCreatedField,
+        descriptionCreatedField,
+      ]"
       :updatedFormFields="[nameUpdatedField, orderNumberUpdatedField, descriptionUpdatedField]"
       :createdFormSchema="createdLoanProgressTypeSchema"
       :updatedFormSchema="updatedLoanProgressTypeSchema"
       @exportXlsxTableData="handleExportXlsxTableData"
+      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
       @createdFormFieldsChange="handleCreatedFormFieldsChange"
       @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
       @createdFormOnHidden="handleCreatedFormOnHidden"

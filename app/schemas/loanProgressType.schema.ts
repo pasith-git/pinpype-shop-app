@@ -7,6 +7,9 @@ export const createdLoanProgressTypeSchema = zod
       .number()
       .max(99999999999)
       .or(zod.literal(null, { message: "Required" })),
+    roles: zod
+      .array(zod.record(zod.any(), { message: "Required" }))
+      .or(zod.literal("", { message: "Required" })),
     description: zod
       .string()
       .min(1)
