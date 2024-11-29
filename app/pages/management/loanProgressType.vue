@@ -88,6 +88,7 @@ watch(dataTableFilters, () => {
   loanProgressTypeRefresh();
 });
 
+
 const { data: roleSelectors, refresh: refreshRoleSelector } = useAsyncData(
   `roleSelectors`,
   () =>
@@ -491,6 +492,7 @@ function handlePageSelectionChange(e: any) {
   }
 
   numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountLoanProgressTypes.value) : e;
+
   dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 function handlePaginationChange(e: any) {

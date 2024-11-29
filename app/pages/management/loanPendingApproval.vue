@@ -22,12 +22,14 @@ import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import type { DynamicField } from "~/types/field";
 import { LoanApprovalStatus } from "@/interfaces/models/loanApproval.model";
 import DynamicForm from "~/components/form/DynamicForm.vue";
-import _ from "lodash";
+import _, { first } from "lodash";
 import Paginator from "primevue/paginator";
 import Dropdown from "primevue/dropdown";
 import type { DataTablePageEvent } from "primevue/datatable";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import Card from "primevue/card";
+import ScrollPanel from "primevue/scrollpanel";
+import { useRequestHeaders } from "#app";
 
 const preAuthStore = usePreAuthStore();
 
@@ -53,6 +55,8 @@ const rowStatus = ref<RowStatus>("idle");
 
 const globalSearch = ref("");
 
+let xTotalLengthHeader = ref("");
+
 const totalCountLoanApprovals = ref("");
 const numberOfRowPerPage = ref(10);
 const {
@@ -66,6 +70,8 @@ const {
       rowStatus.value = "loading";
     },
     onResponse(context: any) {
+      xTotalLengthHeader.value = context.response.headers.get("X-total-length");
+
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountLoanApprovals.value = xTotalLength !== "0" ? xTotalLength || "" : "";
       if (totalCountLoanApprovals.value) {
@@ -419,19 +425,29 @@ function handleSortSubmit(e: any) {
   }) as any;
 }
 
+// const totalRows = ref(xTotalLengthHeader.value !== "0" ? xTotalLengthHeader.value || 0 : 0);
+
 const currentPagePrime = ref(0);
+
 const onPageChange = (event: DataTablePageEvent) => {
   currentPagePrime.value = event.page;
-  dataTableFilters.value.limit = event.rows;
+  // dataTableFilters.value.limit = event.rows;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    offset: (event.pageCount - 1) * numberOfRowPerPage.value,
+  });
+  console.log(event);
+  console.log(dataTableFilters.value);
 };
 const currentFirst = computed(() => currentPagePrime.value * dataTableFilters.value.limit + 1);
 const currentLast = computed(() =>
   Math.min((currentPagePrime.value + 1) * dataTableFilters.value.limit, data.value.length),
 );
 
-const onRowsChange = () => {
+function onRowsChange(e: any) {
   currentPage.value = 0;
-};
+  dataTableFilters.value.limit = e.value;
+}
 
 const breadcrumbList = ref(
   generateBreadcrumb([
@@ -446,6 +462,7 @@ watchEffect(() => {
   // console.log(selectedProduct.value);
   // console.log(totalCountLoanApprovals.value);
   // console.log(currentPage.value);
+  // console.log(dataTableFilters.value.limit);
 });
 </script>
 <template>
@@ -476,86 +493,107 @@ watchEffect(() => {
       :disabled-deleting-forever="!isRoleAllowed"
     /> -->
 
-    <InputGroup class="max-h-[40px] max-w-[500px] mb-5">
-      <InputText
-        placeholder="Global search... (Hit the enter key)"
-        v-model="globalSearch"
-        @keyup.enter="handleGlobalSearchSubmit"
-      />
-      <InputGroupAddon
-        class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all"
-      >
-        <button
-          class="flex w-full h-full items-center justify-center text-white"
-          @click="handleGlobalSearchSubmit"
-        >
-          <Icon icon="fa-solid:search" />
-        </button>
-      </InputGroupAddon>
-    </InputGroup>
-    <div class="grid md:grid-cols-3 gap-3">
-      <!-- <pre>{{ data }}</pre> -->
-      <Card class="col-span-2 drop-shadow-md">
-        <template #content>
-          <DataTable
-            v-model:selection="selectedProduct"
-            :value="data"
-            selectionMode="single"
-            :metaKeySelection="false"
-            dataKey="id"
-            :paginator="true"
-            :rows="dataTableFilters.limit"
-            :totalRecords="data.length"
-            @page="onPageChange"
+    <div class="flex flex-col md:flex-row gap-8 m-2">
+      <div class="md:w-[70%]">
+        <InputGroup class="max-h-[40px] max-w-[500px] mb-5">
+          <InputText
+            placeholder="Global search... (Hit the enter key)"
+            v-model="globalSearch"
+            @keyup.enter="handleGlobalSearchSubmit"
+          />
+          <InputGroupAddon
+            class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all"
           >
-            <Column field="loan.document_number" :header="$t('Document number')"></Column>
-            <Column field="status" :header="$t('Status')"></Column>
-            <Column field="approved_by_id" :header="$t('Approved by')"></Column>
-            <Column field="loan_progress_type_id" :header="$t('Loan progress types')"></Column>
-            <template #paginatorstart>
-              <span class="font-bold">
-                ສະແດງ {{ currentFirst }} - {{ currentLast }} ແຖວ ຈາກທັງໝົດ {{ data.length }} ແຖວ
-              </span>
-            </template>
-            <template #paginatorend>
-              <Dropdown
-                v-model="dataTableFilters.limit"
-                :options="[3, 10, 20]"
-                @change="onRowsChange"
-                placeholder="Rows per page"
-              />
-            </template>
-          </DataTable>
-        </template>
-      </Card>
-      <Card class="drop-shadow-md">
-        <template #content>
-          <section class="font-bold text-lg text-center mb-3">
-            {{ $t("Document number") }} :
-            <span class="text-red-600">{{ selectedProduct?.loan?.document_number }}</span>
-          </section>
-          <section class="">
-            <div v-for="(item, idx) in loanProgressType?.data" :key="idx" class="py-3">
-              <span class="font-semibold flex items-center">
-                <Icon
-                  :icon="
-                    item.order_number <= selectedProduct?.loan_progress_type?.order_number
-                      ? 'fluent-color:checkmark-circle-48'
-                      : 'fluent-color:question-circle-48'
-                  "
-                  size="1.5em"
-                  class="mr-2"
+            <button
+              class="flex w-full h-full items-center justify-center text-white"
+              @click="handleGlobalSearchSubmit"
+            >
+              <Icon icon="fa-solid:search" />
+            </button>
+          </InputGroupAddon>
+        </InputGroup>
+
+        <Card class="drop-shadow-lg h-fit">
+          <template #content>
+            <DataTable
+              v-model:selection="selectedProduct"
+              :value="data"
+              selectionMode="single"
+              :metaKeySelection="false"
+              dataKey="id"
+              :paginator="true"
+              :rows="dataTableFilters.limit"
+              :totalRecords="data.length"
+              @page="onPageChange"
+            >
+              <Column field="loan.document_number" :header="$t('Document number')"></Column>
+              <Column field="status" :header="$t('Status')"></Column>
+              <Column field="approved_by_id" :header="$t('Approved by')"></Column>
+              <Column field="loan_progress_type_id" :header="$t('Loan progress types')"></Column>
+              <template #paginatorstart>
+                <span class="font-bold">
+                  ສະແດງ {{ currentFirst }} - {{ currentLast }} ແຖວ ຈາກທັງໝົດ {{ data.length }} ແຖວ
+                </span>
+              </template>
+              <template #paginatorend>
+                <Dropdown
+                  v-model="dataTableFilters.limit"
+                  :options="[4, 10, 20]"
+                  @change="onRowsChange"
+                  placeholder="Rows per page"
                 />
-                {{ item.name }}
-              </span>
-              <div class="flex items-center gap-x-2">
-                <img alt="img" src="/avatar.png" style="width: 48px" />
-                <span>User Approved</span>
-              </div>
+              </template>
+            </DataTable>
+          </template>
+        </Card>
+      </div>
+      <div class="drop-shadow-2xl">
+        <!-- <template #content> -->
+        <section class="font-bold text-2xl text-center mb-3">
+          {{ $t("Document number") }} :
+          <span class="text-red-600">{{ selectedProduct?.loan?.document_number }}</span>
+        </section>
+        <section class="">
+          <div v-for="(item, idx) in loanProgressType?.data" :key="idx" class="py-2">
+            <span
+              class="font-semibold flex items-center mb-2"
+              :class="{
+                'text-green-600 font-bold italic':
+                  item.order_number < selectedProduct?.loan_progress_type?.order_number,
+                'text-orange-600 font-bold italic':
+                  item.order_number == selectedProduct?.loan_progress_type?.order_number &&
+                  selectedProduct?.status === 'PENDING',
+              }"
+            >
+              <Icon
+                :icon="
+                  [
+                    item.order_number < selectedProduct?.loan_progress_type?.order_number
+                      ? 'fluent-color:checkmark-circle-48'
+                      : '',
+                    item.order_number == selectedProduct?.loan_progress_type?.order_number &&
+                    selectedProduct?.status === 'PENDING'
+                      ? 'svg-spinners:clock'
+                      : 'line-md:downloading-loop',
+                  ].find((icon: any) => icon) ?? ''
+                "
+                size="1.5em"
+                class="mr-2"
+              />
+              {{ item.name }}
+            </span>
+            <div class="flex items-center gap-x-2 ml-8" v-for="i in 2">
+              <Avatar
+                class="mb-2"
+                image="https://primefaces.org/cdn/primevue/images/organization/walter.jpg"
+                size="xlarge"
+              />
+              <div>Committee uuuuuuuuuuuuuu</div>
             </div>
-          </section>
-        </template>
-      </Card>
+          </div>
+        </section>
+        <!-- </template> -->
+      </div>
     </div>
   </PreLoad>
 </template>
