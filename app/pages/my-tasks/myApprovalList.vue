@@ -383,7 +383,6 @@ function handleFormSearchChange(e: any) {
         </Button>
       </div>
     </div>
-
     <div class="mt-5">
       <Tabs value="0" class="approval-status-tabs" @update:value="handleApprovalTabChange">
         <TabList>

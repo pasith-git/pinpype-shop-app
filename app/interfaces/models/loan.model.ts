@@ -1,6 +1,7 @@
 import type Currency from "./currency.model";
 import type DataTable from "./dataTable.model";
 import type LoanApproval from "./loanApproval.model";
+import type LoanConsideration from "./loanConsideration.model";
 import type LoanDepartment from "./loanDepartment.model";
 import type LoanProgressType from "./loanProgressType.model";
 import type LoanType from "./loanType.model";
@@ -48,4 +49,9 @@ export default interface Loan extends DataTable {
   readable_loan_deparment_name_with_code?: string;
   show_loan_approval_progresses?: string;
   show_loan_approval_details?: string;
+
+  //additional
+
+  latest_loan_approval?: LoanApproval;
+  result_loan_approval?: LoanApproval;
 }
