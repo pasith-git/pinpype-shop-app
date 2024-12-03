@@ -783,7 +783,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         title: e.title,
         url: e.url,
         icon: e.icon,
-        order_number: e.order_number,
+        order_number: e.order_number || 0,
         ...(e.parent_menu.id && {
           parent_id: e.parent_menu.id,
         }),

@@ -117,7 +117,7 @@ const isEyePlusHovered = ref(false);
     <div class="header p-4">
       <div class="title flex justify-between items-end leading-none whitespace-nowrap gap-x-2">
         <span class="title-name font-bold text-lg leading-none truncate">{{
-          data.loan?.document_number
+          data.loan_progress_type?.name
         }}</span>
         <span
           class="tracking-date text-sm leading-none text-[var(--default-semi-text)] font-bold"
@@ -137,20 +137,12 @@ const isEyePlusHovered = ref(false);
         <Icon icon="mdi:eye-plus" height="none" :style="{ width: '24px', height: `24px` }" />
       </button>
       <div class="approval-details flex flex-col gap-y-3">
-        <div class="loan-amount">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold"
-            >{{ $t("Loan amount") }}:</span
-          >
-          <span class="font-bold text-lg">
-            {{ formatNumber(data.loan?.loan_amount) }} {{ data.loan?.currency?.symbol }}</span
-          >
-        </div>
-        <div class="sent-by truncate flex">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">{{ $t("Progress") }}:</span>
-          <span class="truncate">
-            <Tooltip :content="data.loan_progress_type?.name || ''">
-              <span class="truncate">
-                {{ data.loan_progress_type?.name }}
+        <div class="los truncate flex">
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຈາກເລກເອກະສານ:</span>
+          <span class="truncate flex items-center">
+            <Tooltip :content="data.loan?.document_number">
+              <span class="truncate flex items-center">
+                {{ data.loan?.document_number }}
               </span>
             </Tooltip>
           </span>
@@ -173,9 +165,29 @@ const isEyePlusHovered = ref(false);
             >{{ data.status }}</span
           >
         </div>
-        <div class="sent-by" ref="b">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">{{ $t("Sent by") }}:</span>
-          <span>{{ data.sent_by?.username }}</span>
+        <div class="reported-by truncate flex">
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ລາຍງານໂດຍ:</span>
+          <span class="truncate flex items-center">
+            <Tooltip
+              :content="data.loan?.reported_by?.fullname || data.loan?.reported_by?.username"
+            >
+              <span class="truncate flex items-center">
+                {{ data.loan?.reported_by?.fullname || data.loan?.reported_by?.username }}
+              </span>
+            </Tooltip>
+          </span>
+        </div>
+        <div class="responsible-by truncate flex">
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຣັບຜິດຊອບໂດຍ:</span>
+          <span class="truncate flex items-center">
+            <Tooltip
+              :content="data.loan?.responsible_by?.fullname || data.loan?.responsible_by?.username"
+            >
+              <span class="truncate flex items-center">
+                {{ data.loan?.responsible_by?.fullname || data.loan?.responsible_by?.username }}
+              </span>
+            </Tooltip>
+          </span>
         </div>
         <div class="features w-full mt-4">
           <Tabs value="0">

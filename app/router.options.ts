@@ -20,7 +20,9 @@ import UnAuth from "./components/layouts/UnAuth.vue";
 import User from "./pages/management/user.vue";
 import Home from "./pages/home.vue";
 import AboutUs from "./pages/aboutUs.vue";
-import LoanDetails from "./pages/LoanDetails.vue";
+import LoanDetails from "./pages/loanDetails.vue";
+import LoanOverview from "./pages/loanOverview.vue";
+import LoanOverviewDetails from "./pages/loanOverviewDetails.vue";
 
 export default {
   routes: (_routes) => [
@@ -53,6 +55,22 @@ export default {
           path: "/about-us",
           components: {
             default: AboutUs,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "loan-overview-dn",
+          path: "/loan-overview/:dn",
+          components: {
+            default: LoanOverviewDetails,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "loan-overview",
+          path: "/loan-overview",
+          components: {
+            default: LoanOverview,
             pageLoad: PageLoad,
           },
         },

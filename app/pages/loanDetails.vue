@@ -145,6 +145,7 @@ onMounted(() => {
 .loan-details .p-timeline {
   width: 2800px;
 }
+
 .loan-details .p-timeline-event-content:last-child {
 }
 </style>
