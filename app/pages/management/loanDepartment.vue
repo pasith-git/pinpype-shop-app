@@ -151,13 +151,13 @@ const mainColumns = [
   columnHelper.accessor("readable_created_at", {
     id: "readable_created_at",
     cell: (info) => info.getValue(),
-    header:  "Created at",
+    header: "Created at",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("readable_updated_at", {
     id: "readable_updated_at",
     cell: (info) => info.getValue(),
-    header:  "Updated at",
+    header: "Updated at",
     footer: (props) => props.column.id,
   }),
 ];
@@ -619,6 +619,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         ignoreResponseError: true,
         method: "PUT",
         body: {
+          name: e.name,
           code: e.code,
           ...(descriptionUpdatedField.value.isNull
             ? {
