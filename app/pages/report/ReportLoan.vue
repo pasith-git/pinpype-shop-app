@@ -24,6 +24,11 @@ import message from "~/constants/message.constant";
 import type LoanDepartment from "~/interfaces/models/loanDepartment.model";
 import type { ReportCurrency, ReportLoan } from "~/interfaces/models/report.model";
 import type { DynamicField } from "~/types/field";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
+
+const $t = t;
 
 const { addToast } = useToast();
 
@@ -88,8 +93,8 @@ const { data: currencyData } = useAsyncData(`currencyData`, () =>
 const mutatedCurrencyData = computed(() => {
   return currencyData.value?.data.map((value) => {
     return {
-      readable_total_currency: `readable | ${_.capitalize("total amount loan")} | (${_.toUpper(value.code)})`,
-      total_currency: `${_.capitalize("total amount loan")} | (${_.toUpper(value.code)})`,
+      readable_total_currency: `readable | ${$t("Total amount loan")} | (${_.toUpper(value.code)})`,
+      total_currency: `${$t("Total amount loan")} | (${_.toUpper(value.code)})`,
       ...value,
     };
   });
