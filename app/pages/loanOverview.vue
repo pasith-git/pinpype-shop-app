@@ -24,6 +24,10 @@ import { dateStr } from "~/constants/feature.constant";
 import type Loan from "~/interfaces/models/loan.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import type { DynamicField } from "~/types/field";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
+const $t = t;
 
 const { addToast } = useToast();
 
@@ -87,11 +91,20 @@ const data = computed(() => {
     ...(value.created_at && {
       readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dbDatetimeWithoutSecond),
     }),
-    latest_loan_approval: value.loan_approvals?.reduce((prev, current) =>
-      current.loan_progress_type.order_number > prev.loan_progress_type.order_number
-        ? current
-        : prev,
-    ),
+    // latest_loan_approval: value.loan_approvals?.reduce((prev, current) =>
+    //   current.loan_progress_type.order_number > prev.loan_progress_type.order_number
+    //     ? current
+    //     : prev,
+    // ),
+    latest_loan_approval: value.loan_approvals?.length
+      ? value.loan_approvals.reduce(
+          (prev, current) =>
+            current.loan_progress_type.order_number > prev.loan_progress_type.order_number
+              ? current
+              : prev,
+          value.loan_approvals[0] ?? ({} as any),
+        )
+      : null,
     result_loan_approval: value.loan_approvals?.find(
       (v) => Object.keys(v.loan_consideration).length > 0,
     ),
@@ -395,8 +408,9 @@ function handleFormSearchChange(e: any) {
             :value="index.toString()"
             :key="index"
             :pt="{ root: { class: `!pb-3 !pt-0` } }"
-            >{{ status.name }}</Tab
           >
+            {{ $t(_.capitalize(status.name)) }}
+          </Tab>
         </TabList>
       </Tabs>
     </div>

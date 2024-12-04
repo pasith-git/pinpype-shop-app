@@ -26,6 +26,7 @@ import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
 import _ from "lodash";
 import Image from "primevue/image";
 import { usePreAuthStore } from "~/store/preAuth";
+import Tag from "primevue/tag";
 
 const { addToast } = useToast();
 
@@ -85,6 +86,8 @@ function setDefaultImage(event: Event) {
     <div class="management-breadcrumb mb-4">
       <Breadcrumb :breadcrumbList />
     </div>
+    <!-- <pre>{{ preAuthStore.activeUser }}</pre> -->
+    <!-- <pre>{{ activeUser }}</pre> -->
     <div class="my-profile overflow-auto grid p-1" v-if="activeUser">
       <div
         class="my-profile-layout grid gap-3 sm-grid-cols-1 md-grid-cols-1 lg-grid-cols-2 2xl-grid-cols-3 md:gap-x-3"
@@ -115,9 +118,17 @@ function setDefaultImage(event: Event) {
             <span class="font-bold">ບົດບາດ</span>
             <span
               class="text-sm font-bold color-[var(--default-semi-text)]"
-              v-for="role in activeUser.roles"
+              v-if="preAuthStore.activeUser?.role_names"
             >
-              {{ role.name.toUpperCase() }}
+              <Tag
+                v-for="role in preAuthStore.activeUser?.role_names"
+                class="mr-2"
+                :style="{ background: bgHexColor(role) }"
+              >
+                <span :style="{ color: textHexColor(role) }">
+                  {{ role }}
+                </span>
+              </Tag>
             </span>
           </div>
         </div>
@@ -135,6 +146,16 @@ function setDefaultImage(event: Event) {
             }}</span>
           </div>
         </div>
+      </div>
+    </div>
+    <div v-else class="profile-details amazon-shadow p-4 rounded">
+      <div class="flex flex-col">
+        <span class="font-bold">ບົດບາດ</span>
+        <span class="text-sm font-bold color-[var(--default-semi-text)]">
+          <Tag :style="{ background: bgHexColor('non-committee') }">
+            <span :style="{ color: textHexColor('non-committee') }"> NON-COMMITTEE </span>
+          </Tag>
+        </span>
       </div>
     </div>
   </PreLoad>

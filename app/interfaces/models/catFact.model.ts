@@ -1,4 +1,4 @@
-oxport default interface CatFact {
+export default interface CatFact {
   _id: string;
   user: string;
   text: string;

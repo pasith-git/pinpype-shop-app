@@ -116,9 +116,11 @@ const isEyePlusHovered = ref(false);
   >
     <div class="header p-4">
       <div class="title flex justify-between items-end leading-none whitespace-nowrap gap-x-2">
-        <span class="title-name font-bold text-lg leading-none truncate">{{
-          data.loan_progress_type?.name
-        }}</span>
+        <Tooltip :content="data.loan_progress_type?.name">
+          <span class="title-name font-bold text-lg leading-none truncate">
+            {{ data.loan_progress_type?.name }}
+          </span>
+        </Tooltip>
         <span
           class="tracking-date text-sm leading-none text-[var(--default-semi-text)] font-bold"
           >{{ dayjs().to(dayjs.utc(data.created_at)) }}</span

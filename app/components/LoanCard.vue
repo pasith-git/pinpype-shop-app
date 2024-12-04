@@ -142,14 +142,16 @@ const isEyePlusHovered = ref(false);
             </Tooltip>
           </span>
         </div>
-        <div class="loan-amount">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold"
-            >{{ $t("Loan amount") }}:</span
-          >
-          <span class="font-bold text-lg">
-            {{ formatNumber(data.loan_amount) }} {{ data.currency?.code }}</span
-          >
-        </div>
+        <Tooltip :content="`${formatNumber(data.loan_amount)} ${data.currency?.code}`">
+          <div class="loan-amount truncate">
+            <span class="mr-3 text-[var(--default-semi-text)] font-bold">
+              {{ $t("Loan amount") }}:
+            </span>
+            <span class="font-bold text-lg truncate">
+              {{ formatNumber(data.loan_amount) }} {{ data.currency?.code }}
+            </span>
+          </div>
+        </Tooltip>
         <div class="sent-by truncate flex">
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">{{ $t("Progress") }}:</span>
           <span class="truncate flex items-center">

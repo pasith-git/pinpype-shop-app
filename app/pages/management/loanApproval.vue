@@ -1249,7 +1249,7 @@ function handleUpdatedFormOnHidden(e: any) {
 
 async function handleDeleteOne(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.loanApproval.delete + "/" + data.value[index]?.id,
+    apiPath.loanApproval.delete + "?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -1305,7 +1305,7 @@ async function handleDeleteAll(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.loanApproval.delete + "/" + data.value[index]?.id + "/permanent",
+    apiPath.loanApproval.delete + "/forever?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -1334,7 +1334,7 @@ async function handleDeleteAllForever(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.loanApproval.delete +
-      "/permanent" +
+      "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
@@ -1417,24 +1417,24 @@ const breadcrumbList = ref(
       :createdFormFields="[
         // titleCreatedField,/
         // statusCreatedField,
-        commentCreatedField,
-        approvedByCreatedField,
-        approveCompletedDateCreatedField,
+        // commentCreatedField,
+        // approvedByCreatedField,
+        // approveCompletedDateCreatedField,
         sentByCreatedField,
         loanCreatedField,
         loanProgressTypeCreatedField,
-        documentFileCreatedField,
+        // documentFileCreatedField,
       ]"
       :updatedFormFields="[
         // titleUpdatedField,
-        statusUpdatedField,
-        commentUpdatedField,
-        approvedByUpdatedField,
-        approveCompletedDateUpdatedField,
+        // statusUpdatedField,
+        // commentUpdatedField,
+        // approvedByUpdatedField,
+        // approveCompletedDateUpdatedField,
         sentByUpdatedField,
         loanUpdatedField,
         loanProgressTypeUpdatedField,
-        documentFileUpdatedField,
+        // documentFileUpdatedField,
       ]"
       :createdFormSchema="createdLoanApprovalSchema"
       :updatedFormSchema="updatedLoanApprovalSchema"

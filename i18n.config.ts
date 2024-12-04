@@ -76,6 +76,10 @@ export default defineI18nConfig(() => ({
       Approve: "Approve",
       Reject: "Reject",
       "Loan pending approvals": "Loan pending approvals",
+      All: "ALL",
+      Approved: "APPROVED",
+      Pending: "PENDING",
+      Rejected: "REJECTED",
     },
     la: {
       aboutUs: "ກ່ຽວກັບພວກເຮົາ",
@@ -151,6 +155,10 @@ export default defineI18nConfig(() => ({
       Approve: "ອະນຸມັດ",
       Reject: "ຍົກເລີກ",
       "Loan pending approvals": "ລາຍການລໍຖ້າອະນຸມັດ",
+      All: "ທັງໝົດ",
+      Approved: "ລາຍການອະນຸມັດ",
+      Pending: "ລາຍການລໍຖ້າດຳເນີນການ",
+      Rejected: "ລາຍການຍົກເລີກ",
     },
   },
 }));
