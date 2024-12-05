@@ -180,7 +180,7 @@ const mainLoanColumns = [
   columnHelper.accessor("total_loan", {
     id: "total_loan",
     cell: (info) => info.getValue(),
-    header: "Total loans",
+    header: "Total Loans",
     footer: (props) => props.column.id,
   }),
 ];

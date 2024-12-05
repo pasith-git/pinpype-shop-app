@@ -50,7 +50,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           options.onRequestError?.();
         },
         onRequest({ request }) {
-          console.log("Request override:", request);
+          // console.log("Request override:", request);
           options.onRequest?.(request);
         },
         onResponse(context: any) {
