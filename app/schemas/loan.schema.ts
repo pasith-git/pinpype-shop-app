@@ -34,8 +34,8 @@ export const createdLoanSchema = zod
     loan_type: zod.record(zod.any(), { message: "Required" }),
     reported_by: zod.record(zod.any(), { message: "Required" }),
     responsible_by: zod.record(zod.any(), { message: "Required" }),
-    permission: zod.any(),
-    result_consideration: zod.record(zod.any(), { message: "Required" }),
+    // permission: zod.any(),
+    // result_consideration: zod.record(zod.any(), { message: "Required" }),
     // .or(zod.literal(null, { message: "Required" }))
     // .or(zod.literal("", { message: "Required" })),
   })
@@ -85,10 +85,10 @@ export const updatedLoanSchema = zod
     responsible_by: zod
       .record(zod.any(), { message: "Required" })
       .or(zod.literal(null, { message: "Required" })),
-    permission: zod.any(),
-    result_consideration: zod
-      .record(zod.any())
-      .or(zod.literal(null, { message: "Required" }))
-      .or(zod.literal("", { message: "Required" })),
+    // permission: zod.any(),
+    // result_consideration: zod
+    //   .record(zod.any())
+    //   .or(zod.literal(null, { message: "Required" }))
+    //   .or(zod.literal("", { message: "Required" })),
   })
   .strict();

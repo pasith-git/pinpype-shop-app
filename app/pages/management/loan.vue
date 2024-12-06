@@ -2491,7 +2491,7 @@ const breadcrumbList = ref(
             allTaskCompletedDateCreatedField,
             reportedByCreatedField,
             descriptionCreatedField,
-            resultConsiderationCreatedField,
+            // resultConsiderationCreatedField,
           ],
         },
       ]"
@@ -2528,7 +2528,7 @@ const breadcrumbList = ref(
             allTaskCompletedDateUpdatedField,
             reportedByUpdatedField,
             descriptionUpdatedField,
-            resultConsiderationUpdatedField,
+            // resultConsiderationUpdatedField,
           ],
         },
       ]"

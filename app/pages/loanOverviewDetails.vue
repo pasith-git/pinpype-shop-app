@@ -91,11 +91,13 @@ const data = computed(() => {
     ...(value.created_at && {
       readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dbDatetimeWithoutSecond),
     }),
-    latest_loan_approval: value.loan_approvals?.reduce((prev, current) =>
-      current.loan_progress_type.order_number > prev.loan_progress_type.order_number
-        ? current
-        : prev,
-    ),
+    latest_loan_approval: value.loan_approvals?.length
+      ? value.loan_approvals?.reduce((prev, current) =>
+          current.loan_progress_type.order_number > prev.loan_progress_type.order_number
+            ? current
+            : prev,
+        )
+      : null,
     result_loan_approval: value.loan_approvals?.find(
       (v) => Object.keys(v.loan_consideration).length > 0,
     ),
@@ -695,7 +697,6 @@ function handleFormSearchChange(e: any) {
                     </Tooltip>
                   </span>
                 </div>
-
                 <div class="features w-full mt-4"></div>
               </div>
             </div>

@@ -93,7 +93,7 @@ const data = computed(() => {
     ...(value.created_at && {
       readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dbDatetimeWithoutSecond),
     }),
-    latest_loan_approval: value.loan_approvals
+    latest_loan_approval: value.loan_approvals?.length
       ? value.loan_approvals?.reduce((prev, current) =>
           current.loan_progress_type.order_number > prev.loan_progress_type.order_number
             ? current
