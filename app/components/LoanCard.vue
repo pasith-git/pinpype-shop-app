@@ -199,7 +199,9 @@ const isEyePlusHovered = ref(false);
           </span>
         </div>
         <div class="reported-by truncate flex">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ລາຍງານໂດຍ:</span>
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+            >ວິຊາາການຜູ້ເຮັດແຈ້ງຕອບ:</span
+          >
           <span class="truncate flex items-center">
             <Tooltip :content="data.reported_by?.fullname || data.reported_by?.username">
               <span class="truncate flex items-center">
@@ -209,7 +211,7 @@ const isEyePlusHovered = ref(false);
           </span>
         </div>
         <div class="responsible-by truncate flex">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຣັບຜິດຊອບໂດຍ:</span>
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ວິຊາການຜູ້ທົບທວນ:</span>
           <span class="truncate flex items-center">
             <Tooltip :content="data.responsible_by?.fullname || data.responsible_by?.username">
               <span class="truncate flex items-center">

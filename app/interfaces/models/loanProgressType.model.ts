@@ -11,5 +11,6 @@ export default interface LoanProgressType extends DataTable {
   readable_created_at?: string;
   readable_updated_at?: string;
   is_deleted?: number;
+  is_result?: number;
   approval_status?: LoanApprovalStatus;
 }

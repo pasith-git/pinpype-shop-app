@@ -7,11 +7,10 @@ import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import type DataTableFilter from "@/types/dataTableFilter";
 import { Icon } from "@iconify/vue";
-import _, { create } from "lodash";
+import _ from "lodash";
 import Drawer from "primevue/drawer";
 import TabList from "primevue/tablist";
 import Tabs from "primevue/tabs";
-import ApprovalCard from "~/components/ApprovalCard.vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import DataNotFound from "~/components/DataNotFound.vue";
 import DynamicForm from "~/components/form/DynamicForm.vue";
@@ -67,6 +66,9 @@ const {
 
 const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () =>
   $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.getAll, {
+    query: {
+      filter_equal_by_is_result: false,
+    },
     ignoreResponseError: true,
     method: "get",
   }),
@@ -137,14 +139,16 @@ const breadcrumbList = ref(
 );
 
 const loanStatus = ref(
-  Object.values(LoanApprovalStatus).map((data) => ({
-    name: data.toString(),
-  })),
+  Object.values(LoanApprovalStatus)
+    .filter((data) => data !== LoanApprovalStatus.REVERT)
+    .map((data) => ({
+      name: data.toString(),
+    })),
 );
 
 loanStatus.value.unshift({ name: "ALL" });
 
-function handleApprovalTabChange(e: number) {
+function handleApprovalTabChange(e: number | any) {
   let dataTableFiltersCurrent = removeObjectKeysWithFalsyValues({
     ...dataTableFilters.value,
   });

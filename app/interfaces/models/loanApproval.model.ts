@@ -8,6 +8,7 @@ export enum LoanApprovalStatus {
   APPROVED = "APPROVED",
   PENDING = "PENDING",
   REJECTED = "REJECTED",
+  REVERT = "REVERT",
 }
 
 export default interface LoanApproval extends DataTable {

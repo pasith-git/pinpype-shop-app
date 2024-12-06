@@ -3,6 +3,7 @@ import type DataTable from "./dataTable.model";
 import type LoanApproval from "./loanApproval.model";
 import type LoanConsideration from "./loanConsideration.model";
 import type LoanDepartment from "./loanDepartment.model";
+import type { LoanPermissionType } from "./LoanPermissionType";
 import type LoanProgressType from "./loanProgressType.model";
 import type LoanType from "./loanType.model";
 import type { ReviewType } from "./reviewType.model";
@@ -20,6 +21,7 @@ export default interface Loan extends DataTable {
   review_completed_date?: Date;
   readable_review_completed_date?: string;
   review_type: ReviewType;
+  loan_permission_type?: LoanPermissionType;
   offered_by?: string;
   else_offered_by?: string;
   file_path?: string;

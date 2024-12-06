@@ -138,7 +138,7 @@ const isEyePlusHovered = ref(false);
       </button>
       <div class="approval-details flex flex-col gap-y-3">
         <div class="los truncate flex">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຈາກເລກເອກະສານ:</span>
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ເລກທີເອກະສານ:</span>
           <span class="truncate flex items-center">
             <Tooltip :content="data.loan?.document_number">
               <span class="truncate flex items-center">
@@ -166,7 +166,9 @@ const isEyePlusHovered = ref(false);
           >
         </div>
         <div class="reported-by truncate flex">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ລາຍງານໂດຍ:</span>
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+            >ວິຊາາການຜູ້ເຮັດແຈ້ງຕອບ:</span
+          >
           <span class="truncate flex items-center">
             <Tooltip
               :content="data.loan?.reported_by?.fullname || data.loan?.reported_by?.username"
@@ -178,7 +180,7 @@ const isEyePlusHovered = ref(false);
           </span>
         </div>
         <div class="responsible-by truncate flex">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຣັບຜິດຊອບໂດຍ:</span>
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ວິຊາການຜູ້ທົບທວນ:</span>
           <span class="truncate flex items-center">
             <Tooltip
               :content="data.loan?.responsible_by?.fullname || data.loan?.responsible_by?.username"

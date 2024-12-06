@@ -19,6 +19,7 @@ import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import type { DynamicField } from "~/types/field";
 import { Icon } from "@iconify/vue";
 import Timeline from "primevue/timeline";
+import Tooltip from "~/components/tooltips/Tooltip.vue";
 
 const route = useRoute();
 
@@ -384,7 +385,7 @@ function handleFormSearchChange(e: any) {
     >
       <div class="wrapper mt-5">
         <div
-          class="grid gap-3 sm-grid-cols-1 md-grid-cols-1 lg-grid-cols-1 2xl-grid-cols-4 md:gap-x-3"
+          class="grid gap-3 sm-grid-cols-1 md-grid-cols-1 lg-grid-cols-2 2xl-grid-cols-4 md:gap-x-3"
         >
           <div class="amazon-shadow m-2 rounded h-max">
             <div class="header p-4 pb-0">
@@ -401,15 +402,151 @@ function handleFormSearchChange(e: any) {
               </div>
             </div>
             <div class="body p-4 pb-0 relative">
-              <div class="approval-details flex flex-col gap-y-3">
-                <div class="los truncate flex">
-                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ເລກ LOS:</span>
+              <div class="approval-details flex flex-col gap-y-2">
+                <div class="underline font-bold">ຂໍ້ມູນທົ່ວໄປ</div>
+                <div class="department truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ສາຂາ:</span>
                   <span class="truncate flex items-center">
-                    <Tooltip :content="data?.los_document_number">
+                    <Tooltip
+                      :content="`${data?.loan_department?.name} - ${data?.loan_department?.code}`"
+                    >
+                      <span class="truncate flex items-center">
+                        {{ `${data?.loan_department?.name} - ${data?.loan_department?.code}` }}
+                      </span>
+                    </Tooltip>
+                  </span>
+                </div>
+
+                <div class="los truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+                    >ເລກທີ່ເອກະສານຂາເຂົ້າ LOS:</span
+                  >
+                  <span class="truncate flex items-center">
+                    <Tooltip :content="data?.los_document_number || ''">
                       <span class="truncate flex items-center">
                         {{ data?.los_document_number }}
                       </span>
                     </Tooltip>
+                  </span>
+                </div>
+                <div class="los truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+                    >ຮູບແບບການທົບທວນ (ພິມ / ທົບທວນ):</span
+                  >
+                  <span class="truncate flex items-center">
+                    <Tooltip :content="data?.review_type || ''">
+                      <span class="truncate flex items-center">
+                        {{ data?.review_type }}
+                      </span>
+                    </Tooltip>
+                  </span>
+                </div>
+                <div class="document-received-date truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+                    >ວັນທີ່ຮັບເອກະສານ:</span
+                  >
+                  <span class="truncate flex items-center">
+                    <Tooltip
+                      :content="
+                        dayjs
+                          .utc(data?.document_received_date)
+                          .tz()
+                          .format(dateStr.dbDatetimeWithoutSecondSlash)
+                      "
+                      v-if="dayjs.utc(data?.document_received_date).isValid()"
+                    >
+                      <span class="truncate flex items-center">
+                        {{
+                          dayjs
+                            .utc(data?.document_received_date)
+                            .tz()
+                            .format(dateStr.dbDatetimeWithoutSecondSlash)
+                        }}
+                      </span>
+                    </Tooltip>
+                    <Null v-else />
+                  </span>
+                </div>
+                <div class="file truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ເອກະສານແນບ:</span>
+                  <span>
+                    <FileIcon
+                      :file-path="data?.file_path"
+                      disable-download-popup-message
+                      v-if="data?.file_path"
+                    />
+                    <Null v-else />
+                  </span>
+                </div>
+                <div class="loan-permission-type truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+                    >ສິດກຳມະການ/ບຸກຄົນ:</span
+                  >
+                  <span class="truncate flex items-center">
+                    <Tooltip
+                      :content="data?.loan_permission_type || ''"
+                      v-if="data?.loan_permission_type"
+                    >
+                      <span class="truncate flex items-center">
+                        {{ data?.loan_permission_type }}
+                      </span>
+                    </Tooltip>
+                    <Null v-else />
+                  </span>
+                </div>
+                <div class="responsible-by truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+                    >ວິຊາການຜູ້ທົບທວນ:</span
+                  >
+                  <span class="truncate flex items-center">
+                    <Tooltip
+                      :content="
+                        data?.responsible_by?.fullname || data?.responsible_by?.username || ''
+                      "
+                    >
+                      <span class="truncate flex items-center">
+                        {{ data?.responsible_by?.fullname || data?.responsible_by?.username }}
+                      </span>
+                    </Tooltip>
+                  </span>
+                </div>
+
+                <div class="underline font-bold">ຂໍ້ມູນລູກຄ້າ ແລະ ຂໍ້ສະເໜີ</div>
+                <div class="offered-by truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+                    >ຊື່ບໍລິສັດ/ວິສາຫະກິດ/ບຸກຄົນ:</span
+                  >
+                  <span class="truncate flex items-center">
+                    <Tooltip :content="data?.offered_by" v-if="data?.offered_by">
+                      <span class="truncate flex items-center">
+                        {{ data?.offered_by }}
+                      </span>
+                    </Tooltip>
+                    <Null v-else />
+                  </span>
+                </div>
+                <div class="else-offered-by truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+                    >ຜູ້ອຳນວຍການ/ເຈົ້າຂອງທຸລະກິດ:</span
+                  >
+                  <span class="truncate flex items-center">
+                    <Tooltip :content="data?.else_offered_by" v-if="data?.else_offered_by">
+                      <span class="truncate flex items-center">
+                        {{ data?.else_offered_by }}
+                      </span>
+                    </Tooltip>
+                    <Null v-else />
+                  </span>
+                </div>
+                <div class="loan-type-by truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ປະເພດສິນເຊື່ອ:</span>
+                  <span class="truncate flex items-center">
+                    <Tooltip :content="data?.loan_type?.name" v-if="data?.loan_type?.name">
+                      <span class="truncate flex items-center">
+                        {{ data?.loan_type?.name }}
+                      </span>
+                    </Tooltip>
+                    <Null v-else />
                   </span>
                 </div>
                 <div class="loan-amount">
@@ -420,7 +557,111 @@ function handleFormSearchChange(e: any) {
                     {{ formatNumber(data?.loan_amount || 0) }} {{ data?.currency?.code }}</span
                   >
                 </div>
+                <div class="loan-target truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ເປົ້າໝາຍສະເໜີ:</span>
+                  <span class="truncate flex items-center">
+                    <Tooltip :content="data?.loan_target" v-if="data?.loan_target">
+                      <span class="truncate flex items-center">
+                        {{ data?.loan_target }}
+                      </span>
+                    </Tooltip>
+                    <Null v-else />
+                  </span>
+                </div>
+
+                <div class="underline font-bold">ຄວາມຄືບໜ້າເອກະສານ</div>
+                <div class="review-completed-date truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+                    >ວັນທີ່ສຳເລັດທົບທວນ/ພິມ:</span
+                  >
+                  <span class="truncate flex items-center">
+                    <Tooltip
+                      :content="
+                        dayjs
+                          .utc(data?.review_completed_date)
+                          .tz()
+                          .format(dateStr.dbDatetimeWithoutSecondSlash)
+                      "
+                      v-if="dayjs.utc(data?.document_received_date).isValid()"
+                    >
+                      <span class="truncate flex items-center">
+                        {{
+                          dayjs
+                            .utc(data?.review_completed_date)
+                            .tz()
+                            .format(dateStr.dbDatetimeWithoutSecondSlash)
+                        }}
+                      </span>
+                    </Tooltip>
+                    <Null v-else />
+                  </span>
+                </div>
+                <div class="all-task-completed-date truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+                    >ວັນທີ່ສຳເລັດ ສົ່ງແຈ້ງຕອບ/ມະຕິ:</span
+                  >
+                  <span class="truncate flex items-center">
+                    <Tooltip
+                      :content="
+                        dayjs
+                          .utc(data?.all_task_completed_date)
+                          .tz()
+                          .format(dateStr.dbDatetimeWithoutSecondSlash)
+                      "
+                      v-if="dayjs.utc(data?.document_received_date).isValid()"
+                    >
+                      <span class="truncate flex items-center">
+                        {{
+                          dayjs
+                            .utc(data?.all_task_completed_date)
+                            .tz()
+                            .format(dateStr.dbDatetimeWithoutSecondSlash)
+                        }}
+                      </span>
+                    </Tooltip>
+                    <Null v-else />
+                  </span>
+                </div>
+                <div class="reported-by truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold"
+                    >ວິຊາການຜູ້ເຮັດແຈ້ງຕອບ:</span
+                  >
+                  <span class="truncate flex items-center">
+                    <Tooltip
+                      :content="data?.reported_by?.fullname || data?.reported_by?.username || ''"
+                    >
+                      <span class="truncate flex items-center">
+                        {{ data?.reported_by?.fullname || data?.reported_by?.username }}
+                      </span>
+                    </Tooltip>
+                  </span>
+                </div>
+                <div class="description truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ໝາຍເຫດ:</span>
+                  <span class="truncate flex items-center">
+                    <Tooltip :content="data?.description" v-if="data?.description">
+                      <span class="truncate flex items-center">
+                        {{ data?.description }}
+                      </span>
+                    </Tooltip>
+                    <Null v-else />
+                  </span>
+                </div>
+
+                <Divider />
+
                 <div class="sent-by truncate flex">
+                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຂັ້ນຕອນລ່າສຸດ:</span>
+                  <span class="truncate flex items-center">
+                    <Tooltip :content="data?.latest_loan_approval?.loan_progress_type?.name || ''">
+                      <span class="truncate flex items-center">
+                        {{ data?.latest_loan_approval?.loan_progress_type?.name }}
+                      </span>
+                    </Tooltip>
+                  </span>
+                </div>
+
+                <div class="result-consideration truncate flex">
                   <span class="mr-3 text-[var(--default-semi-text)] font-bold"
                     >{{ $t("Progress") }}:</span
                   >
@@ -454,54 +695,12 @@ function handleFormSearchChange(e: any) {
                     </Tooltip>
                   </span>
                 </div>
-                <div class="sent-by truncate flex">
-                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຂັ້ນຕອນລ່າສຸດ:</span>
-                  <span class="truncate flex items-center">
-                    <Tooltip :content="data?.latest_loan_approval?.loan_progress_type?.name || ''">
-                      <span class="truncate flex items-center">
-                        {{ data?.latest_loan_approval?.loan_progress_type?.name }}
-                      </span>
-                    </Tooltip>
-                  </span>
-                </div>
-                <div class="file truncate flex">
-                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ເອກະສານ:</span>
-                  <span>
-                    <FileIcon
-                      :file-path="data?.file_path"
-                      disable-download-popup-message
-                      v-if="data?.file_path"
-                    />
-                    <Null v-else />
-                  </span>
-                </div>
-                <div class="reported-by truncate flex">
-                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ລາຍງານໂດຍ:</span>
-                  <span class="truncate flex items-center">
-                    <Tooltip :content="data?.reported_by?.fullname || data?.reported_by?.username">
-                      <span class="truncate flex items-center">
-                        {{ data?.reported_by?.fullname || data?.reported_by?.username }}
-                      </span>
-                    </Tooltip>
-                  </span>
-                </div>
-                <div class="responsible-by truncate flex">
-                  <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຣັບຜິດຊອບໂດຍ:</span>
-                  <span class="truncate flex items-center">
-                    <Tooltip
-                      :content="data?.responsible_by?.fullname || data?.responsible_by?.username"
-                    >
-                      <span class="truncate flex items-center">
-                        {{ data?.responsible_by?.fullname || data?.responsible_by?.username }}
-                      </span>
-                    </Tooltip>
-                  </span>
-                </div>
+
                 <div class="features w-full mt-4"></div>
               </div>
             </div>
           </div>
-          <div class="col-span-3">
+          <div class="2xl-col-span-3">
             <div class="lpt-tracking m-4">
               <template v-for="(item, index) in mutatedLoanApproval" :key="index">
                 <div
@@ -510,9 +709,10 @@ function handleFormSearchChange(e: any) {
                 >
                   <div class="mr-3 flex items-center min-w-[150px]">
                     <div
+                      class="flex justify-center w-full"
                       v-if="item?.is_approved && item?.is_approved !== LoanApprovalStatus.PENDING"
                     >
-                      ເອກະສານແນບ:
+                      <div>ເອກະສານແນບ:</div>
                     </div>
                   </div>
                   <div class="status z-2 relative">

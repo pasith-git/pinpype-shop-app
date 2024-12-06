@@ -67,6 +67,9 @@ const {
 
 const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () =>
   $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.getAll, {
+    query: {
+      filter_equal_by_is_result: false,
+    },
     ignoreResponseError: true,
     method: "get",
   }),
@@ -131,14 +134,16 @@ const breadcrumbList = ref(
 );
 
 const loanApprovalStatus = ref(
-  Object.values(LoanApprovalStatus).map((data) => ({
-    name: data.toString(),
-  })),
+  Object.values(LoanApprovalStatus)
+    .filter((data) => data !== LoanApprovalStatus.REVERT)
+    .map((data) => ({
+      name: data.toString(),
+    })),
 );
 
 loanApprovalStatus.value.unshift({ name: "ALL" });
 
-function handleApprovalTabChange(e: number) {
+function handleApprovalTabChange(e: number | any) {
   let dataTableFiltersCurrent = removeObjectKeysWithFalsyValues({
     ...dataTableFilters.value,
   });
