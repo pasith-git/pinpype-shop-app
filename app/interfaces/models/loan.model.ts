@@ -52,6 +52,6 @@ export default interface Loan extends DataTable {
 
   //additional
 
-  latest_loan_approval?: LoanApproval;
-  result_loan_approval?: LoanApproval;
+  latest_loan_approval?: LoanApproval | null;
+  result_loan_approval?: LoanApproval | null;
 }

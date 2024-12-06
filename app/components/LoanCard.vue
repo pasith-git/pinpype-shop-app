@@ -105,7 +105,7 @@ const isEyePlusHovered = ref(false);
     </div>
   </Popover>
   <div
-    class="approval-card flex flex-col relative rounded-md border border-solid border-[#d8d8d8] transition-all"
+    class="approval-card flex flex-col relative rounded-md border border-solid border-[#d8d8d8] transition-all h-full"
     :class="{ 'border-blue-600': isEyePlusHovered }"
     v-if="Object.values(data).length > 0"
   >
@@ -131,7 +131,7 @@ const isEyePlusHovered = ref(false);
       >
         <Icon icon="mdi:eye-plus" height="none" :style="{ width: '24px', height: `24px` }" />
       </button>
-      <div class="approval-details flex flex-col gap-y-3">
+      <div class="approval-details flex flex-col gap-y-3 max-h-[300px] min-h-[300px] overflow-auto">
         <div class="los truncate flex">
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">ເລກ LOS:</span>
           <span class="truncate flex items-center">
@@ -224,7 +224,7 @@ const isEyePlusHovered = ref(false);
       </div>
     </div>
     <Divider class="!my-0" />
-    <div class="footer p-2">
+    <div class="footer p-2 h-full">
       <div class="is-approved flex gap-x-1 h-[35px]">
         <button
           class="py-1 px-1 bg-[var(--default-blue)] rounded text-white w-full flex justify-center items-center opacity-90 hover:opacity-100 transition-opacity"
