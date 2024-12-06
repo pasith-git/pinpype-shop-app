@@ -57,11 +57,16 @@ const commentField = ref<DynamicField>({
   },
 });
 
-function handleCommentChange(e: any) {
+function handleChange(e: any) {
   switch (e.name) {
     case "comment":
       {
         commentField.value.value = e.value;
+      }
+      break;
+    case "document_file":
+      {
+        documentFileField.value.value = e.value;
       }
       break;
   }
@@ -185,7 +190,9 @@ const isEyePlusHovered = ref(false);
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">ວິຊາການຜູ້ທົບທວນ:</span>
           <span class="truncate flex items-center">
             <Tooltip
-              :content="data.loan?.responsible_by?.fullname || data.loan?.responsible_by?.username || ''"
+              :content="
+                data.loan?.responsible_by?.fullname || data.loan?.responsible_by?.username || ''
+              "
             >
               <span class="truncate flex items-center">
                 {{ data.loan?.responsible_by?.fullname || data.loan?.responsible_by?.username }}
@@ -222,7 +229,7 @@ const isEyePlusHovered = ref(false);
               <TabPanel value="1">
                 <DynamicForm
                   :schema="commentLoanApprovalSchema"
-                  @input-change="handleCommentChange"
+                  @input-change="handleChange"
                   v-if="data.status === LoanApprovalStatus.PENDING"
                   class="mt-0 h-[200px]"
                   :fieldList="[documentFileField, commentField]"

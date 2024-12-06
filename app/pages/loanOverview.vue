@@ -144,7 +144,7 @@ const breadcrumbList = ref(
 
 const loanStatus = ref(
   Object.values(LoanApprovalStatus)
-    .filter((data) => data !== LoanApprovalStatus.REVERT)
+    .filter((data) => data !== LoanApprovalStatus.REVERTED)
     .map((data) => ({
       name: data.toString(),
     })),

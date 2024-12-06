@@ -712,7 +712,7 @@ function handleFormSearchChange(e: any) {
                       class="flex justify-center w-full"
                       v-if="item?.is_approved && item?.is_approved !== LoanApprovalStatus.PENDING"
                     >
-                      <div>ເອກະສານແນບ:</div>
+                      <div>ເອກະສານແນບ</div>
                     </div>
                   </div>
                   <div class="status z-2 relative">
@@ -757,7 +757,7 @@ function handleFormSearchChange(e: any) {
                       <span v-if="item.is_approved === LoanApprovalStatus.REJECTED">(ສິ້ນສຸດ)</span>
                     </div>
                     <div
-                      class="mb-3 mt-1"
+                      class="my-6"
                       v-if="item?.is_approved && item?.is_approved !== LoanApprovalStatus.PENDING"
                     >
                       <div class="font-extrabold text-sm text-[var(--default-semi-text)]">
@@ -790,9 +790,10 @@ function handleFormSearchChange(e: any) {
                       </div>
                       <div class="mt-2">ຄຳຄິດເຫັນ:</div>
                       <div
-                        class="comment rounded p-2 border-solid border border-[#d8d8d8] min-w-[250px] max-w-[800px] min-h-[100px] mt-1"
+                        class="comment rounded border-solid border border-[#d8d8d8] min-w-[250px] max-w-[800px] min-h-[100px] mt-1"
                       >
-                        {{ item?._la?.comment }}
+                        <div class="h-[15px] bg-gray-200 rounded-t"></div>
+                        <div class="p-2">{{ item?._la?.comment }}</div>
                       </div>
                     </div>
                   </div>
