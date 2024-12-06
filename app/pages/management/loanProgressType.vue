@@ -88,7 +88,6 @@ watch(dataTableFilters, () => {
   loanProgressTypeRefresh();
 });
 
-
 const { data: roleSelectors, refresh: refreshRoleSelector } = useAsyncData(
   `roleSelectors`,
   () =>
@@ -521,7 +520,7 @@ const orderNumberCreatedField = ref<DynamicField>({
   name: "order_number",
   type: "number",
   label: "Order number",
-  value: 0,
+  value: "",
   inputAttributes: {
     minFractionDigits: 0,
     maxFractionDigits: 0,
@@ -571,6 +570,24 @@ const nameUpdatedField = ref<DynamicField>({
   value: "",
   inputAttributes: {
     placeholder: "Name",
+    class: "h-[40px]",
+  },
+});
+
+const rolesUpdatedField = ref<DynamicField>({
+  name: "roles",
+  type: "selector",
+  label: "Roles",
+  value: "",
+  options: [],
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    multiple: true,
+    appendToBody: true,
+    placeholder: "Roles",
+    label: "name",
     class: "h-[40px]",
   },
 });
@@ -665,7 +682,8 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 
 function handleCreatedFormOnHidden(e: any) {
   nameCreatedField.value.value = "";
-  orderNumberCreatedField.value.value = 0;
+  orderNumberCreatedField.value.value = null;
+  rolesCreatedField.value.value = "";
   rolesCreatedField.value.options = [];
   descriptionCreatedField.value.value = "";
 }
@@ -682,6 +700,14 @@ function handleUpdatedFormFieldsChange(e: any) {
         orderNumberUpdatedField.value.isNull = e.isNull;
         if (e.value !== undefined) {
           orderNumberUpdatedField.value.value = e.value;
+        }
+      }
+      break;
+    case "roles":
+      {
+        rolesUpdatedField.value.isNull = e.isNull;
+        if (e.value !== undefined) {
+          rolesUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
         }
       }
       break;
@@ -706,7 +732,19 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         ignoreResponseError: true,
         method: "PUT",
         body: {
+          ...(e.name && {
+            name: e.name,
+          }),
           order_number: e.order_number,
+          ...(rolesUpdatedField.value.isNull
+            ? {
+                clear_roles: true,
+              }
+            : {
+                ...(e.roles && {
+                  role_ids: e.roles.map((role: any) => role.id),
+                }),
+              }),
           ...(descriptionUpdatedField.value.isNull
             ? {
                 clear_description: true,
@@ -742,22 +780,30 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   idActiveUpdated.value = data.value[e]?.id || "";
   nameUpdatedField.value.value = data.value[e]?.name || "";
   orderNumberUpdatedField.value.value = data.value[e]?.order_number || 0;
-  rolesCreatedField.value.options = roleSelectors.value?.data || [];
+
+  const userRoles = filterArrayObjectByKey(
+    roleSelectors.value?.data || [],
+    data.value[e]?.roles || [],
+    "id",
+  ).map((role) => ({ id: role.id, name: role.name }));
+
+  rolesUpdatedField.value.value = userRoles.length > 0 ? userRoles : "";
+  rolesUpdatedField.value.options = roleSelectors.value?.data || [];
   descriptionUpdatedField.value.value = data.value[e]?.description || "";
-  console.log(roleSelectors.value?.data);
 }
 
 function handleUpdatedFormOnHidden(e: any) {
   idActiveUpdated.value = "";
   nameUpdatedField.value.value = "";
   orderNumberUpdatedField.value.value = 0;
-  rolesCreatedField.value.options = [];
+  rolesUpdatedField.value.value = "";
+  rolesUpdatedField.value.options = [];
   descriptionUpdatedField.value.value = "";
 }
 
 async function handleDeleteOne(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.loanProgressType.delete + "/" + data.value[index]?.id,
+    apiPath.loanProgressType.delete + "?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -813,7 +859,7 @@ async function handleDeleteAll(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.loanProgressType.delete + "/" + data.value[index]?.id,
+    apiPath.loanProgressType.delete + "/forever" + "?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -842,6 +888,7 @@ async function handleDeleteAllForever(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.loanProgressType.delete +
+      "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
@@ -917,7 +964,12 @@ const breadcrumbList = ref(
         rolesCreatedField,
         descriptionCreatedField,
       ]"
-      :updatedFormFields="[nameUpdatedField, orderNumberUpdatedField, descriptionUpdatedField]"
+      :updatedFormFields="[
+        nameUpdatedField,
+        orderNumberUpdatedField,
+        rolesUpdatedField,
+        descriptionUpdatedField,
+      ]"
       :createdFormSchema="createdLoanProgressTypeSchema"
       :updatedFormSchema="updatedLoanProgressTypeSchema"
       @exportXlsxTableData="handleExportXlsxTableData"

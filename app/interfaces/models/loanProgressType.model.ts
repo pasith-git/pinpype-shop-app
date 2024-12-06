@@ -1,5 +1,6 @@
 import type DataTable from "./dataTable.model";
 import type { LoanApprovalStatus } from "./loanApproval.model";
+import type Role from "./role.model";
 
 export default interface LoanProgressType extends DataTable {
   id: number;
@@ -13,4 +14,5 @@ export default interface LoanProgressType extends DataTable {
   is_deleted?: number;
   is_result?: number;
   approval_status?: LoanApprovalStatus;
+  roles?: Role[];
 }

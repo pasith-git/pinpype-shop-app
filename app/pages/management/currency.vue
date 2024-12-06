@@ -611,6 +611,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         ignoreResponseError: true,
         method: "PUT",
         body: {
+          name: e.name,
           code: e.code,
           ...(symbolUpdatedField.value.isNull
             ? {
@@ -655,10 +656,13 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.currency.delete + "/" + data.value[index]?.id, {
-    ignoreResponseError: true,
-    method: "DELETE",
-  });
+  const res = await $ppFetch<Response<any>>(
+    apiPath.currency.delete + "?id=" + data.value[index]?.id,
+    {
+      ignoreResponseError: true,
+      method: "DELETE",
+    },
+  );
 
   if (!res.errors) {
     addToast(message.deleted, "success");
@@ -709,7 +713,7 @@ async function handleDeleteAll(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.currency.delete + "/" + data.value[index]?.id + "/permanent",
+    apiPath.currency.delete + "/forever?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -738,7 +742,7 @@ async function handleDeleteAllForever(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.currency.delete +
-      "/permanent" +
+      "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
