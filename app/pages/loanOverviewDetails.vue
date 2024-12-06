@@ -19,6 +19,7 @@ import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import type { DynamicField } from "~/types/field";
 import { Icon } from "@iconify/vue";
 import Timeline from "primevue/timeline";
+import Tooltip from "@/components/tooltips/Tooltip.vue";
 
 const route = useRoute();
 
@@ -90,11 +91,13 @@ const data = computed(() => {
     ...(value.created_at && {
       readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dbDatetimeWithoutSecond),
     }),
-    latest_loan_approval: value.loan_approvals?.reduce((prev, current) =>
-      current.loan_progress_type.order_number > prev.loan_progress_type.order_number
-        ? current
-        : prev,
-    ),
+    latest_loan_approval: value.loan_approvals?.length
+      ? value.loan_approvals?.reduce((prev, current) =>
+          current.loan_progress_type.order_number > prev.loan_progress_type.order_number
+            ? current
+            : prev,
+        )
+      : null,
     result_loan_approval: value.loan_approvals?.find(
       (v) => Object.keys(v.loan_consideration).length > 0,
     ),
@@ -405,7 +408,7 @@ function handleFormSearchChange(e: any) {
                 <div class="los truncate flex">
                   <span class="mr-3 text-[var(--default-semi-text)] font-bold">ເລກ LOS:</span>
                   <span class="truncate flex items-center">
-                    <Tooltip :content="data?.los_document_number">
+                    <Tooltip :content="data?.los_document_number || ''">
                       <span class="truncate flex items-center">
                         {{ data?.los_document_number }}
                       </span>
@@ -478,7 +481,9 @@ function handleFormSearchChange(e: any) {
                 <div class="reported-by truncate flex">
                   <span class="mr-3 text-[var(--default-semi-text)] font-bold">ລາຍງານໂດຍ:</span>
                   <span class="truncate flex items-center">
-                    <Tooltip :content="data?.reported_by?.fullname || data?.reported_by?.username">
+                    <Tooltip
+                      :content="data?.reported_by?.fullname || data?.reported_by?.username || ''"
+                    >
                       <span class="truncate flex items-center">
                         {{ data?.reported_by?.fullname || data?.reported_by?.username }}
                       </span>
@@ -489,7 +494,9 @@ function handleFormSearchChange(e: any) {
                   <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຣັບຜິດຊອບໂດຍ:</span>
                   <span class="truncate flex items-center">
                     <Tooltip
-                      :content="data?.responsible_by?.fullname || data?.responsible_by?.username"
+                      :content="
+                        data?.responsible_by?.fullname || data?.responsible_by?.username || ''
+                      "
                     >
                       <span class="truncate flex items-center">
                         {{ data?.responsible_by?.fullname || data?.responsible_by?.username }}

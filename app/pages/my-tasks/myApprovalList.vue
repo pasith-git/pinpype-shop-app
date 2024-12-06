@@ -97,7 +97,6 @@ const data = computed(() => {
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
   }));
-  console.log("result", result);
   return result;
 });
 
