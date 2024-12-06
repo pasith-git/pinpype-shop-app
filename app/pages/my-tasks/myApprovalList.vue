@@ -24,6 +24,10 @@ import { dateStr } from "~/constants/feature.constant";
 import type Loan from "~/interfaces/models/loan.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import type { DynamicField } from "~/types/field";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
+const $t = t;
 
 const { addToast } = useToast();
 
@@ -391,8 +395,9 @@ function handleFormSearchChange(e: any) {
             :value="index.toString()"
             :key="index"
             :pt="{ root: { class: `!pb-3 !pt-0` } }"
-            >{{ status.name }}</Tab
           >
+            {{ $t(_.capitalize(status.name)) }}
+          </Tab>
         </TabList>
       </Tabs>
     </div>

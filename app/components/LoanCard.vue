@@ -135,21 +135,23 @@ const isEyePlusHovered = ref(false);
         <div class="los truncate flex">
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">ເລກ LOS:</span>
           <span class="truncate flex items-center">
-            <Tooltip :content="data.los_document_number">
+            <Tooltip :content="data.los_document_number || ''">
               <span class="truncate flex items-center">
                 {{ data.los_document_number }}
               </span>
             </Tooltip>
           </span>
         </div>
-        <div class="loan-amount">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold"
-            >{{ $t("Loan amount") }}:</span
-          >
-          <span class="font-bold text-lg">
-            {{ formatNumber(data.loan_amount) }} {{ data.currency?.code }}</span
-          >
-        </div>
+        <Tooltip :content="`${formatNumber(data.loan_amount)} ${data.currency?.code}` || ''">
+          <div class="loan-amount truncate">
+            <span class="mr-3 text-[var(--default-semi-text)] font-bold">
+              {{ $t("Loan amount") }}:
+            </span>
+            <span class="font-bold text-lg truncate">
+              {{ formatNumber(data.loan_amount) }} {{ data.currency?.code }}
+            </span>
+          </div>
+        </Tooltip>
         <div class="sent-by truncate flex">
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">{{ $t("Progress") }}:</span>
           <span class="truncate flex items-center">
@@ -201,7 +203,7 @@ const isEyePlusHovered = ref(false);
         <div class="reported-by truncate flex">
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">ລາຍງານໂດຍ:</span>
           <span class="truncate flex items-center">
-            <Tooltip :content="data.reported_by?.fullname || data.reported_by?.username">
+            <Tooltip :content="data.reported_by?.fullname || data.reported_by?.username || ''">
               <span class="truncate flex items-center">
                 {{ data.reported_by?.fullname || data.reported_by?.username }}
               </span>
@@ -211,7 +213,7 @@ const isEyePlusHovered = ref(false);
         <div class="responsible-by truncate flex">
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຣັບຜິດຊອບໂດຍ:</span>
           <span class="truncate flex items-center">
-            <Tooltip :content="data.responsible_by?.fullname || data.responsible_by?.username">
+            <Tooltip :content="data.responsible_by?.fullname || data.responsible_by?.username || ''">
               <span class="truncate flex items-center">
                 {{ data.responsible_by?.fullname || data.responsible_by?.username }}
               </span>

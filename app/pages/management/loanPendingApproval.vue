@@ -6,7 +6,7 @@ import { usePreAuthStore } from "~/store/preAuth";
 import { useToast } from "@/lib/toast/useToast";
 import { RoleSystem } from "~/interfaces/models/role.model";
 import type DataTableFilter from "~/types/dataTableFilter";
-import { type RowStatus } from "@/components/table/DataTable.vue";
+import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import type Response from "~/interfaces/models/response.model";
 import type LoanApproval from "~/interfaces/models/loanApproval.model";
 import { apiPath } from "~/constants/api.constant";
@@ -71,7 +71,6 @@ const {
     },
     onResponse(context: any) {
       xTotalLengthHeader.value = context.response.headers.get("X-total-length");
-
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountLoanApprovals.value = xTotalLength !== "0" ? xTotalLength || "" : "";
       if (totalCountLoanApprovals.value) {
@@ -163,52 +162,46 @@ const mainColumns = [
     header: "Document number",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("comment", {
-    id: "comment",
-    cell: (info) => info.getValue() || h(Null),
-    header: "Comment",
-    footer: (props) => props.column.id,
-  }),
   columnHelper.accessor("status", {
     id: "status",
     cell: (info) => info.getValue(),
     header: "Status",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("readable_approve_completed_date", {
-    id: "readable_approve_completed_date",
-    cell: (info) => info.getValue() || h(Null),
-    header: "Approve completed date",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("file_path", {
-    id: "file_path icon",
-    cell: (info) => {
-      return info.getValue()
-        ? h(FileIcon, { filePath: info.getValue() || "", data: info.row.original })
-        : h(Null);
-    },
-    header: "Document file",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("is_deleted", {
-    id: "is_deleted",
-    cell: (info) => info.getValue() || h(Null),
-    header: () => "Is deleted",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("readable_created_at", {
-    id: "readable_created_at",
-    cell: (info) => info.getValue(),
-    header: () => "Created at",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("readable_updated_at", {
-    id: "readable_updated_at",
-    cell: (info) => info.getValue(),
-    header: () => "Updated at",
-    footer: (props) => props.column.id,
-  }),
+  // columnHelper.accessor("readable_approve_completed_date", {
+  //   id: "readable_approve_completed_date",
+  //   cell: (info) => info.getValue() || h(Null),
+  //   header: "Approve completed date",
+  //   footer: (props) => props.column.id,
+  // }),
+  // columnHelper.accessor("file_path", {
+  //   id: "file_path icon",
+  //   cell: (info) => {
+  //     return info.getValue()
+  //       ? h(FileIcon, { filePath: info.getValue() || "", data: info.row.original })
+  //       : h(Null);
+  //   },
+  //   header: "Document file",
+  //   footer: (props) => props.column.id,
+  // }),
+  // columnHelper.accessor("is_deleted", {
+  //   id: "is_deleted",
+  //   cell: (info) => info.getValue() || h(Null),
+  //   header: () => "Is deleted",
+  //   footer: (props) => props.column.id,
+  // }),
+  // columnHelper.accessor("readable_created_at", {
+  //   id: "readable_created_at",
+  //   cell: (info) => info.getValue(),
+  //   header: () => "Created at",
+  //   footer: (props) => props.column.id,
+  // }),
+  // columnHelper.accessor("readable_updated_at", {
+  //   id: "readable_updated_at",
+  //   cell: (info) => info.getValue(),
+  //   header: () => "Updated at",
+  //   footer: (props) => props.column.id,
+  // }),
 ];
 
 const loanApprovalColumns = ref([...mainColumns]);
@@ -428,25 +421,30 @@ function handleSortSubmit(e: any) {
 // const totalRows = ref(xTotalLengthHeader.value !== "0" ? xTotalLengthHeader.value || 0 : 0);
 
 const currentPagePrime = ref(0);
+const limitPrime = ref(10);
 
 const onPageChange = (event: DataTablePageEvent) => {
   currentPagePrime.value = event.page;
   // dataTableFilters.value.limit = event.rows;
   dataTableFilters.value = removeObjectKeysWithFalsyValues({
     ...dataTableFilters.value,
-    offset: (event.pageCount - 1) * numberOfRowPerPage.value,
+    limit: limitPrime.value,
+    offset: event.page * limitPrime.value,
   });
   console.log(event);
-  console.log(dataTableFilters.value);
+  // console.log(dataTableFilters.value);
 };
-const currentFirst = computed(() => currentPagePrime.value * dataTableFilters.value.limit + 1);
+
+const currentFirst = computed(() => currentPagePrime.value * limitPrime.value + 1);
 const currentLast = computed(() =>
-  Math.min((currentPagePrime.value + 1) * dataTableFilters.value.limit, data.value.length),
+  Math.min((currentPagePrime.value + 1) * limitPrime.value, Number(xTotalLengthHeader.value)),
 );
 
 function onRowsChange(e: any) {
   currentPage.value = 0;
+  limitPrime.value = e.value;
   dataTableFilters.value.limit = e.value;
+  console.log(e.value);
 }
 
 const breadcrumbList = ref(
@@ -470,7 +468,8 @@ watchEffect(() => {
     <div class="management-breadcrumb mb-4">
       <Breadcrumb :breadcrumbList />
     </div>
-    <!-- <DataTable
+    <!-- <pre>{{ data }}</pre> -->
+    <DataTable
       create-form-title=""
       update-form-title=""
       :rows="data"
@@ -491,9 +490,9 @@ watchEffect(() => {
       @fieldSortChange="handleFieldSortChange"
       @sortSubmit="handleSortSubmit"
       :disabled-deleting-forever="!isRoleAllowed"
-    /> -->
+    />
 
-    <div class="flex flex-col md:flex-row gap-8 m-2">
+    <!-- <div class="flex flex-col md:flex-row gap-8 m-2">
       <div class="md:w-[70%]">
         <InputGroup class="max-h-[40px] max-w-[500px] mb-5">
           <InputText
@@ -518,13 +517,14 @@ watchEffect(() => {
             <DataTable
               v-model:selection="selectedProduct"
               :value="data"
-              selectionMode="single"
-              :metaKeySelection="false"
               dataKey="id"
               :paginator="true"
-              :rows="dataTableFilters.limit"
-              :totalRecords="data.length"
+              :rows="limitPrime"
+              :total-records="Number(xTotalLengthHeader)"
+              selectionMode="single"
+              :metaKeySelection="false"
               @page="onPageChange"
+              paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
             >
               <Column field="loan.document_number" :header="$t('Document number')"></Column>
               <Column field="status" :header="$t('Status')"></Column>
@@ -532,12 +532,13 @@ watchEffect(() => {
               <Column field="loan_progress_type_id" :header="$t('Loan progress types')"></Column>
               <template #paginatorstart>
                 <span class="font-bold">
-                  ສະແດງ {{ currentFirst }} - {{ currentLast }} ແຖວ ຈາກທັງໝົດ {{ data.length }} ແຖວ
+                  ສະແດງ {{ currentFirst }} - {{ currentLast }} ແຖວ ຈາກທັງໝົດ
+                  {{ Number(xTotalLengthHeader) }} ແຖວ
                 </span>
               </template>
               <template #paginatorend>
                 <Dropdown
-                  v-model="dataTableFilters.limit"
+                  v-model="limitPrime"
                   :options="[4, 10, 20]"
                   @change="onRowsChange"
                   placeholder="Rows per page"
@@ -548,7 +549,6 @@ watchEffect(() => {
         </Card>
       </div>
       <div class="drop-shadow-2xl">
-        <!-- <template #content> -->
         <section class="font-bold text-2xl text-center mb-3">
           {{ $t("Document number") }} :
           <span class="text-red-600">{{ selectedProduct?.loan?.document_number }}</span>
@@ -592,9 +592,8 @@ watchEffect(() => {
             </div>
           </div>
         </section>
-        <!-- </template> -->
       </div>
-    </div>
+    </div> -->
   </PreLoad>
 </template>
 

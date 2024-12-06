@@ -116,9 +116,11 @@ const isEyePlusHovered = ref(false);
   >
     <div class="header p-4">
       <div class="title flex justify-between items-end leading-none whitespace-nowrap gap-x-2">
-        <span class="title-name font-bold text-lg leading-none truncate">{{
-          data.loan_progress_type?.name
-        }}</span>
+        <Tooltip :content="data.loan_progress_type?.name || ''">
+          <span class="title-name font-bold text-lg leading-none truncate">
+            {{ data.loan_progress_type?.name }}
+          </span>
+        </Tooltip>
         <span
           class="tracking-date text-sm leading-none text-[var(--default-semi-text)] font-bold"
           >{{ dayjs().to(dayjs.utc(data.created_at)) }}</span
@@ -140,7 +142,7 @@ const isEyePlusHovered = ref(false);
         <div class="los truncate flex">
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຈາກເລກເອກະສານ:</span>
           <span class="truncate flex items-center">
-            <Tooltip :content="data.loan?.document_number">
+            <Tooltip :content="data.loan?.document_number || ''">
               <span class="truncate flex items-center">
                 {{ data.loan?.document_number }}
               </span>
@@ -169,7 +171,7 @@ const isEyePlusHovered = ref(false);
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">ລາຍງານໂດຍ:</span>
           <span class="truncate flex items-center">
             <Tooltip
-              :content="data.loan?.reported_by?.fullname || data.loan?.reported_by?.username"
+              :content="data.loan?.reported_by?.fullname || data.loan?.reported_by?.username || ''"
             >
               <span class="truncate flex items-center">
                 {{ data.loan?.reported_by?.fullname || data.loan?.reported_by?.username }}
@@ -181,7 +183,7 @@ const isEyePlusHovered = ref(false);
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຣັບຜິດຊອບໂດຍ:</span>
           <span class="truncate flex items-center">
             <Tooltip
-              :content="data.loan?.responsible_by?.fullname || data.loan?.responsible_by?.username"
+              :content="data.loan?.responsible_by?.fullname || data.loan?.responsible_by?.username || ''"
             >
               <span class="truncate flex items-center">
                 {{ data.loan?.responsible_by?.fullname || data.loan?.responsible_by?.username }}
