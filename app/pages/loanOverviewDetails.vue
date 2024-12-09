@@ -13,18 +13,25 @@ import DataNotFound from "~/components/DataNotFound.vue";
 import Null from "~/components/feature/Null.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
 import LoanOverviewApprovalForm from "~/components/LoanOverviewApprovalForm.vue";
+import NoPermissionAllowed from "~/components/NoPermissionAllowed.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import Tooltip from "~/components/tooltips/Tooltip.vue";
 import TriDot from "~/components/TriDot.vue";
 import { dateStr } from "~/constants/feature.constant";
 import type Loan from "~/interfaces/models/loan.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
+import { RoleSystem } from "~/interfaces/models/role.model";
+import { usePreAuthStore } from "~/store/preAuth";
 
 const route = useRoute();
 
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
+
+const preAuthStore = usePreAuthStore();
+
+const preAuth = storeToRefs(preAuthStore);
 
 const dn = computed(() => route.params?.["dn"]);
 
@@ -618,7 +625,7 @@ async function handleApprovalEvent(e: any) {
                     </div>
                     <div class="line w-[2px] absolute left-[50%] bg-gray-300 h-full"></div>
                   </div>
-                  <div class="min-h-[50px] ml-3">
+                  <div class="min-h-[50px] w-[500px] ml-3">
                     <div
                       class="text-lg font-bold"
                       :class="{
@@ -680,11 +687,36 @@ async function handleApprovalEvent(e: any) {
                       class="my-6 w-[400px]"
                       v-if="item?.is_approved && item?.is_approved === LoanApprovalStatus.PENDING"
                     >
-                      <LoanOverviewApprovalForm
-                        :loan-approval-data="item._la"
-                        v-if="item._la"
-                        @approval-event="handleApprovalEvent"
-                      />
+                      <template
+                        v-if="
+                          hasAtLeastOnePermissionOrRole(
+                            item?._la?.loan_progress_type.roles?.map((r) => r.name.toUpperCase()) ||
+                              [],
+                            preAuth.activeUser.value?.role_names || [],
+                          ) ||
+                          (preAuth.activeUser.value?.role_names || []).includes(
+                            RoleSystem.SUPERADMIN,
+                          )
+                        "
+                      >
+                        <LoanOverviewApprovalForm
+                          :loan-approval-data="item._la"
+                          v-if="item._la"
+                          @approval-event="handleApprovalEvent"
+                        />
+                      </template>
+                      <template v-else>
+                        <div class="flex items-center pointer-events-none opacity-40">
+                          <NoPermissionAllowed message="No permission allowed!" class="!pb-0" />
+                        </div>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="order-number ml-3 flex items-center">
+                    <div
+                      class="text-sm rounded-full bg-gray-500 text-white w-[25px] h-[25px] flex justify-center items-center font-bold"
+                    >
+                      {{ item.order_number + 1 }}
                     </div>
                   </div>
                 </div>

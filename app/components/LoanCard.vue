@@ -2,14 +2,10 @@
 import dayjs from "@/helpers/dayjs.helper";
 import { Icon } from "@iconify/vue";
 import Divider from "primevue/divider";
-import Popover from "primevue/popover";
 import type Loan from "~/interfaces/models/loan.model";
 import { LoanApprovalStatus } from "~/interfaces/models/loanApproval.model";
-import type LoanConsideration from "~/interfaces/models/loanConsideration.model";
-import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
-import type { DynamicField } from "~/types/field";
-import Tooltip from "./tooltips/Tooltip.vue";
 import Null from "./feature/Null.vue";
+import Tooltip from "./tooltips/Tooltip.vue";
 
 type ApprovalCardProps = {
   data: Loan;
@@ -27,6 +23,7 @@ function handleOnDisplayingProgresses() {
 }
 
 const isEyePlusHovered = ref(false);
+const recentDate = dayjs.utc().subtract(1, "day");
 </script>
 <template>
   <div
@@ -34,7 +31,15 @@ const isEyePlusHovered = ref(false);
     :class="{ 'border-blue-600': isEyePlusHovered }"
     v-if="Object.values(data).length > 0"
   >
-    <div class="header p-4">
+    <div class="header p-4 relative">
+      <div
+        class="absolute left-[50%] -translate-x-1/2 top-0 -translate-y-1/2"
+        v-if="dayjs.utc(data.created_at).isAfter(recentDate)"
+      >
+        <div class="bg-[#DC080C] text-white font-bold px-2 py-1 rounded text-sm">
+          ເພີ່ມໃຫມ່ລ່າສຸດ
+        </div>
+      </div>
       <div class="title flex justify-between items-end leading-none whitespace-nowrap gap-x-2">
         <span class="title-name font-bold text-lg leading-none truncate">{{
           data.document_number
