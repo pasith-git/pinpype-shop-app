@@ -680,7 +680,7 @@ async function handleApprovalEvent(e: any) {
                         class="comment rounded border-solid border border-[#d8d8d8] w-[300px] min-h-[100px] mt-1"
                       >
                         <div class="h-[8px] bg-gray-200 rounded-t"></div>
-                        <div class="p-2 overflow-auto">{{ item?._la?.comment }}</div>
+                        <div class="p-2 overflow-auto">{{ item?._la?.comment || "..." }}</div>
                       </div>
                     </div>
                     <div
