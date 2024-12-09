@@ -22,66 +22,6 @@ const emits = defineEmits(["approval-card-event"]);
 const props = defineProps<ApprovalCardProps>();
 const data = toRef(props, "data");
 
-const documentFileField = ref<DynamicField>({
-  name: "document_file",
-  type: "file",
-  label: "Attachment loan approval file",
-  value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
-    placeholder: "Document file",
-    label: "name",
-    class: "h-[40px]",
-  },
-});
-
-const commentField = ref<DynamicField>({
-  name: "comment",
-  type: "textarea",
-  label: "Comment",
-  disableLabel: true,
-  value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
-    placeholder: "Comment",
-    class: "h-[100px]",
-  },
-});
-
-function handleCommentChange(e: any) {
-  switch (e.name) {
-    case "comment":
-      {
-        commentField.value.value = e.value;
-      }
-      break;
-  }
-}
-
-const isOnConfirmPopperOpen = ref();
-
-const inputLoanApprovalStatus = ref("");
-
-const confirmPopperToggle = (event: any, status: string) => {
-  inputLoanApprovalStatus.value = status;
-  isOnConfirmPopperOpen.value.toggle(event);
-};
-
-function handleOnConfirm() {
-  isOnConfirmPopperOpen.value.hide();
-  emits("approval-card-event", {
-    id: data.value.id,
-    name: "approve",
-    value: inputLoanApprovalStatus.value,
-    comment: commentField.value.value,
-    document_file: documentFileField.value.value,
-  });
-}
-
 function handleOnDisplayingProgresses() {
   emits("approval-card-event", { name: "display-progress", value: data.value, isDisplayed: true });
 }
@@ -89,21 +29,6 @@ function handleOnDisplayingProgresses() {
 const isEyePlusHovered = ref(false);
 </script>
 <template>
-  <Popover ref="isOnConfirmPopperOpen">
-    <div class="w-[7rem] text-sm font-bold">
-      <div class="title">Are you sure?</div>
-      <button
-        @click="handleOnConfirm"
-        class="py-1 mt-2 px-2 w-auto rounded text-white flex justify-center items-center opacity-90 hover:opacity-100 transition-opacity"
-        :class="{
-          '!bg-[var(--default-success)]': inputLoanApprovalStatus == LoanApprovalStatus.APPROVED,
-          '!bg-[var(--default-failed)]': inputLoanApprovalStatus == LoanApprovalStatus.REJECTED,
-        }"
-      >
-        Confirm
-      </button>
-    </div>
-  </Popover>
   <div
     class="approval-card flex flex-col relative rounded-md border border-solid border-[#d8d8d8] transition-all h-full"
     :class="{ 'border-blue-600': isEyePlusHovered }"
@@ -152,11 +77,15 @@ const isEyePlusHovered = ref(false);
             </span>
           </div>
         </Tooltip>
-        <div class="sent-by truncate flex">
+        <div class="sent-by truncate flex items-center">
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">{{ $t("Progress") }}:</span>
           <span class="truncate flex items-center">
             <Tooltip
-              :content="data.result_loan_approval?.loan_consideration?.status || 'ດຳເນີນການ'"
+              :content="
+                data.loan_approvals && data.loan_approvals.length > 0
+                  ? data.result_loan_approval?.loan_consideration?.status || 'ດຳເນີນການ'
+                  : 'ລໍຖ້າດຳເນີນການ'
+              "
             >
               <span
                 class="truncate font-bold text-white rounded-sm py-1 px-1.5"
@@ -169,12 +98,17 @@ const isEyePlusHovered = ref(false);
                   ...(data.result_loan_approval?.loan_consideration?.status === 'APPROVED' && {
                     'bg-[#2CC76B]': true,
                   }),
-                  ...(data.result_loan_approval?.loan_consideration?.status === 'REJECTED' && {
+                  ...((data.result_loan_approval?.loan_consideration?.status === 'REJECTED' ||
+                    data.result_loan_approval?.loan_consideration?.status === 'REVERTED') && {
                     'bg-[var(--default-failed)]': true,
                   }),
                 }"
               >
-                {{ data.result_loan_approval?.loan_consideration?.status || "ດຳເນີນການ" }}
+                {{
+                  data.loan_approvals && data.loan_approvals.length > 0
+                    ? data.result_loan_approval?.loan_consideration?.status || "ດຳເນີນການ"
+                    : "ລໍຖ້າດຳເນີນການ"
+                }}
               </span>
             </Tooltip>
           </span>
@@ -182,15 +116,19 @@ const isEyePlusHovered = ref(false);
         <div class="sent-by truncate flex">
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຂັ້ນຕອນລ່າສຸດ:</span>
           <span class="truncate flex items-center">
-            <Tooltip :content="data.latest_loan_approval?.loan_progress_type?.name || ''">
+            <Tooltip
+              :content="data.latest_loan_approval?.loan_progress_type?.name || ''"
+              v-if="data.latest_loan_approval?.loan_progress_type?.name"
+            >
               <span class="truncate flex items-center">
                 {{ data.latest_loan_approval?.loan_progress_type?.name }}
               </span>
             </Tooltip>
+            <Null v-else />
           </span>
         </div>
-        <div class="file truncate flex">
-          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ເອກະສານ:</span>
+        <div class="file truncate flex items-center">
+          <span class="mr-3 text-[var(--default-semi-text)] font-bold">ເອກະສານແນບ:</span>
           <span>
             <FileIcon
               :file-path="data.file_path"
@@ -215,7 +153,9 @@ const isEyePlusHovered = ref(false);
         <div class="responsible-by truncate flex">
           <span class="mr-3 text-[var(--default-semi-text)] font-bold">ວິຊາການຜູ້ທົບທວນ:</span>
           <span class="truncate flex items-center">
-            <Tooltip :content="data.responsible_by?.fullname || data.responsible_by?.username || ''">
+            <Tooltip
+              :content="data.responsible_by?.fullname || data.responsible_by?.username || ''"
+            >
               <span class="truncate flex items-center">
                 {{ data.responsible_by?.fullname || data.responsible_by?.username }}
               </span>

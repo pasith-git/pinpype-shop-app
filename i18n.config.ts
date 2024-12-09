@@ -84,6 +84,7 @@ export default defineI18nConfig(() => ({
       Approved: "APPROVED",
       Pending: "PENDING",
       Rejected: "REJECTED",
+      Reverted: "REVERTED",
     },
     la: {
       aboutUs: "ກ່ຽວກັບພວກເຮົາ",
@@ -167,6 +168,7 @@ export default defineI18nConfig(() => ({
       Approved: "ລາຍການອະນຸມັດ",
       Pending: "ລາຍການລໍຖ້າດຳເນີນການ",
       Rejected: "ລາຍການຍົກເລີກ",
+      Reverted: "ລາຍການສົ່ງຄືນ",
     },
   },
 }));
