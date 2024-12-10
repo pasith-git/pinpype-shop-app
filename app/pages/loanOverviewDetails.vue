@@ -575,12 +575,10 @@ async function handleApprovalEvent(e: any) {
                       class="flex justify-center w-full"
                       v-if="item?.is_approved && item?.is_approved !== LoanApprovalStatus.PENDING"
                     >
-<<<<<<< HEAD
                       <template v-if="data?.file_path">
                         <div>ເອກະສານແນບ</div>
                         <FileIcon :file-path="data?.file_path" disable-download-popup-message />
                       </template>
-=======
                       <div
                         class="flex flex-col justify-center items-center"
                         v-if="item?._la?.file_path"
@@ -589,6 +587,7 @@ async function handleApprovalEvent(e: any) {
                         <div class="mt-2">
                           <FileIcon
                             :file-path="item?._la?.file_path"
+                            :original-file-name="item?._la?.original_file_name"
                             disable-download-popup-message
                           />
                         </div>
@@ -596,7 +595,6 @@ async function handleApprovalEvent(e: any) {
                           {{ item?._la?.original_file_name }}
                         </div>
                       </div>
->>>>>>> db21e7e95023aced55f1a52e7b7614d93f983fa1
                     </div>
                   </div>
                   <div class="status z-2 relative">

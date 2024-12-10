@@ -32,6 +32,6 @@ export default interface LoanApproval extends DataTable {
   loan_progress_type: LoanProgressType;
   sent_by_id: number;
   sent_by: User;
-  original_file_name?: String;
+  original_file_name?: string;
   loan_consideration: LoanConsideration;
 }

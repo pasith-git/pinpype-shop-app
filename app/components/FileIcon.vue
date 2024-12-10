@@ -10,6 +10,7 @@ const { $ppFetch } = useNuxtApp();
 
 const props = defineProps<{
   filePath: string;
+  originalFileName?: string;
   disableDownloadPopupMessage?: boolean;
 }>();
 
@@ -32,7 +33,7 @@ const iconName = computed(() => {
 
 async function download() {
   try {
-    const filename = getFileName(props.filePath);
+    const filename = getFileName(props.originalFileName || props.filePath);
     const filePath = props.filePath.replace(/\\/g, "/");
     const res = await $ppFetch<any>(apiPath.file.download + `?q=${filePath}`, {
       responseType: "blob",

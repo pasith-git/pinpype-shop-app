@@ -126,6 +126,9 @@ const mutatedLoanDepartmentSelectors = computed(() =>
 
 const { data: loanProgressTypeSelectors } = useAsyncData(`loanProgressTypeSelectors`, () =>
   $ppFetch<Response<LoanProgressType[]>>(apiPath.loanProgressType.getAll, {
+    query: {
+      filter_equal_by_is_result: false,
+    },
     ignoreResponseError: true,
     method: "get",
   }),
@@ -307,6 +310,7 @@ async function handleOnConfirmSending() {
       dataTableFilters.value = {
         ...dataTableFilters.value,
       };
+      isOnConfirmSendingPopperOpen.value = undefined;
     }
 
     if (resSent.errors) {
