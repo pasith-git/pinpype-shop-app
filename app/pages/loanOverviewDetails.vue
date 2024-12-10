@@ -712,7 +712,10 @@ function handleFormSearchChange(e: any) {
                       class="flex justify-center w-full"
                       v-if="item?.is_approved && item?.is_approved !== LoanApprovalStatus.PENDING"
                     >
-                      <div>ເອກະສານແນບ:</div>
+                      <template v-if="data?.file_path">
+                        <div>ເອກະສານແນບ</div>
+                        <FileIcon :file-path="data?.file_path" disable-download-popup-message />
+                      </template>
                     </div>
                   </div>
                   <div class="status z-2 relative">
