@@ -1164,9 +1164,6 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       addToast(message.updated, "success");
       isUpdatedDialogOpen.value = false;
       const dataTableFiltersCurrent = dataTableFilters.value;
-      if (currentPage.value > 1) {
-        delete dataTableFiltersCurrent["offset"];
-      }
       dataTableFilters.value = {
         ...dataTableFiltersCurrent,
       };

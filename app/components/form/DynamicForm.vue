@@ -40,7 +40,6 @@ function handleOnSearch(e: any) {
 }
 
 
-console.log(errors);
 
 </script>
 <template>

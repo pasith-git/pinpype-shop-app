@@ -51,6 +51,7 @@ export default interface Loan extends DataTable {
   readable_loan_deparment_name_with_code?: string;
   show_loan_approval_progresses?: string;
   show_loan_approval_details?: string;
+  send_loan_approval_progresses?: string;
 
   //additional
 

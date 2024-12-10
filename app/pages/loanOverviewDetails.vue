@@ -6,20 +6,22 @@ import { LoanApprovalStatus } from "@/interfaces/models/loanApproval.model";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import type DataTableFilter from "@/types/dataTableFilter";
+import { Icon } from "@iconify/vue";
 import _ from "lodash";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import DataNotFound from "~/components/DataNotFound.vue";
 import Null from "~/components/feature/Null.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
+import LoanOverviewApprovalForm from "~/components/LoanOverviewApprovalForm.vue";
+import NoPermissionAllowed from "~/components/NoPermissionAllowed.vue";
 import PreLoad from "~/components/PreLoad.vue";
+import Tooltip from "~/components/tooltips/Tooltip.vue";
 import TriDot from "~/components/TriDot.vue";
 import { dateStr } from "~/constants/feature.constant";
 import type Loan from "~/interfaces/models/loan.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
-import type { DynamicField } from "~/types/field";
-import { Icon } from "@iconify/vue";
-import Timeline from "primevue/timeline";
-import Tooltip from "~/components/tooltips/Tooltip.vue";
+import { RoleSystem } from "~/interfaces/models/role.model";
+import { usePreAuthStore } from "~/store/preAuth";
 
 const route = useRoute();
 
@@ -27,10 +29,13 @@ const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
 
+const preAuthStore = usePreAuthStore();
+
+const preAuth = storeToRefs(preAuthStore);
+
 const dn = computed(() => route.params?.["dn"]);
 
 const dataTableFilters = ref<DataTableFilter>({
-  limit: 10,
   filter_like_by_document_number: dn.value,
 });
 
@@ -91,11 +96,13 @@ const data = computed(() => {
     ...(value.created_at && {
       readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dbDatetimeWithoutSecond),
     }),
-    latest_loan_approval: value.loan_approvals?.reduce((prev, current) =>
-      current.loan_progress_type.order_number > prev.loan_progress_type.order_number
-        ? current
-        : prev,
-    ),
+    latest_loan_approval: value.loan_approvals?.length
+      ? value.loan_approvals?.reduce((prev, current) =>
+          current.loan_progress_type.order_number > prev.loan_progress_type.order_number
+            ? current
+            : prev,
+        )
+      : null,
     result_loan_approval: value.loan_approvals?.find(
       (v) => Object.keys(v.loan_consideration).length > 0,
     ),
@@ -105,10 +112,8 @@ const data = computed(() => {
   return result[0];
 });
 
-onMounted(() => {});
-
-const sortloanProgressTypes = (loanProgressTypeList: any[]) => {
-  return loanProgressTypeList.sort((a, b) => {
+const sortloanProgressTypes = (data: any[]) => {
+  data.sort((a, b) => {
     if (a.order_number !== b.order_number) {
       return b.order_number - a.order_number;
     } else {
@@ -117,28 +122,30 @@ const sortloanProgressTypes = (loanProgressTypeList: any[]) => {
   });
 };
 
-const mutatedLoanApproval = computed<any>(() => {
-  const result = sortloanProgressTypes(
+const mutatedLoanApproval = computed(() => {
+  const result =
     loanProgressTypeSelectors.value?.data.map((lp) => ({
       ...lp,
       _la: data.value?.loan_approvals?.find((la) => la.loan_progress_type_id === lp.id),
       is_approved: data.value?.loan_approvals?.find((la) => la.loan_progress_type_id === lp.id)
         ?.status,
-    })) || [],
-  );
+    })) || [];
+  sortloanProgressTypes(result);
 
   const highestApproved = result
     .filter((item) => item.is_approved === LoanApprovalStatus.APPROVED)
     .reduce((max, item) => (item.order_number > max.order_number ? item : max), {
       order_number: -Infinity,
-      is_approved: "",
     });
 
   const highestRejected = result
-    .filter((item) => item.is_approved === LoanApprovalStatus.REJECTED)
+    .filter(
+      (item) =>
+        item.is_approved === LoanApprovalStatus.REJECTED ||
+        item.is_approved === LoanApprovalStatus.REVERTED,
+    )
     .reduce((max, item) => (item.order_number > max.order_number ? item : max), {
       order_number: -Infinity,
-      is_approved: "",
     });
 
   return result.map((v) => {
@@ -150,32 +157,6 @@ const mutatedLoanApproval = computed<any>(() => {
         }),
     };
   });
-});
-
-const globalSearchFieldFilter = ref<DynamicField>({
-  name: "filter_global",
-  type: "string",
-  label: "Find your needs",
-  value: "",
-  disableLabel: true,
-  inputAttributes: {
-    placeholder: "Find your needs",
-    class: "h-[40px] w-[350px]",
-  },
-});
-
-const createdAtDateBetweenFieldFilter = ref<DynamicField>({
-  name: "filter_date_time_between_by_created_at",
-  type: "date",
-  label: "Filter loan created at (between)",
-  value: "",
-  disableLabel: true,
-  inputAttributes: {
-    showTime: true,
-    selectionMode: "range",
-    placeholder: "Filter loan created at (between)",
-    class: "h-[40px] w-[350px]",
-  },
 });
 
 const breadcrumbList = ref(
@@ -194,52 +175,17 @@ const loanStatus = ref(
 
 loanStatus.value.unshift({ name: "ALL" });
 
-function handleApprovalTabChange(e: number) {
-  let dataTableFiltersCurrent = removeObjectKeysWithFalsyValues({
-    ...dataTableFilters.value,
-  });
-  const status = loanStatus.value[e]?.name;
-
-  if (status === "ALL") {
-    delete dataTableFiltersCurrent["filter_equal_by_result_consideration"];
-  } else {
-    dataTableFiltersCurrent = {
-      ...dataTableFiltersCurrent,
-      filter_equal_by_result_consideration: status,
-    };
-  }
-  dataTableFilters.value = {
-    ...dataTableFiltersCurrent,
-  };
-}
-
-function handlePaginationChange(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
-    ...dataTableFilters.value,
-    offset: (e - 1) * numberOfRowPerPage.value,
-  }) as any;
-  currentPage.value = e;
-}
-
-const isDisplayingProgresses = ref(false);
-
-async function handleApprovalCardEvent(e: any) {
+async function handleApprovalEvent(e: any) {
   switch (e.name) {
     case "approve":
       {
-        const status = e.value;
+        const status = e.status;
         const resApproved = await $ppFetch<Response<any>>(apiPath.features.approved, {
           ignoreResponseError: true,
           method: "POST",
           body: {
-            ...(status === LoanApprovalStatus.APPROVED && {
-              loan_approval_id: e.id,
-              status: LoanApprovalStatus.APPROVED,
-            }),
-            ...(status === LoanApprovalStatus.REJECTED && {
-              loan_approval_id: e.id,
-              status: LoanApprovalStatus.REJECTED,
-            }),
+            loan_approval_id: e.id,
+            status,
             ...(e.comment && {
               comment: e.comment,
             }),
@@ -250,7 +196,7 @@ async function handleApprovalCardEvent(e: any) {
             const formData = new FormData();
             formData.append("file", e["document_file"]);
             const resUploaded = await $ppFetch<Response<any>>(
-              apiPath.file.upload + "/" + resApproved.data.id + "/approval",
+              apiPath.file.upload + "/" + e.id + "/approval",
               {
                 ignoreResponseError: true,
                 method: "post",
@@ -264,107 +210,12 @@ async function handleApprovalCardEvent(e: any) {
 
           addToast(`${_.capitalize(status)} successfully`, "success");
           const dataTableFiltersCurrent = dataTableFilters.value;
-          if (currentPage.value > 1) {
-            delete dataTableFiltersCurrent["offset"];
-          }
           dataTableFilters.value = {
             ...dataTableFiltersCurrent,
           };
         } else {
           addToast(JSON.stringify(resApproved.errors), "error");
         }
-      }
-      break;
-    case "display-progress":
-      {
-        const baseLoan: Loan = e.value;
-        const loan = await $ppFetch<Response<Loan[]>>(apiPath.loan.getAll, {
-          query: {
-            filter_equal_by_id: baseLoan.id,
-          },
-        });
-
-        const sortloanProgressTypes = (loanProgressTypeList: LoanProgressType[]) => {
-          return loanProgressTypeList.sort((a, b) => {
-            if (a.order_number !== b.order_number) {
-              return b.order_number - a.order_number;
-            } else {
-              return b.id - a.id;
-            }
-          });
-        };
-
-        loanProgressTypeSelectors.value = {
-          ...(loanProgressTypeSelectors.value as any),
-          data: sortloanProgressTypes(
-            loanProgressTypeSelectors.value?.data.map((lp) => ({
-              ...lp,
-              is_approved: loan.data[0]?.loan_approvals?.find(
-                (la) => la.loan_progress_type_id === lp.id,
-              )?.status,
-            })) || [],
-          ),
-        };
-
-        isDisplayingProgresses.value = e.isDisplayed;
-      }
-      break;
-  }
-}
-
-function handleClear() {
-  globalSearchFieldFilter.value.value = "";
-  createdAtDateBetweenFieldFilter.value.value = "";
-
-  dataTableFilters.value = {
-    limit: 10,
-  };
-}
-
-function handleSearch() {
-  const createdAt = createdAtDateBetweenFieldFilter.value.value;
-  const global = globalSearchFieldFilter.value.value;
-
-  const createdAtBetween =
-    createdAt && createdAt.length === 2
-      ? [
-          dayjs.utc(createdAt[0]).second(0).format(dateStr.dbDatetime),
-          dayjs.utc(createdAt[1]).second(59).format(dateStr.dbDatetime),
-        ].join(", ")
-      : "";
-
-  const dataTableFiltersCurrent = {
-    ...dataTableFilters.value,
-    ...(createdAtBetween && {
-      filter_date_time_between_by_created_at: createdAtBetween,
-    }),
-    ...(global && {
-      filter_global: global,
-    }),
-  };
-
-  if (!global) {
-    delete dataTableFiltersCurrent.filter_global;
-  }
-
-  if (currentPage.value > 1) {
-    delete dataTableFiltersCurrent["offset"];
-    currentPage.value = 1;
-  }
-
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
-}
-
-function handleFormSearchChange(e: any) {
-  switch (e.name) {
-    case "filter_global":
-      {
-        globalSearchFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_date_time_between_by_created_at":
-      {
-        createdAtDateBetweenFieldFilter.value.value = e.value;
       }
       break;
   }
@@ -653,11 +504,15 @@ function handleFormSearchChange(e: any) {
                 <div class="sent-by truncate flex">
                   <span class="mr-3 text-[var(--default-semi-text)] font-bold">ຂັ້ນຕອນລ່າສຸດ:</span>
                   <span class="truncate flex items-center">
-                    <Tooltip :content="data?.latest_loan_approval?.loan_progress_type?.name || ''">
+                    <Tooltip
+                      :content="data?.latest_loan_approval?.loan_progress_type?.name || ''"
+                      v-if="data?.latest_loan_approval?.loan_progress_type?.name"
+                    >
                       <span class="truncate flex items-center">
                         {{ data?.latest_loan_approval?.loan_progress_type?.name }}
                       </span>
                     </Tooltip>
+                    <Null v-else />
                   </span>
                 </div>
 
@@ -684,18 +539,23 @@ function handleFormSearchChange(e: any) {
                             'APPROVED' && {
                             'bg-[#2CC76B]': true,
                           }),
-                          ...(data?.result_loan_approval?.loan_consideration?.status ===
-                            'REJECTED' && {
+                          ...((data?.result_loan_approval?.loan_consideration?.status ===
+                            'REJECTED' ||
+                            data?.result_loan_approval?.loan_consideration?.status ===
+                              'REVERTED') && {
                             'bg-[var(--default-failed)]': true,
                           }),
                         }"
                       >
-                        {{ data?.result_loan_approval?.loan_consideration?.status || "ດຳເນີນການ" }}
+                        {{
+                          data?.loan_approvals && data.loan_approvals.length > 0
+                            ? data?.result_loan_approval?.loan_consideration?.status || "ດຳເນີນການ"
+                            : "ລໍຖ້າດຳເນີນການ"
+                        }}
                       </span>
                     </Tooltip>
                   </span>
                 </div>
-
                 <div class="features w-full mt-4"></div>
               </div>
             </div>
@@ -707,15 +567,36 @@ function handleFormSearchChange(e: any) {
                   class="lpt-item relative flex"
                   :class="{ 'opacity-40 pointer-events-none': item?.is_closed }"
                 >
-                  <div class="mr-3 flex items-center min-w-[150px]">
+                  <div
+                    class="mr-3 flex items-center min-w-[200px] w-[200px] overflow-auto"
+                    v-if="mutatedLoanApproval.some((item) => item?._la?.file_path)"
+                  >
                     <div
                       class="flex justify-center w-full"
                       v-if="item?.is_approved && item?.is_approved !== LoanApprovalStatus.PENDING"
                     >
+<<<<<<< HEAD
                       <template v-if="data?.file_path">
                         <div>ເອກະສານແນບ</div>
                         <FileIcon :file-path="data?.file_path" disable-download-popup-message />
                       </template>
+=======
+                      <div
+                        class="flex flex-col justify-center items-center"
+                        v-if="item?._la?.file_path"
+                      >
+                        <div class="underline">ເອກະສານແນບ</div>
+                        <div class="mt-2">
+                          <FileIcon
+                            :file-path="item?._la?.file_path"
+                            disable-download-popup-message
+                          />
+                        </div>
+                        <div class="mt-2 text-center text-sm">
+                          {{ item?._la?.original_file_name }}
+                        </div>
+                      </div>
+>>>>>>> db21e7e95023aced55f1a52e7b7614d93f983fa1
                     </div>
                   </div>
                   <div class="status z-2 relative">
@@ -730,7 +611,10 @@ function handleFormSearchChange(e: any) {
                       <Icon
                         icon="mdi:times"
                         class="flex text-[var(--default-failed)]"
-                        v-if="item.is_approved === LoanApprovalStatus.REJECTED"
+                        v-if="
+                          item.is_approved === LoanApprovalStatus.REJECTED ||
+                          item.is_approved === LoanApprovalStatus.REVERTED
+                        "
                       />
                       <Icon
                         icon="weui:time-filled"
@@ -748,22 +632,29 @@ function handleFormSearchChange(e: any) {
                     </div>
                     <div class="line w-[2px] absolute left-[50%] bg-gray-300 h-full"></div>
                   </div>
-                  <div class="min-h-[50px] ml-3">
+                  <div class="min-h-[50px] w-[500px] ml-3">
                     <div
                       class="text-lg font-bold"
                       :class="{
                         'text-[var(--default-failed)]':
-                          item.is_approved === LoanApprovalStatus.REJECTED,
+                          item.is_approved === LoanApprovalStatus.REJECTED ||
+                          item.is_approved === LoanApprovalStatus.REVERTED,
                       }"
                     >
                       {{ item?.name }}
-                      <span v-if="item.is_approved === LoanApprovalStatus.REJECTED">(ສິ້ນສຸດ)</span>
+                      <span
+                        v-if="
+                          item.is_approved === LoanApprovalStatus.REJECTED ||
+                          item.is_approved === LoanApprovalStatus.REVERTED
+                        "
+                        >(ສິ້ນສຸດ)</span
+                      >
                     </div>
                     <div
-                      class="mb-3 mt-1"
+                      class="my-6 w-[400px]"
                       v-if="item?.is_approved && item?.is_approved !== LoanApprovalStatus.PENDING"
                     >
-                      <div class="font-extrabold text-sm text-[var(--default-semi-text)]">
+                      <div class="font-extrabold text-[var(--default-semi-text)]">
                         {{
                           dayjs
                             .utc(item?._la?.approve_completed_date)
@@ -793,10 +684,46 @@ function handleFormSearchChange(e: any) {
                       </div>
                       <div class="mt-2">ຄຳຄິດເຫັນ:</div>
                       <div
-                        class="comment rounded p-2 border-solid border border-[#d8d8d8] min-w-[250px] max-w-[800px] min-h-[100px] mt-1"
+                        class="comment rounded border-solid border border-[#d8d8d8] w-[300px] min-h-[100px] mt-1"
                       >
-                        {{ item?._la?.comment }}
+                        <div class="h-[8px] bg-gray-200 rounded-t"></div>
+                        <div class="p-2 overflow-auto">{{ item?._la?.comment || "..." }}</div>
                       </div>
+                    </div>
+                    <div
+                      class="my-6 w-[400px]"
+                      v-if="item?.is_approved && item?.is_approved === LoanApprovalStatus.PENDING"
+                    >
+                      <template
+                        v-if="
+                          hasAtLeastOnePermissionOrRole(
+                            item?._la?.loan_progress_type.roles?.map((r) => r.name.toUpperCase()) ||
+                              [],
+                            preAuth.activeUser.value?.role_names || [],
+                          ) ||
+                          (preAuth.activeUser.value?.role_names || []).includes(
+                            RoleSystem.SUPERADMIN,
+                          )
+                        "
+                      >
+                        <LoanOverviewApprovalForm
+                          :loan-approval-data="item._la"
+                          v-if="item._la"
+                          @approval-event="handleApprovalEvent"
+                        />
+                      </template>
+                      <template v-else>
+                        <div class="flex items-center pointer-events-none opacity-40">
+                          <NoPermissionAllowed message="No permission allowed!" class="!pb-0" />
+                        </div>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="order-number ml-3 flex items-center">
+                    <div
+                      class="text-sm rounded-full bg-gray-500 text-white w-[25px] h-[25px] flex justify-center items-center font-bold"
+                    >
+                      {{ item.order_number + 1 }}
                     </div>
                   </div>
                 </div>

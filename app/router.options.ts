@@ -26,14 +26,14 @@ import LoanOverviewDetails from "./pages/loanOverviewDetails.vue";
 
 export default {
   routes: (_routes) => [
-    {
-      name: "user-not-active",
-      path: "/user-not-active",
-      components: {
-        default: () => import("@/components/notActive.vue"),
-        pageLoad: PageLoad,
-      },
-    },
+    // {
+    //   name: "user-not-active",
+    //   path: "/user-not-active",
+    //   components: {
+    //     default: () => import("@/components/notActive.vue"),
+    //     pageLoad: PageLoad,
+    //   },
+    // },
     {
       name: "default-layout",
       path: "",

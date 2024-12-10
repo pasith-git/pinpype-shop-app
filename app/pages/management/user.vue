@@ -1110,7 +1110,6 @@ function handleUpdatedFormFieldsChange(e: any) {
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
-  console.log(e);
 
   try {
     const resUpdated = await $ppFetch<Response<any>>(

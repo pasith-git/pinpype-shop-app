@@ -100,7 +100,6 @@ const data = computed(() => {
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
   }));
-  console.log("result", result);
   return result;
 });
 
@@ -139,7 +138,7 @@ const breadcrumbList = ref(
 
 const loanApprovalStatus = ref(
   Object.values(LoanApprovalStatus)
-    .filter((data) => data !== LoanApprovalStatus.REVERT)
+    .filter((data) => data !== LoanApprovalStatus.REVERTED)
     .map((data) => ({
       name: data.toString(),
     })),
@@ -203,7 +202,7 @@ async function handleApprovalCardEvent(e: any) {
             const formData = new FormData();
             formData.append("file", e["document_file"]);
             const resUploaded = await $ppFetch<Response<any>>(
-              apiPath.file.upload + "/" + resApproved.data.id + "/approval",
+              apiPath.file.upload + "/" + e.id + "/approval",
               {
                 ignoreResponseError: true,
                 method: "post",

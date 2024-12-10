@@ -34,6 +34,7 @@ const { $ppFetch } = useNuxtApp();
 
 const dataTableFilters = ref<DataTableFilter>({
   limit: 10,
+  sort_by_created_at: "desc",
 });
 
 const rowStatus = ref<RowStatus>("idle");
@@ -93,7 +94,7 @@ const data = computed(() => {
     ...(value.created_at && {
       readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dbDatetimeWithoutSecond),
     }),
-    latest_loan_approval: value.loan_approvals
+    latest_loan_approval: value.loan_approvals?.length
       ? value.loan_approvals?.reduce((prev, current) =>
           current.loan_progress_type.order_number > prev.loan_progress_type.order_number
             ? current
@@ -143,11 +144,9 @@ const breadcrumbList = ref(
 );
 
 const loanStatus = ref(
-  Object.values(LoanApprovalStatus)
-    .filter((data) => data !== LoanApprovalStatus.REVERT)
-    .map((data) => ({
-      name: data.toString(),
-    })),
+  Object.values(LoanApprovalStatus).map((data) => ({
+    name: data.toString(),
+  })),
 );
 
 loanStatus.value.unshift({ name: "ALL" });
@@ -183,56 +182,6 @@ const isDisplayingProgresses = ref(false);
 
 async function handleApprovalCardEvent(e: any) {
   switch (e.name) {
-    case "approve":
-      {
-        const status = e.value;
-        const resApproved = await $ppFetch<Response<any>>(apiPath.features.approved, {
-          ignoreResponseError: true,
-          method: "POST",
-          body: {
-            ...(status === LoanApprovalStatus.APPROVED && {
-              loan_approval_id: e.id,
-              status: LoanApprovalStatus.APPROVED,
-            }),
-            ...(status === LoanApprovalStatus.REJECTED && {
-              loan_approval_id: e.id,
-              status: LoanApprovalStatus.REJECTED,
-            }),
-            ...(e.comment && {
-              comment: e.comment,
-            }),
-          },
-        });
-        if (!resApproved.errors) {
-          if (e["document_file"]) {
-            const formData = new FormData();
-            formData.append("file", e["document_file"]);
-            const resUploaded = await $ppFetch<Response<any>>(
-              apiPath.file.upload + "/" + resApproved.data.id + "/approval",
-              {
-                ignoreResponseError: true,
-                method: "post",
-                body: formData,
-              },
-            );
-            if (resUploaded.errors) {
-              return addToast(JSON.stringify(resUploaded.errors), "error");
-            }
-          }
-
-          addToast(`${_.capitalize(status)} successfully`, "success");
-          const dataTableFiltersCurrent = dataTableFilters.value;
-          if (currentPage.value > 1) {
-            delete dataTableFiltersCurrent["offset"];
-          }
-          dataTableFilters.value = {
-            ...dataTableFiltersCurrent,
-          };
-        } else {
-          addToast(JSON.stringify(resApproved.errors), "error");
-        }
-      }
-      break;
     case "display-progress":
       {
         const baseLoan: Loan = e.value;
@@ -353,7 +302,10 @@ function handleFormSearchChange(e: any) {
             <Icon
               icon="mdi:times"
               class="flex text-[var(--default-failed)]"
-              v-if="slotProps.item.is_approved === LoanApprovalStatus.REJECTED"
+              v-if="
+                slotProps.item.is_approved === LoanApprovalStatus.REJECTED ||
+                slotProps.item.is_approved === LoanApprovalStatus.REVERTED
+              "
             />
             <Icon
               icon="weui:time-filled"

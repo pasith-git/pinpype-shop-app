@@ -35,6 +35,7 @@ import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 import _ from "lodash";
 import { useI18n } from "vue-i18n";
+import Popover from "primevue/popover";
 
 const { t } = useI18n();
 
@@ -191,7 +192,7 @@ const data = computed(() => {
         .tz()
         .format(dateStr.dbDatetimeWithoutSecond),
     }),
-    readable_loan_amount: formatNumber(value.loan_amount),
+    readable_loan_amount: `${formatNumber(value.loan_amount)} ${value.currency?.code}`,
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
   }));
@@ -277,6 +278,75 @@ const showLoanApprovalProgressesColumn = columnHelper.accessor("show_loan_approv
           style={{ width: "20px", height: "20px" }}
         />
       </button>
+    );
+  },
+  footer: (props) => props.column.id,
+});
+
+//send loan approval for processing
+const isOnConfirmSendingPopperOpen = ref();
+
+const activeLoan = ref();
+
+const confirmPopperToggle = (event: any, activeRow: any) => {
+  activeLoan.value = activeRow;
+  isOnConfirmSendingPopperOpen.value.toggle(event);
+};
+
+async function handleOnConfirmSending() {
+  try {
+    const resSent = await $ppFetch<Response<any>>(apiPath.features.send, {
+      ignoreResponseError: true,
+      method: "POST",
+      body: {
+        loan_id: activeLoan.value.id,
+      },
+    });
+    if (!resSent.errors) {
+      addToast("The loan has been successfully sent for processing", "success");
+      dataTableFilters.value = {
+        ...dataTableFilters.value,
+      };
+    }
+
+    if (resSent.errors) {
+      return addToast(JSON.stringify(resSent.errors), "error");
+    }
+  } finally {
+  }
+}
+
+const sendLoanApprovalProgressesColumn = columnHelper.accessor("send_loan_approval_progresses", {
+  enableResizing: false,
+  header: ({ table }) => {
+    return null;
+  },
+  cell: ({ row }) => {
+    return (
+      <div>
+        {row.original.loan_approvals && row.original.loan_approvals.length > 0 ? (
+          <div class={{ "flex items-center": true }}>
+            <Icon
+              icon={"emojione:white-heavy-check-mark"}
+              class={{ "flex items-center": true }}
+              height="none"
+              style={{ width: "20px", height: "20px" }}
+            />
+          </div>
+        ) : (
+          <button
+            onClick={(e) => confirmPopperToggle(e, row.original)}
+            class={{ "flex items-center": true }}
+          >
+            <Icon
+              icon={"lets-icons:send-fill"}
+              class={{ "flex items-center": true }}
+              height="none"
+              style={{ width: "20px", height: "20px" }}
+            />
+          </button>
+        )}
+      </div>
     );
   },
   footer: (props) => props.column.id,
@@ -439,6 +509,7 @@ watch(rowStatus, () => {
     /* ...(rowStatus.value === "found" ? [expandColumn] : []), */
     // ...(rowStatus.value === "found" ? [showLoanApprovalDetailsColumn] : []),
     ...(rowStatus.value === "found" ? [showLoanApprovalProgressesColumn] : []),
+    ...(rowStatus.value === "found" ? [sendLoanApprovalProgressesColumn] : []),
     ...(rowStatus.value === "found" ? [selectColumn] : []),
     ...mainColumns,
   ];
@@ -2109,9 +2180,6 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       addToast(message.updated, "success");
       isUpdatedDialogOpen.value = false;
       const dataTableFiltersCurrent = dataTableFilters.value;
-      if (currentPage.value > 1) {
-        delete dataTableFiltersCurrent["offset"];
-      }
       dataTableFilters.value = {
         ...dataTableFiltersCurrent,
       };
@@ -2357,6 +2425,17 @@ const breadcrumbList = ref(
 </script>
 <template>
   <PreLoad>
+    <Popover ref="isOnConfirmSendingPopperOpen">
+      <div class="w-[7rem] text-sm font-bold">
+        <div class="title">Send this loan for processing.</div>
+        <button
+          @click="handleOnConfirmSending"
+          class="bg-[var(--default-success)] py-1 mt-2 px-2 w-auto rounded text-white flex justify-center items-center opacity-90 hover:opacity-100 transition-opacity"
+        >
+          Confirm
+        </button>
+      </div>
+    </Popover>
     <Drawer
       v-model:visible="isDisplayingProgresses"
       header="Progresses"
@@ -2491,7 +2570,7 @@ const breadcrumbList = ref(
             allTaskCompletedDateCreatedField,
             reportedByCreatedField,
             descriptionCreatedField,
-            resultConsiderationCreatedField,
+            // resultConsiderationCreatedField,
           ],
         },
       ]"
@@ -2528,7 +2607,7 @@ const breadcrumbList = ref(
             allTaskCompletedDateUpdatedField,
             reportedByUpdatedField,
             descriptionUpdatedField,
-            resultConsiderationUpdatedField,
+            // resultConsiderationUpdatedField,
           ],
         },
       ]"
