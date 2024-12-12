@@ -1,5 +1,4 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import type { NuxtPage } from "@nuxt/schema";
 
 export default defineNuxtConfig({
   ssr: false,
@@ -16,6 +15,14 @@ export default defineNuxtConfig({
     "@vee-validate/nuxt",
     "@nuxtjs/i18n",
   ],
+  io: {
+    sockets: [
+      {
+        name: "main",
+        url: "http://localhost:8085",
+      },
+    ],
+  },
   i18n: {
     vueI18n: "./i18n.config.ts",
     detectBrowserLanguage: {

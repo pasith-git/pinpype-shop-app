@@ -36,6 +36,7 @@ import { usePreAuthStore } from "~/store/preAuth";
 import _ from "lodash";
 import { useI18n } from "vue-i18n";
 import Popover from "primevue/popover";
+import * as Stomp from "@stomp/stompjs";
 
 const { t } = useI18n();
 
@@ -1849,6 +1850,39 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     isCreating.value = false;
   }
 }
+
+let socket: Stomp.Client | null = null;
+
+onMounted(() => {
+  socket = new Stomp.Client({
+    brokerURL: "ws://localhost:8085/ws",
+    debug: (str) => {
+      console.log("STOMP Debug: ", str);
+    },
+    reconnectDelay: 5000,
+    onConnect: () => {
+      console.log("Connected to WebSocket");
+
+      socket?.subscribe("/trigger/created-loan", (message) => {
+        const body = JSON.parse(message.body);
+        console.log("Received message: ", body);
+      });
+    },
+    onStompError: (frame) => {
+      console.error("Broker reported error: ", frame.headers["message"]);
+      console.error("Additional details: ", frame.body);
+    },
+  });
+
+  socket.activate();
+});
+
+onUnmounted(() => {
+  if (socket) {
+    socket.deactivate();
+    console.log("WebSocket connection closed.");
+  }
+});
 
 function handleCreatedFormOnUpdatingData() {
   permissionCreatedField.value.options = loanPermissionSelectors.value || [];
