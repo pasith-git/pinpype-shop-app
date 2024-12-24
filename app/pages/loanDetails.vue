@@ -9,7 +9,7 @@ import { LoanApprovalStatus } from "~/interfaces/models/loanApproval.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import type Response from "~/interfaces/models/response.model";
 import { Icon } from "@iconify/vue";
-import ReportUserLoan from "~/pages/report/ReportUserLoan.vue";
+import ReportUserLoan from "~/pages/report/reportUserLoan.vue";
 
 const route = useRoute();
 

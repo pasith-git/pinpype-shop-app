@@ -6,13 +6,11 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   const preAuthStore = usePreAuthStore();
   if (import.meta.client) {
     authStore
-      .fetchUnAuth()
-      .then((_) => {
-        window.location.replace("/");
-        
+      .fetchUnAuth({
+        onResponse() {
+          window.location.replace("/");
+        },
       })
-      .catch(() => {
-        preAuthStore.loading = false;
-      });
+      .then();
   }
 });

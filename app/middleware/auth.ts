@@ -16,7 +16,5 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         },
       })
       .then();
-
-    return;
   }
 });

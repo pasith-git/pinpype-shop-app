@@ -6,7 +6,7 @@ export function formatNumber(num: number) {
 }
 
 export function generateLoanDocumentNumber(branchCode: string): string {
-  const prefix = "B-LOAN";
+  const prefix = "BP-COUNTER";
 
   const dateString = dayjs().format("YYYYMMDD");
 

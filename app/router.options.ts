@@ -217,13 +217,13 @@ export default {
       name: "unauthenticated-layout",
       path: "",
       component: UnAuth,
+      meta: {
+        middleware: "unauth",
+      },
       children: [
         {
           name: "sign-in",
           path: "/sign-in",
-          meta: {
-            middleware: "unauth",
-          },
           components: {
             default: Login,
             pageLoad: PageLoad,
@@ -232,9 +232,6 @@ export default {
         {
           name: "sign-up",
           path: "/sign-up",
-          meta: {
-            middleware: "unauth",
-          },
           components: {
             default: Signup,
             pageLoad: PageLoad,

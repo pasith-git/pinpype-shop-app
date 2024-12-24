@@ -102,8 +102,12 @@ async function handleSignUpSubmit(e: any) {
     addToast(JSON.stringify(resLogin.errors), "error");
   }
 }
-const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.SUPERADMIN], preAuth.activeUser.value?.role_names || []));
-
+const isRoleAllowed = computed(() =>
+  hasAtLeastOnePermissionOrRole(
+    [RoleSystem.SUPERADMIN],
+    preAuth.activeUser.value?.role_names || [],
+  ),
+);
 </script>
 
 <template>
@@ -112,21 +116,28 @@ const isRoleAllowed = computed(() => hasAtLeastOnePermissionOrRole([RoleSystem.S
     <div class="sign-up-wrapper flex items-center justify-center w-full h-full overflow-auto p-2">
       <div class="sign-up-paper px-5 py-6 rounded m-auto w-[400px]">
         <div class="header">
-          <div class="title text-[2rem] font-500">B-LOAN</div>
+          <div class="title text-[2rem] font-500">BP-COUNTER</div>
           <span class="text-xs font-light">Sign up !</span>
         </div>
         <div class="body mt-2">
-          <DynamicForm :schema="signUpSchema" @input-change="handleSignUpChange" @submit="handleSignUpSubmit"
+          <DynamicForm
+            :schema="signUpSchema"
+            @input-change="handleSignUpChange"
+            @submit="handleSignUpSubmit"
             :fieldList="[
               usernameSignupField,
               emailSignupField,
               passwordSignupField,
               rePasswordSignupField,
-            ]" :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-2 md-grid-cols-2 md:gap-x-2` }">
+            ]"
+            :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-2 md-grid-cols-2 md:gap-x-2` }"
+          >
             <template #under-form>
               <div class="mt-1">
-                <span class="text-xs">Already have an account?
-                  <span class="font-bold underline ml-1"><a href="/sign-in">Sign in</a></span></span>
+                <span class="text-xs"
+                  >Already have an account?
+                  <span class="font-bold underline ml-1"><a href="/sign-in">Sign in</a></span></span
+                >
               </div>
             </template>
             <template #btn-submit>

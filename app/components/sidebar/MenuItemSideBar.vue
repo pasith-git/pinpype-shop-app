@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import type { MenuItemSideBarProps } from "@/types/props/sidebar";
+import { Icon } from "@iconify/vue";
 import _ from "lodash";
 import { inject } from "vue";
 import DetectLink from "../link/DetectLink.vue";
 import Tooltip from "../tooltips/Tooltip.vue";
-import { Icon } from "@iconify/vue";
 
 const props = defineProps<MenuItemSideBarProps>();
 
 const route = useRoute();
 
-const { toggleMenuItem, isLeftSideBarExpanded } = inject("left-side-bar") as {
+const { isLeftSideBarExpanded } = inject("left-side-bar") as {
   toggleMenuItem: (id: string) => void;
   isLeftSideBarExpanded: boolean;
 };
@@ -34,8 +34,8 @@ const prefixIcon = computed(() => {
   } else {
     if (props.level !== 1) {
       result.name = "codicon:circle";
-      result.width = 13;
-      result.height = 13;
+      result.width = 16;
+      result.height = 16;
     } else {
       if (props.level === 1) {
         result.name = "fa6-solid:circle-dot";
@@ -63,7 +63,7 @@ const listExists = props.list && props.list.length > 0;
       <DetectLink :to="url" custom v-slot="{ isActive, navigate }">
         <button
           class="min-h-[40px] flex text-white w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#1b2333]"
-          :class="{ '!bg-blue-600 font-bold': route.path === url }"
+          :class="{ '!bg-blue-600 font-bold': route.path === url, 'bg-[#1b2333]': isToggle }"
           :style="{
             ...(!isLeftSideBarExpanded && {
               paddingLeft: `${padding}px`,

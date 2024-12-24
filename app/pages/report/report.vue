@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
-import ReportUserLoan from "~/pages/report/ReportUserLoan.vue";
-import ReportLoan from "./ReportLoan.vue";
+import ReportUserLoan from "./reportUserLoan.vue";
+import ReportLoan from "./reportLoan.vue";
 
 const breadcrumbList = ref(
   generateBreadcrumb([
