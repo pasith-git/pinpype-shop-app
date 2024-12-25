@@ -34,8 +34,8 @@ const prefixIcon = computed(() => {
   } else {
     if (props.level !== 1) {
       result.name = "codicon:circle";
-      result.width = 16;
-      result.height = 16;
+      result.width = 20;
+      result.height = 20;
     } else {
       if (props.level === 1) {
         result.name = "fa6-solid:circle-dot";
@@ -52,7 +52,7 @@ const listExists = props.list && props.list.length > 0;
 </script>
 
 <template>
-  <div class="menu-item-sidebar-wrapper rounded-md overflow-hidden">
+  <div class="menu-item-sidebar-wrapper w-full">
     <Tooltip
       :content="title"
       theme="customized-left-side-bar"
@@ -62,8 +62,11 @@ const listExists = props.list && props.list.length > 0;
     >
       <DetectLink :to="url" custom v-slot="{ isActive, navigate }">
         <button
-          class="min-h-[40px] flex text-white w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#1b2333]"
-          :class="{ '!bg-blue-600 font-bold': route.path === url, 'bg-[#1b2333]': isToggle }"
+          class="min-h-[40px] min-w-[40px] flex w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#E9E9E7] rounded-md my-[1px]"
+          :class="{
+            '!bg-[#34d399] font-bold text-white': route.path === url,
+            'bg-[#E9E9E7]': isToggle,
+          }"
           :style="{
             ...(!isLeftSideBarExpanded && {
               paddingLeft: `${padding}px`,
@@ -107,7 +110,7 @@ const listExists = props.list && props.list.length > 0;
               {{ title }}
             </div>
             <div class="menu-item-sidebar-toggle mr-1" v-if="listExists">
-              <button class="flex text-white">
+              <button class="flex">
                 <Icon
                   icon="fa-solid:angle-right"
                   class="transition"
@@ -123,8 +126,8 @@ const listExists = props.list && props.list.length > 0;
       </DetectLink>
     </Tooltip>
     <Transition class="overflow-hidden">
-      <div class="menu-item-sidebar-list mt-[1px]" v-if="isToggle">
-        <ul class="text-sm menu-item-sidebar-list-menu">
+      <div class="menu-item-sidebar-list" v-if="isToggle">
+        <ul class="text-[15px] menu-item-sidebar-list-menu">
           <MenuItemSideBar
             v-for="menu in list"
             :key="menu.id"

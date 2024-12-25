@@ -55,14 +55,20 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
       </button>
     </div>
     <div
-      class="left-side-bar w-full h-full bg-[#232E42] relative transition transition-all overflow-y-auto flex flex-col"
-      :class="[isLeftSideBarExpanded ? 'w-[45px] min-w-[45px]' : 'w-[250px] min-w-[250px]']"
+      class="left-side-bar w-full h-full relative transition transition-all overflow-y-auto flex flex-col amazon-shadow"
+      :class="[isLeftSideBarExpanded ? 'w-[55px] min-w-[55px]' : 'w-[250px] min-w-[250px]']"
     >
       <div
-        class="left-side-bar-header text-white h-[40px] flex items-center justify-center font-bold mb-1 whitespace-nowrap sticky"
+        class="left-side-bar-header h-[52.5px] flex text-white items-center justify-center font-bold mb-1 whitespace-nowrap sticky bg-[var(--default-bp-main-color)]"
         :class="{ 'text-lg': isLeftSideBarExpanded }"
       >
-        <Tooltip
+        <div class="bcel-logo flex">
+          <img
+            src="http://10.0.2.187:8080/assets/dist/img/logobcel.png"
+            class="h-[35px] w-[35px]"
+          />
+        </div>
+        <!-- <Tooltip
           :content="`BP-COUNTER`"
           theme="customized"
           v-if="isLeftSideBarExpanded"
@@ -70,15 +76,19 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
           :distance="25"
         >
           <span>B</span>
-        </Tooltip>
-        <span v-else>BP-COUNTER</span>
+        </Tooltip> -->
+        <span v-if="!isLeftSideBarExpanded" class="ml-2">BP-COUNTER</span>
       </div>
       <div class="left-side-bar-menu flex-1">
         <div
           class="left-side-bar-menu-wrapper absolute w-full overflow-hidden"
           v-if="!loading && menuList && menuList.length > 0"
         >
-          <MenuListSideBar :menuList @toggleMenuItem="(id) => handleToggleMenuItem(menuList, id)" />
+          <MenuListSideBar
+            :menuList
+            @toggleMenuItem="(id) => handleToggleMenuItem(menuList, id)"
+            :isLeftSideBarExpanded
+          />
         </div>
         <div
           class="left-side-bar-menu-wrapper h-full"

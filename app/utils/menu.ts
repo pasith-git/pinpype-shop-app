@@ -46,7 +46,7 @@ export function generateMenu(menus: Menu[]): Menu[] {
   const updatePadding = (menuList: Menu[], level = 1, parentPadding = 0) => {
     menuList.forEach((menu) => {
       menu.level = level;
-      menu.padding = parentPadding + (level > 1 ? 15 : 0);
+      menu.padding = parentPadding + (level > 1 ? 10 : 0);
 
       if (menu.list.length > 0) {
         updatePadding(menu.list, level + 1, menu.padding);

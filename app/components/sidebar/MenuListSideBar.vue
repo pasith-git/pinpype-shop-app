@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { MenuItemSideBarProps } from "@/types/props/sidebar";
-import MenuItemSideBar from "./MenuItemSideBar.vue";
 import type Menu from "@/interfaces/models/menu.model";
+import MenuItemSideBar from "./MenuItemSideBar.vue";
 
 type MenuListSideBarProps = {
   menuList: Menu[];
+  isLeftSideBarExpanded: boolean;
 };
 
 defineProps<MenuListSideBarProps>();
@@ -17,8 +17,8 @@ function handleToggleMenuItem(id: number) {
 </script>
 
 <template>
-  <ul class="menu-list-sidebar px-[5px]">
-    <li v-for="menu in menuList" :key="menu.id">
+  <ul class="menu-list-sidebar" :class="{ 'flex flex-col items-center': isLeftSideBarExpanded }">
+    <li v-for="menu in menuList" :key="menu.id" class="flex mx-[5px]">
       <MenuItemSideBar v-bind="menu" @toggle-menu-item="handleToggleMenuItem" />
     </li>
   </ul>

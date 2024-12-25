@@ -98,7 +98,7 @@ const emit = defineEmits([
   "deleteOneForever",
 ]);
 
-const globalSearch = defineModel("globalSearch");
+const globalSearch = defineModel<any>("globalSearch");
 
 const isCreatedDialogOpen = defineModel("isCreatedDialogOpen");
 const isUpdatedDialogOpen = defineModel("isUpdatedDialogOpen");
@@ -352,11 +352,11 @@ function handleUpdatedFormFieldsSubmit(e: any) {
   emit("updatedFormFieldsSubmit", e);
 }
 
-function handleCreatedFormOnHidden(e: any) {
+function handleCreatedFormOnHidden() {
   emit("createdFormOnHidden", true);
 }
 
-function handleUpdatedFormOnHidden(e: any) {
+function handleUpdatedFormOnHidden() {
   emit("updatedFormOnHidden", true);
 }
 
@@ -787,7 +787,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                     @hide="menuIndexFocused = null"
                     :pt="{ submenuLabel: { class: `!p-0` }, list: { class: `!p-[12px]` } }"
                   >
-                    <template #submenulabel="{ item }">
+                    <template #submenuitem="{ item }">
                       <span class="font-medium block">{{ item.label }}</span>
                     </template>
                     <template #item="{ item, props }">
@@ -796,7 +796,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
                         v-bind="props.action"
                         @click="handleAction(item.action)"
                       >
-                        <Icon :icon="item.icon" />
+                        <Icon :icon="item.icon || ''" />
                         <span>{{ item.label }}</span>
                       </button>
                     </template>
