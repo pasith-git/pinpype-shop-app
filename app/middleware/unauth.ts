@@ -10,6 +10,9 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         onResponse() {
           window.location.replace("/");
         },
+        onResponseError() {
+          preAuthStore.loading = false;
+        },
       })
       .then();
   }

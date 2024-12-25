@@ -71,11 +71,7 @@ export const useAuthStore = defineStore("auth", () => {
       },
     });
 
-    return resAuth
-      .then((res) => {})
-      .finally(() => {
-        preAuthStore.loading = false;
-      });
+    return resAuth;
   }
 
   return { fetchAuth, fetchUnAuth };
