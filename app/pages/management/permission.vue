@@ -673,7 +673,7 @@ async function handleDeleteAll(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiPath.permission.delete + "/" + data.value[index]?.id + "/permanent",
+    apiPath.permission.delete + "/" + data.value[index]?.id + "/forever",
     {
       ignoreResponseError: true,
       method: "DELETE",
@@ -702,7 +702,7 @@ async function handleDeleteAllForever(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.permission.delete +
-      "/permanent" +
+      "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,

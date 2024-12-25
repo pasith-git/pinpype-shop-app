@@ -17,7 +17,7 @@ function handleToggleMenuItem(id: number) {
 </script>
 
 <template>
-  <ul class="menu-list-sidebar">
+  <ul class="menu-list-sidebar px-[5px]">
     <li v-for="menu in menuList" :key="menu.id">
       <MenuItemSideBar v-bind="menu" @toggle-menu-item="handleToggleMenuItem" />
     </li>

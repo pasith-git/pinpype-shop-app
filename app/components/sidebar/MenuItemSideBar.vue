@@ -52,9 +52,9 @@ const listExists = props.list && props.list.length > 0;
 </script>
 
 <template>
-  <div class="menu-item-sidebar-wrapper">
+  <div class="menu-item-sidebar-wrapper rounded-md overflow-hidden">
     <Tooltip
-      :content="$t(_.capitalize(title))"
+      :content="title"
       theme="customized-left-side-bar"
       placement="right"
       :distance="10"
@@ -104,7 +104,7 @@ const listExists = props.list && props.list.length > 0;
           </div>
           <template v-if="!isLeftSideBarExpanded">
             <div class="text-left menu-item-sidebar-title grow ml-1 truncate">
-              {{ $t(_.capitalize(props.title)) }}
+              {{ title }}
             </div>
             <div class="menu-item-sidebar-toggle mr-1" v-if="listExists">
               <button class="flex text-white">
@@ -123,7 +123,7 @@ const listExists = props.list && props.list.length > 0;
       </DetectLink>
     </Tooltip>
     <Transition class="overflow-hidden">
-      <div class="menu-item-sidebar-list" v-if="isToggle">
+      <div class="menu-item-sidebar-list mt-[1px]" v-if="isToggle">
         <ul class="text-sm menu-item-sidebar-list-menu">
           <MenuItemSideBar
             v-for="menu in list"

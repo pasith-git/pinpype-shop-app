@@ -4,7 +4,6 @@ import PageLoad from "./components/loaders/PageLoad.vue";
 import Login from "./pages/auth/signin.vue";
 import Signup from "./pages/auth/signup.vue";
 import Currency from "./pages/management/currency.vue";
-import Group from "./pages/management/group.vue";
 import Loan from "./pages/management/loan.vue";
 import LoanApproval from "./pages/management/loanApproval.vue";
 import LoanDepartment from "./pages/management/loanDepartment.vue";
@@ -95,14 +94,6 @@ export default {
           path: "/management/roles",
           components: {
             default: Role,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "management-group",
-          path: "/management/groups",
-          components: {
-            default: Group,
             pageLoad: PageLoad,
           },
         },

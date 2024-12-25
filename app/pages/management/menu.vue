@@ -47,9 +47,7 @@ const { $ppFetch } = useNuxtApp();
 const isCreating = ref(false);
 const isUpdating = ref(false);
 
-const dataTableFilters = ref<DataTableFilter>({
-  limit: 10,
-});
+const { dataTableFilters, resetOffset, currentPage } = useDataTable();
 
 const rowStatus = ref<RowStatus>("idle");
 
@@ -104,8 +102,6 @@ const { data: roleSelectors } = useAsyncData(`roleSelectors`, () =>
     method: "get",
   }),
 );
-
-const currentPage = ref(1);
 
 const data = computed(() => {
   const result = (menuData.value?.data || []).map((value, index) => ({
@@ -384,10 +380,7 @@ function handleGlobalSearchSubmit() {
     filter_global: globalSearch.value,
   } as any;
 
-  if (currentPage.value > 1) {
-    delete dataTableFiltersCurrent["offset"];
-    currentPage.value = 1;
-  }
+  resetOffset();
 
   dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
@@ -469,10 +462,7 @@ function handleFilterSubmit(e: any) {
     }),
   };
 
-  if (currentPage.value > 1) {
-    delete dataTableFiltersCurrent["offset"];
-    currentPage.value = 1;
-  }
+  resetOffset();
 
   dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
 }
@@ -513,10 +503,7 @@ function handlePageSelectionChange(e: any) {
     limit: e,
   } as any;
 
-  if (currentPage.value > 1) {
-    delete dataTableFiltersCurrent["offset"];
-    currentPage.value = 1;
-  }
+  resetOffset();
 
   if (e === "ALL") {
     delete dataTableFiltersCurrent["limit"];
@@ -781,9 +768,15 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       method: "post",
       body: {
         title: e.title,
-        url: e.url,
-        icon: e.icon,
-        order_number: e.order_number || 0,
+        ...(e.url && {
+          url: e.url,
+        }),
+        ...(e.icon && {
+          icon: e.icon,
+        }),
+        ...(e.order_number && {
+          order_number: e.order_number,
+        }),
         ...(e.parent_menu.id && {
           parent_id: e.parent_menu.id,
         }),
@@ -797,10 +790,9 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       addToast(message.created, "success");
       isCreatedDialogOpen.value = false;
       const dataTableFiltersCurrent = dataTableFilters.value;
-      if (currentPage.value > 1) {
-        delete dataTableFiltersCurrent["offset"];
-        currentPage.value = 1;
-      }
+
+      resetOffset();
+
       dataTableFilters.value = {
         ...dataTableFiltersCurrent,
       };
@@ -1004,9 +996,8 @@ async function handleDeleteOne(index: number) {
   if (!res.errors) {
     addToast(message.deleted, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
+    resetOffset();
+
     dataTableFilters.value = {
       ...dataTableFiltersCurrent,
     };
@@ -1034,9 +1025,7 @@ async function handleDeleteAll(indexes: number[]) {
   if (!res.errors) {
     addToast(message.deleted, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
+    resetOffset();
     dataTableFilters.value = {
       ...dataTableFiltersCurrent,
     };
@@ -1062,9 +1051,8 @@ async function handleDeleteOneForever(index: number) {
   if (!res.errors) {
     addToast(message.deletedForever, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
+    resetOffset();
+
     dataTableFilters.value = {
       ...dataTableFiltersCurrent,
     };
@@ -1082,7 +1070,7 @@ async function handleDeleteAllForever(indexes: number[]) {
   const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
   const res = await $ppFetch<Response<any>>(
     apiPath.menu.delete +
-      "/permanent" +
+      "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
@@ -1093,9 +1081,7 @@ async function handleDeleteAllForever(indexes: number[]) {
   if (!res.errors) {
     addToast(message.deletedForever, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
+    resetOffset();
     dataTableFilters.value = {
       ...dataTableFiltersCurrent,
     };

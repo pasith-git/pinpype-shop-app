@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
-import ReportUserLoan from "./reportUserLoan.vue";
-import ReportLoan from "./reportLoan.vue";
 
 const breadcrumbList = ref(
   generateBreadcrumb([
@@ -19,12 +17,8 @@ const breadcrumbList = ref(
     <div
       class="table-management-wrapper rounded-md amazon-shadow p-4 border border-solid border-[#d8d8d8] overflow-auto grid"
     >
-      <div class="report-user-loan">
-        <ReportUserLoan />
-      </div>
-      <div class="report-loan mt-5">
-        <ReportLoan />
-      </div>
+      <div class="report-user-loan"></div>
+      <div class="report-loan mt-5"></div>
     </div>
   </PreLoad>
 </template>

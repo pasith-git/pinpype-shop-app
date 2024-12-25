@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Icon } from "@iconify/vue";
 import Timeline from "primevue/timeline";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import FileIcon from "~/components/FileIcon.vue";
@@ -8,8 +9,6 @@ import type Loan from "~/interfaces/models/loan.model";
 import { LoanApprovalStatus } from "~/interfaces/models/loanApproval.model";
 import type LoanProgressType from "~/interfaces/models/loanProgressType.model";
 import type Response from "~/interfaces/models/response.model";
-import { Icon } from "@iconify/vue";
-import ReportUserLoan from "~/pages/report/reportUserLoan.vue";
 
 const route = useRoute();
 

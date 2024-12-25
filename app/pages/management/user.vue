@@ -10,7 +10,6 @@ import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
-import type Group from "@/interfaces/models/group.model";
 import type User from "@/interfaces/models/user.model";
 import { useToast } from "@/lib/toast/useToast";
 import { createdUserchema, updatedUserSchema } from "@/schemas/user.schema";
@@ -119,18 +118,6 @@ const userBcelHrmSelectors = computed(
         _fullname: value.fullname,
       };
     }) || [],
-);
-
-const { data: groupSelectors, refresh: refreshGroupSelectors } = useAsyncData(
-  `groupSelectors`,
-  () =>
-    $ppFetch<Response<Group[]>>(apiPath.group.getAll, {
-      ignoreResponseError: true,
-      method: "get",
-    }),
-  {
-    immediate: false,
-  },
 );
 
 const { data: roleSelectors, refresh: refreshRoleSelector } = useAsyncData(
@@ -1026,7 +1013,6 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 }
 
 function handleCreatedFormOnUpdatingData() {
-  groupsCreatedField.value.options = groupSelectors.value?.data || [];
   rolesCreatedField.value.options = roleSelectors.value?.data || [];
   bcelHrmCreatedField.value.options = userBcelHrmSelectors.value;
 }
@@ -1212,11 +1198,6 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 
 function handleUpdatedFormOnUpdatingData(e: any) {
   idActiveUpdated.value = data.value[e]?.id || "";
-  const userGroups = filterArrayObjectByKey(
-    groupSelectors.value?.data || [],
-    data.value[e]?.groups || [],
-    "id",
-  ).map((group) => ({ id: group.id, name: group.name }));
   const userRoles = filterArrayObjectByKey(
     roleSelectors.value?.data || [],
     data.value[e]?.roles || [],
@@ -1246,11 +1227,9 @@ function handleUpdatedFormOnUpdatingData(e: any) {
 
   usernameUpdatedField.value.value = data.value[e]?.username || "";
   emailUpdatedField.value.value = data.value[e]?.email || "";
-  groupsUpdatedField.value.value = userGroups.length > 0 ? userGroups : "";
   rolesUpdatedField.value.value = userRoles.length > 0 ? userRoles : "";
   passwordUpdatedField.value.value = "";
   rePasswordUpdatedField.value.value = "";
-  groupsUpdatedField.value.options = groupSelectors.value?.data || [];
   rolesUpdatedField.value.options = roleSelectors.value?.data || [];
   isActiveUpdatedField.value.value = !!data.value[e]?.is_active;
   isDeletedUpdatedField.value.value = !!data.value[e]?.is_deleted;
