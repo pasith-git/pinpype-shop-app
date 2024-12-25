@@ -89,7 +89,15 @@ async function handleSignInSubmit(e: any) {
     <div class="sign-in-wrapper flex items-center justify-center w-full h-full overflow-auto p-2">
       <div class="sign-in-paper px-5 py-6 rounded m-auto w-[350px]">
         <div class="header">
-          <div class="title text-[2rem] font-500">BP-COUNTER</div>
+          <div class="title flex items-center mb-2">
+            <div class="bcel-logo flex">
+              <img
+                src="http://10.0.2.187:8080/assets/dist/img/logobcel.png"
+                class="h-[40px] w-[40px]"
+              />
+            </div>
+            <div class="title text-[2rem] font-500 ml-2">BP-COUNTER</div>
+          </div>
           <span class="text-xs font-light">Sign in !</span>
         </div>
         <div class="body mt-2">

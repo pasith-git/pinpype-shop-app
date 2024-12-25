@@ -3,9 +3,8 @@ import type Menu from "@/interfaces/models/menu.model";
 import { Icon } from "@iconify/vue";
 import { provide, ref } from "vue";
 import { useSideBarStore } from "~/store/sidebar";
-import Spinner01 from "../loaders/Spinner01.vue";
-import MenuListSideBar from "../sidebar/MenuListSideBar.vue";
-import Tooltip from "../tooltips/Tooltip.vue";
+import MenuListSideBar from "~/components/sidebar/MenuListSideBar.vue";
+import Spinner01 from "~/components/loaders/Spinner01.vue";
 
 const sideBarStore = useSideBarStore();
 
@@ -55,11 +54,11 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
       </button>
     </div>
     <div
-      class="left-side-bar w-full h-full relative transition transition-all overflow-y-auto flex flex-col amazon-shadow"
+      class="left-side-bar w-full h-full relative transition transition-all flex flex-col amazon-shadow z-50"
       :class="[isLeftSideBarExpanded ? 'w-[55px] min-w-[55px]' : 'w-[250px] min-w-[250px]']"
     >
       <div
-        class="left-side-bar-header h-[52.5px] flex text-white items-center justify-center font-bold mb-1 whitespace-nowrap sticky bg-[var(--default-bp-main-color)]"
+        class="left-side-bar-header h-[52.5px] flex text-white items-center justify-center font-bold whitespace-nowrap sticky bg-[var(--default-bp-main-color)]"
         :class="{ 'text-lg': isLeftSideBarExpanded }"
       >
         <div class="bcel-logo flex">
@@ -79,9 +78,9 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
         </Tooltip> -->
         <span v-if="!isLeftSideBarExpanded" class="ml-2">BP-COUNTER</span>
       </div>
-      <div class="left-side-bar-menu flex-1">
+      <div class="left-side-bar-menu flex-1 overflow-y-auto relative">
         <div
-          class="left-side-bar-menu-wrapper absolute w-full overflow-hidden"
+          class="left-side-bar-menu-wrapper absolute w-full overflow-hidden mt-[2px]"
           v-if="!loading && menuList && menuList.length > 0"
         >
           <MenuListSideBar

@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import LeftSideBar from "@/components/sections/LeftSideBar.vue";
-import NavBar from "@/components/sections/NavBar.vue";
 import { usePreAuthStore } from "~/store/preAuth";
 import Forbidden from "../features/Forbidden.vue";
+import LeftSideBar from "~/views/LeftSideBar.vue";
+import NavBar from "~/views/NavBar.vue";
+import Footer from "~/views/Footer.vue";
 const preAuthStore = usePreAuthStore();
 </script>
 
 <template>
-  <div class="pinpype-base h-full flex w-full">
+  <div class="bp-admin-layout-base h-full flex w-full">
     <template v-if="preAuthStore.loading">
       <router-view name="pageLoad" />
     </template>
@@ -15,7 +16,7 @@ const preAuthStore = usePreAuthStore();
       <div class="left-panel">
         <LeftSideBar />
       </div>
-      <div class="right-panel grow flex flex-col overflow-auto">
+      <div class="right-panel grow flex flex-col overflow-auto relative">
         <NavBar />
         <div
           class="main-content p-5 overflow-auto flex flex-col h-full min-h-[500px]"
@@ -23,6 +24,7 @@ const preAuthStore = usePreAuthStore();
         >
           <router-view />
         </div>
+        <Footer />
       </div>
     </template>
     <template

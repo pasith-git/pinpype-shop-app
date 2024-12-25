@@ -1,32 +1,15 @@
 <script setup lang="tsx">
-import Breadcrumb from "~/components/Breadcrumb.vue";
-import PreLoad from "~/components/PreLoad.vue";
-import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { Icon } from "@iconify/vue";
-import { createColumnHelper } from "@tanstack/vue-table";
-import Checkbox from "primevue/checkbox";
-import qs from "qs";
-import { h } from "vue";
+import { type RowStatus } from "@/components/table/DataTable.vue";
 import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
-import message from "@/constants/message.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
-import type Group from "@/interfaces/models/group.model";
 import type User from "@/interfaces/models/user.model";
 import { useToast } from "@/lib/toast/useToast";
-import { createdUserchema, updatedUserSchema } from "@/schemas/user.schema";
-import type DataTableFilter from "@/types/dataTableFilter";
-import type { DynamicField } from "@/types/field";
-import type Role from "@/interfaces/models/role.model";
-import { removeObjectKeysWithFalsyValues } from "@/utils/object";
-import { filterArrayObjectByKey } from "@/utils/array";
-import Null from "~/components/feature/Null.vue";
-import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
-import _ from "lodash";
-import Image from "primevue/image";
-import { usePreAuthStore } from "~/store/preAuth";
 import Tag from "primevue/tag";
+import Breadcrumb from "~/components/Breadcrumb.vue";
+import PreLoad from "~/components/PreLoad.vue";
+import { usePreAuthStore } from "~/store/preAuth";
 
 const { addToast } = useToast();
 
@@ -103,8 +86,7 @@ function setDefaultImage(event: Event) {
           <div class="flex flex-col">
             <div class="flex">
               <span class="font-bold text-lg">{{ activeUser.username }}</span>
-              <Divider layout="vertical" />
-              <span class="font-bold text-lg">{{ activeUser.fullname }}</span>
+              <span class="font-bold text-lg ml-2">{{ activeUser.fullname }}</span>
             </div>
             <span class="text-sm font-bold color-[var(--default-semi-text)]">{{
               activeUser.email

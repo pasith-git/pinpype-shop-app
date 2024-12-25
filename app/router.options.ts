@@ -1,5 +1,5 @@
 import type { RouterConfig } from "nuxt/schema";
-import Admin from "./components/layouts/Admin.vue";
+import AdminLayout from "./components/layouts/AdminLayout.vue";
 import PageLoad from "./components/loaders/PageLoad.vue";
 import Login from "./pages/auth/signin.vue";
 import Signup from "./pages/auth/signup.vue";
@@ -25,21 +25,13 @@ import LoanOverviewDetails from "./pages/loanOverviewDetails.vue";
 
 export default {
   routes: (_routes) => [
-    // {
-    //   name: "user-not-active",
-    //   path: "/user-not-active",
-    //   components: {
-    //     default: () => import("@/components/notActive.vue"),
-    //     pageLoad: PageLoad,
-    //   },
-    // },
     {
       name: "default-layout",
       path: "",
       meta: {
         middleware: "auth",
       },
-      component: Admin,
+      component: AdminLayout,
       children: [
         {
           name: "home",
@@ -57,22 +49,14 @@ export default {
             pageLoad: PageLoad,
           },
         },
-        {
+        /* {
           name: "loan-overview-dn",
           path: "/loan-overview/:dn",
           components: {
             default: LoanOverviewDetails,
             pageLoad: PageLoad,
           },
-        },
-        {
-          name: "loan-overview",
-          path: "/loan-overview",
-          components: {
-            default: LoanOverview,
-            pageLoad: PageLoad,
-          },
-        },
+        }, */
         {
           name: "management-users",
           path: "/management/users",
@@ -98,50 +82,10 @@ export default {
           },
         },
         {
-          name: "management-permissions",
-          path: "/management/permissions",
-          components: {
-            default: Permission,
-            pageLoad: PageLoad,
-          },
-        },
-        {
           name: "management-menus",
           path: "/management/menus",
           components: {
             default: Menu,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "management-currencies",
-          path: "/management/currencies",
-          components: {
-            default: Currency,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "management-loan-departments",
-          path: "/management/loan-departments",
-          components: {
-            default: LoanDepartment,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "management-loan-progress-types",
-          path: "/management/loan-progress-types",
-          components: {
-            default: LoanProgressType,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "management-loan-types",
-          path: "/management/loan-types",
-          components: {
-            default: LoanType,
             pageLoad: PageLoad,
           },
         },
@@ -154,50 +98,10 @@ export default {
           },
         },
         {
-          name: "management-loan-approvals",
-          path: "/management/loan-approvals",
-          components: {
-            default: LoanApproval,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "management-loan-pending-approvals",
-          path: "/management/loan-pending-approvals",
-          components: {
-            default: () => import("./pages/management/loanPendingApproval.vue"),
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "my-tasks-approval-lists",
-          path: "/my-tasks/approval-lists",
-          components: {
-            default: MyApprovalList,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "reports",
-          path: "/reports",
-          components: {
-            default: Report,
-            pageLoad: PageLoad,
-          },
-        },
-        {
           name: "my-profile",
           path: "/my-profile",
           components: {
             default: MyProfile,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "loan-details",
-          path: "/loan-details/:id",
-          components: {
-            default: LoanDetails,
             pageLoad: PageLoad,
           },
         },

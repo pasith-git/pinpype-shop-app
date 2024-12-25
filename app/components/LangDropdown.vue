@@ -45,7 +45,7 @@ function handleChangeLocale(id: string) {
       @click="toggle"
       aria-haspopup="true"
       aria-controls="overlay_menu"
-      class="flex items-center"
+      class="flex items-center btn-lang-switcher"
     >
       <span class="font-bold mr-1">
         {{ locale.toUpperCase() }}
