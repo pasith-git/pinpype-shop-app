@@ -68,7 +68,7 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
           />
         </div>
         <!-- <Tooltip
-          :content="`BP-COUNTER`"
+          :content="`BCEL Bill Payment`"
           theme="customized"
           v-if="isLeftSideBarExpanded"
           :placement="`right`"
@@ -76,11 +76,11 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
         >
           <span>B</span>
         </Tooltip> -->
-        <span v-if="!isLeftSideBarExpanded" class="ml-2">BP-COUNTER</span>
+        <span v-if="!isLeftSideBarExpanded" class="ml-2">BCEL Bill Payment</span>
       </div>
       <div class="left-side-bar-menu flex-1 overflow-y-auto relative">
         <div
-          class="left-side-bar-menu-wrapper absolute w-full overflow-hidden mt-[2px]"
+          class="left-side-bar-menu-wrapper absolute w-full overflow-hidden"
           v-if="!loading && menuList && menuList.length > 0"
         >
           <MenuListSideBar

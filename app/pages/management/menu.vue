@@ -298,6 +298,7 @@ const updatedAtBetweenFieldFilter = ref<DynamicField>({
 });
 
 const titleFieldSort = ref<DynamicField>({
+  id: "title",
   name: "sort_by_title",
   type: "sort",
   label: "Title",
@@ -891,9 +892,15 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         method: "PUT",
         body: {
           title: e.title,
-          url: e.url,
-          icon: e.icon,
-          order_number: e.order_number,
+          ...(e.url && {
+            url: e.url,
+          }),
+          ...(e.icon && {
+            icon: e.icon,
+          }),
+          ...(e.order_number && {
+            order_number: e.order_number,
+          }),
           ...(urlUpdatedField.value.isNull && {
             clear_url: true,
           }),
@@ -1114,6 +1121,7 @@ const breadcrumbList = ref(
         <Breadcrumb :breadcrumbList />
       </div>
       <DataTable
+        sort-mode="attached"
         id="menu-management"
         create-form-title="Create menu"
         update-form-title="Update menu"
@@ -1193,3 +1201,11 @@ const breadcrumbList = ref(
     </template>
   </PreLoad>
 </template>
+<style>
+.filter-popper .v-popper__inner {
+  overflow: unset;
+}
+.sort-popper .v-popper__inner {
+  overflow: unset;
+}
+</style>

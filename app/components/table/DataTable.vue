@@ -41,6 +41,7 @@ interface ChildTable {
 export type RowStatus = "idle" | "loading" | "not found" | "found";
 
 type DataTableProps = {
+  sortMode?: string;
   id?: string;
   columns: AccessorKeyColumnDef<any, any>[] | AccessorColumnDef<any, any>[];
   createForm?: any;
@@ -104,6 +105,21 @@ const isCreatedDialogOpen = defineModel("isCreatedDialogOpen");
 const isUpdatedDialogOpen = defineModel("isUpdatedDialogOpen");
 
 const props = defineProps<DataTableProps>();
+
+const sortMode = toRef(props, "sortMode", "splitted");
+
+const transformFieldSorts = (fieldsSort: DynamicField[]) => {
+  return fieldsSort.reduce((acc: any, field, index) => {
+    const key = field.id;
+    if (key) {
+      acc[key] = field;
+    }
+    return acc;
+  }, {});
+};
+
+const transformedFieldsSort = computed(() => transformFieldSorts(props.fieldsSort));
+
 const rowSelection = ref<RowSelectionState>({});
 
 const expandedState = ref<ExpandedState>({});
@@ -111,8 +127,6 @@ const expandedState = ref<ExpandedState>({});
 const canDeleteMultiple = computed(() => Object.keys(rowSelection.value).length > 1);
 
 const featureStore = useFeatureStore();
-
-const preAuthStore = usePreAuthStore();
 
 const tableOptions = ref<TableOptionsWithReactiveData<any>>({
   get data() {
@@ -385,6 +399,17 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       : []
     : nestedRowValue;
 }
+
+function handleSort(inputSortValue: string) {
+  switch (inputSortValue) {
+    case "asc":
+      return "";
+    case "desc":
+      return "asc";
+    default:
+      return "desc";
+  }
+}
 </script>
 
 <template>
@@ -527,7 +552,7 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
   </ConfirmDialog>
 
   <div
-    class="table-management-wrapper rounded-md amazon-shadow border border-solid border-[#d8d8d8] overflow-auto grid"
+    class="table-management-wrapper rounded-md border border-solid border-[#d8d8d8] overflow-auto grid"
     :id="id"
   >
     <div class="p-2 pb-0 bg-white">
@@ -538,13 +563,13 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
           @keyup.enter="handleGlobalSearchSubmit"
         />
         <InputGroupAddon
-          class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all"
+          class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all overflow-hidden"
         >
           <button
-            class="flex w-full h-full items-center justify-center text-white"
+            class="flex w-full h-full items-center justify-center text-white bg-[#EEF2F6]"
             @click="handleGlobalSearchSubmit"
           >
-            <Icon icon="fa-solid:search" />
+            <Icon icon="fa-solid:search" class="text-black" />
           </button>
         </InputGroupAddon>
       </InputGroup>
@@ -568,7 +593,10 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
               }),
             }"
           >
-            <span>Excel</span>
+            <div class="flex justify-center items-center gap-x-1">
+              <Icon icon="ri:file-excel-2-fill"></Icon>
+              <span>Excel</span>
+            </div>
           </button>
           <Button
             class="h-[35px]"
@@ -593,9 +621,9 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
         </div>
         <div class="panel-right flex gap-x-1">
           <VDropdown
+            popperClass="filter-popper"
             strategy="fixed"
             placement="bottom-end"
-            :autoHide="false"
             :flip="true"
             :shift="true"
             auto-boundary-max-size
@@ -635,18 +663,18 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
             </template>
           </VDropdown>
           <VDropdown
+            popperClass="sort-popper"
             strategy="fixed"
             placement="bottom-end"
-            :autoHide="false"
             :flip="true"
             :shift="true"
             auto-boundary-max-size
           >
-            <Button size="small" severity="info" class="h-[35px]">
+            <Button size="small" severity="info" class="h-[35px]" v-if="sortMode === 'splitted'">
               <Icon icon="fa-solid:sort"></Icon>
               <span>Sort</span>
             </Button>
-            <template #popper>
+            <template #popper v-if="sortMode === 'splitted'">
               <div class="w-[20rem] p-5 max-h-[500px] overflow-auto relative">
                 <button
                   v-close-popper
@@ -683,7 +711,6 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
         </div>
       </div>
     </div>
-
     <div class="customized-scrollbar table-layout overflow-auto">
       <table
         class="customized-scrollbar table data-table border-collapse whitespace-nowrap min-w-full"
@@ -691,16 +718,59 @@ function checkChildRow(row: any, childTable: ChildTable): any[] {
       >
         <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
           <tr v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
-            <th v-for="header in headerGroup.headers" :key="header.id" :class="[header.id]">
-              <FlexRender
-                v-if="!header.isPlaceholder"
-                :render="
-                  typeof header.column.columnDef.header === 'string'
-                    ? $t(header.column.columnDef.header)
-                    : header.column.columnDef.header
-                "
-                :props="header.getContext()"
-              />
+            <th
+              v-for="(header, index) in headerGroup.headers"
+              :key="header.id"
+              :class="[header.id]"
+            >
+              <span class="flex items-center justify-between">
+                <FlexRender
+                  v-if="!header.isPlaceholder"
+                  :render="
+                    typeof header.column.columnDef.header === 'string'
+                      ? $t(header.column.columnDef.header)
+                      : header.column.columnDef.header
+                  "
+                  :props="header.getContext()"
+                />
+                <button
+                  @click="
+                    () => {
+                      const finalizedFieldsSort: any = {};
+                      Object.keys(transformedFieldsSort).forEach((key) => {
+                        finalizedFieldsSort[transformedFieldsSort[key].name] =
+                          transformedFieldsSort[key]?.value;
+                      });
+                      handleFieldSortChange({
+                        name: transformedFieldsSort[header.column.id]?.name,
+                        value: handleSort(transformedFieldsSort[header.column.id]?.value),
+                      });
+                      handleSortSubmit({
+                        ...finalizedFieldsSort,
+                        [transformedFieldsSort[header.column.id].name]:
+                          transformedFieldsSort[header.column.id]?.value,
+                      });
+                    }
+                  "
+                  v-if="
+                    sortMode === 'attached' &&
+                    header.column.getCanSort() &&
+                    transformedFieldsSort[header.column.id]?.name
+                  "
+                  class="flex p-1.5 rounded-full transition-all hover:bg-[#dee1e5]"
+                >
+                  <template v-if="transformedFieldsSort[header.column.id]?.value === 'desc'">
+                    <Icon icon="fa-solid:sort-alpha-up" />
+                  </template>
+                  <template v-if="transformedFieldsSort[header.column.id]?.value === 'asc'">
+                    <Icon icon="fa-solid:sort-alpha-down" />
+                  </template>
+                  <template v-if="transformedFieldsSort[header.column.id]?.value === ''">
+                    <Icon icon="fa-solid:sort-alpha-up" class="opacity-30" />
+                  </template>
+                </button>
+              </span>
+
               <!-- <pre>{{ typeof header.column.columnDef.header }}</pre> -->
               <div
                 v-if="header.column.getCanResize()"
@@ -1019,6 +1089,10 @@ th.check {
   text-align: center !important;
   width: 0.5%;
   min-width: 0.5%;
+}
+
+th.select span {
+  justify-content: center;
 }
 
 .table td.update,

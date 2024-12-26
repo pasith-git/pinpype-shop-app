@@ -116,7 +116,7 @@ const isRoleAllowed = computed(() =>
     <div class="sign-up-wrapper flex items-center justify-center w-full h-full overflow-auto p-2">
       <div class="sign-up-paper px-5 py-6 rounded m-auto w-[400px]">
         <div class="header">
-          <div class="title text-[2rem] font-500">BP-COUNTER</div>
+          <div class="title text-[2rem] font-500">BCEL Bill Payment</div>
           <span class="text-xs font-light">Sign up !</span>
         </div>
         <div class="body mt-2">

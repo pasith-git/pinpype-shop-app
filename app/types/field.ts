@@ -19,6 +19,7 @@ export type DynamicFieldType =
   | "file";
 
 export interface DynamicField {
+  id?: string;
   index?: number;
   rule?: any;
   name: string;

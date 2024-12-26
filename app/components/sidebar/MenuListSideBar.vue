@@ -17,7 +17,10 @@ function handleToggleMenuItem(id: number) {
 </script>
 
 <template>
-  <ul class="menu-list-sidebar" :class="{ 'flex flex-col items-center': isLeftSideBarExpanded }">
+  <ul
+    class="menu-list-sidebar py-[2px]"
+    :class="{ 'flex flex-col items-center': isLeftSideBarExpanded }"
+  >
     <li v-for="menu in menuList" :key="menu.id" class="flex mx-[5px]">
       <MenuItemSideBar v-bind="menu" @toggle-menu-item="handleToggleMenuItem" />
     </li>

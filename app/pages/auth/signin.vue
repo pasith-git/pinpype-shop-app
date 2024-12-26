@@ -87,7 +87,7 @@ async function handleSignInSubmit(e: any) {
 <template>
   <div class="sign-in w-full h-full">
     <div class="sign-in-wrapper flex items-center justify-center w-full h-full overflow-auto p-2">
-      <div class="sign-in-paper px-5 py-6 rounded m-auto w-[350px]">
+      <div class="sign-in-paper px-5 py-6 rounded m-auto w-[400px]">
         <div class="header">
           <div class="title flex items-center mb-2">
             <div class="bcel-logo flex">
@@ -96,7 +96,7 @@ async function handleSignInSubmit(e: any) {
                 class="h-[40px] w-[40px]"
               />
             </div>
-            <div class="title text-[2rem] font-500 ml-2">BP-COUNTER</div>
+            <div class="title text-[2rem] font-500 ml-2">BCEL Bill Payment</div>
           </div>
           <span class="text-xs font-light">Sign in !</span>
         </div>
