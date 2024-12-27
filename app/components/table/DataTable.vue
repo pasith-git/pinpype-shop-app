@@ -1021,6 +1021,12 @@ function handleSort(inputSortValue: string) {
   transition: all 0.3s ease;
 }
 
+.cell-wrapper:hover .cell-tooltip {
+  visibility: visible;
+  top: -35px;
+  opacity: 1;
+}
+
 .cell-tooltip::before {
   position: absolute;
   content: "";
@@ -1033,12 +1039,6 @@ function handleSort(inputSortValue: string) {
   transform: translateX(-50%) rotate(45deg);
   bottom: -10%;
   transition-duration: 0.3s;
-}
-
-.cell-wrapper:hover .cell-tooltip {
-  visibility: visible;
-  top: -30px;
-  opacity: 1;
 }
 
 .data-table {
