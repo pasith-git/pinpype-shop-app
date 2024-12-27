@@ -1020,6 +1020,21 @@ function handleSort(inputSortValue: string) {
   opacity: 0;
   transition: all 0.3s ease;
 }
+
+.cell-tooltip::before {
+  position: absolute;
+  content: "";
+  width: 10px;
+  height: 10px;
+  background-color: rgba(0, 0, 0, 0.8);
+  background-size: 1000%;
+  background-position: center;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  bottom: -10%;
+  transition-duration: 0.3s;
+}
+
 .cell-wrapper:hover .cell-tooltip {
   visibility: visible;
   top: -30px;
