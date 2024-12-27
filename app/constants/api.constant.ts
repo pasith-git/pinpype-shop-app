@@ -1,6 +1,6 @@
-import { features } from "process";
-
 const apiBaseUrl = "http://localhost:8085/v1";
+
+const apiBpFileUploadUrl = "http://10.0.2.184:8080";
 
 const apiPath = {
   user: {
@@ -57,7 +57,9 @@ const apiPath = {
     download: "/files/download",
     delete: "/files",
   },
-
+  modificationDocument: {
+    getAll: "/FileUploadApi/fileInfoWithStatus/ALL",
+  },
   auth: {
     checkpoint: "/auth/checkpoint",
     bcelHrmLogin: "/auth/bcel-hrm/login",
@@ -121,4 +123,4 @@ const apiPath = {
   },
 };
 
-export { apiBaseUrl, apiPath };
+export { apiBaseUrl, apiBpFileUploadUrl, apiPath };

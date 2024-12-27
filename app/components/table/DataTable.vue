@@ -28,8 +28,8 @@ import { usePreAuthStore } from "~/store/preAuth";
 import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
-import Tooltip from "../tooltips/Tooltip.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
+import Tooltip from "../tooltips/Tooltip.vue";
 
 interface ChildTable {
   title?: string;
@@ -290,13 +290,13 @@ const requireDeleteAllForeverConfirmation = () => {
 };
 
 /* handling page numbers */
-const selectedPageNumber = ref(10);
+const selectedPageNumber = ref(props.numberOfRowPerPage);
 
 const pageNumbers = ref([
   { name: 10, code: 10 },
-  { name: 30, code: 30 },
+  { name: props.numberOfRowPerPage, code: props.numberOfRowPerPage },
   { name: 50, code: 50 },
-  { name: "ALL", code: "ALL" },
+  { name: 100, code: 100 },
 ]);
 
 /* handling actions */
@@ -550,7 +550,6 @@ function handleSort(inputSortValue: string) {
       </div>
     </template>
   </ConfirmDialog>
-
   <div
     class="table-management-wrapper rounded-md border border-solid border-[#d8d8d8] overflow-auto grid"
     :id="id"
@@ -723,7 +722,14 @@ function handleSort(inputSortValue: string) {
               :key="header.id"
               :class="[header.id]"
             >
-              <span class="flex items-center justify-between">
+              <span
+                class="flex items-center justify-between"
+                v-if="
+                  sortMode === 'attached' &&
+                  header.column.getCanSort() &&
+                  transformedFieldsSort[header.column.id]?.name
+                "
+              >
                 <FlexRender
                   v-if="!header.isPlaceholder"
                   :render="
@@ -752,11 +758,6 @@ function handleSort(inputSortValue: string) {
                       });
                     }
                   "
-                  v-if="
-                    sortMode === 'attached' &&
-                    header.column.getCanSort() &&
-                    transformedFieldsSort[header.column.id]?.name
-                  "
                   class="flex p-1.5 rounded-full transition-all hover:bg-[#dee1e5]"
                 >
                   <template v-if="transformedFieldsSort[header.column.id]?.value === 'desc'">
@@ -769,6 +770,17 @@ function handleSort(inputSortValue: string) {
                     <Icon icon="fa-solid:sort-alpha-up" class="opacity-30" />
                   </template>
                 </button>
+              </span>
+              <span v-else>
+                <FlexRender
+                  v-if="!header.isPlaceholder"
+                  :render="
+                    typeof header.column.columnDef.header === 'string'
+                      ? $t(header.column.columnDef.header)
+                      : header.column.columnDef.header
+                  "
+                  :props="header.getContext()"
+                />
               </span>
 
               <!-- <pre>{{ typeof header.column.columnDef.header }}</pre> -->
@@ -804,13 +816,13 @@ function handleSort(inputSortValue: string) {
               }"
             >
               <td
-                v-for="cell in row.getVisibleCells()"
+                v-for="(cell, index) in row.getVisibleCells()"
                 :key="cell.id"
                 class="border-solid border-b border-[#d8d8d8] row"
                 :class="[cell.column.id]"
                 :style="{ width: `${cell.column.getSize()}px` }"
               >
-                <div class="relative">
+                <div class="relative cell">
                   <template
                     v-if="
                       cell.getContext().getValue() &&
@@ -819,17 +831,17 @@ function handleSort(inputSortValue: string) {
                       !cell.id.includes('is_')
                     "
                   >
-                    <Tooltip
-                      :content="cell.getContext().getValue()?.toString() || ''"
-                      theme="customized"
-                    >
+                    <div class="grid cell-wrapper relative w-fit">
+                      <span class="cell-tooltip">{{
+                        cell.getContext().getValue()?.toString()
+                      }}</span>
                       <span class="overflow-hidden text-ellipsis">
                         <FlexRender
                           :render="cell.column.columnDef.cell"
                           :props="cell.getContext()"
                         />
                       </span>
-                    </Tooltip>
+                    </div>
                   </template>
                   <template v-else>
                     <span class="overflow-hidden text-ellipsis">
@@ -915,21 +927,16 @@ function handleSort(inputSortValue: string) {
                                   :key="index"
                                 >
                                   <td>
-                                    <Tooltip :content="(index + 1).toString()" theme="customized">
-                                      <span class="overflow-hidden text-ellipsis">
-                                        {{ index + 1 }}
-                                      </span>
-                                    </Tooltip>
+                                    <span class="overflow-hidden text-ellipsis">
+                                      {{ index + 1 }}
+                                    </span>
                                   </td>
                                   <td v-for="(column, index) in childTable.columns" :key="index">
-                                    <Tooltip
-                                      :content="childRow[column] as string"
-                                      theme="customized"
-                                    >
+                                    <div class="grid">
                                       <span class="overflow-hidden text-ellipsis">
                                         {{ childRow[column] }}
                                       </span>
-                                    </Tooltip>
+                                    </div>
                                   </td>
                                 </tr>
                               </template>
@@ -999,6 +1006,26 @@ function handleSort(inputSortValue: string) {
 </template>
 
 <style scoped>
+.cell-tooltip {
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 5px 7px;
+  border-radius: 4px;
+  z-index: 10000;
+  position: absolute;
+  visibility: hidden;
+  font-size: 0.8rem;
+  top: -10px;
+  left: 0;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+.cell-wrapper:hover .cell-tooltip {
+  visibility: visible;
+  top: -30px;
+  opacity: 1;
+}
+
 .data-table {
   width: 100%;
   position: relative;
@@ -1032,7 +1059,6 @@ td {
   position: relative;
   vertical-align: middle;
   text-align: left;
-  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -1107,6 +1133,21 @@ td.check {
   text-align: center !important;
   width: 0.5%;
   min-width: 0.5%;
+}
+
+td.no {
+  width: 80px !important;
+  min-width: 80px !important;
+}
+
+td.no .cell {
+  display: flex;
+  justify-content: center;
+}
+
+td.no .cell-tooltip {
+  left: 50%;
+  transform: translate(-50%, 0%);
 }
 
 .table .parent-tbody .parent-tr {

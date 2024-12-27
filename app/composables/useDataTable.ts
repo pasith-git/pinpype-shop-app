@@ -1,8 +1,9 @@
 import type DataTableFilter from "~/types/dataTableFilter";
 
-const useDataTable = () => {
+const useDataTable = (options?: any) => {
   const dataTableFilters = ref<DataTableFilter>({
     limit: 10,
+    ...options,
   });
 
   const currentPage = ref(1);

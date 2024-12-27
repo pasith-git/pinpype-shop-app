@@ -1,27 +1,17 @@
 import type { RouterConfig } from "nuxt/schema";
 import AdminLayout from "./components/layouts/AdminLayout.vue";
+import UnAuth from "./components/layouts/UnAuth.vue";
 import PageLoad from "./components/loaders/PageLoad.vue";
+import AboutUs from "./pages/aboutUs.vue";
 import Login from "./pages/auth/signin.vue";
 import Signup from "./pages/auth/signup.vue";
-import Currency from "./pages/management/currency.vue";
-import Loan from "./pages/management/loan.vue";
-import LoanApproval from "./pages/management/loanApproval.vue";
-import LoanDepartment from "./pages/management/loanDepartment.vue";
-import LoanProgressType from "./pages/management/loanProgressType.vue";
-import LoanType from "./pages/management/loanType.vue";
-import Menu from "./pages/management/menu.vue";
-import Permission from "./pages/management/permission.vue";
-import Role from "./pages/management/role.vue";
-import MyProfile from "./pages/myProfile.vue";
-import MyApprovalList from "./pages/my-tasks/myApprovalList.vue";
-import Report from "./pages/report/report.vue";
-import UnAuth from "./components/layouts/UnAuth.vue";
-import User from "./pages/management/user.vue";
 import Home from "./pages/home.vue";
-import AboutUs from "./pages/aboutUs.vue";
-import LoanDetails from "./pages/loanDetails.vue";
-import LoanOverview from "./pages/loanOverview.vue";
-import LoanOverviewDetails from "./pages/loanOverviewDetails.vue";
+import Loan from "./pages/management/loan.vue";
+import Menu from "./pages/management/menu.vue";
+import Role from "./pages/management/role.vue";
+import User from "./pages/management/user.vue";
+import MyProfile from "./pages/myProfile.vue";
+import ModificationDocument from "./pages/management/modificationDocument.vue";
 
 export default {
   routes: (_routes) => [
@@ -94,6 +84,14 @@ export default {
           path: "/management/loans",
           components: {
             default: Loan,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "upload-modification-documents",
+          path: "/upload-modification-documents",
+          components: {
+            default: ModificationDocument,
             pageLoad: PageLoad,
           },
         },
