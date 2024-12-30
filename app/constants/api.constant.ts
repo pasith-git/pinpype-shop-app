@@ -64,6 +64,12 @@ const apiPath = {
     selector: "/FileUploadApi/selectors",
     delete: "/FileUploadApi",
   },
+  providerGroup: {
+    getAll: "FileUploadApi/providerGroupList",
+  },
+  branch: {
+    getAll: "FileUploadApi/branchList",
+  },
   auth: {
     checkpoint: "/auth/checkpoint",
     bcelHrmLogin: "/auth/bcel-hrm/login",

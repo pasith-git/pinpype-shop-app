@@ -15,6 +15,7 @@ import qs from "qs";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
+import type Branch from "~/interfaces/models/branch.model";
 import type ModificationDocument from "~/interfaces/models/modificationDocument.model";
 import {
   generateModificationDocumentReadableStatus,
@@ -94,11 +95,43 @@ const {
   ),
 );
 
+const { data: providerGroupSelectors } = useAsyncData(`providerGroupSelectors`, () =>
+  $bpFetch<string[]>(apiPath.providerGroup.getAll, {
+    ignoreResponseError: true,
+    method: "get",
+  }),
+);
+
+const mutatedProviderGroupSelectors = computed(() =>
+  (providerGroupSelectors.value || []).map((v) => {
+    return {
+      id: v,
+      name: v,
+    };
+  }),
+);
+
+const { data: branchSelectors } = useAsyncData(`branchSelectors`, () =>
+  $bpFetch<Branch[]>(apiPath.branch.getAll, {
+    ignoreResponseError: true,
+    method: "get",
+  }),
+);
+
+const mutatedBranchSelectors = computed(() =>
+  (branchSelectors.value || []).map((v) => {
+    return {
+      id: v.branchCode,
+      name: `${v.branchCode} ${v.branchNameEN}`,
+    };
+  }),
+);
+
 const defaultData = ref<ModificationDocument[]>([]);
 
 const isAllowedChangeDefaultData = ref<boolean>(false);
 
-watch([dataTableFilters, isAllowedChangeDefaultData], () => {
+watch([modificationDocumentData], () => {
   if (
     !isAllowedChangeDefaultData.value &&
     modificationDocumentData.value &&
@@ -110,9 +143,22 @@ watch([dataTableFilters, isAllowedChangeDefaultData], () => {
 });
 
 const data = computed(() => {
-  const baseData = modificationDocumentData.value || [];
+  const baseData = (modificationDocumentData.value || []).map((v, i) => {
+    return {
+      ...v,
+      no:
+        i +
+        1 +
+        (currentPage.value - 1) * dataTableFilters.value.limit -
+        (dataTableFilters.value.offset || 0).toString(),
+      readable_status: generateModificationDocumentReadableStatus(v.status)?.context,
+      readable_date_log: dayjs(v.dateLog).format(dateStr.readableDate),
+      readable_paid_amount: Number(v.paidAmount).toLocaleString(),
+    };
+  });
 
   const sortedData = dynamicMultiSort(baseData, [
+    { key: "no", order: dataTableFilters.value.sort_by_no },
     { key: "providerGroup", order: dataTableFilters.value.sort_by_provider_group },
     { key: "providerCode", order: dataTableFilters.value.sort_by_provider_code },
     { key: "fccref", order: dataTableFilters.value.sort_by_fccref },
@@ -123,20 +169,7 @@ const data = computed(() => {
     { key: "userCreate", order: dataTableFilters.value.sort_by_user_create },
     { key: "dateLog", order: dataTableFilters.value.sort_by_date_log },
   ]);
-  return fetchPaginatedData(
-    sortedData.map((value, index) => {
-      return {
-        ...value,
-        no:
-          index +
-          1 +
-          (currentPage.value - 1) * dataTableFilters.value.limit -
-          (dataTableFilters.value.offset || 0).toString(),
-      };
-    }),
-    currentPage.value,
-    dataTableFilters.value.limit,
-  ).data;
+  return fetchPaginatedData(sortedData, currentPage.value, dataTableFilters.value.limit).data;
 });
 
 const columnHelper = createColumnHelper<ModificationDocument>();
@@ -261,6 +294,14 @@ const uploadedAtBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
+const noFieldSort = ref<DynamicField>({
+  id: "no",
+  name: "sort_by_no",
+  type: "sort",
+  label: "No",
+  value: "",
+});
+
 const providerGroupFieldSort = ref<DynamicField>({
   id: "provider_group",
   name: "sort_by_provider_group",
@@ -349,21 +390,60 @@ function handleFieldFilterChange(e: any) {
 }
 
 function handleGlobalSearchSubmit() {
+  resetOffset();
+
   const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     filter_global: globalSearch.value,
   } as any;
 
-  resetOffset();
-
   dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+
+  const filterGlobalValue = dataTableFilters.value?.filter_global;
+  if (filterGlobalValue) {
+    modificationDocumentData.value = data.value?.filter((v) => {
+      return (
+        v.providerGroup.includes(filterGlobalValue) ||
+        v.providerCode.includes(filterGlobalValue) ||
+        v.fccref.includes(filterGlobalValue) ||
+        v.consumerNo.includes(filterGlobalValue) ||
+        v.paidAmount.includes(filterGlobalValue) ||
+        v.adjustOption.includes(filterGlobalValue) ||
+        v.status.includes(filterGlobalValue) ||
+        v.userCreate?.includes(filterGlobalValue) ||
+        v.readable_date_log?.includes(filterGlobalValue) ||
+        v.readable_paid_amount?.includes(filterGlobalValue) ||
+        v.readable_status?.includes(filterGlobalValue)
+      );
+    });
+  } else {
+    modificationDocumentData.value = defaultData.value;
+  }
+
+  if (modificationDocumentData.value && modificationDocumentData.value.length > 0) {
+    rowStatus.value = "found";
+    totalCountMenus.value = modificationDocumentData.value.length.toString();
+  } else {
+    rowStatus.value = "not found";
+    totalCountMenus.value = "0";
+  }
 }
 
 function handleFieldSortChange(e: any) {
   switch (e.name) {
+    case "sort_by_no":
+      {
+        noFieldSort.value.value = e.value;
+      }
+      break;
     case "sort_by_provider_group":
       {
         providerGroupFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_provider_code":
+      {
+        providerCodeFieldSort.value.value = e.value;
       }
       break;
     case "sort_by_fccref":
@@ -405,6 +485,7 @@ function handleFieldSortChange(e: any) {
 }
 
 async function handleFilterSubmit(e: any) {
+  console.log(defaultData.value);
   const defaultDataTableFilters = dataTableFilters.value;
   const uploadedAtBetween =
     e.filter_date_between_by_uploaded_at && e.filter_date_between_by_uploaded_at.length === 2
@@ -459,8 +540,10 @@ async function handleFilterSubmit(e: any) {
 
   if (modificationDocumentData.value && modificationDocumentData.value.length > 0) {
     rowStatus.value = "found";
+    totalCountMenus.value = modificationDocumentData.value.length.toString();
   } else {
     rowStatus.value = "not found";
+    totalCountMenus.value = "0";
   }
 }
 
@@ -488,7 +571,6 @@ function handleResetFilters(e: any) {
   globalSearch.value = "";
   currentPage.value = 1;
   numberOfRowPerPage.value = 25;
-  handlePageSelectionChange(numberOfRowPerPage.value);
 
   dataTableFilters.value = {
     limit: numberOfRowPerPage.value,
@@ -499,18 +581,15 @@ function handleResetFilters(e: any) {
 }
 
 function handlePageSelectionChange(e: any) {
+  resetOffset();
+
   const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     limit: e,
   } as any;
 
-  resetOffset();
-
-  if (e === "ALL") {
-    delete dataTableFiltersCurrent["limit"];
-  }
-
-  numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountMenus.value) : e;
+  //numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountMenus.value) : e;
+  numberOfRowPerPage.value = e;
   dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
 }
 
@@ -525,13 +604,70 @@ function handlePaginationChange(e: any) {
 const isCreatedDialogOpen = ref(false);
 const isUpdatedDialogOpen = ref(false);
 
-const titleCreatedField = ref<DynamicField>({
-  name: "title",
+const providerGroupCreatedField = ref<DynamicField>({
+  name: "provider_group",
+  type: "selector",
+  label: "ກຸ່ມຜູ້ໃຫ້ບໍລິການ",
+  value: "",
+  options: [],
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    label: "name",
+    appendToBody: true,
+    placeholder: "ກຸ່ມຜູ້ໃຫ້ບໍລິການ",
+    class: "h-[40px]",
+  },
+});
+
+const providerCodeCreatedField = ref<DynamicField>({
+  name: "provider_code",
   type: "string",
-  label: "Title",
+  label: "ລະຫັດຜູ້ໃຫ້ບໍລິການ",
+  value: "",
+  options: [],
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "ລະຫັດຜູ້ໃຫ້ບໍລິການ",
+    class: "h-[40px]",
+  },
+});
+
+const fccrefCreatedField = ref<DynamicField>({
+  name: "fccref",
+  type: "string",
+  label: "ເລກອ້າງອີງຂອງທຸລະກຳ",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "ເລກອ້າງອີງຂອງທຸລະກຳ",
+    class: "h-[40px]",
+  },
+});
+
+const idConstractPhoneNumberCreatedField = ref<DynamicField>({
+  name: "id_constract_phone_number",
+  type: "string",
+  label: "ເລກລະຫັດ/ເລກສັນຍາ/ເບີໂທ",
   value: "",
   inputAttributes: {
-    placeholder: "Title",
+    placeholder: "ເລກລະຫັດ/ເລກສັນຍາ/ເບີໂທ",
+    class: "h-[40px]",
+  },
+});
+
+const idConstractPhoneNumberCreatedField = ref<DynamicField>({
+  name: "id_constract_phone_number",
+  type: "string",
+  label: "ເລກລະຫັດ/ເລກສັນຍາ/ເບີໂທ",
+  value: "",
+  inputAttributes: {
+    placeholder: "ເລກລະຫັດ/ເລກສັນຍາ/ເບີໂທ",
     class: "h-[40px]",
   },
 });
@@ -723,41 +859,6 @@ const roleUpdatedField = ref<DynamicField>({
 
 function handleCreatedFormFieldsChange(e: any) {
   switch (e.name) {
-    case "title":
-      {
-        titleCreatedField.value.value = e.value;
-      }
-      break;
-    case "url":
-      {
-        urlCreatedField.value.value = e.value;
-      }
-      break;
-    case "icon":
-      {
-        iconCreatedField.value.value = e.value;
-      }
-      break;
-    case "order_number":
-      {
-        orderNumberCreatedField.value.value = e.value;
-      }
-      break;
-    case "parent_modificationDocument":
-      {
-        parentMenuCreatedField.value.value = e.value;
-      }
-      break;
-    case "sub_modificationDocuments":
-      {
-        subMenusCreatedField.value.value = e.value;
-      }
-      break;
-    case "role":
-      {
-        roleCreatedField.value.value = e.value;
-      }
-      break;
   }
 }
 
@@ -806,13 +907,10 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 }
 
 function handleCreatedFormOnUpdatingData() {
-  /* parentMenuCreatedField.value.options = modificationDocumentSelectors.value?.data;
-  subMenusCreatedField.value.options = modificationDocumentSelectors.value?.data;
-  roleCreatedField.value.options = roleSelectors.value?.data; */
+  providerGroupCreatedField.value.options = mutatedProviderGroupSelectors.value;
 }
 
 function handleCreatedFormOnHidden(e: any) {
-  titleCreatedField.value.value = "";
   urlCreatedField.value.value = "";
   iconCreatedField.value.value = "";
   orderNumberCreatedField.value.value = undefined;
@@ -1097,8 +1195,16 @@ const breadcrumbList = ref(
       <DataTable
         sort-mode="attached"
         id="modificationDocument-management"
-        create-form-title="Create modificationDocument"
-        update-form-title="Update modificationDocument"
+        create-form-title="ເພິ່ມຂໍ້ມູນ"
+        update-form-title="ອັບເດດຂໍ້ມູນ"
+        :create-form="{
+          form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
+          dialog: { style: { width: '850px' } },
+        }"
+        :update-form="{
+          form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
+          dialog: { style: { width: '850px' } },
+        }"
         :rows="data"
         :rowStatus
         :childTables="[
@@ -1117,6 +1223,7 @@ const breadcrumbList = ref(
         @globalSearchSubmit="handleGlobalSearchSubmit"
         :fieldsFilter="[statusFieldFilter, uploadedAtBetweenFieldFilter]"
         :fieldsSort="[
+          noFieldSort,
           providerGroupFieldSort,
           providerCodeFieldSort,
           fccrefFieldSort,
@@ -1132,21 +1239,11 @@ const breadcrumbList = ref(
         v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
         :createdFormFields="[
-          titleCreatedField,
-          urlCreatedField,
-          iconCreatedField,
-          orderNumberCreatedField,
-          parentMenuCreatedField,
-          roleCreatedField,
+          providerGroupCreatedField,
+          providerCodeCreatedField,
+          fccrefCreatedField,
         ]"
-        :updatedFormFields="[
-          titleUpdatedField,
-          urlUpdatedField,
-          iconUpdatedField,
-          orderNumberUpdatedField,
-          parentMenuUpdatedField,
-          roleUpdatedField,
-        ]"
+        :updatedFormFields="[]"
         :createdFormSchema="createdMenuSchema"
         :updatedFormSchema="updatedMenuSchema"
         @exportXlsxTableData="handleExportXlsxTableData"

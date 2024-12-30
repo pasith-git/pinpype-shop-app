@@ -52,7 +52,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           requestOptions.headers = new Headers(requestOptions.headers);
           requestOptions.headers.set(
             "Authorization",
-            "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCQ0VMMjQ2MiIsImV4cCI6MTczNTU1ODYzOSwiaWF0IjoxNzM1NTQwNjM5fQ.OxFx3vhK5zcYkSKNOkn0CyffAISI6SSY6wsbZgsqktLc0wmMFmvEy-vdHWz6HZSvtEn_ElbPL9ySkMlGxQlSmw",
+            "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCQ0VMMjQ2MiIsImV4cCI6MTczNTU3NjY4MywiaWF0IjoxNzM1NTU4NjgzfQ.N31G4M4kvh2yY8FqfCn22BqIEeMSNhoUmJK-Fp2GfnlerFSgnj-VZAi2VlZRtmRdnsCJvJzqe7MOefecSIhQ5g",
           );
           options.onRequest?.(request);
         },

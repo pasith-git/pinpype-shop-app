@@ -431,7 +431,6 @@ function handleSort(inputSortValue: string) {
   <Dialog
     @hide="handleCreatedFormOnHidden"
     v-model:visible="isCreatedDialogOpen"
-    :dismissableMask="true"
     :style="{ width: `550px` }"
     :modal="true"
     class="headless-ui-shadow border border-solid border-[#c3c3c3]"
@@ -486,7 +485,6 @@ function handleSort(inputSortValue: string) {
   <Dialog
     @hide="handleUpdatedFormOnHidden"
     v-model:visible="isUpdatedDialogOpen"
-    :dismissableMask="true"
     :style="{ width: `550px` }"
     :modal="true"
     class="headless-ui-shadow border border-solid border-[#c3c3c3]"

@@ -30,6 +30,10 @@ export default interface ModificationDocument extends DataTable {
   feeRef: number;
   adjustRemark?: string | null;
   effectiveDate?: string | null;
+  /* additionals */
+  readable_status?: string;
+  readable_paid_amount?: string;
+  readable_date_log?: string | null;
 }
 
 export const modificationDocumentStatus = [
