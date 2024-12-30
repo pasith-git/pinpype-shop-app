@@ -30,9 +30,14 @@ export default interface ModificationDocument extends DataTable {
   feeRef: number;
   adjustRemark?: string | null;
   effectiveDate?: string | null;
-  readable_status?: string;
-  readable_paid_amount?: string;
 }
+
+export const modificationDocumentStatus = [
+  { id: "ALL", name: "ລາຍການທັງໝົດ" },
+  { id: "Y", name: "ສໍາເລັດເເລ້ວ" },
+  { id: "T", name: "ລໍຖ້າລົງບັນຊີ" },
+  { id: "P", name: "ສົ່ງໃຫ້ບໍລິສັດແລ້ວ" },
+];
 
 export function generateModificationDocumentReadableStatus(status: string) {
   let result = {

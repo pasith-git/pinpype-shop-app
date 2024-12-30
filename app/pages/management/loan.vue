@@ -174,7 +174,7 @@ const currentPage = ref(1);
 const data = computed(() => {
   const result = (loanData.value?.data || []).map((value, index) => ({
     no: dataTableFilters.value.limit
-      ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString()
+      ? index + 1 + dataTableFilters.value.offset.toString()
       : (index + 1).toString(),
     ...value,
     ...(value.all_task_completed_date && {

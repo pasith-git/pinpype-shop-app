@@ -4,10 +4,10 @@ import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import { apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
-import dayjs from "@/helpers/dayjs.helper";
+import dayjs, { filterBetweenDates } from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
-import { createdMenuSchema, updatedMenuSchema } from "@/schemas/menu.schema";
+import { createdMenuSchema, updatedMenuSchema } from "@/schemas/modificationDocument.schema";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { createColumnHelper } from "@tanstack/vue-table";
@@ -16,7 +16,10 @@ import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import type ModificationDocument from "~/interfaces/models/modificationDocument.model";
-import { generateModificationDocumentReadableStatus } from "~/interfaces/models/modificationDocument.model";
+import {
+  generateModificationDocumentReadableStatus,
+  modificationDocumentStatus,
+} from "~/interfaces/models/modificationDocument.model";
 import { RoleSystem } from "~/interfaces/models/role.model";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
@@ -48,6 +51,7 @@ const numberOfRowPerPage = ref(25);
 
 const { dataTableFilters, resetOffset, currentPage } = useDataTable({
   limit: numberOfRowPerPage.value,
+  filter_equal_by_status: "ALL",
 });
 
 const rowStatus = ref<RowStatus>("idle");
@@ -57,45 +61,82 @@ const globalSearch = ref("");
 const totalCountMenus = ref("");
 
 const {
-  data: menuData,
+  data: modificationDocumentData,
   status,
-  refresh: menuRefresh,
+  execute: modificationDocumentExecute,
+  refresh: modificationDocumentRefresh,
 } = useAsyncData(`mdData:${dataTableFilters.value}`, () =>
-  $bpFetch<ModificationDocument[]>(apiPath.modificationDocument.getAll, {
-    query: dataTableFilters.value,
-    onRequest() {
-      rowStatus.value = "loading";
-    },
-    onResponse(context: any) {
-      const xTotalLength = ((context.response._data || []) as any[]).length;
+  $bpFetch<ModificationDocument[]>(
+    apiPath.modificationDocument.getAll +
+      `${dataTableFilters.value.filter_equal_by_status ? "/" + dataTableFilters.value.filter_equal_by_status : "/" + "ALL"}`,
+    {
+      query: dataTableFilters.value,
+      onRequest() {
+        rowStatus.value = "loading";
+      },
+      onResponse(context: any) {
+        const xTotalLength = ((context.response._data || []) as any[]).length;
 
-      totalCountMenus.value = xTotalLength !== 0 ? xTotalLength.toString() || "" : "";
-      if (totalCountMenus.value) {
-        rowStatus.value = "found";
-      } else {
+        totalCountMenus.value = xTotalLength !== 0 ? xTotalLength.toString() || "" : "";
+        if (totalCountMenus.value) {
+          rowStatus.value = "found";
+        } else {
+          rowStatus.value = "not found";
+        }
+      },
+      onResponseError(e: any) {
         rowStatus.value = "not found";
-      }
+      },
+      onRefresh() {
+        modificationDocumentRefresh();
+      },
     },
-    onResponseError(e: any) {
-      rowStatus.value = "not found";
-    },
-    onRefresh() {
-      menuRefresh();
-    },
-  }),
+  ),
 );
 
-const data = computed(() => {
-  const result = (menuData.value || []).map((value, index) => ({
-    no: dataTableFilters.value.limit
-      ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString()
-      : (index + 1).toString(),
-    readable_status: generateModificationDocumentReadableStatus(value.status)?.context,
-    readable_paid_amount: Number(value.paidAmount).toLocaleString(),
-    ...value,
-  }));
+const defaultData = ref<ModificationDocument[]>([]);
 
-  return fetchPaginatedData(result, currentPage.value, dataTableFilters.value.limit).data;
+const isAllowedChangeDefaultData = ref<boolean>(false);
+
+watch([dataTableFilters, isAllowedChangeDefaultData], () => {
+  if (
+    !isAllowedChangeDefaultData.value &&
+    modificationDocumentData.value &&
+    modificationDocumentData.value.length > 0
+  ) {
+    defaultData.value = modificationDocumentData.value;
+    isAllowedChangeDefaultData.value = true;
+  }
+});
+
+const data = computed(() => {
+  const baseData = modificationDocumentData.value || [];
+
+  const sortedData = dynamicMultiSort(baseData, [
+    { key: "providerGroup", order: dataTableFilters.value.sort_by_provider_group },
+    { key: "providerCode", order: dataTableFilters.value.sort_by_provider_code },
+    { key: "fccref", order: dataTableFilters.value.sort_by_fccref },
+    { key: "consumerNo", order: dataTableFilters.value.sort_by_consumer_no },
+    { key: "paidAmount", order: dataTableFilters.value.sort_by_paid_amount },
+    { key: "adjustOption", order: dataTableFilters.value.sort_by_adjust_option },
+    { key: "status", order: dataTableFilters.value.sort_by_status },
+    { key: "userCreate", order: dataTableFilters.value.sort_by_user_create },
+    { key: "dateLog", order: dataTableFilters.value.sort_by_date_log },
+  ]);
+  return fetchPaginatedData(
+    sortedData.map((value, index) => {
+      return {
+        ...value,
+        no:
+          index +
+          1 +
+          (currentPage.value - 1) * dataTableFilters.value.limit -
+          (dataTableFilters.value.offset || 0).toString(),
+      };
+    }),
+    currentPage.value,
+    dataTableFilters.value.limit,
+  ).data;
 });
 
 const columnHelper = createColumnHelper<ModificationDocument>();
@@ -132,9 +173,9 @@ const mainColumns = [
     header: () => "ລະຫັດລູກຄ້າ",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("readable_paid_amount", {
-    id: "readable_paid_amount",
-    cell: (info) => info.getValue() || h(Null),
+  columnHelper.accessor("paidAmount", {
+    id: "paid_amount",
+    cell: (info) => (info.getValue() ? Number(info.getValue()).toLocaleString() : h(Null)),
     header: () => "ຈຳນວນເງິນ",
     footer: (props) => props.column.id,
   }),
@@ -144,8 +185,8 @@ const mainColumns = [
     header: () => "ປະເພດການດັດແກ້",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("readable_status", {
-    id: "readable_status",
+  columnHelper.accessor("status", {
+    id: "status",
     cell: (info) => {
       const readableStatus = generateModificationDocumentReadableStatus(
         info.row.original.status || "",
@@ -175,167 +216,133 @@ const mainColumns = [
 
   columnHelper.accessor("dateLog", {
     id: "date_log",
-    cell: (info) => info.getValue() || h(Null),
+    cell: (info) =>
+      info.getValue() ? dayjs(info.getValue()).format(dateStr.readableDate) : h(Null),
     header: () => "ວັນທີ່ອັບໂຫລດ",
     footer: (props) => props.column.id,
   }),
 ];
 
-const menuColumns = ref([...mainColumns]);
+const modificationDocumentColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
-  menuColumns.value = [...mainColumns];
+  modificationDocumentColumns.value = [...mainColumns];
 });
 
-const titleFieldFilter = ref<DynamicField>({
-  name: "filter_like_by_title",
-  type: "string",
-  label: "Title",
+const statusFieldFilter = ref<DynamicField>({
+  name: "filter_equal_by_status",
+  type: "selector",
+  label: "ສະຖານະ",
   value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  options: modificationDocumentStatus,
   inputAttributes: {
-    placeholder: "Name",
+    placeholder: "ສະຖານະ",
+    label: "name",
     class: "h-[40px]",
   },
 });
 
-const urlFieldFilter = ref<DynamicField>({
-  name: "filter_like_by_url",
-  type: "string",
-  label: "Url",
-  value: "",
-  inputAttributes: {
-    placeholder: "Url",
-    class: "h-[40px]",
-  },
-});
-
-const iconFieldFilter = ref<DynamicField>({
-  name: "filter_like_by_icon",
-  type: "string",
-  label: "Icon",
-  value: "",
-  inputAttributes: {
-    placeholder: "Icon",
-    class: "h-[40px]",
-  },
-});
-
-const orderNumberFieldFilter = ref<DynamicField>({
-  name: "filter_like_by_order_number",
-  type: "string",
-  label: "Order number",
-  value: 0,
-  inputAttributes: {
-    placeholder: "Order number",
-    class: "h-[40px]",
-  },
-});
-
-const createdAtBetweenFieldFilter = ref<DynamicField>({
-  name: "filter_date_time_between_by_created_at",
+const uploadedAtBetweenFieldFilter = ref<DynamicField>({
+  name: "filter_date_between_by_uploaded_at",
   type: "date",
-  label: "Created at",
+  label: "ວັນທີອັບໂຫລດ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
   },
   inputAttributes: {
-    showTime: true,
+    showTime: false,
     selectionMode: "range",
-    placeholder: "Created at (between)",
+    placeholder: "ວັນທີອັບໂຫລດ",
     class: "h-[40px]",
   },
 });
 
-const updatedAtBetweenFieldFilter = ref<DynamicField>({
-  name: "filter_date_time_between_by_updated_at",
-  type: "date",
-  label: "Updated at",
-  value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
-    showTime: true,
-    selectionMode: "range",
-    placeholder: "Updated at (between)",
-    class: "h-[40px]",
-  },
-});
-
-const titleFieldSort = ref<DynamicField>({
-  id: "title",
-  name: "sort_by_title",
+const providerGroupFieldSort = ref<DynamicField>({
+  id: "provider_group",
+  name: "sort_by_provider_group",
   type: "sort",
   label: "Title",
   value: "",
 });
 
-const urlFieldSort = ref<DynamicField>({
-  name: "sort_by_url",
+const providerCodeFieldSort = ref<DynamicField>({
+  id: "provider_code",
+  name: "sort_by_provider_code",
   type: "sort",
-  label: "Url",
+  label: "Code",
   value: "",
 });
 
-const iconFieldSort = ref<DynamicField>({
-  name: "sort_by_icon",
+const fccrefFieldSort = ref<DynamicField>({
+  id: "fccref",
+  name: "sort_by_fccref",
   type: "sort",
-  label: "Icon",
+  label: "Fccref",
   value: "",
 });
 
-const orderNumberFieldSort = ref<DynamicField>({
-  name: "sort_by_order_number",
+const consumerNoFieldSort = ref<DynamicField>({
+  id: "consumer_no",
+  name: "sort_by_consumer_no",
   type: "sort",
-  label: "Order number",
+  label: "Consumer no",
   value: "",
 });
 
-const createdAtFieldSort = ref<DynamicField>({
-  name: "sort_by_created_at",
+const paidAmountFieldSort = ref<DynamicField>({
+  id: "paid_amount",
+  name: "sort_by_paid_amount",
   type: "sort",
-  label: "created_at",
+  label: "Paid amount",
   value: "",
 });
 
-const updatedAtFieldSort = ref<DynamicField>({
-  name: "sort_by_updated_at",
+const adjustOptionFieldSort = ref<DynamicField>({
+  id: "adjust_option",
+  name: "sort_by_adjust_option",
   type: "sort",
-  label: "updated_at",
+  label: "Adjust option",
+  value: "",
+});
+
+const statusFieldSort = ref<DynamicField>({
+  id: "status",
+  name: "sort_by_status",
+  type: "sort",
+  label: "Status",
+  value: "",
+});
+
+const userCreateFieldSort = ref<DynamicField>({
+  id: "user_create",
+  name: "sort_by_user_create",
+  type: "sort",
+  label: "User create",
+  value: "",
+});
+
+const dateLogFieldSort = ref<DynamicField>({
+  id: "date_log",
+  name: "sort_by_date_log",
+  type: "sort",
+  label: "Date log",
   value: "",
 });
 
 function handleFieldFilterChange(e: any) {
   switch (e.name) {
-    case "filter_like_by_title":
+    case "filter_equal_by_status":
       {
-        titleFieldFilter.value.value = e.value;
+        statusFieldFilter.value.value = e.value;
       }
       break;
-    case "filter_like_by_url":
+    case "filter_date_time_between_by_upload_at":
       {
-        urlFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_like_by_icon":
-      {
-        iconFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_like_by_order_number":
-      {
-        orderNumberFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_date_time_between_by_created_at":
-      {
-        createdAtBetweenFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_date_time_between_by_updated_at":
-      {
-        updatedAtBetweenFieldFilter.value.value = e.value;
+        uploadedAtBetweenFieldFilter.value.value = e.value;
       }
       break;
   }
@@ -354,84 +361,107 @@ function handleGlobalSearchSubmit() {
 
 function handleFieldSortChange(e: any) {
   switch (e.name) {
-    case "sort_by_title":
+    case "sort_by_provider_group":
       {
-        titleFieldSort.value.value = e.value;
+        providerGroupFieldSort.value.value = e.value;
       }
       break;
-    case "sort_by_url":
+    case "sort_by_fccref":
       {
-        urlFieldSort.value.value = e.value;
+        fccrefFieldSort.value.value = e.value;
       }
       break;
-    case "sort_by_icon":
+    case "sort_by_consumer_no":
       {
-        iconFieldSort.value.value = e.value;
+        consumerNoFieldSort.value.value = e.value;
       }
       break;
-    case "sort_by_order_number":
+    case "sort_by_paid_amount":
       {
-        iconFieldSort.value.value = e.value;
+        paidAmountFieldSort.value.value = e.value;
       }
       break;
-    case "sort_by_created_at":
+    case "sort_by_adjust_option":
       {
-        createdAtFieldSort.value.value = e.value;
+        adjustOptionFieldSort.value.value = e.value;
       }
       break;
-    case "sort_by_updated_at":
+    case "sort_by_status":
       {
-        updatedAtFieldSort.value.value = e.value;
+        statusFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_user_create":
+      {
+        userCreateFieldSort.value.value = e.value;
+      }
+      break;
+    case "sort_by_date_log":
+      {
+        dateLogFieldSort.value.value = e.value;
       }
       break;
   }
 }
 
-function handleFilterSubmit(e: any) {
-  const createdAtBetween =
-    e.filter_date_time_between_by_created_at &&
-    e.filter_date_time_between_by_created_at.length === 2
+async function handleFilterSubmit(e: any) {
+  const defaultDataTableFilters = dataTableFilters.value;
+  const uploadedAtBetween =
+    e.filter_date_between_by_uploaded_at && e.filter_date_between_by_uploaded_at.length === 2
       ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
+          dayjs(e.filter_date_between_by_uploaded_at[0]).format(dateStr.date),
+          dayjs(e.filter_date_between_by_uploaded_at[1]).format(dateStr.date),
         ].join(", ")
       : "";
 
-  const updatedAtBetween =
-    e.filter_date_time_between_by_updated_at &&
-    e.filter_date_time_between_by_updated_at.length === 2
-      ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_updated_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_updated_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
-        ].join(", ")
-      : "";
+  const status = e.filter_equal_by_status?.id;
 
   const dataTableFiltersCurrent = {
     ...dataTableFilters.value,
     ...e,
-    ...(createdAtBetween && {
-      filter_date_time_between_by_created_at: createdAtBetween,
-    }),
-    ...(updatedAtBetween && {
-      filter_date_time_between_by_updated_at: updatedAtBetween,
+    filter_equal_by_status: status,
+    ...(uploadedAtBetween && {
+      filter_date_time_between_by_uploaded_at: uploadedAtBetween,
     }),
   };
 
   resetOffset();
 
   dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
+
+  if (
+    defaultDataTableFilters.filter_equal_by_status !== status &&
+    !(defaultDataTableFilters.filter_equal_by_status === "ALL" && !status)
+  ) {
+    isAllowedChangeDefaultData.value = false;
+    modificationDocumentRefresh();
+  }
+
+  if (
+    defaultDataTableFilters.filter_date_between_by_uploaded_at !==
+    e.filter_date_between_by_uploaded_at
+  ) {
+    if (uploadedAtBetween) {
+      modificationDocumentData.value = data.value.filter((v) => {
+        return filterBetweenDates({
+          startDate: e.filter_date_between_by_uploaded_at[0],
+          endDate: e.filter_date_between_by_uploaded_at[1],
+          middleDate: v.dateLog,
+        });
+      });
+    }
+    if (!e.filter_date_between_by_uploaded_at) {
+      if (!(modificationDocumentData.value && modificationDocumentData.value.length > 0)) {
+        modificationDocumentData.value = defaultData.value;
+      }
+    }
+  }
+
+  if (modificationDocumentData.value && modificationDocumentData.value.length > 0) {
+    rowStatus.value = "found";
+  } else {
+    rowStatus.value = "not found";
+  }
 }
 
 function handleSortSubmit(e: any) {
@@ -442,26 +472,30 @@ function handleSortSubmit(e: any) {
 }
 
 function handleResetFilters(e: any) {
-  titleFieldFilter.value.value = "";
-  urlFieldFilter.value.value = "";
-  iconFieldFilter.value.value = "";
-  orderNumberFieldFilter.value.value = 0;
-  createdAtBetweenFieldFilter.value.value = "";
-  updatedAtBetweenFieldFilter.value.value = "";
+  statusFieldFilter.value.value = "";
+  uploadedAtBetweenFieldFilter.value.value = "";
 
-  titleFieldSort.value.value = "";
-  urlFieldSort.value.value = "";
-  iconFieldSort.value.value = "";
-  orderNumberFieldSort.value.value = "";
-  orderNumberCreatedField;
-  createdAtFieldSort.value.value = "";
-  updatedAtFieldSort.value.value = "";
+  providerGroupFieldSort.value.value = "";
+  providerCodeFieldSort.value.value = "";
+  fccrefFieldSort.value.value = "";
+  consumerNoFieldSort.value.value = "";
+  paidAmountFieldSort.value.value = "";
+  adjustOptionFieldSort.value.value = "";
+  statusFieldSort.value.value = "";
+  userCreateFieldSort.value.value = "";
+  dateLogFieldSort.value.value = "";
 
   globalSearch.value = "";
+  currentPage.value = 1;
+  numberOfRowPerPage.value = 25;
+  handlePageSelectionChange(numberOfRowPerPage.value);
 
   dataTableFilters.value = {
-    limit: 10,
+    limit: numberOfRowPerPage.value,
+    filter_equal_by_status: "ALL",
   };
+
+  modificationDocumentRefresh();
 }
 
 function handlePageSelectionChange(e: any) {
@@ -538,29 +572,29 @@ const orderNumberCreatedField = ref<DynamicField>({
 });
 
 const parentMenuCreatedField = ref<DynamicField>({
-  name: "parent_menu",
+  name: "parent_modificationDocument",
   type: "selector",
-  label: "Parent menu",
+  label: "Parent modificationDocument",
   value: "",
   options: [],
   inputAttributes: {
     appendToBody: true,
-    placeholder: "Parent menu",
+    placeholder: "Parent modificationDocument",
     label: "title",
     class: "h-[40px]",
   },
 });
 
 const subMenusCreatedField = ref<DynamicField>({
-  name: "sub_menus",
+  name: "sub_modificationDocuments",
   type: "selector",
-  label: "Sub menus",
+  label: "Sub modificationDocuments",
   value: "",
   options: [],
   inputAttributes: {
     multiple: true,
     appendToBody: true,
-    placeholder: "Sub menus",
+    placeholder: "Sub modificationDocuments",
     label: "title",
     class: "h-[40px]",
   },
@@ -636,25 +670,25 @@ const orderNumberUpdatedField = ref<DynamicField>({
 });
 
 const parentMenuUpdatedField = ref<DynamicField>({
-  name: "parent_menu",
+  name: "parent_modificationDocument",
   type: "selector",
-  label: "Parent menu",
+  label: "Parent modificationDocument",
   value: "",
   canBeNull: true,
   isNull: false,
   options: [],
   inputAttributes: {
     appendToBody: true,
-    placeholder: "Parent menu",
+    placeholder: "Parent modificationDocument",
     label: "title",
     class: "h-[40px]",
   },
 });
 
 const subMenusUpdatedField = ref<DynamicField>({
-  name: "sub_menus",
+  name: "sub_modificationDocuments",
   type: "selector",
-  label: "Sub menus",
+  label: "Sub modificationDocuments",
   value: "",
   canBeNull: true,
   isNull: false,
@@ -662,7 +696,7 @@ const subMenusUpdatedField = ref<DynamicField>({
   inputAttributes: {
     multiple: true,
     appendToBody: true,
-    placeholder: "Sub menus",
+    placeholder: "Sub modificationDocuments",
     label: "title",
     class: "h-[40px]",
   },
@@ -709,12 +743,12 @@ function handleCreatedFormFieldsChange(e: any) {
         orderNumberCreatedField.value.value = e.value;
       }
       break;
-    case "parent_menu":
+    case "parent_modificationDocument":
       {
         parentMenuCreatedField.value.value = e.value;
       }
       break;
-    case "sub_menus":
+    case "sub_modificationDocuments":
       {
         subMenusCreatedField.value.value = e.value;
       }
@@ -730,7 +764,7 @@ function handleCreatedFormFieldsChange(e: any) {
 async function handleCreatedFormFieldsSubmit(e: any) {
   isCreating.value = true;
   try {
-    const resCreated = await $ppFetch<Response<any>>(apiPath.menu.createOne, {
+    const resCreated = await $ppFetch<Response<any>>(apiPath.modificationDocument.createOne, {
       ignoreResponseError: true,
       method: "post",
       body: {
@@ -744,8 +778,8 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         ...(e.order_number && {
           order_number: e.order_number,
         }),
-        ...(e.parent_menu.id && {
-          parent_id: e.parent_menu.id,
+        ...(e.parent_modificationDocument.id && {
+          parent_id: e.parent_modificationDocument.id,
         }),
         ...(e.role && {
           role_id: e.role.id,
@@ -772,8 +806,8 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 }
 
 function handleCreatedFormOnUpdatingData() {
-  /* parentMenuCreatedField.value.options = menuSelectors.value?.data;
-  subMenusCreatedField.value.options = menuSelectors.value?.data;
+  /* parentMenuCreatedField.value.options = modificationDocumentSelectors.value?.data;
+  subMenusCreatedField.value.options = modificationDocumentSelectors.value?.data;
   roleCreatedField.value.options = roleSelectors.value?.data; */
 }
 
@@ -818,7 +852,7 @@ function handleUpdatedFormFieldsChange(e: any) {
         orderNumberUpdatedField.value.value = e.value;
       }
       break;
-    case "parent_menu":
+    case "parent_modificationDocument":
       {
         parentMenuUpdatedField.value.isNull = e.isNull;
         if (e.value !== undefined) {
@@ -826,7 +860,7 @@ function handleUpdatedFormFieldsChange(e: any) {
         }
       }
       break;
-    case "sub_menus":
+    case "sub_modificationDocuments":
       {
         subMenusUpdatedField.value.isNull = e.isNull;
         if (e.value !== undefined) {
@@ -850,7 +884,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
   try {
     const resUpdated = await $ppFetch<Response<any>>(
-      apiPath.menu.updateOne + "/" + idActiveUpdated.value,
+      apiPath.modificationDocument.updateOne + "/" + idActiveUpdated.value,
       {
         ignoreResponseError: true,
         method: "PUT",
@@ -873,11 +907,11 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
           }),
           ...(parentMenuUpdatedField.value.isNull
             ? {
-                clear_parent_menu: true,
+                clear_parent_modificationDocument: true,
               }
             : {
-                ...(e.parent_menu.id && {
-                  parent_id: e.parent_menu.id,
+                ...(e.parent_modificationDocument.id && {
+                  parent_id: e.parent_modificationDocument.id,
                 }),
               }),
           ...(roleUpdatedField.value.isNull
@@ -938,7 +972,7 @@ function handleUpdatedFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.menu.delete + "?id=" + "1", {
+  const res = await $ppFetch<Response<any>>(apiPath.modificationDocument.delete + "?id=" + "1", {
     ignoreResponseError: true,
     method: "DELETE",
   });
@@ -963,7 +997,7 @@ async function handleDeleteOne(index: number) {
 async function handleDeleteAll(indexes: number[]) {
   const ids = [1];
   const res = await $ppFetch<Response<any>>(
-    apiPath.menu.delete +
+    apiPath.modificationDocument.delete +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
       ignoreResponseError: true,
@@ -988,10 +1022,13 @@ async function handleDeleteAll(indexes: number[]) {
 }
 
 async function handleDeleteOneForever(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.menu.delete + "/forever?id=" + "1", {
-    ignoreResponseError: true,
-    method: "DELETE",
-  });
+  const res = await $ppFetch<Response<any>>(
+    apiPath.modificationDocument.delete + "/forever?id=" + "1",
+    {
+      ignoreResponseError: true,
+      method: "DELETE",
+    },
+  );
 
   if (!res.errors) {
     addToast(message.deletedForever, "success");
@@ -1013,7 +1050,7 @@ async function handleDeleteOneForever(index: number) {
 async function handleDeleteAllForever(indexes: number[]) {
   const ids = [1];
   const res = await $ppFetch<Response<any>>(
-    apiPath.menu.delete +
+    apiPath.modificationDocument.delete +
       "/forever" +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
@@ -1045,7 +1082,7 @@ function handleExportXlsxTableData() {
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
-    { name: "menus", url: "/management/menus" },
+    { name: "modificationDocuments", url: "/management/modificationDocuments" },
   ]),
 );
 </script>
@@ -1059,35 +1096,36 @@ const breadcrumbList = ref(
       </div>
       <DataTable
         sort-mode="attached"
-        id="menu-management"
-        create-form-title="Create menu"
-        update-form-title="Update menu"
+        id="modificationDocument-management"
+        create-form-title="Create modificationDocument"
+        update-form-title="Update modificationDocument"
         :rows="data"
         :rowStatus
         :childTables="[
           { title: 'Role', accessor: 'role', type: 'object', columns: ['name'] },
-          { title: 'Parent menu', accessor: 'parent_menu', type: 'object', columns: ['title'] },
-          // { title: 'Sub menus', accessor: 'sub_menus', type: 'array', columns: ['title'] },
+          {
+            title: 'Parent modificationDocument',
+            accessor: 'parent_modificationDocument',
+            type: 'object',
+            columns: ['title'],
+          },
+          // { title: 'Sub modificationDocuments', accessor: 'sub_modificationDocuments', type: 'array', columns: ['title'] },
         ]"
-        :columns="menuColumns"
+        :columns="modificationDocumentColumns"
         :totalCount="totalCountMenus"
         v-model:globalSearch="globalSearch"
         @globalSearchSubmit="handleGlobalSearchSubmit"
-        :fieldsFilter="[
-          titleFieldFilter,
-          urlFieldFilter,
-          iconFieldFilter,
-          orderNumberFieldFilter,
-          createdAtBetweenFieldFilter,
-          updatedAtBetweenFieldFilter,
-        ]"
+        :fieldsFilter="[statusFieldFilter, uploadedAtBetweenFieldFilter]"
         :fieldsSort="[
-          titleFieldSort,
-          urlFieldSort,
-          iconFieldSort,
-          orderNumberFieldSort,
-          createdAtFieldSort,
-          updatedAtFieldSort,
+          providerGroupFieldSort,
+          providerCodeFieldSort,
+          fccrefFieldSort,
+          consumerNoFieldSort,
+          paidAmountFieldSort,
+          adjustOptionFieldSort,
+          statusFieldSort,
+          userCreateFieldSort,
+          dateLogFieldSort,
         ]"
         :numberOfRowPerPage
         :currentPage

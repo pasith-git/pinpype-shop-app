@@ -1,7 +1,9 @@
 export const dateStr = {
-  date: "DD-MM-YYYY",
+  readableDate: "DD-MM-YYYY",
+  readableDateTime: "DD-MM-YYYY HH:mm:ss",
+  date: "DD/MM/YYYY",
   time: "HH:mm:ss",
-  dateTime: "DD-MM-YYYY HH:mm:ss",
+  dateTime: "DD/MM/YYYY HH:mm:ss",
   dbDatetime: "YYYY-MM-DD HH:mm:ss",
   dbDatetimeWithoutSecond: "YYYY-MM-DD HH:mm",
   dbDatetimeWithoutSecondSlash: "DD/MM/YYYY HH:mm",

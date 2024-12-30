@@ -64,7 +64,7 @@ const listExists = props.list && props.list.length > 0;
         <button
           class="min-h-[40px] min-w-[40px] flex w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#E9E9E7] rounded-md my-[1px]"
           :class="{
-            '!bg-[#34d399] font-bold text-white !hover:bg-[#2fc68f] transition-all':
+            '!bg-[#34d399] font-bold text-white !hover:bg-[#2fc68f] transition-all mb-[2px]':
               route.path === url,
             'bg-[#E9E9E7] !hover:bg-[#dfdfdf] transition-all': isToggle,
           }"

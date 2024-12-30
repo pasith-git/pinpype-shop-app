@@ -24,12 +24,10 @@ import { useConfirm } from "primevue/useconfirm";
 import { computed, ref } from "vue";
 import message from "~/constants/message.constant";
 import { useFeatureStore } from "~/store/feature";
-import { usePreAuthStore } from "~/store/preAuth";
 import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
-import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
-import Tooltip from "../tooltips/Tooltip.vue";
+import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 
 interface ChildTable {
   title?: string;
@@ -290,7 +288,9 @@ const requireDeleteAllForeverConfirmation = () => {
 };
 
 /* handling page numbers */
-const selectedPageNumber = ref(props.numberOfRowPerPage);
+const selectedPageNumber = computed(() => {
+  return props.numberOfRowPerPage;
+});
 
 const pageNumbers = ref([
   { name: 10, code: 10 },
@@ -557,7 +557,7 @@ function handleSort(inputSortValue: string) {
     <div class="p-2 pb-0 bg-white">
       <InputGroup class="max-h-[40px] max-w-[500px]">
         <InputText
-          placeholder="Global search... (Hit the enter key)"
+          placeholder="ຄົ້ນຫາ"
           v-model:model-value="globalSearch"
           @keyup.enter="handleGlobalSearchSubmit"
         />
@@ -576,10 +576,10 @@ function handleSort(inputSortValue: string) {
         <div class="panel-left flex gap-x-1">
           <Button class="h-[35px]" @click="handleCreatedDialogOpen" v-if="!disabledCreating">
             <Icon icon="fa-solid:plus"></Icon>
-            <span>Add</span>
+            <span>ເພີ່ມຂໍ້ມູນ</span>
           </Button>
           <button
-            class="h-[35px] w-[70px] bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c]"
+            class="h-[35px] px-2 bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c]"
             v-bind="{
               ...(rowStatus === 'not found' && {
                 style: {
@@ -594,7 +594,7 @@ function handleSort(inputSortValue: string) {
           >
             <div class="flex justify-center items-center gap-x-1">
               <Icon icon="ri:file-excel-2-fill"></Icon>
-              <span>Excel</span>
+              <span>ດາວໂຫລດຂໍ້ມູນ</span>
             </div>
           </button>
           <Button
@@ -627,9 +627,9 @@ function handleSort(inputSortValue: string) {
             :shift="true"
             auto-boundary-max-size
           >
-            <Button size="small" severity="info" class="h-[35px]">
+            <Button size="small" severity="info" class="h-[35px] text-[16px]">
               <Icon icon="fa-solid:filter"></Icon>
-              <span>Filter</span>
+              <span>ຄົ້ນຫາຂໍ້ມູນ</span>
             </Button>
             <template #popper>
               <div class="w-[25rem] p-5 relative">
@@ -639,7 +639,7 @@ function handleSort(inputSortValue: string) {
                 >
                   <Icon icon="fa-solid:times" />
                 </button>
-                <span class="font-medium block mb-2">Filters</span>
+                <span class="font-medium block mb-2">ຄົ້ນຫາຂໍ້ມູນ</span>
                 <DynamicForm
                   :fieldList="fieldsFilter"
                   @input-change="handleFieldFilterChange"
@@ -703,9 +703,14 @@ function handleSort(inputSortValue: string) {
               </div>
             </template>
           </VDropdown>
-          <Button class="h-[35px]" size="small" severity="danger" @click="resetPopperToggle">
+          <Button
+            class="h-[35px] text-[16px]"
+            size="small"
+            severity="danger"
+            @click="resetPopperToggle"
+          >
             <Icon icon="fa:refresh"></Icon>
-            <span>Reset</span>
+            <span>ລີເຊັດຂໍ້ມູນ</span>
           </Button>
         </div>
       </div>
@@ -832,9 +837,12 @@ function handleSort(inputSortValue: string) {
                     "
                   >
                     <div class="grid cell-wrapper relative w-fit">
-                      <span class="cell-tooltip">{{
-                        cell.getContext().getValue()?.toString()
-                      }}</span>
+                      <span class="cell-tooltip"
+                        ><FlexRender
+                          class="!text-white !font-normal"
+                          :render="cell.column.columnDef.cell"
+                          :props="cell.getContext()"
+                      /></span>
                       <span class="overflow-hidden text-ellipsis">
                         <FlexRender
                           :render="cell.column.columnDef.cell"
@@ -1038,7 +1046,17 @@ function handleSort(inputSortValue: string) {
   left: 50%;
   transform: translateX(-50%) rotate(45deg);
   bottom: -10%;
+  z-index: -1;
   transition-duration: 0.3s;
+}
+
+.cell-tooltip::after {
+  z-index: 10000;
+  content: "";
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 10px;
 }
 
 .data-table {

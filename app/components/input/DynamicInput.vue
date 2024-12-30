@@ -135,7 +135,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             pointerEvents: 'none',
           }),
         }"
-        >{{ type !== "checkbox" ? $t(label) : "" }}</label
+        >{{ type !== "checkbox" ? label : "" }}</label
       >
     </template>
     <div class="field-wrapper flex" v-bind="fieldWrapperAttributes">
@@ -210,7 +210,11 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
         <template v-if="type === 'image'">
           <div class="flex flex-col">
-            <ImageInput v-on:on-select="handleInputChange" :default-src="defaultValue" />
+            <ImageInput
+              v-on:on-select="handleInputChange"
+              :default-src="defaultValue"
+              :disabled="isNull"
+            />
           </div>
         </template>
         <template v-if="type === 'password'">
@@ -251,7 +255,6 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
         <template v-if="type === 'date'">
           <DatePicker
-            append-to="self"
             v-bind="{ ...restProps, ...inputAttributes }"
             showButtonBar
             :id="name"
@@ -262,6 +265,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             :model-value="inputValue"
             @update:model-value="handleInputChange"
             :inputClass="{ 'p-success': !errorMessage && inputValue, 'p-invalid': errorMessage }"
+            append-to="self"
           />
         </template>
         <template v-if="type === 'selector'">
@@ -276,14 +280,13 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             class="customized-selector"
             @search:focus="isFocus = true"
             @search:blur="isFocus = false"
-            :placeholder="$t(inputAttributes.placeholder || '')"
+            :placeholder="inputAttributes.placeholder"
             :class="{
               'p-success': !errorMessage && inputValue,
               'p-invalid': errorMessage,
               'p-focus': isFocus,
             }"
             :options="dynamicOptions"
-            append-to-body
             :calculate-position="withPopper"
           >
             <template #open-indicator="{ attributes }">

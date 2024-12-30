@@ -58,7 +58,11 @@ const apiPath = {
     delete: "/files",
   },
   modificationDocument: {
-    getAll: "/FileUploadApi/fileInfoWithStatus/ALL",
+    getAll: "/FileUploadApi/fileInfoWithStatus",
+    createOne: "/FileUploadApi",
+    updateOne: "/FileUploadApi",
+    selector: "/FileUploadApi/selectors",
+    delete: "/FileUploadApi",
   },
   auth: {
     checkpoint: "/auth/checkpoint",

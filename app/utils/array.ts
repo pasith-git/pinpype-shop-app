@@ -15,3 +15,41 @@ export function filterArrayObjectByKey(
   }
 }
 
+/* sorting */
+
+type SortOrder = "asc" | "desc";
+
+type SortCriteria<T> = {
+  key: keyof T;
+  order: SortOrder;
+};
+
+export function dynamicMultiSort<T>(array: T[], criteria: SortCriteria<T>[]): T[] {
+  const arrayWithIndex = array.map((item, index) => ({ item, index }));
+
+  arrayWithIndex.sort((a, b) => {
+    for (const { key, order } of criteria) {
+      if (!order) continue;
+
+      const aValue = a.item[key];
+      const bValue = b.item[key];
+      let comparison = 0;
+
+      if (typeof aValue === "string" && typeof bValue === "string") {
+        comparison = aValue.localeCompare(bValue);
+      } else if (typeof aValue === "number" && typeof bValue === "number") {
+        comparison = aValue - bValue;
+      } else if (aValue instanceof Date && bValue instanceof Date) {
+        comparison = aValue.getTime() - bValue.getTime();
+      }
+
+      if (comparison !== 0) {
+        return order === "asc" ? comparison : -comparison;
+      }
+    }
+
+    return a.index - b.index;
+  });
+
+  return arrayWithIndex.map(({ item }) => item);
+}
