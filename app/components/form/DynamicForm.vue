@@ -100,7 +100,11 @@ function handleOnSearch(e: any) {
 
 <style>
 .p-dialog-header {
-  padding-bottom: 0 !important;
+  padding: 10px 1.05rem !important;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(0, 0, 0, 0.04);
+  margin-bottom: 3px;
 }
 
 ::placeholder {

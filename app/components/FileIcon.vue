@@ -27,12 +27,12 @@ const iconName = computed(() => {
     case "png":
       return "vscode-icons:file-type-image";
     default:
-      return "vscode-icons:file-type-text";
+      return "bx:file";
   }
 });
 
 async function download() {
-  try {
+  /* try {
     const filename = getFileName(props.originalFileName || props.filePath);
     const filePath = props.filePath.replace(/\\/g, "/");
     const res = await $ppFetch<any>(apiPath.file.download + `?q=${filePath}`, {
@@ -51,7 +51,8 @@ async function download() {
   } catch (e) {
     console.error(e);
     return addToast(JSON.stringify(e), "error");
-  }
+  } */
+  openNewTab(props.filePath);
 }
 
 const extension = computed(() => getFileExtension(props.filePath));
@@ -60,7 +61,7 @@ const isHovered = ref(false);
 </script>
 
 <template>
-  <div class="justify-center flex w-full relative">
+  <div class="flex relative">
     <span
       class="text-[0.6rem] font-extrabold absolute text-red-600 top-1 right-0 flex flex-col items-center pointer-events-none"
       v-if="isHovered && !disableDownloadPopupMessage"
@@ -69,13 +70,17 @@ const isHovered = ref(false);
       <span>here !</span>
     </span>
     <button
-      class="file-icon justify-center align-center p-1 st-shadow rounded-md"
+      class="file-icon justify-center align-center py-1 px-3 st-shadow rounded-md font-bold"
       @mouseover="isHovered = true"
       type="button"
       @mouseleave="isHovered = false"
       @click="download"
     >
-      <Icon :icon="iconName" height="none" class="w-[27px] h-[27px]" />
+      <div class="flex items-center gap-x-2">
+        <span> ເປີດເອກະສານ </span>
+        <Icon :icon="iconName" height="none" class="w-[27px] h-[27px]" />
+      </div>
+
       <!-- <span class="extension">{{ extension }}</span> -->
     </button>
   </div>

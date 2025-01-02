@@ -16,7 +16,7 @@ dayjs.extend(isBetween);
 type DateInput = {
   startDate: Date;
   endDate: Date;
-  middleDate?: Date;
+  middleDate?: Date | null;
 };
 
 export const filterBetweenDates = ({ middleDate, startDate, endDate }: DateInput) => {

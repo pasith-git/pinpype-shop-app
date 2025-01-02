@@ -5,8 +5,11 @@ import { provide, ref } from "vue";
 import { useSideBarStore } from "~/store/sidebar";
 import MenuListSideBar from "~/components/sidebar/MenuListSideBar.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
+import Tooltip from "~/components/tooltips/Tooltip.vue";
 
 const sideBarStore = useSideBarStore();
+
+const route = useRoute();
 
 const { menus: menuList, loading } = storeToRefs(sideBarStore);
 
@@ -37,6 +40,28 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
     }
   });
 }
+
+function handleAutoToggleMenuItem(menuList: Menu[], path: string) {
+  menuList.forEach((item) => {
+    if (item.list?.some((subMenu) => subMenu.url === path)) {
+      item.isToggle = true;
+    } else {
+      if (item.list) {
+        handleAutoToggleMenuItem(item.list, path);
+      } else {
+        item.isToggle = false;
+      }
+    }
+  });
+}
+
+watch(
+  [() => route.path, () => menuList.value],
+  ([p, m]) => {
+    handleAutoToggleMenuItem(menuList.value, p);
+  },
+  { immediate: true, deep: true },
+);
 </script>
 
 <template>
@@ -80,7 +105,7 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
       </div>
       <div class="left-side-bar-menu flex-1 overflow-y-auto relative">
         <div
-          class="left-side-bar-menu-wrapper absolute w-full overflow-hidden"
+          class="left-side-bar-menu-wrapper absolute w-full overflow-hidden mt-[2px]"
           v-if="!loading && menuList && menuList.length > 0"
         >
           <MenuListSideBar

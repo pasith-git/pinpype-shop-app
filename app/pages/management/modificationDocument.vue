@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import Null from "@/components/feature/Null.vue";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiPath } from "@/constants/api.constant";
+import { apiBpFileUploadUrl, apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
 import dayjs, { filterBetweenDates } from "@/helpers/dayjs.helper";
@@ -19,6 +19,7 @@ import type Branch from "~/interfaces/models/branch.model";
 import type ModificationDocument from "~/interfaces/models/modificationDocument.model";
 import {
   generateModificationDocumentReadableStatus,
+  modificationDocumentAdjustOptions,
   modificationDocumentStatus,
 } from "~/interfaces/models/modificationDocument.model";
 import { RoleSystem } from "~/interfaces/models/role.model";
@@ -102,28 +103,10 @@ const { data: providerGroupSelectors } = useAsyncData(`providerGroupSelectors`, 
   }),
 );
 
-const mutatedProviderGroupSelectors = computed(() =>
-  (providerGroupSelectors.value || []).map((v) => {
-    return {
-      id: v,
-      name: v,
-    };
-  }),
-);
-
 const { data: branchSelectors } = useAsyncData(`branchSelectors`, () =>
   $bpFetch<Branch[]>(apiPath.branch.getAll, {
     ignoreResponseError: true,
     method: "get",
-  }),
-);
-
-const mutatedBranchSelectors = computed(() =>
-  (branchSelectors.value || []).map((v) => {
-    return {
-      id: v.branchCode,
-      name: `${v.branchCode} ${v.branchNameEN}`,
-    };
   }),
 );
 
@@ -405,10 +388,10 @@ function handleGlobalSearchSubmit() {
       return (
         v.providerGroup.includes(filterGlobalValue) ||
         v.providerCode.includes(filterGlobalValue) ||
-        v.fccref.includes(filterGlobalValue) ||
-        v.consumerNo.includes(filterGlobalValue) ||
+        v.fccref?.includes(filterGlobalValue) ||
+        v.consumerNo?.includes(filterGlobalValue) ||
         v.paidAmount.includes(filterGlobalValue) ||
-        v.adjustOption.includes(filterGlobalValue) ||
+        v.adjustOption?.includes(filterGlobalValue) ||
         v.status.includes(filterGlobalValue) ||
         v.userCreate?.includes(filterGlobalValue) ||
         v.readable_date_log?.includes(filterGlobalValue) ||
@@ -604,7 +587,7 @@ function handlePaginationChange(e: any) {
 const isCreatedDialogOpen = ref(false);
 const isUpdatedDialogOpen = ref(false);
 
-const providerGroupCreatedField = ref<DynamicField>({
+const providerGroupField = ref<DynamicField>({
   name: "provider_group",
   type: "selector",
   label: "ກຸ່ມຜູ້ໃຫ້ບໍລິການ",
@@ -621,7 +604,7 @@ const providerGroupCreatedField = ref<DynamicField>({
   },
 });
 
-const providerCodeCreatedField = ref<DynamicField>({
+const providerCodeField = ref<DynamicField>({
   name: "provider_code",
   type: "string",
   label: "ລະຫັດຜູ້ໃຫ້ບໍລິການ",
@@ -636,7 +619,7 @@ const providerCodeCreatedField = ref<DynamicField>({
   },
 });
 
-const fccrefCreatedField = ref<DynamicField>({
+const fccrefField = ref<DynamicField>({
   name: "fccref",
   type: "string",
   label: "ເລກອ້າງອີງຂອງທຸລະກຳ",
@@ -650,7 +633,7 @@ const fccrefCreatedField = ref<DynamicField>({
   },
 });
 
-const idConstractPhoneNumberCreatedField = ref<DynamicField>({
+const idConstractPhoneNumberField = ref<DynamicField>({
   name: "id_constract_phone_number",
   type: "string",
   label: "ເລກລະຫັດ/ເລກສັນຍາ/ເບີໂທ",
@@ -661,204 +644,249 @@ const idConstractPhoneNumberCreatedField = ref<DynamicField>({
   },
 });
 
-const idConstractPhoneNumberCreatedField = ref<DynamicField>({
-  name: "id_constract_phone_number",
-  type: "string",
-  label: "ເລກລະຫັດ/ເລກສັນຍາ/ເບີໂທ",
-  value: "",
-  inputAttributes: {
-    placeholder: "ເລກລະຫັດ/ເລກສັນຍາ/ເບີໂທ",
-    class: "h-[40px]",
-  },
-});
-
-const urlCreatedField = ref<DynamicField>({
-  name: "url",
-  type: "string",
-  label: "Url",
-  value: "",
-  inputAttributes: {
-    placeholder: "Url",
-    class: "h-[40px]",
-  },
-});
-
-const iconCreatedField = ref<DynamicField>({
-  name: "icon",
-  type: "string",
-  label: "Icon",
-  value: "",
-  inputAttributes: {
-    placeholder: "Icon",
-    class: "h-[40px]",
-  },
-});
-
-const orderNumberCreatedField = ref<DynamicField>({
-  name: "order_number",
-  type: "number",
-  label: "Order number",
-  value: undefined,
-  inputAttributes: {
-    minFractionDigits: 0,
-    maxFractionDigits: 0,
-    placeholder: "Order number",
-    class: "h-[40px]",
-  },
-});
-
-const parentMenuCreatedField = ref<DynamicField>({
-  name: "parent_modificationDocument",
+const documentReceivedFromBranchField = ref<DynamicField>({
+  name: "document_received_from_branch",
   type: "selector",
-  label: "Parent modificationDocument",
+  label: "ຮັບເອກະສານຈາກ ສາຂາ ຫລື ໜ່ວຍ",
   value: "",
   options: [],
   inputAttributes: {
-    appendToBody: true,
-    placeholder: "Parent modificationDocument",
-    label: "title",
-    class: "h-[40px]",
-  },
-});
-
-const subMenusCreatedField = ref<DynamicField>({
-  name: "sub_modificationDocuments",
-  type: "selector",
-  label: "Sub modificationDocuments",
-  value: "",
-  options: [],
-  inputAttributes: {
-    multiple: true,
-    appendToBody: true,
-    placeholder: "Sub modificationDocuments",
-    label: "title",
-    class: "h-[40px]",
-  },
-});
-
-const roleCreatedField = ref<DynamicField>({
-  name: "role",
-  type: "selector",
-  label: "Role",
-  value: "",
-  options: [],
-  fieldControllerAttributes: {
-    class: "h-[40px]",
-  },
-  inputAttributes: {
-    appendToBody: true,
-    placeholder: "Role",
     label: "name",
+    placeholder: "ຮັບເອກະສານຈາກ ສາຂາ ຫລື ໜ່ວຍ",
+    class: "h-[40px]",
+  },
+});
+
+const documentReceivedFromTellerField = ref<DynamicField>({
+  name: "document_received_from_teller",
+  type: "string",
+  label: "ຮັບເອກະສານຈາກ ເທວເລີ້",
+  value: "",
+  inputAttributes: {
+    placeholder: "ຮັບເອກະສານຈາກ ເທວເລີ້",
+    class: "h-[40px]",
+  },
+});
+
+const operatedDateField = ref<DynamicField>({
+  name: "operated_at",
+  type: "date",
+  label: "ວັນທີ່ເຮັດທຸລະກຳ",
+  value: "",
+  inputAttributes: {
+    appendTo: "body",
+    selectionMode: "single",
+    placeholder: "ວັນທີ່ເຮັດທຸລະກຳ",
+    class: "h-[40px]",
+  },
+});
+
+const customerFillFormDateField = ref<DynamicField>({
+  name: "customer_fill_form_at",
+  type: "date",
+  label: "ວັນທີ່ລູກຄ້າເຂົ້າມາຂຽນເອກະສານ",
+  value: "",
+  inputAttributes: {
+    appendTo: "body",
+    selectionMode: "single",
+    placeholder: "ວັນທີ່ລູກຄ້າເຂົ້າມາຂຽນເອກະສານ",
+    class: "h-[40px]",
+  },
+});
+
+const documentReceivedDateField = ref<DynamicField>({
+  name: "document_received_date",
+  type: "date",
+  label: "ວັນທີ່ຮັບເອກະສານ",
+  value: "",
+  inputAttributes: {
+    appendTo: "body",
+    selectionMode: "single",
+    placeholder: "ວັນທີ່ຮັບເອກະສານ",
+    class: "h-[40px]",
+  },
+});
+
+const amountField = ref<DynamicField>({
+  name: "amount",
+  type: "number",
+  label: "ຈຳນວນເງິນ",
+  value: null,
+  inputAttributes: {
+    placeholder: "ຈຳນວນເງິນ",
+    class: "h-[40px]",
+  },
+});
+
+const feeRefField = ref<DynamicField>({
+  name: "fee_ref",
+  type: "string",
+  label: "ເລກອ້າງອີງຄ່າທໍານຽມ",
+  value: "",
+  inputAttributes: {
+    placeholder: "ເລກອ້າງອີງຄ່າທໍານຽມ",
+    class: "h-[40px]",
+  },
+});
+
+const isCostFeeField = ref<DynamicField>({
+  name: "is_cost_fee",
+  type: "checkbox",
+  label: "ບໍ່ເກັບຄ່າທໍານຽມ 10,000 ກີບ",
+  value: false,
+  inputAttributes: {
+    placeholder: "ບໍ່ເກັບຄ່າທໍານຽມ 10,000 ກີບ",
+    class: "h-[40px]",
+  },
+});
+
+const adjustOptionsField = ref<DynamicField>({
+  name: "adjust_options",
+  type: "selector",
+  label: "ປະເພດການດັດແກ້",
+  value: "",
+  options: modificationDocumentAdjustOptions,
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    label: "name",
+    placeholder: "ປະເພດການດັດແກ້",
+    class: "h-[40px]",
+  },
+});
+
+const remarkField = ref<DynamicField>({
+  name: "remark",
+  type: "textarea",
+  label: "ໝາຍເຫດ",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "ໝາຍເຫດ",
+    class: "h-[100px]",
+  },
+});
+
+const documentFileField = ref<DynamicField>({
+  name: "document_file",
+  type: "file",
+  label: "ອັບໂຫລດ ເອກະສານ",
+  value: "",
+  fieldWrapperAttributes: {
+    class: "h-[40px]",
+  },
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "ອັບໂຫລດ ເອກະສານ",
     class: "h-[40px]",
   },
 });
 
 const idActiveUpdated = ref();
 
-const titleUpdatedField = ref<DynamicField>({
-  name: "title",
-  type: "string",
-  label: "Title",
-  value: "",
-  inputAttributes: {
-    placeholder: "Title",
-    class: "h-[40px]",
-  },
+watch(providerGroupSelectors, () => {
+  providerGroupField.value.options = (providerGroupSelectors.value || []).map((v) => {
+    return {
+      id: v,
+      name: v,
+    };
+  });
 });
 
-const urlUpdatedField = ref<DynamicField>({
-  name: "url",
-  type: "string",
-  label: "Url",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  inputAttributes: {
-    placeholder: "Url",
-    class: "h-[40px]",
-  },
+watch(branchSelectors, () => {
+  documentReceivedFromBranchField.value.options = (branchSelectors.value || []).map((v) => {
+    return {
+      id: v.branchCode,
+      name: `${v.branchCode}${String.fromCharCode(160)}${String.fromCharCode(160)}${v.branchNameEN}`,
+    };
+  });
 });
 
-const iconUpdatedField = ref<DynamicField>({
-  name: "icon",
-  type: "string",
-  label: "Icon",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  inputAttributes: {
-    placeholder: "Icon",
-    class: "h-[40px]",
-  },
-});
-
-const orderNumberUpdatedField = ref<DynamicField>({
-  name: "order_number",
-  type: "number",
-  label: "Order number",
-  value: undefined,
-  inputAttributes: {
-    minFractionDigits: 0,
-    maxFractionDigits: 0,
-    placeholder: "Order number",
-    class: "h-[40px]",
-  },
-});
-
-const parentMenuUpdatedField = ref<DynamicField>({
-  name: "parent_modificationDocument",
-  type: "selector",
-  label: "Parent modificationDocument",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  options: [],
-  inputAttributes: {
-    appendToBody: true,
-    placeholder: "Parent modificationDocument",
-    label: "title",
-    class: "h-[40px]",
-  },
-});
-
-const subMenusUpdatedField = ref<DynamicField>({
-  name: "sub_modificationDocuments",
-  type: "selector",
-  label: "Sub modificationDocuments",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  options: [],
-  inputAttributes: {
-    multiple: true,
-    appendToBody: true,
-    placeholder: "Sub modificationDocuments",
-    label: "title",
-    class: "h-[40px]",
-  },
-});
-
-const roleUpdatedField = ref<DynamicField>({
-  name: "role",
-  type: "selector",
-  label: "Role",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  options: [],
-  fieldControllerAttributes: {
-    class: "h-[40px]",
-  },
-  inputAttributes: {
-    appendToBody: true,
-    placeholder: "Role",
-    label: "name",
-    class: "h-[40px]",
-  },
-});
-
-function handleCreatedFormFieldsChange(e: any) {
+function handleFormFieldsChange(e: any) {
   switch (e.name) {
+    case "provider_group":
+      {
+        providerGroupField.value.value = e.value;
+      }
+      break;
+    case "provider_code":
+      {
+        providerCodeField.value.value = e.value;
+      }
+      break;
+    case "fccref":
+      {
+        fccrefField.value.value = e.value;
+      }
+      break;
+    case "id_constract_phone_number":
+      {
+        idConstractPhoneNumberField.value.value = e.value;
+      }
+      break;
+    case "document_received_from_branch":
+      {
+        documentReceivedFromBranchField.value.value = e.value;
+      }
+      break;
+    case "document_received_from_teller":
+      {
+        documentReceivedFromTellerField.value.value = e.value;
+      }
+      break;
+    case "operated_at":
+      {
+        operatedDateField.value.value = e.value;
+      }
+      break;
+    case "customer_fill_form_at":
+      {
+        customerFillFormDateField.value.value = e.value;
+      }
+      break;
+    case "document_received_date":
+      {
+        documentReceivedDateField.value.value = e.value;
+      }
+      break;
+    case "amount":
+      {
+        amountField.value.value = e.value;
+      }
+      break;
+    case "fee_ref":
+      {
+        feeRefField.value.value = e.value;
+      }
+      break;
+    case "is_cost_fee":
+      {
+        isCostFeeField.value.value = e.value;
+        if (isCostFeeField.value.value) {
+          feeRefField.value.isNull = true;
+        } else {
+          feeRefField.value.isNull = false;
+        }
+      }
+      break;
+    case "adjust_options":
+      {
+        adjustOptionsField.value.value = e.value;
+      }
+      break;
+    case "remark":
+      {
+        remarkField.value.isNull = e.isNull;
+        if (e.value !== undefined) {
+          remarkField.value.value = e.value;
+        }
+      }
+      break;
   }
 }
 
@@ -906,76 +934,36 @@ async function handleCreatedFormFieldsSubmit(e: any) {
   }
 }
 
-function handleCreatedFormOnUpdatingData() {
-  providerGroupCreatedField.value.options = mutatedProviderGroupSelectors.value;
-}
+function handleCreatedFormOnUpdatingData() {}
 
-function handleCreatedFormOnHidden(e: any) {
-  urlCreatedField.value.value = "";
-  iconCreatedField.value.value = "";
-  orderNumberCreatedField.value.value = undefined;
-  parentMenuCreatedField.value.value = "";
-  subMenusCreatedField.value.value = "";
-  parentMenuCreatedField.value.options = [];
-  subMenusCreatedField.value.options = [];
-  roleCreatedField.value.value = "";
-  roleCreatedField.value.options = [];
-}
+function handleFormOnHidden(e: any) {
+  providerGroupField.value.value = "";
+  providerCodeField.value.value = "";
+  fccrefField.value.value = "";
+  idConstractPhoneNumberField.value.value = "";
 
-function handleUpdatedFormFieldsChange(e: any) {
-  switch (e.name) {
-    case "title":
-      {
-        titleUpdatedField.value.value = e.value;
-      }
-      break;
-    case "url":
-      {
-        urlUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          urlUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-    case "icon":
-      {
-        iconUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          iconUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-    case "order_number":
-      {
-        orderNumberUpdatedField.value.value = e.value;
-      }
-      break;
-    case "parent_modificationDocument":
-      {
-        parentMenuUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          parentMenuUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-    case "sub_modificationDocuments":
-      {
-        subMenusUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          subMenusUpdatedField.value.value = e.value;
-        }
-      }
-      break;
+  documentReceivedFromBranchField.value.value = "";
+  documentReceivedFromTellerField.value.value = "";
 
-    case "role":
-      {
-        roleUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          roleUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-  }
+  operatedDateField.value.value = "";
+  customerFillFormDateField.value.value = "";
+  documentReceivedDateField.value.value = "";
+  amountField.value.value = "";
+
+  feeRefField.value.value = "";
+  feeRefField.value.isNull = false;
+
+  isCostFeeField.value.value = false;
+
+  adjustOptionsField.value.value = "";
+
+  remarkField.value.value = "";
+  remarkField.value.canBeNull = undefined;
+  remarkField.value.isNull = false;
+
+  documentFileField.value.value = "";
+  documentFileField.value.label = "ອັບໂຫລດ ເອກະສານ";
+  documentFileField.value.defaultValue = undefined;
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
@@ -986,42 +974,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       {
         ignoreResponseError: true,
         method: "PUT",
-        body: {
-          title: e.title,
-          ...(e.url && {
-            url: e.url,
-          }),
-          ...(e.icon && {
-            icon: e.icon,
-          }),
-          ...(e.order_number && {
-            order_number: e.order_number,
-          }),
-          ...(urlUpdatedField.value.isNull && {
-            clear_url: true,
-          }),
-          ...(iconUpdatedField.value.isNull && {
-            clear_icon: true,
-          }),
-          ...(parentMenuUpdatedField.value.isNull
-            ? {
-                clear_parent_modificationDocument: true,
-              }
-            : {
-                ...(e.parent_modificationDocument.id && {
-                  parent_id: e.parent_modificationDocument.id,
-                }),
-              }),
-          ...(roleUpdatedField.value.isNull
-            ? {
-                clear_role: true,
-              }
-            : {
-                ...(e.role && {
-                  role_id: e.role.id,
-                }),
-              }),
-        },
+        body: {},
       },
     );
 
@@ -1042,31 +995,50 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 }
 
 function handleUpdatedFormOnUpdatingData(e: any) {
-  const parentMenu = {};
+  providerGroupField.value.value =
+    providerGroupField.value.options?.find((v) => v.id === data.value[e]?.providerGroup) || "";
+  providerCodeField.value.value = data.value[e]?.providerCode || "";
+  fccrefField.value.value = data.value[e]?.fccref || "";
+  idConstractPhoneNumberField.value.value = data.value[e]?.consumerNo || "";
+  documentReceivedFromBranchField.value.value =
+    documentReceivedFromBranchField.value.options?.find(
+      (v) => v.id === data.value[e]?.branchName,
+    ) || "";
+  documentReceivedFromTellerField.value.value = data.value[e]?.userId || "";
+  operatedDateField.value.value = data.value[e]?.paidDate
+    ? dayjs(data.value[e]?.paidDate).toDate()
+    : "";
+  customerFillFormDateField.value.value = data.value[e]?.formDate
+    ? dayjs(data.value[e]?.formDate).toDate()
+    : "";
+  documentReceivedDateField.value.value = data.value[e]?.receiptDate
+    ? dayjs(data.value[e]?.receiptDate).toDate()
+    : "";
+  amountField.value.value = data.value[e]?.paidAmount || "";
+  isCostFeeField.value.value = data.value[e]?.feeCharge === "Y" ? true : false;
+  feeRefField.value.value = data.value[e]?.feeRef || "";
+  if (isCostFeeField.value.value) {
+    feeRefField.value.isNull = true;
+  }
+  adjustOptionsField.value.value =
+    modificationDocumentAdjustOptions.find((v) => v.id === data.value[e]?.adjustOption) || "";
 
-  /* const roleID = (data.value[e] as any)?.role_id; */
+  remarkField.value.value = data.value[e]?.remark || "";
+  remarkField.value.canBeNull = true;
+  remarkField.value.isNull = false;
 
-  /* const role = roleSelectors.value?.data.find((selector) => selector.id === roleID); */
-}
+  documentFileField.value.value = data.value[e]?.pathFile || "";
+  documentFileField.value.defaultValue;
 
-function handleUpdatedFormOnHidden(e: any) {
-  idActiveUpdated.value = "";
-  titleUpdatedField.value.value = "";
-  urlUpdatedField.value.value = "";
-  iconUpdatedField.value.value = "";
-  orderNumberUpdatedField.value.value = undefined;
-  parentMenuUpdatedField.value.value = "";
-  subMenusUpdatedField.value.value = "";
-  parentMenuUpdatedField.value.options = [];
-  subMenusUpdatedField.value.options = [];
-  roleUpdatedField.value.value = "";
-  roleUpdatedField.value.options = [];
+  const documentFilePath = data.value[e]?.pathFile;
+  if (documentFilePath) {
+    documentFileField.value.label = documentFileField.value.label + ` (ຕ້ອງການປ່ຽນແປງໄຟລ໌?)`;
+  }
 
-  urlUpdatedField.value.isNull = false;
-  iconUpdatedField.value.isNull = false;
-  parentMenuUpdatedField.value.isNull = false;
-  roleUpdatedField.value.isNull = false;
-  subMenusUpdatedField.value.isNull = false;
+  documentFileField.value.value = documentFilePath || "";
+  documentFileField.value.defaultValue = documentFilePath
+    ? `${apiBpFileUploadUrl}${documentFilePath}`
+    : "";
 }
 
 async function handleDeleteOne(index: number) {
@@ -1177,10 +1149,20 @@ function handleExportXlsxTableData() {
   exportTableToExcelFromJson(data.value);
 }
 
+function handleAction(e: any) {
+  switch (e.action) {
+    case "display":
+      {
+        openNewTab(apiBpFileUploadUrl + data.value[e.index]?.pathFile);
+      }
+      break;
+  }
+}
+
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
-    { name: "modificationDocuments", url: "/management/modificationDocuments" },
+    { name: "ອັບໂຫລດ ເອກະສານ ດັດແກ້", url: "/upload-modification-documents" },
   ]),
 );
 </script>
@@ -1195,14 +1177,14 @@ const breadcrumbList = ref(
       <DataTable
         sort-mode="attached"
         id="modificationDocument-management"
-        create-form-title="ເພິ່ມຂໍ້ມູນ"
+        create-form-title="ເພີ່ມຂໍ້ມູນ"
         update-form-title="ອັບເດດຂໍ້ມູນ"
         :create-form="{
-          form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
+          form: { class: `grid grid-cols-2 gap-y-3 md-grid-cols-3 md:gap-3` },
           dialog: { style: { width: '850px' } },
         }"
         :update-form="{
-          form: { class: `grid grid-cols-2 gap-3 md-grid-cols-3 md:gap-3` },
+          form: { class: `grid grid-cols-2 gap-y-3 md-grid-cols-3 md:gap-3` },
           dialog: { style: { width: '850px' } },
         }"
         :rows="data"
@@ -1239,21 +1221,50 @@ const breadcrumbList = ref(
         v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
         :createdFormFields="[
-          providerGroupCreatedField,
-          providerCodeCreatedField,
-          fccrefCreatedField,
+          providerGroupField,
+          providerCodeField,
+          fccrefField,
+          idConstractPhoneNumberField,
+          documentReceivedFromBranchField,
+          documentReceivedFromTellerField,
+          operatedDateField,
+          customerFillFormDateField,
+          documentReceivedDateField,
+          amountField,
+          feeRefField,
+          isCostFeeField,
+          adjustOptionsField,
+          remarkField,
+          documentFileField,
         ]"
-        :updatedFormFields="[]"
+        :updatedFormFields="[
+          providerGroupField,
+          providerCodeField,
+          fccrefField,
+          idConstractPhoneNumberField,
+          documentReceivedFromBranchField,
+          documentReceivedFromTellerField,
+          operatedDateField,
+          customerFillFormDateField,
+          documentReceivedDateField,
+          amountField,
+          feeRefField,
+          isCostFeeField,
+          adjustOptionsField,
+          remarkField,
+          documentFileField,
+        ]"
         :createdFormSchema="createdMenuSchema"
         :updatedFormSchema="updatedMenuSchema"
+        @handle-action="handleAction"
         @exportXlsxTableData="handleExportXlsxTableData"
         @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-        @createdFormFieldsChange="handleCreatedFormFieldsChange"
+        @createdFormFieldsChange="handleFormFieldsChange"
         @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-        @createdFormOnHidden="handleCreatedFormOnHidden"
-        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+        @createdFormOnHidden="handleFormOnHidden"
+        @updatedFormFieldsChange="handleFormFieldsChange"
         @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-        @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnHidden="handleFormOnHidden"
         @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
         @deleteAll="handleDeleteAll"
         @deleteOne="handleDeleteOne"

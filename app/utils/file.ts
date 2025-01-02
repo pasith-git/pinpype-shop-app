@@ -19,3 +19,11 @@ export function getFileExtension(filePath: string): string | null {
 export function getFileName(filePath: string) {
   return filePath.split("\\").pop()?.split("/").pop() || "null";
 }
+
+export function openNewTab(url: string): void {
+  if (url) {
+    window.open(url, "_blank", "noopener,noreferrer");
+  } else {
+    console.error("URL is required to open a new tab.");
+  }
+}

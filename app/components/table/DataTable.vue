@@ -21,7 +21,7 @@ import Menu from "primevue/menu";
 import Popover from "primevue/popover";
 import Select from "primevue/select";
 import { useConfirm } from "primevue/useconfirm";
-import { computed, ref } from "vue";
+import { computed, ref, Teleport } from "vue";
 import message from "~/constants/message.constant";
 import { useFeatureStore } from "~/store/feature";
 import type { DynamicField } from "~/types/field";
@@ -61,6 +61,8 @@ type DataTableProps = {
   fieldsSort: DynamicField[];
   childTables?: ChildTable[];
   disabledAction?: boolean;
+  disabledFilter?: boolean;
+  disabledSort?: boolean;
   disabledCreating?: boolean;
   disabledUpdating?: boolean;
   disabledDeletingForever?: boolean;
@@ -71,7 +73,8 @@ type DataTableProps = {
 
 const { addToast } = useToast();
 
-const emit = defineEmits([
+const emits = defineEmits([
+  "handleAction",
   "fieldFilterChange",
   "filterSubmit",
   "fieldSortChange",
@@ -170,19 +173,24 @@ const menu = ref();
 const menuIndexFocused = ref();
 const items = ref([
   {
-    label: "Actions",
+    label: "ຈັດການ",
     items: [
       {
+        action: "display",
+        label: "ສະແດງເອກະສານ",
+        icon: "fa-solid:search",
+      },
+      {
         action: "update",
-        label: "Update",
+        label: "ແກ້ໄຂ",
         icon: "fa-solid:edit",
       },
       {
         action: "delete",
-        label: "Delete",
+        label: "ລົບ",
         icon: "fa-solid:trash",
       },
-      ...(!props.disabledDeletingForever
+      /* ...(!props.disabledDeletingForever
         ? [
             {
               action: "delete forever",
@@ -190,7 +198,7 @@ const items = ref([
               icon: "fa-solid:trash",
             },
           ]
-        : []),
+        : []), */
     ],
   },
 ]);
@@ -204,11 +212,11 @@ const toggle = (event: any, index: number) => {
 };
 
 function handlePaginationChange(pageNumber: number) {
-  emit("paginationChange", pageNumber);
+  emits("paginationChange", pageNumber);
 }
 
 function handlePageSelectionChange(pageNumber: number) {
-  emit("pageSelectionChange", pageNumber);
+  emits("pageSelectionChange", pageNumber);
 }
 
 /* handling reset popper */
@@ -231,7 +239,7 @@ const requireDeleteOneConfirmation = () => {
     header: "Are you sure?",
     message: "Please confirm to proceed.",
     accept: () => {
-      emit("deleteOne", activeRowIndex.value);
+      emits("deleteOne", activeRowIndex.value);
     },
     reject: () => {
       /*  */
@@ -245,7 +253,7 @@ const requireDeleteAllConfirmation = () => {
     header: "Are you sure?",
     message: "Please confirm to proceed.",
     accept: () => {
-      emit(
+      emits(
         "deleteAll",
         Object.keys(rowSelection.value).map((data) => parseInt(data)),
       );
@@ -262,7 +270,7 @@ const requireDeleteOneForeverConfirmation = () => {
     header: "Are you sure? (The item will be deleted forever)",
     message: "Please confirm to proceed.",
     accept: () => {
-      emit("deleteOneForever", activeRowIndex.value);
+      emits("deleteOneForever", activeRowIndex.value);
     },
     reject: () => {
       /*  */
@@ -276,7 +284,7 @@ const requireDeleteAllForeverConfirmation = () => {
     header: "Are you sure? (The item will be deleted forever)",
     message: "Please confirm to proceed.",
     accept: () => {
-      emit(
+      emits(
         "deleteAllForever",
         Object.keys(rowSelection.value).map((data) => parseInt(data)),
       );
@@ -305,7 +313,7 @@ const handleAction = (action: string) => {
   switch (action) {
     case "update":
       {
-        emit("updatedFormOnUpdatingData", activeRowIndex.value);
+        emits("updatedFormOnUpdatingData", activeRowIndex.value);
         isUpdatedDialogOpen.value = true;
       }
       break;
@@ -319,75 +327,77 @@ const handleAction = (action: string) => {
         requireDeleteOneForeverConfirmation();
       }
       break;
+    default:
+      emits("handleAction", { action, index: activeRowIndex.value });
   }
 };
 
 function handleFieldFilterChange(e: any) {
-  emit("fieldFilterChange", e);
+  emits("fieldFilterChange", e);
 }
 
 function handleFilterSubmit(e: any) {
-  emit("filterSubmit", e);
+  emits("filterSubmit", e);
 }
 
 function handleFieldSortChange(e: any) {
-  emit("fieldSortChange", e);
+  emits("fieldSortChange", e);
 }
 
 function handleSortSubmit(e: any) {
-  emit("sortSubmit", e);
+  emits("sortSubmit", e);
 }
 
 function handleResetFilters() {
   isResetPopperOpen.value.hide();
   table.resetExpanded();
   table.resetColumnSizing();
-  emit("resetFilters", true);
+  emits("resetFilters", true);
 }
 
 function handleCreatedDialogOpen() {
   isCreatedDialogOpen.value = true;
-  emit("createdFormOnUpdatingData");
+  emits("createdFormOnUpdatingData");
 }
 
 function handleCreatedFormFieldsChange(e: any) {
-  emit("createdFormFieldsChange", e);
+  emits("createdFormFieldsChange", e);
 }
 
 function handleCreatedFormFieldsSubmit(e: any) {
-  emit("createdFormFieldsSubmit", e);
+  emits("createdFormFieldsSubmit", e);
 }
 
 function handleUpdatedFormFieldsChange(e: any) {
-  emit("updatedFormFieldsChange", e);
+  emits("updatedFormFieldsChange", e);
 }
 
 function handleUpdatedFormFieldsSubmit(e: any) {
-  emit("updatedFormFieldsSubmit", e);
+  emits("updatedFormFieldsSubmit", e);
 }
 
 function handleCreatedFormOnHidden() {
-  emit("createdFormOnHidden", true);
+  emits("createdFormOnHidden", true);
 }
 
 function handleUpdatedFormOnHidden() {
-  emit("updatedFormOnHidden", true);
+  emits("updatedFormOnHidden", true);
 }
 
 function handleGlobalSearchSubmit() {
-  emit("globalSearchSubmit", true);
+  emits("globalSearchSubmit", true);
 }
 
 function handleOnInput(e: any) {
-  emit("onInput", e);
+  emits("onInput", e);
 }
 
 function handleOnSearch(e: any) {
-  emit("onSearch", e);
+  emits("onSearch", e);
 }
 
 function handleExportXlsxTableData() {
-  emit("exportXlsxTableData", true);
+  emits("exportXlsxTableData", true);
   addToast(message.exported, "success");
 }
 
@@ -570,7 +580,7 @@ function handleSort(inputSortValue: string) {
           </button>
         </InputGroupAddon>
       </InputGroup>
-      <div class="table-tools flex justify-between min-h-[40px] mt-4">
+      <div class="table-tools flex justify-between min-h-[40px] mt-4 bg-transparent">
         <div class="panel-left flex gap-x-1">
           <Button class="h-[35px]" @click="handleCreatedDialogOpen" v-if="!disabledCreating">
             <Icon icon="fa-solid:plus"></Icon>
@@ -618,6 +628,7 @@ function handleSort(inputSortValue: string) {
         </div>
         <div class="panel-right flex gap-x-1">
           <VDropdown
+            v-if="!disabledFilter"
             popperClass="filter-popper"
             strategy="fixed"
             placement="bottom-end"
@@ -660,6 +671,7 @@ function handleSort(inputSortValue: string) {
             </template>
           </VDropdown>
           <VDropdown
+            v-if="!disabledSort"
             popperClass="sort-popper"
             strategy="fixed"
             placement="bottom-end"
@@ -679,7 +691,7 @@ function handleSort(inputSortValue: string) {
                 >
                   <Icon icon="fa-solid:times" />
                 </button>
-                <span class="font-medium block mb-2">Sorts</span>
+                <span class="font-medium block mb-2">ລຽງລຳດັບຂໍ້ມູນ</span>
                 <DynamicForm
                   :fieldList="fieldsSort"
                   @input-change="handleFieldSortChange"
@@ -713,7 +725,7 @@ function handleSort(inputSortValue: string) {
         </div>
       </div>
     </div>
-    <div class="customized-scrollbar table-layout overflow-auto">
+    <div class="customized-scrollbar table-layout overflow-auto relative">
       <table
         class="customized-scrollbar table data-table border-collapse whitespace-nowrap min-w-full"
         :style="{ width: `${table.getCenterTotalSize()}px !important` }"
@@ -743,6 +755,7 @@ function handleSort(inputSortValue: string) {
                   :props="header.getContext()"
                 />
                 <button
+                  v-if="!disabledSort"
                   @click="
                     () => {
                       const finalizedFieldsSort: any = {};
@@ -795,7 +808,7 @@ function handleSort(inputSortValue: string) {
                 @touchstart="header.getResizeHandler()?.($event)"
               ></div>
             </th>
-            <th class="actions" v-if="!disabledAction">Actions</th>
+            <th class="actions" v-if="!disabledAction">ຈັດການ</th>
           </tr>
         </thead>
         <tbody class="parent-tbody dynamic-table-tbody">
@@ -821,7 +834,7 @@ function handleSort(inputSortValue: string) {
               <td
                 v-for="(cell, index) in row.getVisibleCells()"
                 :key="cell.id"
-                class="border-solid border-b border-[#d8d8d8] row"
+                class="td-cell border-solid border-b border-[#d8d8d8] row"
                 :class="[cell.column.id]"
                 :style="{ width: `${cell.column.getSize()}px` }"
               >
@@ -873,7 +886,10 @@ function handleSort(inputSortValue: string) {
                     :model="items"
                     :popup="true"
                     @hide="menuIndexFocused = null"
-                    :pt="{ submenuLabel: { class: `!p-0` }, list: { class: `!p-[12px]` } }"
+                    :pt="{
+                      submenuLabel: { class: `!p-0` },
+                      list: { class: `!p-[12px]` },
+                    }"
                   >
                     <template #submenuitem="{ item }">
                       <span class="font-medium block">{{ item.label }}</span>
@@ -934,13 +950,21 @@ function handleSort(inputSortValue: string) {
                                 >
                                   <td>
                                     <span class="overflow-hidden text-ellipsis">
-                                      {{ index + 1 }}
+                                      <div class="cell-wrapper">
+                                        <div class="cell-tooltip">
+                                          {{ index + 1 }}
+                                        </div>
+                                      </div>
                                     </span>
                                   </td>
                                   <td v-for="(column, index) in childTable.columns" :key="index">
                                     <div class="grid">
                                       <span class="overflow-hidden text-ellipsis">
-                                        {{ childRow[column] }}
+                                        <div class="cell-wrapper">
+                                          <div class="cell-tooltip">
+                                            {{ childRow[column] }}
+                                          </div>
+                                        </div>
                                       </span>
                                     </div>
                                   </td>
@@ -1017,7 +1041,7 @@ function handleSort(inputSortValue: string) {
   color: white;
   padding: 5px 7px;
   border-radius: 4px;
-  z-index: 10000;
+  z-index: 8000;
   position: absolute;
   visibility: hidden;
   font-size: 0.8rem;
@@ -1027,7 +1051,7 @@ function handleSort(inputSortValue: string) {
   transition: all 0.3s ease;
 }
 
-.cell-wrapper:hover .cell-tooltip {
+.td-cell:hover .cell-tooltip {
   visibility: visible;
   top: -35px;
   opacity: 1;
@@ -1042,19 +1066,18 @@ function handleSort(inputSortValue: string) {
   background-size: 1000%;
   background-position: center;
   left: 50%;
-  transform: translateX(-50%) rotate(45deg);
-  bottom: -10%;
-  z-index: -1;
+  transform: translateX(-50%) translateY(30%) rotate(45deg);
+  bottom: 0%;
   transition-duration: 0.3s;
 }
 
 .cell-tooltip::after {
-  z-index: 10000;
   content: "";
   position: absolute;
   display: block;
   width: 100%;
-  height: 10px;
+  left: 0;
+  height: 20px;
 }
 
 .data-table {

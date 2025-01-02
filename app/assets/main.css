@@ -11,3 +11,11 @@ body {
   overflow: hidden;
   height: 100%;
 }
+
+.p-menu.p-component.p-menu-overlay {
+  z-index: 9000 !important;
+}
+
+.p-dialog-mask.p-overlay-mask {
+  z-index: 10000 !important;
+}

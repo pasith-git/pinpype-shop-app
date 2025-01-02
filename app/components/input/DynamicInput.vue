@@ -255,17 +255,17 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
         <template v-if="type === 'date'">
           <DatePicker
+            append-to="self"
             v-bind="{ ...restProps, ...inputAttributes }"
             showButtonBar
             :id="name"
             fluid
-            :placeholder="$t(inputAttributes.placeholder || '')"
+            :placeholder="inputAttributes.placeholder || ''"
             :feedback="false"
             toggle-mask
             :model-value="inputValue"
             @update:model-value="handleInputChange"
             :inputClass="{ 'p-success': !errorMessage && inputValue, 'p-invalid': errorMessage }"
-            append-to="self"
           />
         </template>
         <template v-if="type === 'selector'">

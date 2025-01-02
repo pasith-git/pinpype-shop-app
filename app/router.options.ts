@@ -12,6 +12,7 @@ import Role from "./pages/management/role.vue";
 import User from "./pages/management/user.vue";
 import MyProfile from "./pages/myProfile.vue";
 import ModificationDocument from "./pages/management/modificationDocument.vue";
+import ContractDocument from "./pages/management/contractDocument.vue";
 
 export default {
   routes: (_routes) => [
@@ -92,6 +93,14 @@ export default {
           path: "/upload-modification-documents",
           components: {
             default: ModificationDocument,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "upload-contract-documents",
+          path: "/upload-contract-documents",
+          components: {
+            default: ContractDocument,
             pageLoad: PageLoad,
           },
         },

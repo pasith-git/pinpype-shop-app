@@ -64,6 +64,13 @@ const apiPath = {
     selector: "/FileUploadApi/selectors",
     delete: "/FileUploadApi",
   },
+  contractDocument: {
+    getAll: "/FileUploadApi/contractList",
+    createOne: "/FileUploadApi",
+    updateOne: "/FileUploadApi",
+    selector: "/FileUploadApi/selectors",
+    delete: "/FileUploadApi",
+  },
   providerGroup: {
     getAll: "FileUploadApi/providerGroupList",
   },

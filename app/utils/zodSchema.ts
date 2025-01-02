@@ -1,5 +1,5 @@
-import zod from "zod";
 import dayjs from "@/helpers/dayjs.helper";
+import zod from "zod";
 
 export const zodPasswordSchema = zod
   .string()
@@ -15,6 +15,12 @@ export const zodPasswordSchema = zod
   })
   .refine((value) => /.*[!@#$%^&*(),.?":{}|<>].*/.test(value), {
     message: "Password must contain at least one special character",
+  });
+
+export const zodWebsiteSchema = zod
+  .string()
+  .regex(/^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/[^\s]*)?$/, {
+    message: "Website is invalid",
   });
 
 export const zodPathSchema = zod.string().regex(/^\/[a-zA-Z0-9/_-]+(\?[a-zA-Z0-9=&_-]*)?$/, {
@@ -39,3 +45,23 @@ export const dateFormatSchema = (format: string) =>
       message: `Invalid date format. Expected ${format}.`,
     },
   );
+
+export const nonFalsySchema = zod.custom(
+  (val) => {
+    return !!val;
+  },
+  {
+    message: "Required",
+  },
+);
+
+export const noSpacesSchema = zod.string().refine((val) => !/\s/.test(val), {
+  message: "Required",
+});
+
+export const arraySchema = zod
+  .array(zod.any(), { message: "Required" })
+  .min(1, { message: "Required" })
+  .refine((val) => Array.isArray(val), { message: "Required" });
+
+export const objectSchema = zod.record(zod.any(), { message: "Required" });

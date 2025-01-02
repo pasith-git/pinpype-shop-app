@@ -39,6 +39,7 @@ defineOptions({
       strategy="fixed"
       :auto-hide="false"
       v-bind="$attrs"
+      :content="$attrs.content || ''"
       :disabled="!!limitWidth && elSize.width <= limitWidth"
     >
       <div ref="el" class="available-tooltip grid">
