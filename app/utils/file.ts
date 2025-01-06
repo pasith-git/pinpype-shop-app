@@ -17,7 +17,7 @@ export function getFileExtension(filePath: string): string | null {
 }
 
 export function getFileName(filePath: string) {
-  return filePath.split("\\").pop()?.split("/").pop() || "null";
+  return filePath?.split("/").pop() || "null";
 }
 
 export function openNewTab(url: string): void {

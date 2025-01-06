@@ -3,6 +3,7 @@ import { useToast } from "@/lib/toast/useToast";
 import { Icon } from "@iconify/vue";
 import { computed } from "vue";
 import { apiPath } from "~/constants/api.constant";
+import Tooltip from "./tooltips/Tooltip.vue";
 
 const { addToast } = useToast();
 
@@ -77,8 +78,19 @@ const isHovered = ref(false);
       @click="download"
     >
       <div class="flex items-center gap-x-2">
-        <span> ເປີດເອກະສານ </span>
-        <Icon :icon="iconName" height="none" class="w-[27px] h-[27px]" />
+        <span> ເປີດເອກະສານ</span>
+        <span>|</span>
+        <Tooltip
+          :content="props.originalFileName || ''"
+          :triggers="['hover', 'focus']"
+          :popperTriggers="['hover', 'focus']"
+        >
+          <div class="max-w-[150px] overflow-hidden flex mr-2">
+            <div class="truncate w-fit">{{ props.originalFileName }}</div>
+            <span>{{ getFileExtension(props.originalFileName || "") }}</span>
+          </div>
+          <Icon :icon="iconName" height="none" class="w-[27px] h-[27px]" />
+        </Tooltip>
       </div>
 
       <!-- <span class="extension">{{ extension }}</span> -->

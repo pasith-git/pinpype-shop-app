@@ -15,6 +15,7 @@ import CheckBox from "../checkbox/CheckBox.vue";
 import { createPopper } from "@popperjs/core";
 import FileInput from "./FileInput.vue";
 import _ from "lodash";
+import path from "path";
 
 const emit = defineEmits(["inputChange", "onInput", "onSearch"]);
 
@@ -311,8 +312,10 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
         <template v-if="type === 'file'">
           <FileInput
+            :error-message="errorMessage"
             v-on:on-select="handleInputChange"
             :file-path="defaultValue"
+            :original-file-name="getFileName(defaultValue)"
             :data="additionValue"
           />
         </template>
@@ -342,7 +345,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
       </div>
     </div>
     <div
-      class="error-message text-sm font-400 text-[var(--default-failed)]"
+      class="error-message text-sm font-400 text-[var(--default-failed)] mt-1"
       v-if="!disableErrorMessage"
     >
       {{ fieldErrorMessage || allProps.errorMessage }}

@@ -42,7 +42,7 @@ defineOptions({
       :content="$attrs.content || ''"
       :disabled="!!limitWidth && elSize.width <= limitWidth"
     >
-      <div ref="el" class="available-tooltip grid">
+      <div ref="el" class="available-tooltip flex items-center">
         <slot></slot>
       </div>
       <template #popper>

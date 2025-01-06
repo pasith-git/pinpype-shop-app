@@ -27,7 +27,7 @@ export const zodPathSchema = zod.string().regex(/^\/[a-zA-Z0-9/_-]+(\?[a-zA-Z0-9
   message: "Path is invalid",
 });
 
-export const decimalSchemaNumber = zod.number().refine(
+export const decimalSchemaNumber = zod.number({ message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).refine(
   (val) => {
     return /^\d{1,13}(\.\d{1,2})?$/.test(val.toFixed(2));
   },
@@ -51,17 +51,17 @@ export const nonFalsySchema = zod.custom(
     return !!val;
   },
   {
-    message: "Required",
+    message: "*ຕ້ອງປ້ອນຂໍ້ມູນ",
   },
 );
 
-export const noSpacesSchema = zod.string().refine((val) => !/\s/.test(val), {
-  message: "Required",
+export const noSpacesSchema = zod.string().refine((val) => val.trim() !== "", {
+  message: "*ຕ້ອງປ້ອນຂໍ້ມູນ",
 });
 
 export const arraySchema = zod
-  .array(zod.any(), { message: "Required" })
-  .min(1, { message: "Required" })
-  .refine((val) => Array.isArray(val), { message: "Required" });
+  .array(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
+  .min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
+  .refine((val) => Array.isArray(val), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" });
 
-export const objectSchema = zod.record(zod.any(), { message: "Required" });
+export const objectSchema = zod.record(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" });

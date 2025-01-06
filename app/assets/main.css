@@ -2,6 +2,7 @@
 @import "./font.css";
 @import "./popper.css";
 @import "./scrollbar.css";
+@import "./tooltip.css";
 
 body {
   font-family: "Noto Sans", "Noto Sans Lao", sans-serif;

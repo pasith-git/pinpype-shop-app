@@ -841,7 +841,8 @@ function handleFormFieldsChange(e: any) {
 async function handleCreatedFormFieldsSubmit(e: any) {
   isCreating.value = true;
   try {
-    const resCreated = await $ppFetch<Response<any>>(apiPath.modificationDocument.createOne, {
+    console.log(e);
+    /* const resCreated = await $ppFetch<Response<any>>(apiPath.modificationDocument.createOne, {
       ignoreResponseError: true,
       method: "post",
       body: {
@@ -876,7 +877,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       };
     } else {
       addToast(JSON.stringify(resCreated.errors), "error");
-    }
+    } */
   } finally {
     isCreating.value = false;
   }
@@ -887,7 +888,8 @@ function handleCreatedFormOnUpdatingData() {}
 async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
   try {
-    const resUpdated = await $ppFetch<Response<any>>(
+    console.log(e);
+    /* const resUpdated = await $ppFetch<Response<any>>(
       apiPath.modificationDocument.updateOne + "/" + idActiveUpdated.value,
       {
         ignoreResponseError: true,
@@ -906,7 +908,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       sideBarStore.fetchSideBar();
     } else {
       addToast(JSON.stringify(resUpdated.errors), "error");
-    }
+    } */
   } finally {
     isUpdating.value = false;
   }
@@ -1173,8 +1175,6 @@ const breadcrumbList = ref(
           contractFileField,
           remarkField,
         ]"
-        :createdFormSchema="createdContractDocumentSchema"
-        :updatedFormSchema="updatedContractDocumentSchema"
         @exportXlsxTableData="handleExportXlsxTableData"
         @handle-action="handleAction"
         @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"

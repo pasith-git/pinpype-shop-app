@@ -9,13 +9,13 @@ export const createdUserchema = zod
       .email()
       .min(1)
       .trim()
-      .or(zod.literal("", { message: "Required" })),
+      .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
     username: zod.string().min(1).trim(),
     password: zodPasswordSchema,
     "re-password": zod.string(),
     roles: zod
-      .array(zod.record(zod.any(), { message: "Required" }))
-      .or(zod.literal("", { message: "Required" })),
+      .array(zod.record(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }))
+      .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
     // "profile-image": zod
     //   .instanceof(File)
     //   .refine((file) => acceptedMimeTypes.includes(file.type), {
@@ -24,7 +24,7 @@ export const createdUserchema = zod
     //   .refine((file) => file.size <= maxImageSize, {
     //     message: `File is too large. Maximum size is ${maxImageSize / (1024 * 1024)} MB.`,
     //   })
-    //   .or(zod.literal("", { message: "Required" })),
+    //   .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
     bcel_hrm: zod.any(),
     is_deleted: zod.any(),
     is_active: zod.any(),
@@ -42,13 +42,13 @@ export const updatedUserSchema = zod
       .email()
       .min(1)
       .trim()
-      .or(zod.literal("", { message: "Required" })),
+      .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
     username: zod.string().min(1).trim(),
-    password: zodPasswordSchema.or(zod.literal("", { message: "Required" })),
+    password: zodPasswordSchema.or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
     "re-password": zod.string(),
     roles: zod
-      .array(zod.record(zod.any(), { message: "Required" }))
-      .or(zod.literal("", { message: "Required" })),
+      .array(zod.record(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }))
+      .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
     // "profile-image": zod
     //   .instanceof(File)
     //   .refine((file) => acceptedMimeTypes.includes(file.type), {
@@ -57,7 +57,7 @@ export const updatedUserSchema = zod
     //   .refine((file) => file.size <= maxImageSize, {
     //     message: `File is too large. Maximum size is ${maxImageSize / (1024 * 1024)} MB.`,
     //   })
-    //   .or(zod.literal("", { message: "Required" })),
+    //   .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
     bcel_hrm: zod.any(),
     is_deleted: zod.any(),
     is_active: zod.any(),

@@ -64,8 +64,7 @@ const listExists = props.list && props.list.length > 0;
         <button
           class="min-h-[40px] min-w-[40px] flex w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#E9E9E7] rounded-md my-[1px]"
           :class="{
-            '!bg-[#34d399] font-bold text-white !hover:bg-[#2fc68f] transition-all':
-              route.path === url,
+            '!bg-[#34d399] text-white !hover:bg-[#2fc68f] transition-all': route.path === url,
             'bg-[#E9E9E7] !hover:bg-[#dfdfdf] transition-all': isToggle,
           }"
           :style="{
@@ -128,7 +127,7 @@ const listExists = props.list && props.list.length > 0;
     </Tooltip>
     <Transition class="overflow-hidden">
       <div class="menu-item-sidebar-list" v-if="isToggle">
-        <ul class="text-[15px] menu-item-sidebar-list-menu">
+        <ul class="text-[15px] flex flex-col menu-item-sidebar-list-menu gap-y-[0.5px]">
           <MenuItemSideBar
             v-for="menu in list"
             :key="menu.id"

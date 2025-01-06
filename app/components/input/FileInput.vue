@@ -8,7 +8,9 @@ import FileUpload from "primevue/fileupload";
 
 type FileInputProps = {
   filePath?: string;
+  originalFileName?: string;
   data?: any;
+  errorMessage?: string | boolean;
 };
 
 const props = defineProps<FileInputProps>();
@@ -46,7 +48,7 @@ onUpdated(() => {
     <div
       :class="[
         'flex items-center h-full w-full',
-        { 'border border-solid rounded border-[var(--default-failed)]': error },
+        { 'border border-solid rounded border-[var(--default-failed)]': error || errorMessage },
       ]"
     >
       <div class="flex items-center mr-auto">
@@ -76,7 +78,12 @@ onUpdated(() => {
         >
       </div>
       <template v-if="filePath">
-        <FileIcon :filePath="filePath" :data disable-download-popup-message />
+        <FileIcon
+          :original-file-name="originalFileName"
+          :filePath="filePath"
+          :data
+          disable-download-popup-message
+        />
       </template>
     </div>
   </div>

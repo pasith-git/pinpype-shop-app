@@ -26,6 +26,7 @@ import { RoleSystem } from "~/interfaces/models/role.model";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 import { useSideBarStore } from "~/store/sidebar";
+import { authToken, fetchJwtToken } from "~/plugins/ofetch";
 
 const sideBarStore = useSideBarStore();
 
@@ -44,7 +45,7 @@ const isRoleAllowed = computed(() =>
 
 const { addToast } = useToast();
 
-const { $ppFetch, $bpFetch } = useNuxtApp();
+const { $bpFetch } = useNuxtApp();
 
 const isCreating = ref(false);
 const isUpdating = ref(false);
@@ -101,6 +102,24 @@ const { data: providerGroupSelectors } = useAsyncData(`providerGroupSelectors`, 
     ignoreResponseError: true,
     method: "get",
   }),
+);
+
+const providerCodeFromSelectedProviderGroup = ref(null);
+
+const { data: providerCodeSelectors, refresh: providerCodeSelectorsRefresh } = useAsyncData(
+  `providerCodeSelectors${providerCodeFromSelectedProviderGroup}`,
+  () =>
+    $bpFetch<string[]>(
+      apiPath.providerGroup.getAll +
+        (providerCodeFromSelectedProviderGroup.value
+          ? `/${providerCodeFromSelectedProviderGroup.value}`
+          : ""),
+      {
+        ignoreResponseError: true,
+        method: "get",
+      },
+    ),
+  { immediate: false },
 );
 
 const { data: branchSelectors } = useAsyncData(`branchSelectors`, () =>
@@ -606,7 +625,7 @@ const providerGroupField = ref<DynamicField>({
 
 const providerCodeField = ref<DynamicField>({
   name: "provider_code",
-  type: "string",
+  type: "selector",
   label: "ລະຫັດຜູ້ໃຫ້ບໍລິການ",
   value: "",
   options: [],
@@ -614,6 +633,7 @@ const providerCodeField = ref<DynamicField>({
     class: "col-span-full",
   },
   inputAttributes: {
+    label: "name",
     placeholder: "ລະຫັດຜູ້ໃຫ້ບໍລິການ",
     class: "h-[40px]",
   },
@@ -633,8 +653,8 @@ const fccrefField = ref<DynamicField>({
   },
 });
 
-const idConstractPhoneNumberField = ref<DynamicField>({
-  name: "id_constract_phone_number",
+const consumerNoField = ref<DynamicField>({
+  name: "consumer_no",
   type: "string",
   label: "ເລກລະຫັດ/ເລກສັນຍາ/ເບີໂທ",
   value: "",
@@ -669,7 +689,7 @@ const documentReceivedFromTellerField = ref<DynamicField>({
 });
 
 const operatedDateField = ref<DynamicField>({
-  name: "operated_at",
+  name: "operated_date",
   type: "date",
   label: "ວັນທີ່ເຮັດທຸລະກຳ",
   value: "",
@@ -682,7 +702,7 @@ const operatedDateField = ref<DynamicField>({
 });
 
 const customerFillFormDateField = ref<DynamicField>({
-  name: "customer_fill_form_at",
+  name: "customer_fill_form_date",
   type: "date",
   label: "ວັນທີ່ລູກຄ້າເຂົ້າມາຂຽນເອກະສານ",
   value: "",
@@ -798,6 +818,27 @@ watch(providerGroupSelectors, () => {
   });
 });
 
+watch(
+  () => providerGroupField.value.value,
+  (v) => {
+    if (v) {
+      providerCodeFromSelectedProviderGroup.value = v.id;
+      providerCodeSelectorsRefresh();
+    } else {
+      providerCodeField.value.options = [];
+    }
+  },
+);
+
+watch(providerCodeSelectors, () => {
+  providerCodeField.value.options = (providerCodeSelectors.value || []).map((v) => {
+    return {
+      id: v,
+      name: v,
+    };
+  });
+});
+
 watch(branchSelectors, () => {
   documentReceivedFromBranchField.value.options = (branchSelectors.value || []).map((v) => {
     return {
@@ -824,9 +865,9 @@ function handleFormFieldsChange(e: any) {
         fccrefField.value.value = e.value;
       }
       break;
-    case "id_constract_phone_number":
+    case "consumer_no":
       {
-        idConstractPhoneNumberField.value.value = e.value;
+        consumerNoField.value.value = e.value;
       }
       break;
     case "document_received_from_branch":
@@ -839,12 +880,12 @@ function handleFormFieldsChange(e: any) {
         documentReceivedFromTellerField.value.value = e.value;
       }
       break;
-    case "operated_at":
+    case "operated_date":
       {
         operatedDateField.value.value = e.value;
       }
       break;
-    case "customer_fill_form_at":
+    case "customer_fill_form_date":
       {
         customerFillFormDateField.value.value = e.value;
       }
@@ -893,27 +934,53 @@ function handleFormFieldsChange(e: any) {
 async function handleCreatedFormFieldsSubmit(e: any) {
   isCreating.value = true;
   try {
-    const resCreated = await $ppFetch<Response<any>>(apiPath.modificationDocument.createOne, {
+    const formData = new FormData();
+    formData.append("file", documentFileField.value.value || "");
+    formData.append("providerGroup", providerGroupField.value.value?.id || "");
+    formData.append("providerCode", providerCodeField.value.value?.id || "");
+    formData.append("fccref", fccrefField.value.value || "");
+    formData.append("consumerNo", consumerNoField.value.value || "");
+    formData.append("branchName", documentReceivedFromBranchField.value.value?.id || "");
+    formData.append(
+      "paidDate",
+      operatedDateField.value.value
+        ? dayjs(operatedDateField.value.value).format(dateStr.date)
+        : "",
+    );
+    formData.append("paidAmount", amountField.value.value || "");
+    formData.append("userId", documentReceivedFromTellerField.value.value || "");
+    formData.append(
+      "receiptDate",
+      documentReceivedDateField.value.value
+        ? dayjs(documentReceivedDateField.value.value).format(dateStr.date)
+        : "",
+    );
+    formData.append(
+      "formDate",
+      customerFillFormDateField.value.value
+        ? dayjs(customerFillFormDateField.value.value).format(dateStr.date)
+        : "",
+    );
+    formData.append("adjustOption", adjustOptionsField.value.value?.id || "");
+    formData.append(
+      "feeRef",
+      feeRefField.value.value
+        ? isCostFeeField.value.value === "Y"
+          ? feeRefField.value.value
+          : ""
+        : "",
+    );
+    formData.append("feeCharge", isCostFeeField.value.value ? "Y" : "N");
+    formData.append("remark", remarkField.value.value || "");
+    formData.append("status", "P");
+    formData.append("dateLog", dayjs().format(dateStr.date));
+    formData.append("userCreate", fetchJwtToken(authToken)["sub"] || "");
+
+    const resCreated = await $bpFetch<Response<any>>(apiPath.modificationDocument.createOne, {
+      credentials: "omit",
       ignoreResponseError: true,
-      method: "post",
-      body: {
-        title: e.title,
-        ...(e.url && {
-          url: e.url,
-        }),
-        ...(e.icon && {
-          icon: e.icon,
-        }),
-        ...(e.order_number && {
-          order_number: e.order_number,
-        }),
-        ...(e.parent_modificationDocument.id && {
-          parent_id: e.parent_modificationDocument.id,
-        }),
-        ...(e.role && {
-          role_id: e.role.id,
-        }),
-      },
+      method: "POST",
+      body: formData,
     });
 
     if (!resCreated.errors) {
@@ -926,6 +993,8 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       dataTableFilters.value = {
         ...dataTableFiltersCurrent,
       };
+
+      modificationDocumentRefresh();
     } else {
       addToast(JSON.stringify(resCreated.errors), "error");
     }
@@ -940,7 +1009,7 @@ function handleFormOnHidden(e: any) {
   providerGroupField.value.value = "";
   providerCodeField.value.value = "";
   fccrefField.value.value = "";
-  idConstractPhoneNumberField.value.value = "";
+  consumerNoField.value.value = "";
 
   documentReceivedFromBranchField.value.value = "";
   documentReceivedFromTellerField.value.value = "";
@@ -948,7 +1017,7 @@ function handleFormOnHidden(e: any) {
   operatedDateField.value.value = "";
   customerFillFormDateField.value.value = "";
   documentReceivedDateField.value.value = "";
-  amountField.value.value = "";
+  amountField.value.value = null;
 
   feeRefField.value.value = "";
   feeRefField.value.isNull = false;
@@ -969,7 +1038,7 @@ function handleFormOnHidden(e: any) {
 async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
   try {
-    const resUpdated = await $ppFetch<Response<any>>(
+    const resUpdated = await $bpFetch<Response<any>>(
       apiPath.modificationDocument.updateOne + "/" + idActiveUpdated.value,
       {
         ignoreResponseError: true,
@@ -985,7 +1054,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       dataTableFilters.value = {
         ...dataTableFilters.value,
       };
-      sideBarStore.fetchSideBar();
+      modificationDocumentRefresh();
     } else {
       addToast(JSON.stringify(resUpdated.errors), "error");
     }
@@ -997,9 +1066,10 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 function handleUpdatedFormOnUpdatingData(e: any) {
   providerGroupField.value.value =
     providerGroupField.value.options?.find((v) => v.id === data.value[e]?.providerGroup) || "";
-  providerCodeField.value.value = data.value[e]?.providerCode || "";
+  providerCodeField.value.value =
+    providerCodeField.value.options?.find((v) => v.id === data.value[e]?.providerCode) || "";
   fccrefField.value.value = data.value[e]?.fccref || "";
-  idConstractPhoneNumberField.value.value = data.value[e]?.consumerNo || "";
+  consumerNoField.value.value = data.value[e]?.consumerNo || "";
   documentReceivedFromBranchField.value.value =
     documentReceivedFromBranchField.value.options?.find(
       (v) => v.id === data.value[e]?.branchName,
@@ -1027,38 +1097,30 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   remarkField.value.canBeNull = true;
   remarkField.value.isNull = false;
 
-  documentFileField.value.value = data.value[e]?.pathFile || "";
-  documentFileField.value.defaultValue;
-
   const documentFilePath = data.value[e]?.pathFile;
   if (documentFilePath) {
     documentFileField.value.label = documentFileField.value.label + ` (ຕ້ອງການປ່ຽນແປງໄຟລ໌?)`;
   }
-
-  documentFileField.value.value = documentFilePath || "";
   documentFileField.value.defaultValue = documentFilePath
     ? `${apiBpFileUploadUrl}${documentFilePath}`
     : "";
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.modificationDocument.delete + "?id=" + "1", {
+  const res = await $bpFetch<Response<any>>(apiPath.modificationDocument.delete + "?id=" + "1", {
     ignoreResponseError: true,
     method: "DELETE",
   });
 
   if (!res.errors) {
     addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
     resetOffset();
-
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
 
     dataTableFilters.value = {
       ...dataTableFilters.value,
     };
+
+    modificationDocumentRefresh();
   } else {
     addToast(JSON.stringify(res.errors), "error");
   }
@@ -1066,7 +1128,7 @@ async function handleDeleteOne(index: number) {
 
 async function handleDeleteAll(indexes: number[]) {
   const ids = [1];
-  const res = await $ppFetch<Response<any>>(
+  const res = await $bpFetch<Response<any>>(
     apiPath.modificationDocument.delete +
       qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
     {
@@ -1077,69 +1139,11 @@ async function handleDeleteAll(indexes: number[]) {
 
   if (!res.errors) {
     addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
     resetOffset();
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
     dataTableFilters.value = {
       ...dataTableFilters.value,
     };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
-  }
-}
-
-async function handleDeleteOneForever(index: number) {
-  const res = await $ppFetch<Response<any>>(
-    apiPath.modificationDocument.delete + "/forever?id=" + "1",
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
-
-  if (!res.errors) {
-    addToast(message.deletedForever, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    resetOffset();
-
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
-  }
-}
-
-async function handleDeleteAllForever(indexes: number[]) {
-  const ids = [1];
-  const res = await $ppFetch<Response<any>>(
-    apiPath.modificationDocument.delete +
-      "/forever" +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
-
-  if (!res.errors) {
-    addToast(message.deletedForever, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    resetOffset();
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
+    modificationDocumentRefresh();
   } else {
     addToast(JSON.stringify(res.errors), "error");
   }
@@ -1224,7 +1228,7 @@ const breadcrumbList = ref(
           providerGroupField,
           providerCodeField,
           fccrefField,
-          idConstractPhoneNumberField,
+          consumerNoField,
           documentReceivedFromBranchField,
           documentReceivedFromTellerField,
           operatedDateField,
@@ -1241,7 +1245,7 @@ const breadcrumbList = ref(
           providerGroupField,
           providerCodeField,
           fccrefField,
-          idConstractPhoneNumberField,
+          consumerNoField,
           documentReceivedFromBranchField,
           documentReceivedFromTellerField,
           operatedDateField,
@@ -1268,8 +1272,6 @@ const breadcrumbList = ref(
         @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
         @deleteAll="handleDeleteAll"
         @deleteOne="handleDeleteOne"
-        @deleteAllForever="handleDeleteAllForever"
-        @deleteOneForever="handleDeleteOneForever"
         @pageSelectionChange="handlePageSelectionChange"
         @paginationChange="handlePaginationChange"
         @fieldFilterChange="handleFieldFilterChange"

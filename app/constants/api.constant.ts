@@ -1,4 +1,4 @@
-const apiBaseUrl = "http://localhost:8085/v1";
+const apiBaseUrl = "http://localhost:8086/v1";
 
 const apiBpFileUploadUrl = "http://10.0.2.184:8080";
 
@@ -59,10 +59,10 @@ const apiPath = {
   },
   modificationDocument: {
     getAll: "/FileUploadApi/fileInfoWithStatus",
-    createOne: "/FileUploadApi",
-    updateOne: "/FileUploadApi",
+    createOne: "/FileUploadApi/upload",
+    updateOne: "/FileUploadApi/updateUploadFile",
     selector: "/FileUploadApi/selectors",
-    delete: "/FileUploadApi",
+    delete: "/FileUploadApi/fileInfoDelete",
   },
   contractDocument: {
     getAll: "/FileUploadApi/contractList",

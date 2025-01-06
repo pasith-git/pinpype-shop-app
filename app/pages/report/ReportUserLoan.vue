@@ -258,7 +258,7 @@ function handleSearchFormFieldsChange(e: any) {
 function handleGlobalSearchSubmit() {
   const userLoanDateBetweenFieldFilterValue = userLoanDateBetweenFieldFilter.value.value;
   if (!userLoanDateBetweenFieldFilterValue) {
-    userLoanDateBetweenFieldFilter.value.errorMessage = "Required";
+    userLoanDateBetweenFieldFilter.value.errorMessage = "*ຕ້ອງປ້ອນຂໍ້ມູນ";
     return;
   }
 

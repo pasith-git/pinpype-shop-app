@@ -7,7 +7,7 @@ export const createRoleSchema = zod
       .string()
       .min(1)
       .trim()
-      .or(zod.literal("", { message: "Required" })),
+      .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
   })
   .strict();
 
@@ -18,6 +18,6 @@ export const updateRoleSchema = zod
       .string()
       .min(1)
       .trim()
-      .or(zod.literal("", { message: "Required" })),
+      .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
   })
   .strict();

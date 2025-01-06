@@ -484,7 +484,7 @@ function handleSort(inputSortValue: string) {
             <template v-if="isCreating">
               <Spinner01 :loader-attributes="{ class: `!w-[20px] !h-[20px] !bg-white` }" />
             </template>
-            <template v-else>Create</template>
+            <template v-else>ຢືນຢັນ</template>
           </Button>
         </template>
       </DynamicForm>
@@ -538,7 +538,7 @@ function handleSort(inputSortValue: string) {
             ><template v-if="isUpdating">
               <Spinner01 :loader-attributes="{ class: `!w-[20px] !h-[20px] !bg-white` }" />
             </template>
-            <template v-else>Update</template></Button
+            <template v-else>ຢືນຢັນ</template></Button
           >
         </template>
       </DynamicForm>
@@ -1036,48 +1036,10 @@ function handleSort(inputSortValue: string) {
 </template>
 
 <style scoped>
-.cell-tooltip {
-  background-color: rgba(0, 0, 0, 0.8);
-  color: white;
-  padding: 5px 7px;
-  border-radius: 4px;
-  z-index: 8000;
-  position: absolute;
-  visibility: hidden;
-  font-size: 0.8rem;
-  top: -10px;
-  left: 0;
-  opacity: 0;
-  transition: all 0.3s ease;
-}
-
 .td-cell:hover .cell-tooltip {
   visibility: visible;
-  top: -35px;
+  bottom: 35px;
   opacity: 1;
-}
-
-.cell-tooltip::before {
-  position: absolute;
-  content: "";
-  width: 10px;
-  height: 10px;
-  background-color: rgba(0, 0, 0, 0.8);
-  background-size: 1000%;
-  background-position: center;
-  left: 50%;
-  transform: translateX(-50%) translateY(30%) rotate(45deg);
-  bottom: 0%;
-  transition-duration: 0.3s;
-}
-
-.cell-tooltip::after {
-  content: "";
-  position: absolute;
-  display: block;
-  width: 100%;
-  left: 0;
-  height: 20px;
 }
 
 .data-table {

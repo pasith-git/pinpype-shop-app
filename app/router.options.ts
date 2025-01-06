@@ -6,7 +6,6 @@ import AboutUs from "./pages/aboutUs.vue";
 import Login from "./pages/auth/signin.vue";
 import Signup from "./pages/auth/signup.vue";
 import Home from "./pages/home.vue";
-import Loan from "./pages/management/loan.vue";
 import Menu from "./pages/management/menu.vue";
 import Role from "./pages/management/role.vue";
 import User from "./pages/management/user.vue";
@@ -77,14 +76,6 @@ export default {
           path: "/management/menus",
           components: {
             default: Menu,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "management-loans",
-          path: "/management/loans",
-          components: {
-            default: Loan,
             pageLoad: PageLoad,
           },
         },

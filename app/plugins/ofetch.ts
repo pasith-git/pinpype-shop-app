@@ -1,8 +1,16 @@
 import { apiBaseUrl, apiBpFileUploadUrl, apiPath } from "@/constants/api.constant";
+import jwtDecode from "jwt-decode";
 import { Headers, ofetch } from "ofetch";
 import { useRouter } from "vue-router";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
+
+export const authToken =
+  "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCQ0VMMjQ2MiIsImV4cCI6MTczNjE0NTI5OCwiaWF0IjoxNzM2MTI3Mjk4fQ.9UJyaXNanYkGUsET_0W2G5Fb3l7klX8b9tIwslg0a0FOGv-eeNNyJNyYUA6DJy6mTSbb5un-l2GQFPLIm6-hGQ";
+
+export function fetchJwtToken(token: string) {
+  return jwtDecode(token) as { [key: string]: any };
+}
 
 type PPFetch = <T>(url: string, options?: any) => Promise<T>;
 declare module "#app" {
@@ -44,16 +52,14 @@ export default defineNuxtPlugin((nuxtApp) => {
     const fetchWithRetry = async (): Promise<T> => {
       return instance(apiBpFileUploadUrl)(url, {
         credentials: "omit",
+        ...options,
         onRequestError({ error }) {
           console.log("Request error:", error);
           options.onRequestError?.();
         },
         onRequest({ request, options: requestOptions }) {
           requestOptions.headers = new Headers(requestOptions.headers);
-          requestOptions.headers.set(
-            "Authorization",
-            "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCQ0VMMjQ2MiIsImV4cCI6MTczNTgxNzk0OCwiaWF0IjoxNzM1Nzk5OTQ4fQ.6Qdama_Oq3gkT5cnERYdmcuVM38cAtf0lYxzFzlxQmBBVLttiX5JC9Q8Qy9drs3T6mbI0OBF4iccWZWT6d5evQ",
-          );
+          requestOptions.headers.set("Authorization", `Bearer ${authToken}`);
           options.onRequest?.(request);
         },
         onResponse(context: any) {
