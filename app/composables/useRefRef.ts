@@ -26,10 +26,6 @@ export function useRefRef<T extends object>(initialObject: MustHaveId<T>) {
     ) as NonUndefined<T>;
   });
 
-  watch(state, (v) => {
-    console.log(v);
-  });
-
   return {
     nonUndefinedValue: nonUndefinedState,
     value: state,
