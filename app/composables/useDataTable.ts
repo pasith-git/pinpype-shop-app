@@ -2,7 +2,6 @@ import type DataTableFilter from "~/types/dataTableFilter";
 
 const useDataTable = (options?: any) => {
   const dataTableFilters = ref<DataTableFilter>({
-    limit: 10,
     ...options,
   });
 

@@ -9,9 +9,7 @@ import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import { createdMenuSchema, updatedMenuSchema } from "@/schemas/modificationDocument.schema";
 import type { DynamicField } from "@/types/field";
-import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { createColumnHelper } from "@tanstack/vue-table";
-import qs from "qs";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
@@ -23,16 +21,11 @@ import {
   modificationDocumentStatus,
 } from "~/interfaces/models/modificationDocument.model";
 import { RoleSystem } from "~/interfaces/models/role.model";
-import { useFeatureStore } from "~/store/feature";
-import { usePreAuthStore } from "~/store/preAuth";
-import { useSideBarStore } from "~/store/sidebar";
 import { authToken, fetchJwtToken } from "~/plugins/ofetch";
-
-const sideBarStore = useSideBarStore();
+import { usePreAuthStore } from "~/store/preAuth";
+import ModificationApprovalDialog from "~/views/ModificationApprovalDialog.vue";
 
 const preAuthStore = usePreAuthStore();
-
-const featureStore = useFeatureStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
@@ -50,16 +43,22 @@ const { $bpFetch } = useNuxtApp();
 const isCreating = ref(false);
 const isUpdating = ref(false);
 
-const numberOfRowPerPage = ref(25);
+const globalSearch = ref("");
 
-const { dataTableFilters, resetOffset, currentPage } = useDataTable({
-  limit: numberOfRowPerPage.value,
+const {
+  nonUndefinedValue: dataTableFilters,
+  update: updateDataTableFilters,
+  reset: resetDateTableFilters,
+} = useRefRef<{ [key: string]: any }>({
+  name: "data_filters",
+  numberOfRowPerPage: 25,
+  currentPage: 1,
+  globalSearch: "",
+  limit: 25,
   filter_equal_by_status: "ALL",
 });
 
 const rowStatus = ref<RowStatus>("idle");
-
-const globalSearch = ref("");
 
 const totalCountMenus = ref("");
 
@@ -97,14 +96,23 @@ const {
   ),
 );
 
-const { data: providerGroupSelectors } = useAsyncData(`providerGroupSelectors`, () =>
+const { data: baseProviderGroupSelectors } = useAsyncData(`providerGroupSelectors`, () =>
   $bpFetch<string[]>(apiPath.providerGroup.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
 );
 
-const providerCodeFromSelectedProviderGroup = ref(null);
+const providerGroupSelectors = computed(() => {
+  return (baseProviderGroupSelectors.value || []).map((v) => {
+    return {
+      id: v,
+      name: v,
+    };
+  });
+});
+
+const providerCodeFromSelectedProviderGroup = ref<string | null>(null);
 
 const { data: providerCodeSelectors, refresh: providerCodeSelectorsRefresh } = useAsyncData(
   `providerCodeSelectors${providerCodeFromSelectedProviderGroup}`,
@@ -122,42 +130,86 @@ const { data: providerCodeSelectors, refresh: providerCodeSelectorsRefresh } = u
   { immediate: false },
 );
 
-const { data: branchSelectors } = useAsyncData(`branchSelectors`, () =>
+const { data: baseBranchSelectors } = useAsyncData(`branchSelectors`, () =>
   $bpFetch<Branch[]>(apiPath.branch.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
 );
 
-const defaultData = ref<ModificationDocument[]>([]);
-
-const isAllowedChangeDefaultData = ref<boolean>(false);
-
-watch([modificationDocumentData], () => {
-  if (
-    !isAllowedChangeDefaultData.value &&
-    modificationDocumentData.value &&
-    modificationDocumentData.value.length > 0
-  ) {
-    defaultData.value = modificationDocumentData.value;
-    isAllowedChangeDefaultData.value = true;
-  }
+const branchSelectors = computed(() => {
+  return (baseBranchSelectors.value || []).map((v) => {
+    return {
+      id: v.branchCode,
+      name: `${v.branchCode}${String.fromCharCode(160)}${String.fromCharCode(160)}${v.branchNameEN}`,
+    };
+  });
 });
 
-const data = computed(() => {
-  const baseData = (modificationDocumentData.value || []).map((v, i) => {
+function modifyModificationDocument(v: ModificationDocument[]) {
+  return (v || []).map((v, i) => {
     return {
       ...v,
       no:
         i +
         1 +
-        (currentPage.value - 1) * dataTableFilters.value.limit -
-        (dataTableFilters.value.offset || 0).toString(),
+        (dataTableFilters.value.currentPage - 1) * (dataTableFilters.value.offset || 0) -
+        (dataTableFilters.value.offset || 0),
+      can_delete_row: v.status !== "Y",
       readable_status: generateModificationDocumentReadableStatus(v.status)?.context,
       readable_date_log: dayjs(v.dateLog).format(dateStr.readableDate),
       readable_paid_amount: Number(v.paidAmount).toLocaleString(),
     };
   });
+}
+
+const baseDefaultData = ref<ModificationDocument[]>([]);
+
+const isAllowedChangeDefaultData = ref<boolean>(false);
+const isAllowedUpdateDefaultData = ref<boolean>(false);
+
+function globalFilter(data: ModificationDocument[], filterGlobalValue: string) {
+  return data.filter((v) => {
+    return (
+      v.providerGroup.includes(filterGlobalValue) ||
+      v.providerCode.includes(filterGlobalValue) ||
+      v.fccref?.includes(filterGlobalValue) ||
+      v.consumerNo?.includes(filterGlobalValue) ||
+      v.paidAmount.includes(filterGlobalValue) ||
+      v.adjustOption?.includes(filterGlobalValue) ||
+      v.status.includes(filterGlobalValue) ||
+      v.userCreate?.includes(filterGlobalValue) ||
+      v.readable_paid_amount?.includes(filterGlobalValue) ||
+      v.readable_status?.includes(filterGlobalValue)
+    );
+  });
+}
+
+const defaultData = computed(() => {
+  return modifyModificationDocument(baseDefaultData.value);
+});
+
+watch(modificationDocumentData, (v) => {
+  if (
+    (!isAllowedChangeDefaultData.value || isAllowedUpdateDefaultData.value) &&
+    modificationDocumentData.value &&
+    modificationDocumentData.value.length > 0
+  ) {
+    baseDefaultData.value = v || [];
+
+    modificationDocumentData.value = defaultData.value || [];
+    const filterGlobalValue = dataTableFilters.value?.globalSearch;
+    if (filterGlobalValue) {
+      modificationDocumentData.value = globalFilter(defaultData.value, filterGlobalValue);
+    }
+
+    isAllowedChangeDefaultData.value = true;
+    isAllowedUpdateDefaultData.value = false;
+  }
+});
+
+const data = computed(() => {
+  const baseData = modifyModificationDocument(modificationDocumentData.value || []);
 
   const sortedData = dynamicMultiSort(baseData, [
     { key: "no", order: dataTableFilters.value.sort_by_no },
@@ -171,7 +223,11 @@ const data = computed(() => {
     { key: "userCreate", order: dataTableFilters.value.sort_by_user_create },
     { key: "dateLog", order: dataTableFilters.value.sort_by_date_log },
   ]);
-  return fetchPaginatedData(sortedData, currentPage.value, dataTableFilters.value.limit).data;
+  return fetchPaginatedData(
+    sortedData,
+    dataTableFilters.value.currentPage,
+    dataTableFilters.value.limit,
+  ).data;
 });
 
 const columnHelper = createColumnHelper<ModificationDocument>();
@@ -264,7 +320,11 @@ watch(rowStatus, () => {
   modificationDocumentColumns.value = [...mainColumns];
 });
 
-const statusFieldFilter = ref<DynamicField>({
+const {
+  value: statusFieldFilter,
+  update: updateStatusFieldFilter,
+  reset: resetStatusFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_equal_by_status",
   type: "selector",
   label: "ສະຖານະ",
@@ -280,7 +340,11 @@ const statusFieldFilter = ref<DynamicField>({
   },
 });
 
-const uploadedAtBetweenFieldFilter = ref<DynamicField>({
+const {
+  value: uploadedAtBetweenFieldFilter,
+  update: updateUploadedAtBetweenFieldFilter,
+  reset: resetUploadedAtBetweenFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_date_between_by_uploaded_at",
   type: "date",
   label: "ວັນທີອັບໂຫລດ",
@@ -296,7 +360,11 @@ const uploadedAtBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
-const noFieldSort = ref<DynamicField>({
+const {
+  value: noFieldSort,
+  update: updateNoFieldSort,
+  reset: resetNoFieldSort,
+} = useRefRef<DynamicField>({
   id: "no",
   name: "sort_by_no",
   type: "sort",
@@ -304,7 +372,11 @@ const noFieldSort = ref<DynamicField>({
   value: "",
 });
 
-const providerGroupFieldSort = ref<DynamicField>({
+const {
+  value: providerGroupFieldSort,
+  update: updateProviderGroupFieldSort,
+  reset: resetProviderGroupFieldSort,
+} = useRefRef<DynamicField>({
   id: "provider_group",
   name: "sort_by_provider_group",
   type: "sort",
@@ -312,7 +384,11 @@ const providerGroupFieldSort = ref<DynamicField>({
   value: "",
 });
 
-const providerCodeFieldSort = ref<DynamicField>({
+const {
+  value: providerCodeFieldSort,
+  update: updateProviderCodeFieldSort,
+  reset: resetProviderCodeFieldSort,
+} = useRefRef<DynamicField>({
   id: "provider_code",
   name: "sort_by_provider_code",
   type: "sort",
@@ -320,7 +396,11 @@ const providerCodeFieldSort = ref<DynamicField>({
   value: "",
 });
 
-const fccrefFieldSort = ref<DynamicField>({
+const {
+  value: fccrefFieldSort,
+  update: updateFccrefFieldSort,
+  reset: resetFccrefFieldSort,
+} = useRefRef<DynamicField>({
   id: "fccref",
   name: "sort_by_fccref",
   type: "sort",
@@ -328,7 +408,11 @@ const fccrefFieldSort = ref<DynamicField>({
   value: "",
 });
 
-const consumerNoFieldSort = ref<DynamicField>({
+const {
+  value: consumerNoFieldSort,
+  update: updateConsumerNoFieldSort,
+  reset: resetConsumerNoFieldSort,
+} = useRefRef<DynamicField>({
   id: "consumer_no",
   name: "sort_by_consumer_no",
   type: "sort",
@@ -336,7 +420,11 @@ const consumerNoFieldSort = ref<DynamicField>({
   value: "",
 });
 
-const paidAmountFieldSort = ref<DynamicField>({
+const {
+  value: paidAmountFieldSort,
+  update: updatePaidAmountFieldSort,
+  reset: resetPaidAmountFieldSort,
+} = useRefRef<DynamicField>({
   id: "paid_amount",
   name: "sort_by_paid_amount",
   type: "sort",
@@ -344,7 +432,11 @@ const paidAmountFieldSort = ref<DynamicField>({
   value: "",
 });
 
-const adjustOptionFieldSort = ref<DynamicField>({
+const {
+  value: adjustOptionFieldSort,
+  update: updateAdjustOptionFieldSort,
+  reset: resetAdjustOptionFieldSort,
+} = useRefRef<DynamicField>({
   id: "adjust_option",
   name: "sort_by_adjust_option",
   type: "sort",
@@ -352,7 +444,11 @@ const adjustOptionFieldSort = ref<DynamicField>({
   value: "",
 });
 
-const statusFieldSort = ref<DynamicField>({
+const {
+  value: statusFieldSort,
+  update: updateStatusFieldSort,
+  reset: resetStatusFieldSort,
+} = useRefRef<DynamicField>({
   id: "status",
   name: "sort_by_status",
   type: "sort",
@@ -360,7 +456,11 @@ const statusFieldSort = ref<DynamicField>({
   value: "",
 });
 
-const userCreateFieldSort = ref<DynamicField>({
+const {
+  value: userCreateFieldSort,
+  update: updateUserCreateFieldSort,
+  reset: resetUserCreateFieldSort,
+} = useRefRef<DynamicField>({
   id: "user_create",
   name: "sort_by_user_create",
   type: "sort",
@@ -368,7 +468,11 @@ const userCreateFieldSort = ref<DynamicField>({
   value: "",
 });
 
-const dateLogFieldSort = ref<DynamicField>({
+const {
+  value: dateLogFieldSort,
+  update: updateDateLogFieldSort,
+  reset: resetDateLogFieldSort,
+} = useRefRef<DynamicField>({
   id: "date_log",
   name: "sort_by_date_log",
   type: "sort",
@@ -377,47 +481,18 @@ const dateLogFieldSort = ref<DynamicField>({
 });
 
 function handleFieldFilterChange(e: any) {
-  switch (e.name) {
-    case "filter_equal_by_status":
-      {
-        statusFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_date_time_between_by_upload_at":
-      {
-        uploadedAtBetweenFieldFilter.value.value = e.value;
-      }
-      break;
-  }
+  updateStatusFieldFilter("value", e.value, e.name);
+  updateUploadedAtBetweenFieldFilter("value", e.value, e.name);
 }
 
 function handleGlobalSearchSubmit() {
-  resetOffset();
+  updateDataTableFilters("offset", undefined);
 
-  const dataTableFiltersCurrent = {
-    ...dataTableFilters.value,
-    filter_global: globalSearch.value,
-  } as any;
-
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+  updateDataTableFilters("filter_global", globalSearch.value);
 
   const filterGlobalValue = dataTableFilters.value?.filter_global;
   if (filterGlobalValue) {
-    modificationDocumentData.value = data.value?.filter((v) => {
-      return (
-        v.providerGroup.includes(filterGlobalValue) ||
-        v.providerCode.includes(filterGlobalValue) ||
-        v.fccref?.includes(filterGlobalValue) ||
-        v.consumerNo?.includes(filterGlobalValue) ||
-        v.paidAmount.includes(filterGlobalValue) ||
-        v.adjustOption?.includes(filterGlobalValue) ||
-        v.status.includes(filterGlobalValue) ||
-        v.userCreate?.includes(filterGlobalValue) ||
-        v.readable_date_log?.includes(filterGlobalValue) ||
-        v.readable_paid_amount?.includes(filterGlobalValue) ||
-        v.readable_status?.includes(filterGlobalValue)
-      );
-    });
+    modificationDocumentData.value = globalFilter(defaultData.value, filterGlobalValue);
   } else {
     modificationDocumentData.value = defaultData.value;
   }
@@ -432,62 +507,19 @@ function handleGlobalSearchSubmit() {
 }
 
 function handleFieldSortChange(e: any) {
-  switch (e.name) {
-    case "sort_by_no":
-      {
-        noFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_provider_group":
-      {
-        providerGroupFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_provider_code":
-      {
-        providerCodeFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_fccref":
-      {
-        fccrefFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_consumer_no":
-      {
-        consumerNoFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_paid_amount":
-      {
-        paidAmountFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_adjust_option":
-      {
-        adjustOptionFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_status":
-      {
-        statusFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_user_create":
-      {
-        userCreateFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_date_log":
-      {
-        dateLogFieldSort.value.value = e.value;
-      }
-      break;
-  }
+  updateNoFieldSort("value", e.value, e.name);
+  updateProviderGroupFieldSort("value", e.value, e.name);
+  updateProviderCodeFieldSort("value", e.value, e.name);
+  updateFccrefFieldSort("value", e.value, e.name);
+  updateConsumerNoFieldSort("value", e.value, e.name);
+  updatePaidAmountFieldSort("value", e.value, e.name);
+  updateAdjustOptionFieldSort("value", e.value, e.name);
+  updateStatusFieldSort("value", e.value, e.name);
+  updateUserCreateFieldSort("value", e.value, e.name);
+  updateDateLogFieldSort("value", e.value, e.name);
 }
 
 async function handleFilterSubmit(e: any) {
-  console.log(defaultData.value);
   const defaultDataTableFilters = dataTableFilters.value;
   const uploadedAtBetween =
     e.filter_date_between_by_uploaded_at && e.filter_date_between_by_uploaded_at.length === 2
@@ -499,18 +531,8 @@ async function handleFilterSubmit(e: any) {
 
   const status = e.filter_equal_by_status?.id;
 
-  const dataTableFiltersCurrent = {
-    ...dataTableFilters.value,
-    ...e,
-    filter_equal_by_status: status,
-    ...(uploadedAtBetween && {
-      filter_date_time_between_by_uploaded_at: uploadedAtBetween,
-    }),
-  };
-
-  resetOffset();
-
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
+  updateDataTableFilters("filter_equal_by_status", status);
+  updateDataTableFilters("filter_date_time_between_by_uploaded_at", uploadedAtBetween);
 
   if (
     defaultDataTableFilters.filter_equal_by_status !== status &&
@@ -550,63 +572,52 @@ async function handleFilterSubmit(e: any) {
 }
 
 function handleSortSubmit(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
-    ...dataTableFilters.value,
-    ...e,
-  }) as any;
+  Object.keys(e).forEach((v) => {
+    updateDataTableFilters(v, e[v]);
+  });
 }
 
 function handleResetFilters(e: any) {
-  statusFieldFilter.value.value = "";
-  uploadedAtBetweenFieldFilter.value.value = "";
-
-  providerGroupFieldSort.value.value = "";
-  providerCodeFieldSort.value.value = "";
-  fccrefFieldSort.value.value = "";
-  consumerNoFieldSort.value.value = "";
-  paidAmountFieldSort.value.value = "";
-  adjustOptionFieldSort.value.value = "";
-  statusFieldSort.value.value = "";
-  userCreateFieldSort.value.value = "";
-  dateLogFieldSort.value.value = "";
+  resetNoFieldSort();
+  resetStatusFieldFilter();
+  resetUploadedAtBetweenFieldFilter();
+  resetProviderGroupFieldSort();
+  resetProviderCodeFieldSort();
+  resetFccrefFieldSort();
+  resetConsumerNoFieldSort();
+  resetPaidAmountFieldSort();
+  resetAdjustOptionFieldSort();
+  resetStatusFieldSort();
+  resetUserCreateFieldSort();
+  resetDateLogFieldSort();
 
   globalSearch.value = "";
-  currentPage.value = 1;
-  numberOfRowPerPage.value = 25;
-
-  dataTableFilters.value = {
-    limit: numberOfRowPerPage.value,
-    filter_equal_by_status: "ALL",
-  };
+  resetDateTableFilters();
 
   modificationDocumentRefresh();
 }
 
 function handlePageSelectionChange(e: any) {
-  resetOffset();
-
-  const dataTableFiltersCurrent = {
-    ...dataTableFilters.value,
-    limit: e,
-  } as any;
-
-  //numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountMenus.value) : e;
-  numberOfRowPerPage.value = e;
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+  updateDataTableFilters("offset", undefined);
+  updateDataTableFilters("limit", e);
+  updateDataTableFilters("numberOfRowPerPage", e);
 }
 
 function handlePaginationChange(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
-    ...dataTableFilters.value,
-    offset: (e - 1) * numberOfRowPerPage.value,
-  }) as any;
-  currentPage.value = e;
+  updateDataTableFilters("offset", (e - 1) * dataTableFilters.value.currentPage);
+  updateDataTableFilters("currentPage", e);
 }
 
 const isCreatedDialogOpen = ref(false);
-const isUpdatedDialogOpen = ref(false);
 
-const providerGroupField = ref<DynamicField>({
+const isUpdatedDialogOpen = ref(false);
+const canUpdateDialog = ref(true);
+
+const {
+  value: providerGroupField,
+  update: updateProviderGroupField,
+  reset: resetProviderGroupField,
+} = useRefRef<DynamicField>({
   name: "provider_group",
   type: "selector",
   label: "ກຸ່ມຜູ້ໃຫ້ບໍລິການ",
@@ -623,7 +634,11 @@ const providerGroupField = ref<DynamicField>({
   },
 });
 
-const providerCodeField = ref<DynamicField>({
+const {
+  value: providerCodeField,
+  update: updateProviderCodeField,
+  reset: resetProviderCodeField,
+} = useRefRef<DynamicField>({
   name: "provider_code",
   type: "selector",
   label: "ລະຫັດຜູ້ໃຫ້ບໍລິການ",
@@ -639,7 +654,11 @@ const providerCodeField = ref<DynamicField>({
   },
 });
 
-const fccrefField = ref<DynamicField>({
+const {
+  value: fccrefField,
+  update: updateFccrefField,
+  reset: resetFccrefField,
+} = useRefRef<DynamicField>({
   name: "fccref",
   type: "string",
   label: "ເລກອ້າງອີງຂອງທຸລະກຳ",
@@ -653,7 +672,11 @@ const fccrefField = ref<DynamicField>({
   },
 });
 
-const consumerNoField = ref<DynamicField>({
+const {
+  value: consumerNoField,
+  update: updateConsumerNoField,
+  reset: resetConsumerNoField,
+} = useRefRef<DynamicField>({
   name: "consumer_no",
   type: "string",
   label: "ເລກລະຫັດ/ເລກສັນຍາ/ເບີໂທ",
@@ -664,7 +687,11 @@ const consumerNoField = ref<DynamicField>({
   },
 });
 
-const documentReceivedFromBranchField = ref<DynamicField>({
+const {
+  value: documentReceivedFromBranchField,
+  update: updateDocumentReceivedFromBranchField,
+  reset: resetDocumentReceivedFromBranchField,
+} = useRefRef<DynamicField>({
   name: "document_received_from_branch",
   type: "selector",
   label: "ຮັບເອກະສານຈາກ ສາຂາ ຫລື ໜ່ວຍ",
@@ -677,7 +704,11 @@ const documentReceivedFromBranchField = ref<DynamicField>({
   },
 });
 
-const documentReceivedFromTellerField = ref<DynamicField>({
+const {
+  value: documentReceivedFromTellerField,
+  update: updateDocumentReceivedFromTellerField,
+  reset: resetDocumentReceivedFromTellerField,
+} = useRefRef<DynamicField>({
   name: "document_received_from_teller",
   type: "string",
   label: "ຮັບເອກະສານຈາກ ເທວເລີ້",
@@ -688,12 +719,17 @@ const documentReceivedFromTellerField = ref<DynamicField>({
   },
 });
 
-const operatedDateField = ref<DynamicField>({
+const {
+  value: operatedDateField,
+  update: updateOperatedDateField,
+  reset: resetOperatedDateField,
+} = useRefRef<DynamicField>({
   name: "operated_date",
   type: "date",
   label: "ວັນທີ່ເຮັດທຸລະກຳ",
   value: "",
   inputAttributes: {
+    dateFormat: "dd/mm/yy",
     appendTo: "body",
     selectionMode: "single",
     placeholder: "ວັນທີ່ເຮັດທຸລະກຳ",
@@ -701,12 +737,17 @@ const operatedDateField = ref<DynamicField>({
   },
 });
 
-const customerFillFormDateField = ref<DynamicField>({
+const {
+  value: customerFillFormDateField,
+  update: updateCustomerFillFormDateField,
+  reset: resetCustomerFillFormDateField,
+} = useRefRef<DynamicField>({
   name: "customer_fill_form_date",
   type: "date",
   label: "ວັນທີ່ລູກຄ້າເຂົ້າມາຂຽນເອກະສານ",
   value: "",
   inputAttributes: {
+    dateFormat: "dd/mm/yy",
     appendTo: "body",
     selectionMode: "single",
     placeholder: "ວັນທີ່ລູກຄ້າເຂົ້າມາຂຽນເອກະສານ",
@@ -714,12 +755,17 @@ const customerFillFormDateField = ref<DynamicField>({
   },
 });
 
-const documentReceivedDateField = ref<DynamicField>({
+const {
+  value: documentReceivedDateField,
+  update: updateDocumentReceivedDateField,
+  reset: resetDocumentReceivedDateField,
+} = useRefRef<DynamicField>({
   name: "document_received_date",
   type: "date",
   label: "ວັນທີ່ຮັບເອກະສານ",
   value: "",
   inputAttributes: {
+    dateFormat: "dd/mm/yy",
     appendTo: "body",
     selectionMode: "single",
     placeholder: "ວັນທີ່ຮັບເອກະສານ",
@@ -727,7 +773,11 @@ const documentReceivedDateField = ref<DynamicField>({
   },
 });
 
-const amountField = ref<DynamicField>({
+const {
+  value: amountField,
+  update: updateAmountField,
+  reset: resetAmountField,
+} = useRefRef<DynamicField>({
   name: "amount",
   type: "number",
   label: "ຈຳນວນເງິນ",
@@ -738,7 +788,11 @@ const amountField = ref<DynamicField>({
   },
 });
 
-const feeRefField = ref<DynamicField>({
+const {
+  value: feeRefField,
+  update: updateFeeRefField,
+  reset: resetFeeRefField,
+} = useRefRef<DynamicField>({
   name: "fee_ref",
   type: "string",
   label: "ເລກອ້າງອີງຄ່າທໍານຽມ",
@@ -749,7 +803,11 @@ const feeRefField = ref<DynamicField>({
   },
 });
 
-const isCostFeeField = ref<DynamicField>({
+const {
+  value: isCostFeeField,
+  update: updateIsCostFeeField,
+  reset: resetIsCostFeeField,
+} = useRefRef<DynamicField>({
   name: "is_cost_fee",
   type: "checkbox",
   label: "ບໍ່ເກັບຄ່າທໍານຽມ 10,000 ກີບ",
@@ -760,7 +818,11 @@ const isCostFeeField = ref<DynamicField>({
   },
 });
 
-const adjustOptionsField = ref<DynamicField>({
+const {
+  value: adjustOptionsField,
+  update: updateAdjustOptionsField,
+  reset: resetAdjustOptionsField,
+} = useRefRef<DynamicField>({
   name: "adjust_options",
   type: "selector",
   label: "ປະເພດການດັດແກ້",
@@ -776,7 +838,11 @@ const adjustOptionsField = ref<DynamicField>({
   },
 });
 
-const remarkField = ref<DynamicField>({
+const {
+  value: remarkField,
+  update: updateRemarkField,
+  reset: resetRemarkField,
+} = useRefRef<DynamicField>({
   name: "remark",
   type: "textarea",
   label: "ໝາຍເຫດ",
@@ -790,7 +856,11 @@ const remarkField = ref<DynamicField>({
   },
 });
 
-const documentFileField = ref<DynamicField>({
+const {
+  value: documentFileField,
+  update: updateDocumentFileField,
+  reset: resetDocumentFileField,
+} = useRefRef<DynamicField>({
   name: "document_file",
   type: "file",
   label: "ອັບໂຫລດ ເອກະສານ",
@@ -809,15 +879,6 @@ const documentFileField = ref<DynamicField>({
 
 const idActiveUpdated = ref();
 
-watch(providerGroupSelectors, () => {
-  providerGroupField.value.options = (providerGroupSelectors.value || []).map((v) => {
-    return {
-      id: v,
-      name: v,
-    };
-  });
-});
-
 watch(
   () => providerGroupField.value.value,
   (v) => {
@@ -831,107 +892,48 @@ watch(
 );
 
 watch(providerCodeSelectors, () => {
-  providerCodeField.value.options = (providerCodeSelectors.value || []).map((v) => {
-    return {
-      id: v,
-      name: v,
-    };
-  });
-});
-
-watch(branchSelectors, () => {
-  documentReceivedFromBranchField.value.options = (branchSelectors.value || []).map((v) => {
-    return {
-      id: v.branchCode,
-      name: `${v.branchCode}${String.fromCharCode(160)}${String.fromCharCode(160)}${v.branchNameEN}`,
-    };
-  });
+  updateProviderCodeField(
+    "options",
+    (providerCodeSelectors.value || []).map((v) => {
+      return {
+        id: v,
+        name: v,
+      };
+    }),
+  );
 });
 
 function handleFormFieldsChange(e: any) {
-  switch (e.name) {
-    case "provider_group":
-      {
-        providerGroupField.value.value = e.value;
-      }
-      break;
-    case "provider_code":
-      {
-        providerCodeField.value.value = e.value;
-      }
-      break;
-    case "fccref":
-      {
-        fccrefField.value.value = e.value;
-      }
-      break;
-    case "consumer_no":
-      {
-        consumerNoField.value.value = e.value;
-      }
-      break;
-    case "document_received_from_branch":
-      {
-        documentReceivedFromBranchField.value.value = e.value;
-      }
-      break;
-    case "document_received_from_teller":
-      {
-        documentReceivedFromTellerField.value.value = e.value;
-      }
-      break;
-    case "operated_date":
-      {
-        operatedDateField.value.value = e.value;
-      }
-      break;
-    case "customer_fill_form_date":
-      {
-        customerFillFormDateField.value.value = e.value;
-      }
-      break;
-    case "document_received_date":
-      {
-        documentReceivedDateField.value.value = e.value;
-      }
-      break;
-    case "amount":
-      {
-        amountField.value.value = e.value;
-      }
-      break;
-    case "fee_ref":
-      {
-        feeRefField.value.value = e.value;
-      }
-      break;
-    case "is_cost_fee":
-      {
-        isCostFeeField.value.value = e.value;
-        if (isCostFeeField.value.value) {
-          feeRefField.value.isNull = true;
-        } else {
-          feeRefField.value.isNull = false;
-        }
-      }
-      break;
-    case "adjust_options":
-      {
-        adjustOptionsField.value.value = e.value;
-      }
-      break;
-    case "remark":
-      {
-        remarkField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          remarkField.value.value = e.value;
-        }
-      }
-      break;
+  updateProviderGroupField("value", e.value, e.name);
+  if (e.name === "provider_group") {
+    updateProviderCodeField("value", "");
+  } else {
+    updateProviderCodeField("value", e.value, e.name);
   }
+  updateConsumerNoField("value", e.value, e.name);
+  updateDocumentReceivedFromBranchField("value", e.value, e.name);
+  updateDocumentReceivedFromTellerField("value", e.value, e.name);
+  updateOperatedDateField("value", e.value, e.name);
+  updateCustomerFillFormDateField("value", e.value, e.name);
+  updateDocumentReceivedDateField("value", e.value, e.name);
+  updateAmountField("value", e.value, e.name);
+  updateFccrefField("value", e.value, e.name);
+  updateIsCostFeeField("value", e.value, e.name);
+  if (e.name === "is_cost_fee") {
+    if (e.value) {
+      updateFeeRefField("isNull", true);
+    } else {
+      updateFeeRefField("isNull", false);
+    }
+  } else {
+    updateFeeRefField("value", e.value, e.name);
+  }
+  updateAdjustOptionsField("value", e.value, e.name);
+  updateRemarkField("value", e.value, e.name);
+  updateDocumentFileField("value", e.value, e.name);
 }
 
-async function handleCreatedFormFieldsSubmit(e: any) {
+async function handleCreatedFormFieldsSubmit() {
   isCreating.value = true;
   try {
     const formData = new FormData();
@@ -972,186 +974,229 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     );
     formData.append("feeCharge", isCostFeeField.value.value ? "Y" : "N");
     formData.append("remark", remarkField.value.value || "");
-    formData.append("status", "P");
+    formData.append(
+      "status",
+      adjustOptionsField.value.value?.id === "ລົງບັນຊີດັດແກ້ສົ່ງເງິນຄືນ" ? "T" : "P",
+    );
     formData.append("dateLog", dayjs().format(dateStr.date));
     formData.append("userCreate", fetchJwtToken(authToken)["sub"] || "");
 
-    const resCreated = await $bpFetch<Response<any>>(apiPath.modificationDocument.createOne, {
-      credentials: "omit",
-      ignoreResponseError: true,
+    const res = await $bpFetch<Response<any>>(apiPath.modificationDocument.createOne, {
       method: "POST",
       body: formData,
+      onResponseError(e: any) {
+        addToast(JSON.stringify(e.response._data.error || "Error"), "error");
+      },
     });
 
-    if (!resCreated.errors) {
-      addToast(message.created, "success");
-      isCreatedDialogOpen.value = false;
-      const dataTableFiltersCurrent = dataTableFilters.value;
+    isAllowedUpdateDefaultData.value = true;
 
-      resetOffset();
+    addToast(JSON.stringify(res.responseDesc || message.created), "success");
+    isCreatedDialogOpen.value = false;
 
-      dataTableFilters.value = {
-        ...dataTableFiltersCurrent,
-      };
+    updateDataTableFilters("offset", undefined);
 
-      modificationDocumentRefresh();
-    } else {
-      addToast(JSON.stringify(resCreated.errors), "error");
-    }
+    modificationDocumentRefresh();
   } finally {
     isCreating.value = false;
   }
 }
 
-function handleCreatedFormOnUpdatingData() {}
+function handleCreatedFormOnUpdatingData() {
+  updateProviderGroupField("options", providerGroupSelectors.value);
+  updateDocumentReceivedFromBranchField("options", branchSelectors.value);
+}
 
 function handleFormOnHidden(e: any) {
-  providerGroupField.value.value = "";
-  providerCodeField.value.value = "";
-  fccrefField.value.value = "";
-  consumerNoField.value.value = "";
-
-  documentReceivedFromBranchField.value.value = "";
-  documentReceivedFromTellerField.value.value = "";
-
-  operatedDateField.value.value = "";
-  customerFillFormDateField.value.value = "";
-  documentReceivedDateField.value.value = "";
-  amountField.value.value = null;
-
-  feeRefField.value.value = "";
-  feeRefField.value.isNull = false;
-
-  isCostFeeField.value.value = false;
-
-  adjustOptionsField.value.value = "";
-
-  remarkField.value.value = "";
-  remarkField.value.canBeNull = undefined;
-  remarkField.value.isNull = false;
-
-  documentFileField.value.value = "";
-  documentFileField.value.label = "ອັບໂຫລດ ເອກະສານ";
-  documentFileField.value.defaultValue = undefined;
+  canUpdateDialog.value = true;
+  resetProviderGroupField();
+  resetProviderCodeField();
+  resetFccrefField();
+  resetConsumerNoField();
+  resetDocumentReceivedFromBranchField();
+  resetDocumentReceivedFromTellerField();
+  resetOperatedDateField();
+  resetCustomerFillFormDateField();
+  resetDocumentReceivedDateField();
+  resetAmountField();
+  resetFccrefField();
+  resetIsCostFeeField();
+  resetAdjustOptionsField();
+  resetAmountField();
+  resetFeeRefField();
+  resetRemarkField();
+  resetDocumentFileField();
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
   try {
-    const resUpdated = await $bpFetch<Response<any>>(
-      apiPath.modificationDocument.updateOne + "/" + idActiveUpdated.value,
-      {
-        ignoreResponseError: true,
-        method: "PUT",
-        body: {},
-      },
+    const formData = new FormData();
+    formData.append("file", documentFileField.value.value || "");
+    formData.append("providerGroup", providerGroupField.value.value?.id || "");
+    formData.append(
+      "providerCode",
+      providerCodeField.value.value?.id || providerCodeField.value.value || "",
     );
+    formData.append("fccref", fccrefField.value.value || "");
+    formData.append("consumerNo", consumerNoField.value.value || "");
+    formData.append("branchName", documentReceivedFromBranchField.value.value?.id || "");
+    formData.append(
+      "paidDate",
+      operatedDateField.value.value
+        ? dayjs(operatedDateField.value.value).format(dateStr.date)
+        : "",
+    );
+    formData.append("paidAmount", amountField.value.value || "");
+    formData.append("userId", documentReceivedFromTellerField.value.value || "");
+    formData.append(
+      "receiptDate",
+      documentReceivedDateField.value.value
+        ? dayjs(documentReceivedDateField.value.value).format(dateStr.date)
+        : "",
+    );
+    formData.append(
+      "formDate",
+      customerFillFormDateField.value.value
+        ? dayjs(customerFillFormDateField.value.value).format(dateStr.date)
+        : "",
+    );
+    formData.append("adjustOption", adjustOptionsField.value.value?.id || "");
+    formData.append(
+      "feeRef",
+      feeRefField.value.value
+        ? isCostFeeField.value.value === "Y"
+          ? feeRefField.value.value
+          : ""
+        : "",
+    );
+    formData.append("feeCharge", isCostFeeField.value.value ? "Y" : "N");
+    formData.append("remark", !remarkField.value.isNull ? remarkField.value.value || "" : "");
+    formData.append("status", "P");
+    formData.append("dateLog", dayjs().format(dateStr.date));
+    formData.append("userCreate", fetchJwtToken(authToken)["sub"] || "");
 
-    if (!resUpdated.errors) {
-      addToast(message.updated, "success");
-      isUpdatedDialogOpen.value = false;
+    const res = await $bpFetch<Response<any>>(apiPath.modificationDocument.updateOne, {
+      method: "POST",
+      body: formData,
+      onResponseError(e: any) {
+        addToast(JSON.stringify(e.response._data.error || "Error"), "error");
+      },
+    });
 
-      dataTableFilters.value = {
-        ...dataTableFilters.value,
-      };
-      modificationDocumentRefresh();
-    } else {
-      addToast(JSON.stringify(resUpdated.errors), "error");
-    }
+    isAllowedUpdateDefaultData.value = true;
+
+    addToast(JSON.stringify(res.responseDesc || message.updated), "success");
+    isUpdatedDialogOpen.value = false;
+    modificationDocumentRefresh();
+  } catch (e) {
+    addToast(JSON.stringify(e), "error");
   } finally {
     isUpdating.value = false;
   }
 }
 
 function handleUpdatedFormOnUpdatingData(e: any) {
-  providerGroupField.value.value =
-    providerGroupField.value.options?.find((v) => v.id === data.value[e]?.providerGroup) || "";
-  providerCodeField.value.value =
-    providerCodeField.value.options?.find((v) => v.id === data.value[e]?.providerCode) || "";
-  fccrefField.value.value = data.value[e]?.fccref || "";
-  consumerNoField.value.value = data.value[e]?.consumerNo || "";
-  documentReceivedFromBranchField.value.value =
+  updateProviderGroupField("options", providerGroupSelectors.value);
+  updateProviderGroupField(
+    "value",
+    providerGroupField.value.options?.find((v) => v.id === data.value[e]?.providerGroup) || "",
+  );
+  updateProviderCodeField("value", data.value[e]?.providerCode || "");
+  updateFccrefField("value", data.value[e]?.fccref || "");
+  updateConsumerNoField("value", data.value[e]?.consumerNo || "");
+  updateDocumentReceivedFromBranchField("options", branchSelectors.value);
+  updateDocumentReceivedFromBranchField(
+    "value",
     documentReceivedFromBranchField.value.options?.find(
       (v) => v.id === data.value[e]?.branchName,
-    ) || "";
-  documentReceivedFromTellerField.value.value = data.value[e]?.userId || "";
-  operatedDateField.value.value = data.value[e]?.paidDate
-    ? dayjs(data.value[e]?.paidDate).toDate()
-    : "";
-  customerFillFormDateField.value.value = data.value[e]?.formDate
-    ? dayjs(data.value[e]?.formDate).toDate()
-    : "";
-  documentReceivedDateField.value.value = data.value[e]?.receiptDate
-    ? dayjs(data.value[e]?.receiptDate).toDate()
-    : "";
-  amountField.value.value = data.value[e]?.paidAmount || "";
-  isCostFeeField.value.value = data.value[e]?.feeCharge === "Y" ? true : false;
-  feeRefField.value.value = data.value[e]?.feeRef || "";
+    ) || "",
+  );
+  updateDocumentReceivedFromTellerField("value", data.value[e]?.userId || "");
+  updateOperatedDateField(
+    "value",
+    data.value[e]?.paidDate ? dayjs(data.value[e]?.paidDate).toDate() : "",
+  );
+  updateCustomerFillFormDateField(
+    "value",
+    data.value[e]?.formDate ? dayjs(data.value[e]?.formDate).toDate() : "",
+  );
+  updateDocumentReceivedDateField(
+    "value",
+    data.value[e]?.receiptDate ? dayjs(data.value[e]?.receiptDate).toDate() : "",
+  );
+  updateAmountField("value", data.value[e]?.paidAmount ? Number(data.value[e]?.paidAmount) : "");
+  updateIsCostFeeField("value", data.value[e]?.feeCharge === "Y" ? true : false);
   if (isCostFeeField.value.value) {
-    feeRefField.value.isNull = true;
+    updateFeeRefField("isNull", true);
   }
-  adjustOptionsField.value.value =
-    modificationDocumentAdjustOptions.find((v) => v.id === data.value[e]?.adjustOption) || "";
-
-  remarkField.value.value = data.value[e]?.remark || "";
-  remarkField.value.canBeNull = true;
-  remarkField.value.isNull = false;
+  updateFeeRefField("value", data.value[e]?.feeRef || "");
+  updateAdjustOptionsField(
+    "value",
+    modificationDocumentAdjustOptions.find((v) => v.id === data.value[e]?.adjustOption) || "",
+  );
+  updateRemarkField("value", data.value[e]?.remark || "");
 
   const documentFilePath = data.value[e]?.pathFile;
   if (documentFilePath) {
-    documentFileField.value.label = documentFileField.value.label + ` (ຕ້ອງການປ່ຽນແປງໄຟລ໌?)`;
+    updateDocumentFileField("label", documentFileField.value.label + ` (ຕ້ອງການປ່ຽນແປງໄຟລ໌?)`);
   }
-  documentFileField.value.defaultValue = documentFilePath
-    ? `${apiBpFileUploadUrl}${documentFilePath}`
-    : "";
+  updateDocumentFileField(
+    "defaultValue",
+    documentFilePath ? `${apiBpFileUploadUrl}${documentFilePath}` : "",
+  );
+
+  if (data.value[e]?.status === "Y") {
+    updateDocumentFileField("disableLabel", true);
+    updateProviderGroupField("disabled", true);
+    updateProviderCodeField("disabled", true);
+    updateConsumerNoField("disabled", true);
+    updateDocumentReceivedFromBranchField("disabled", true);
+    updateDocumentReceivedFromTellerField("disabled", true);
+    updateOperatedDateField("disabled", true);
+    updateCustomerFillFormDateField("disabled", true);
+    updateDocumentReceivedDateField("disabled", true);
+    updateAmountField("disabled", true);
+    updateFeeRefField("disabled", true);
+    updateIsCostFeeField("disabled", true);
+    updateFccrefField("disabled", true);
+    updateAdjustOptionsField("disabled", true);
+    updateRemarkField("disabled", true);
+    updateDocumentFileField("disabled", true);
+  }
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $bpFetch<Response<any>>(apiPath.modificationDocument.delete + "?id=" + "1", {
-    ignoreResponseError: true,
-    method: "DELETE",
-  });
+  try {
+    const res = await $bpFetch<Response<any>>(apiPath.modificationDocument.delete, {
+      method: "POST",
+      body: {
+        fccref: data.value[index]?.fccref,
+        userCreate: fetchJwtToken(authToken)["sub"],
+      },
+      onResponseError(e: any) {
+        addToast(JSON.stringify(e.response._data.error || "Error"), "error");
+      },
+    });
 
-  if (!res.errors) {
-    addToast(message.deleted, "success");
-    resetOffset();
+    isAllowedUpdateDefaultData.value = true;
 
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-
+    addToast(JSON.stringify(res.responseDesc || message.deleted), "success");
+    updateDataTableFilters("offset", undefined);
     modificationDocumentRefresh();
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+  } catch (e) {
+    addToast(JSON.stringify(e), "error");
   }
 }
 
-async function handleDeleteAll(indexes: number[]) {
-  const ids = [1];
-  const res = await $bpFetch<Response<any>>(
-    apiPath.modificationDocument.delete +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
-
-  if (!res.errors) {
-    addToast(message.deleted, "success");
-    resetOffset();
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-    modificationDocumentRefresh();
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
-  }
-}
+async function handleDeleteAll(indexes: number[]) {}
 
 function handleExportXlsxTableData() {
   exportTableToExcelFromJson(data.value);
 }
+
+const isModificationApprovalDialogOpen = ref(false);
+const activeData = ref<any>(null);
 
 function handleAction(e: any) {
   switch (e.action) {
@@ -1160,6 +1205,61 @@ function handleAction(e: any) {
         openNewTab(apiBpFileUploadUrl + data.value[e.index]?.pathFile);
       }
       break;
+    case "approve":
+      {
+        activeData.value = data.value[e.index];
+        isModificationApprovalDialogOpen.value = true;
+      }
+      break;
+  }
+}
+
+const isUpdateSuccessAttractFileLoading = ref(false);
+
+async function handleUpdateSuccessAttractFile(e: any) {
+  isUpdateSuccessAttractFileLoading.value = true;
+  try {
+    const isPendingAccount = e.is_pending_account;
+    const userCreate = fetchJwtToken(authToken)["sub"];
+
+    const formData = new FormData();
+    if (!isPendingAccount) {
+      formData.append("file", e.avis_file);
+      formData.append("fccref", e.fccref);
+      formData.append("refundDate", e.refund_date ? dayjs(e.refund_date).format(dateStr.date) : "");
+      formData.append("fccrefRefund", e.fccref_refund);
+      formData.append("userCreate", userCreate);
+      formData.append("adjustRemark", e.adjust_remark);
+      formData.append("status", "Y");
+    } else {
+      formData.append("fccref", e.fccref);
+      formData.append("refundDate", dayjs().format(dateStr.date));
+      formData.append("fccrefRefund", "");
+      formData.append("userCreate", userCreate);
+      formData.append("adjustRemark", "ກໍາລັງ ລໍຖ້າລົງບັນຊີ");
+      formData.append("status", "T");
+    }
+
+    const res = await $bpFetch<Response<any>>(
+      apiPath.modificationDocument.updateSucessAttractFile,
+      {
+        method: "POST",
+        body: formData,
+        onResponseError(e: any) {
+          addToast(JSON.stringify(e.response._data.error || "Error"), "error");
+        },
+      },
+    );
+
+    isAllowedUpdateDefaultData.value = true;
+    isModificationApprovalDialogOpen.value = false;
+
+    addToast(JSON.stringify(res.responseDesc || message.created), "success");
+    modificationDocumentRefresh();
+  } catch (e) {
+    addToast(JSON.stringify(e), "success");
+  } finally {
+    isUpdateSuccessAttractFileLoading.value = false;
   }
 }
 
@@ -1173,117 +1273,124 @@ const breadcrumbList = ref(
 
 <template>
   <PreLoad>
-    <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />
-    <template v-else>
-      <div class="management-breadcrumb mb-4">
-        <Breadcrumb :breadcrumbList />
-      </div>
-      <DataTable
-        sort-mode="attached"
-        id="modificationDocument-management"
-        create-form-title="ເພີ່ມຂໍ້ມູນ"
-        update-form-title="ອັບເດດຂໍ້ມູນ"
-        :create-form="{
-          form: { class: `grid grid-cols-2 gap-y-3 md-grid-cols-3 md:gap-3` },
-          dialog: { style: { width: '850px' } },
-        }"
-        :update-form="{
-          form: { class: `grid grid-cols-2 gap-y-3 md-grid-cols-3 md:gap-3` },
-          dialog: { style: { width: '850px' } },
-        }"
-        :rows="data"
-        :rowStatus
-        :childTables="[
-          { title: 'Role', accessor: 'role', type: 'object', columns: ['name'] },
-          {
-            title: 'Parent modificationDocument',
-            accessor: 'parent_modificationDocument',
-            type: 'object',
-            columns: ['title'],
-          },
-          // { title: 'Sub modificationDocuments', accessor: 'sub_modificationDocuments', type: 'array', columns: ['title'] },
-        ]"
-        :columns="modificationDocumentColumns"
-        :totalCount="totalCountMenus"
-        v-model:globalSearch="globalSearch"
-        @globalSearchSubmit="handleGlobalSearchSubmit"
-        :fieldsFilter="[statusFieldFilter, uploadedAtBetweenFieldFilter]"
-        :fieldsSort="[
-          noFieldSort,
-          providerGroupFieldSort,
-          providerCodeFieldSort,
-          fccrefFieldSort,
-          consumerNoFieldSort,
-          paidAmountFieldSort,
-          adjustOptionFieldSort,
-          statusFieldSort,
-          userCreateFieldSort,
-          dateLogFieldSort,
-        ]"
-        :numberOfRowPerPage
-        :currentPage
-        v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-        :createdFormFields="[
-          providerGroupField,
-          providerCodeField,
-          fccrefField,
-          consumerNoField,
-          documentReceivedFromBranchField,
-          documentReceivedFromTellerField,
-          operatedDateField,
-          customerFillFormDateField,
-          documentReceivedDateField,
-          amountField,
-          feeRefField,
-          isCostFeeField,
-          adjustOptionsField,
-          remarkField,
-          documentFileField,
-        ]"
-        :updatedFormFields="[
-          providerGroupField,
-          providerCodeField,
-          fccrefField,
-          consumerNoField,
-          documentReceivedFromBranchField,
-          documentReceivedFromTellerField,
-          operatedDateField,
-          customerFillFormDateField,
-          documentReceivedDateField,
-          amountField,
-          feeRefField,
-          isCostFeeField,
-          adjustOptionsField,
-          remarkField,
-          documentFileField,
-        ]"
-        :createdFormSchema="createdMenuSchema"
-        :updatedFormSchema="updatedMenuSchema"
-        @handle-action="handleAction"
-        @exportXlsxTableData="handleExportXlsxTableData"
-        @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-        @createdFormFieldsChange="handleFormFieldsChange"
-        @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-        @createdFormOnHidden="handleFormOnHidden"
-        @updatedFormFieldsChange="handleFormFieldsChange"
-        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-        @updatedFormOnHidden="handleFormOnHidden"
-        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
-        @deleteAll="handleDeleteAll"
-        @deleteOne="handleDeleteOne"
-        @pageSelectionChange="handlePageSelectionChange"
-        @paginationChange="handlePaginationChange"
-        @fieldFilterChange="handleFieldFilterChange"
-        @resetFilters="handleResetFilters"
-        @filterSubmit="handleFilterSubmit"
-        @fieldSortChange="handleFieldSortChange"
-        @sortSubmit="handleSortSubmit"
-        :disabled-deleting-forever="!isRoleAllowed"
-        :is-creating
-        :is-updating
-      />
-    </template>
+    <!-- approve dialog -->
+    <ModificationApprovalDialog
+      :loading="isUpdateSuccessAttractFileLoading"
+      @on-update="(e) => (isModificationApprovalDialogOpen = e)"
+      @on-submit="handleUpdateSuccessAttractFile"
+      :isOpen="isModificationApprovalDialogOpen"
+      :data="activeData"
+    />
+
+    <div class="management-breadcrumb mb-4">
+      <Breadcrumb :breadcrumbList />
+    </div>
+    <DataTable
+      sort-mode="attached"
+      id="modificationDocument-management"
+      create-form-title="ເພີ່ມຂໍ້ມູນ"
+      update-form-title="ອັບເດດຂໍ້ມູນ"
+      :create-form="{
+        form: { class: `grid grid-cols-2 gap-y-3 md-grid-cols-3 md:gap-3` },
+        dialog: { style: { width: '850px' } },
+      }"
+      :update-form="{
+        form: { class: `grid grid-cols-2 gap-y-3 md-grid-cols-3 md:gap-3` },
+        dialog: { style: { width: '850px' } },
+      }"
+      :rows="data"
+      :rowStatus
+      :childTables="[
+        { title: 'Role', accessor: 'role', type: 'object', columns: ['name'] },
+        {
+          title: 'Parent modificationDocument',
+          accessor: 'parent_modificationDocument',
+          type: 'object',
+          columns: ['title'],
+        },
+        // { title: 'Sub modificationDocuments', accessor: 'sub_modificationDocuments', type: 'array', columns: ['title'] },
+      ]"
+      :columns="modificationDocumentColumns"
+      :totalCount="totalCountMenus"
+      v-model:globalSearch="globalSearch"
+      @globalSearchSubmit="handleGlobalSearchSubmit"
+      :fieldsFilter="[statusFieldFilter, uploadedAtBetweenFieldFilter]"
+      :fieldsSort="[
+        noFieldSort,
+        providerGroupFieldSort,
+        providerCodeFieldSort,
+        fccrefFieldSort,
+        consumerNoFieldSort,
+        paidAmountFieldSort,
+        adjustOptionFieldSort,
+        statusFieldSort,
+        userCreateFieldSort,
+        dateLogFieldSort,
+      ]"
+      :numberOfRowPerPage="dataTableFilters.numberOfRowPerPage"
+      :currentPage="dataTableFilters.currentPage"
+      v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+      :createdFormFields="[
+        providerGroupField,
+        providerCodeField,
+        fccrefField,
+        consumerNoField,
+        documentReceivedFromBranchField,
+        documentReceivedFromTellerField,
+        operatedDateField,
+        customerFillFormDateField,
+        documentReceivedDateField,
+        amountField,
+        feeRefField,
+        isCostFeeField,
+        adjustOptionsField,
+        remarkField,
+        documentFileField,
+      ]"
+      :updatedFormFields="[
+        providerGroupField,
+        providerCodeField,
+        fccrefField,
+        consumerNoField,
+        documentReceivedFromBranchField,
+        documentReceivedFromTellerField,
+        operatedDateField,
+        customerFillFormDateField,
+        documentReceivedDateField,
+        amountField,
+        feeRefField,
+        isCostFeeField,
+        adjustOptionsField,
+        remarkField,
+        documentFileField,
+      ]"
+      :createdFormSchema="createdMenuSchema"
+      :updatedFormSchema="updatedMenuSchema"
+      @handle-action="handleAction"
+      @exportXlsxTableData="handleExportXlsxTableData"
+      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+      @createdFormFieldsChange="handleFormFieldsChange"
+      @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
+      @createdFormOnHidden="handleFormOnHidden"
+      @updatedFormFieldsChange="handleFormFieldsChange"
+      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
+      @updatedFormOnHidden="handleFormOnHidden"
+      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
+      @deleteAll="handleDeleteAll"
+      @deleteOne="handleDeleteOne"
+      @pageSelectionChange="handlePageSelectionChange"
+      @paginationChange="handlePaginationChange"
+      @fieldFilterChange="handleFieldFilterChange"
+      @resetFilters="handleResetFilters"
+      @filterSubmit="handleFilterSubmit"
+      @fieldSortChange="handleFieldSortChange"
+      @sortSubmit="handleSortSubmit"
+      :disabled-deleting-forever="!isRoleAllowed"
+      :disabled-updating="!canUpdateDialog"
+      :is-creating
+      :is-updating
+    />
   </PreLoad>
 </template>
 <style>

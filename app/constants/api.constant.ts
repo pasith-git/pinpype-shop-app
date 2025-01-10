@@ -63,6 +63,7 @@ const apiPath = {
     updateOne: "/FileUploadApi/updateUploadFile",
     selector: "/FileUploadApi/selectors",
     delete: "/FileUploadApi/fileInfoDelete",
+    updateSucessAttractFile: "/FileUploadApi/updateSuccessAttractFile",
   },
   contractDocument: {
     getAll: "/FileUploadApi/contractList",

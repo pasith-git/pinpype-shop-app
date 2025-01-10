@@ -1,25 +1,25 @@
 <script setup lang="ts">
+import type { DynamicField } from "@/types/field";
 import { Icon } from "@iconify/vue";
+import { createPopper } from "@popperjs/core";
 import DatePicker from "primevue/datepicker";
 import IconField from "primevue/iconfield";
+import InputIcon from "primevue/inputicon";
 import InputNumber from "primevue/inputnumber";
 import InputText from "primevue/inputtext";
 import Password from "primevue/password";
 import Textarea from "primevue/textarea";
 import { useField } from "vee-validate";
 import { ref, toRef } from "vue";
-import type { DynamicField } from "@/types/field";
-import ImageInput from "./ImageInput.vue";
-import InputIcon from "primevue/inputicon";
 import CheckBox from "../checkbox/CheckBox.vue";
-import { createPopper } from "@popperjs/core";
 import FileInput from "./FileInput.vue";
-import _ from "lodash";
-import path from "path";
+import ImageInput from "./ImageInput.vue";
 
 const emit = defineEmits(["inputChange", "onInput", "onSearch"]);
 
 const allProps = defineProps<Omit<DynamicField, "fieldControllerAttributes">>();
+
+const disabled = toRef(allProps, "disabled");
 
 const { rule, value, defaultValue, suffixIcon, ...restProps } = allProps;
 
@@ -125,7 +125,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
 </script>
 
 <template>
-  <div class="field flex flex-col h-full">
+  <div class="field flex flex-col h-full" :class="{ [name]: true }" v-if="!allProps.invisible">
     <template v-if="!disableLabel">
       <label
         :for="name"
@@ -142,13 +142,16 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
     <div class="field-wrapper flex" v-bind="fieldWrapperAttributes">
       <div
         class="field-input w-full"
+        v-bind="inputWrapperAttributes"
         :style="{
           ...(isNull && {
             pointerEvents: 'none',
             opacity: 0.4,
           }),
+          ...(disabled && {
+            cursor: 'not-allowed !important',
+          }),
         }"
-        v-bind="inputWrapperAttributes"
       >
         <template v-if="type === 'string'">
           <IconField>
@@ -161,7 +164,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               @update:model-value="handleInputChange"
               @blur="handleBlur"
               :invalid="!!errorMessage"
-              :class="{ 'p-success': !errorMessage && inputValue }"
+              :class="{ 'p-success': !errorMessage && inputValue, 'cursor-not-allowed': disabled }"
             />
             <InputIcon v-if="suffixIcon">
               <Icon :icon="suffixIcon" />
@@ -191,7 +194,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               @blur="(e: any) => handleBlur(e, true)"
               :invalid="!!errorMessage"
               :inputClass="{ 'p-success': !errorMessage && inputValue }"
-              :class="{ 'p-success': !errorMessage && inputValue }"
+              :class="{ 'p-success': !errorMessage && inputValue, 'cursor-not-allowed': disabled }"
             />
           </IconField>
         </template>
@@ -206,7 +209,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             @update:model-value="handleInputChange"
             @blur="handleBlur"
             :invalid="!!errorMessage"
-            :class="{ 'p-success': !errorMessage && inputValue }"
+            :class="{ 'p-success': !errorMessage && inputValue, 'cursor-not-allowed': disabled }"
           />
         </template>
         <template v-if="type === 'image'">
@@ -249,7 +252,11 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               binary
               variant="filled"
               :invalid="!!errorMessage"
-              :class="{ 'p-success': !errorMessage && inputValue, 'items-center': true }"
+              :class="{
+                'p-success': !errorMessage && inputValue,
+                'items-center': true,
+                'cursor-not-allowed': disabled,
+              }"
             />
             <label :for="name" class="ml-2 font-bold text-sm">{{ label }}</label>
           </div>
@@ -266,7 +273,11 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             toggle-mask
             :model-value="inputValue"
             @update:model-value="handleInputChange"
-            :inputClass="{ 'p-success': !errorMessage && inputValue, 'p-invalid': errorMessage }"
+            :inputClass="{
+              'p-success': !errorMessage && inputValue,
+              'p-invalid': errorMessage,
+              'cursor-not-allowed': disabled,
+            }"
           />
         </template>
         <template v-if="type === 'selector'">
@@ -286,8 +297,12 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               'p-success': !errorMessage && inputValue,
               'p-invalid': errorMessage,
               'p-focus': isFocus,
+              disabled: disabled,
             }"
+            :disabled="false"
             :options="dynamicOptions"
+            :no-drop="disabled"
+            :searchable="!disabled"
             :calculate-position="withPopper"
           >
             <template #open-indicator="{ attributes }">
@@ -317,6 +332,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             :file-path="defaultValue"
             :original-file-name="getFileName(defaultValue)"
             :data="additionValue"
+            :disable-input="disabled ? true : false"
           />
         </template>
         <template v-if="type === 'sort'">
@@ -346,7 +362,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
     </div>
     <div
       class="error-message text-sm font-400 text-[var(--default-failed)] mt-1"
-      v-if="!disableErrorMessage"
+      v-if="!disableErrorMessage && (fieldErrorMessage || allProps.errorMessage)"
     >
       {{ fieldErrorMessage || allProps.errorMessage }}
     </div>
@@ -369,6 +385,14 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
 
 .p-success {
   border-color: var(--default-success) !important;
+}
+
+.customized-selector {
+  background-color: white;
+}
+
+.customized-selector.disabled {
+  pointer-events: none;
 }
 
 .customized-selector .vs__search {
@@ -403,6 +427,10 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
   min-height: 30px;
 }
 
+.customized-selector.disabled .vs__selected {
+  color: #64748b;
+}
+
 .customized-selector .vs__selected svg {
   width: unset;
   height: unset;
@@ -419,6 +447,10 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
     border-color var(--p-textarea-transition-duration),
     outline-color var(--p-textarea-transition-duration),
     box-shadow var(--p-textarea-transition-duration);
+}
+
+.customized-selector.disabled .vs__dropdown-toggle {
+  background-color: #e2e8f0;
 }
 
 .customized-selector .vs__dropdown-toggle:hover {

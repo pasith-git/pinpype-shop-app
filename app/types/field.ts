@@ -33,7 +33,7 @@ export interface DynamicField {
   value: any;
   options?: any[];
   required?: boolean;
-  disabled?: boolean;
+  disabled?: boolean | string;
   disableErrorMessage?: boolean;
   errorMessage?: string;
   fieldControllerAttributes?: Record<string, any>;
@@ -41,4 +41,5 @@ export interface DynamicField {
   inputWrapperAttributes?: Record<string, any>;
   fieldWrapperAttributes?: Record<string, any>;
   additionValue?: any;
+  invisible?: boolean;
 }

@@ -63,6 +63,7 @@ type DataTableProps = {
   disabledAction?: boolean;
   disabledFilter?: boolean;
   disabledSort?: boolean;
+  disabledApprove?: boolean;
   disabledCreating?: boolean;
   disabledUpdating?: boolean;
   disabledDeletingForever?: boolean;
@@ -185,6 +186,15 @@ const items = ref([
         label: "ແກ້ໄຂ",
         icon: "fa-solid:edit",
       },
+      ...(!props.disabledApprove
+        ? [
+            {
+              action: "approve",
+              label: "ບັນທຶກລາຍການດັດແກ້ ສຳເລັດ",
+              icon: "tabler:checkbox",
+            },
+          ]
+        : []),
       {
         action: "delete",
         label: "ລົບ",
@@ -236,8 +246,8 @@ const deleteAllForverConfirm = useConfirm();
 const requireDeleteOneConfirmation = () => {
   deleteOneConfirm.require({
     group: "headless",
-    header: "Are you sure?",
-    message: "Please confirm to proceed.",
+    header: "ແນ່ໃຈບໍ່?",
+    message: "ຢືນຢັນດຳເນີນການ.",
     accept: () => {
       emits("deleteOne", activeRowIndex.value);
     },
@@ -250,8 +260,8 @@ const requireDeleteOneConfirmation = () => {
 const requireDeleteAllConfirmation = () => {
   deleteAllConfirm.require({
     group: "headless",
-    header: "Are you sure?",
-    message: "Please confirm to proceed.",
+    header: "ແນ່ໃຈບໍ່?",
+    message: "ຢືນຢັນດຳເນີນການ.",
     accept: () => {
       emits(
         "deleteAll",
@@ -267,8 +277,8 @@ const requireDeleteAllConfirmation = () => {
 const requireDeleteOneForeverConfirmation = () => {
   deleteOneForeverConfirm.require({
     group: "headless",
-    header: "Are you sure? (The item will be deleted forever)",
-    message: "Please confirm to proceed.",
+    header: "ແນ່ໃຈບໍ່? (The item will be deleted forever)",
+    message: "ຢືນຢັນດຳເນີນການ.",
     accept: () => {
       emits("deleteOneForever", activeRowIndex.value);
     },
@@ -281,8 +291,8 @@ const requireDeleteOneForeverConfirmation = () => {
 const requireDeleteAllForeverConfirmation = () => {
   deleteAllForverConfirm.require({
     group: "headless",
-    header: "Are you sure? (The item will be deleted forever)",
-    message: "Please confirm to proceed.",
+    header: "ແນ່ໃຈບໍ່? (The item will be deleted forever)",
+    message: "ຢືນຢັນດຳເນີນການ.",
     accept: () => {
       emits(
         "deleteAllForever",
@@ -426,7 +436,7 @@ function handleSort(inputSortValue: string) {
   <!-- reset phrase -->
   <Popover ref="isResetPopperOpen">
     <div class="w-[7rem] text-sm font-bold">
-      <div class="title">Are you sure?</div>
+      <div class="title">ແນ່ໃຈບໍ່?</div>
       <Button
         size="small"
         class="mt-2 !p-[4px] w-auto !color-[var(--default-failed)]"
@@ -484,7 +494,7 @@ function handleSort(inputSortValue: string) {
             <template v-if="isCreating">
               <Spinner01 :loader-attributes="{ class: `!w-[20px] !h-[20px] !bg-white` }" />
             </template>
-            <template v-else>ຢືນຢັນ</template>
+            <template v-else>ບັນທຶກ</template>
           </Button>
         </template>
       </DynamicForm>
@@ -534,11 +544,11 @@ function handleSort(inputSortValue: string) {
         }"
       >
         <template #btn-submit>
-          <Button label="Submit" type="submit" class="mt-3 w-full"
+          <Button label="Submit" type="submit" class="mt-3 w-full" v-if="!props.disabledUpdating"
             ><template v-if="isUpdating">
               <Spinner01 :loader-attributes="{ class: `!w-[20px] !h-[20px] !bg-white` }" />
             </template>
-            <template v-else>ຢືນຢັນ</template></Button
+            <template v-else>ບັນທຶກ</template></Button
           >
         </template>
       </DynamicForm>
@@ -883,7 +893,16 @@ function handleSort(inputSortValue: string) {
                   <Menu
                     ref="menu"
                     id="overlay_menu"
-                    :model="items"
+                    :model="
+                      items.map((v) => {
+                        return {
+                          label: v.label,
+                          items: v.items.filter((v) =>
+                            v.action === 'delete' ? row.original?.['can_delete_row'] : true,
+                          ),
+                        };
+                      })
+                    "
                     :popup="true"
                     @hide="menuIndexFocused = null"
                     :pt="{
@@ -896,7 +915,7 @@ function handleSort(inputSortValue: string) {
                     </template>
                     <template #item="{ item, props }">
                       <button
-                        class="flex items-center w-full transition-[background-color] hover:bg-gray-400 hover:text-white rounded"
+                        class="flex items-center w-full hover:bg-gray-400 hover:text-white rounded"
                         v-bind="props.action"
                         @click="handleAction(item.action)"
                       >
@@ -1000,15 +1019,7 @@ function handleSort(inputSortValue: string) {
     </div>
     <div class="card flex p-2 h-[60px] border-solid border-t border-[#d8d8d8]">
       <div class="flex items-center font-bold">
-        {{
-          $t("displayRowTableDetails", {
-            range:
-              typeof selectedPageNumber === "string"
-                ? `1-${totalCount}`
-                : `1-${selectedPageNumber}`,
-            total: totalCount,
-          })
-        }}
+        ສະແດງ 1-{{ selectedPageNumber }} ຈາກທັງໝົດ {{ totalCount }} ແຖວ
       </div>
       <div class="flex justify-end grow" v-if="totalCount">
         <EllipsisPagination

@@ -16,12 +16,47 @@ const inputRefsArray = ref<any>([]);
 const emit = defineEmits(["inputChange", "submit", "onInput", "onSearch"]);
 
 const props = defineProps<DynamicFormProps>();
+const fieldList = toRef(props, "fieldList", []);
+const groupFieldList = toRef(props, "groupFieldList", []);
+const schema = ref(props.schema);
 
-const { handleSubmit, errors } = useForm({
-  ...(props.schema && {
-    validationSchema: toTypedSchema(props.schema),
-  }),
+const typedSchema = computed(() => {
+  return schema.value ? toTypedSchema(schema.value) : undefined;
 });
+
+const { handleSubmit, errors, resetForm } = useForm({
+  validationSchema: typedSchema,
+  initialValues: {},
+  initialErrors: {},
+});
+
+watch(
+  () => props.schema,
+  (v) => {
+    schema.value = v;
+    resetForm({
+      values: {
+        ...fieldList.value.reduce(
+          (acc, item) => {
+            acc[item.name] = item.value;
+            return acc;
+          },
+          {} as Record<string, string>,
+        ),
+        ...groupFieldList.value.reduce(
+          (acc, group) => {
+            group.fieldList.forEach((field) => {
+              acc[field.name] = field.value;
+            });
+            return acc;
+          },
+          {} as Record<string, any>,
+        ),
+      },
+      errors: {},
+    });
+  },
+);
 
 const onSubmit = handleSubmit((values) => {
   emit("submit", values);
@@ -38,6 +73,10 @@ function handleOnInput(e: any) {
 function handleOnSearch(e: any) {
   emit("onSearch", e);
 }
+
+watch(errors, (v) => {
+  console.log(v);
+});
 </script>
 <template>
   <div class="dynamic-form-layout mt-[1.5rem]">

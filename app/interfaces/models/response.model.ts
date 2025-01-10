@@ -5,4 +5,6 @@ export default interface Response<T> {
   message?: string;
   data: T;
   errors?: any;
+  responseCode?: string;
+  responseDesc?: string;
 }

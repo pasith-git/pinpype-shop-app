@@ -13,6 +13,7 @@ const props = defineProps<{
   filePath: string;
   originalFileName?: string;
   disableDownloadPopupMessage?: boolean;
+  getFullName?: boolean;
 }>();
 
 const iconName = computed(() => {
@@ -85,9 +86,8 @@ const isHovered = ref(false);
           :triggers="['hover', 'focus']"
           :popperTriggers="['hover', 'focus']"
         >
-          <div class="max-w-[150px] overflow-hidden flex mr-2">
+          <div class="max-w-[150px] overflow-hidden flex mr-2 file-title">
             <div class="truncate w-fit">{{ props.originalFileName }}</div>
-            <span>{{ getFileExtension(props.originalFileName || "") }}</span>
           </div>
           <Icon :icon="iconName" height="none" class="w-[27px] h-[27px]" />
         </Tooltip>
@@ -104,6 +104,7 @@ const isHovered = ref(false);
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background-color: white;
 }
 
 .extension {

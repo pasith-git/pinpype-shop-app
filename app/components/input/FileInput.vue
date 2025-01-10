@@ -11,6 +11,7 @@ type FileInputProps = {
   originalFileName?: string;
   data?: any;
   errorMessage?: string | boolean;
+  disableInput?: boolean;
 };
 
 const props = defineProps<FileInputProps>();
@@ -51,7 +52,7 @@ onUpdated(() => {
         { 'border border-solid rounded border-[var(--default-failed)]': error || errorMessage },
       ]"
     >
-      <div class="flex items-center mr-auto">
+      <div class="flex items-center mr-auto" v-if="!disableInput">
         <FileUpload
           ref="fileUpload"
           mode="basic"
@@ -79,6 +80,7 @@ onUpdated(() => {
       </div>
       <template v-if="filePath">
         <FileIcon
+          :get-full-name="disableInput"
           :original-file-name="originalFileName"
           :filePath="filePath"
           :data

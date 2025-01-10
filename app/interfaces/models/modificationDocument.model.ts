@@ -31,7 +31,9 @@ export default interface ModificationDocument extends DataTable {
   adjustRemark?: string | null;
   effectiveDate?: string | null;
   /* additionals */
+  no?: number;
   readable_status?: string;
+  readable_readable_log?: string | null;
   readable_paid_amount?: string;
   readable_contract_option?: string | null;
   readable_sign_contract_date?: string | null;
@@ -40,9 +42,9 @@ export default interface ModificationDocument extends DataTable {
 
 export const modificationDocumentStatus = [
   { id: "ALL", name: "ລາຍການທັງໝົດ" },
-  { id: "Y", name: "ສໍາເລັດເເລ້ວ" },
-  { id: "T", name: "ລໍຖ້າລົງບັນຊີ" },
-  { id: "P", name: "ສົ່ງໃຫ້ບໍລິສັດແລ້ວ" },
+  { id: "Y", name: "ສໍາເລັດເເລ້ວ", remark: "ດັດເເກ້ ສໍາເລັດເເລ້ວ" },
+  { id: "T", name: "ລໍຖ້າລົງບັນຊີ", remark: "ກໍາລັງ ລໍຖ້າລົງບັນຊ" },
+  { id: "P", name: "ສົ່ງໃຫ້ບໍລິສັດແລ້ວ", remark: null },
 ];
 
 export const modificationDocumentAdjustOptions = [
