@@ -193,8 +193,11 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               @update:model-value="handleInputChange"
               @blur="(e: any) => handleBlur(e, true)"
               :invalid="!!errorMessage"
-              :inputClass="{ 'p-success': !errorMessage && inputValue }"
-              :class="{ 'p-success': !errorMessage && inputValue, 'cursor-not-allowed': disabled }"
+              :inputClass="{
+                'p-success': !errorMessage && inputValue,
+                'cursor-not-allowed': disabled,
+              }"
+              :class="{ 'p-success': !errorMessage && inputValue }"
             />
           </IconField>
         </template>
