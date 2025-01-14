@@ -51,7 +51,6 @@ const {
   reset: resetDateTableFilters,
 } = useRefRef<{ [key: string]: any }>({
   name: "data_filters",
-  numberOfRowPerPage: 25,
   currentPage: 1,
   globalSearch: "",
   limit: 25,
@@ -148,13 +147,10 @@ const branchSelectors = computed(() => {
 
 function modifyModificationDocument(v: ModificationDocument[]) {
   return (v || []).map((v, i) => {
+    const offset = dataTableFilters.value.offset > 1 ? dataTableFilters.value.offset : 0;
     return {
       ...v,
-      no:
-        i +
-        1 +
-        (dataTableFilters.value.currentPage - 1) * (dataTableFilters.value.offset || 0) -
-        (dataTableFilters.value.offset || 0),
+      no: dataTableFilters.value.currentPage - offset + i,
       can_delete_row: v.status !== "Y",
       readable_status: generateModificationDocumentReadableStatus(v.status)?.context,
       readable_date_log: dayjs(v.dateLog).format(dateStr.readableDate),
@@ -600,11 +596,11 @@ function handleResetFilters(e: any) {
 function handlePageSelectionChange(e: any) {
   updateDataTableFilters("offset", undefined);
   updateDataTableFilters("limit", e);
-  updateDataTableFilters("numberOfRowPerPage", e);
+  updateDataTableFilters("currentPage", 1);
 }
 
 function handlePaginationChange(e: any) {
-  updateDataTableFilters("offset", (e - 1) * dataTableFilters.value.currentPage);
+  updateDataTableFilters("offset", e);
   updateDataTableFilters("currentPage", e);
 }
 
@@ -1163,6 +1159,9 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     updateAdjustOptionsField("disabled", true);
     updateRemarkField("disabled", true);
     updateDocumentFileField("disabled", true);
+    updateDocumentFileField("fieldControllerAttributes", {
+      class: "col-span-full document_file_span",
+    });
   }
 }
 
@@ -1327,7 +1326,7 @@ const breadcrumbList = ref(
         userCreateFieldSort,
         dateLogFieldSort,
       ]"
-      :numberOfRowPerPage="dataTableFilters.numberOfRowPerPage"
+      :numberOfRowPerPage="dataTableFilters.limit"
       :currentPage="dataTableFilters.currentPage"
       v-model:isCreatedDialogOpen="isCreatedDialogOpen"
       v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
@@ -1399,5 +1398,9 @@ const breadcrumbList = ref(
 }
 .sort-popper .v-popper__inner {
   overflow: unset;
+}
+
+.document_file_span .file-title {
+  max-width: unset;
 }
 </style>

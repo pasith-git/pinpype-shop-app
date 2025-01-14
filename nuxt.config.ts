@@ -1,11 +1,13 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   ssr: false,
-  compatibilityDate: "2024-04-03",
+
   future: {
     compatibilityVersion: 4,
   },
+
   devtools: { enabled: false },
+
   modules: [
     "@nuxtjs/i18n",
     "@unocss/nuxt",
@@ -14,6 +16,7 @@ export default defineNuxtConfig({
     "@vee-validate/nuxt",
     "@nuxtjs/i18n",
   ],
+
   i18n: {
     vueI18n: "./i18n.config.ts",
     detectBrowserLanguage: {
@@ -24,21 +27,40 @@ export default defineNuxtConfig({
       alwaysRedirect: false,
     },
   },
+
   primevue: {
     importTheme: { from: "@/themes.ts" },
   },
+
   postcss: {
     plugins: {},
   },
+
   css: [
     "virtual:uno.css",
     "vue-select/dist/vue-select.css",
     "~/assets/color.css",
     "~/assets/main.css",
   ],
+
   app: {
     rootAttrs: {
       id: "app",
     },
   },
+
+  vite: {
+    esbuild: {
+      legalComments: "none",
+    },
+    build: {
+      terserOptions: {
+        format: {
+          comments: false,
+        },
+      },
+    },
+  },
+
+  compatibilityDate: "2025-01-14",
 });

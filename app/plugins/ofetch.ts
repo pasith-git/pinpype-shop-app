@@ -6,7 +6,7 @@ import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 
 export const authToken =
-  "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCQ0VMMjQ2MiIsImV4cCI6MTczNjUwODg1OSwiaWF0IjoxNzM2NDkwODU5fQ.03L9LjoYSSUgqCiVXzChnHgstFbU4bWLG19j5cfd8Jeb2xTR838KZiyWbqMnCw57Sws0Da3HX_iW6pibtCO1kA";
+  "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCQ0VMMjQ2MiIsImV4cCI6MTczNjg1NTIxMywiaWF0IjoxNzM2ODM3MjEzfQ.JoO5WCkjtFryT_rChUDDp9E6eycPRyGNfwIRv896IeaLPHafOjL2mHRbLmEct0Bj2Lb00Hs2KfuX52N14Z8jfg";
 
 export function fetchJwtToken(token: string) {
   return jwtDecode(token) as { [key: string]: any };
