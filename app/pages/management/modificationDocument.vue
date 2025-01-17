@@ -482,6 +482,7 @@ function handleFieldFilterChange(e: any) {
 }
 
 function handleGlobalSearchSubmit() {
+  updateDataTableFilters("currentPage", 1);
   updateDataTableFilters("offset", undefined);
 
   updateDataTableFilters("filter_global", globalSearch.value);
@@ -860,6 +861,7 @@ const {
   name: "document_file",
   type: "file",
   label: "ອັບໂຫລດ ເອກະສານ",
+  fileLabel: "ໄຟລ​໌ ອັບໂຫລດ ເອກະສານ",
   value: "",
   fieldWrapperAttributes: {
     class: "h-[40px]",

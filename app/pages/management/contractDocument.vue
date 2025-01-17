@@ -7,10 +7,6 @@ import message from "@/constants/message.constant";
 import dayjs, { filterBetweenDates } from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
-import {
-  createdContractDocumentSchema,
-  updatedContractDocumentSchema,
-} from "@/schemas/contractDocument.schema";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { createColumnHelper } from "@tanstack/vue-table";

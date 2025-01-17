@@ -25,6 +25,7 @@ export interface DynamicField {
   name: string;
   disableLabel?: boolean;
   label: string;
+  fileLabel?: string;
   type: DynamicFieldType;
   suffixIcon?: string;
   defaultValue?: any;

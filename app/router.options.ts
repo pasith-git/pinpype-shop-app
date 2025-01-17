@@ -12,9 +12,15 @@ import User from "./pages/management/user.vue";
 import MyProfile from "./pages/myProfile.vue";
 import ModificationDocument from "./pages/management/modificationDocument.vue";
 import ContractDocument from "./pages/management/contractDocument.vue";
+import DatePickerV1 from "./components/date-picker/DatePickerV1.vue";
 
 export default {
   routes: (_routes) => [
+    {
+      name: "test",
+      path: "/test",
+      component: DatePickerV1,
+    },
     {
       name: "default-layout",
       path: "",

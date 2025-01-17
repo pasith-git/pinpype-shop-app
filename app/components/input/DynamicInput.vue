@@ -329,14 +329,17 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
           </v-select>
         </template>
         <template v-if="type === 'file'">
-          <FileInput
-            :error-message="errorMessage"
-            v-on:on-select="handleInputChange"
-            :file-path="defaultValue"
-            :original-file-name="getFileName(defaultValue)"
-            :data="additionValue"
-            :disable-input="disabled ? true : false"
-          />
+          <div>
+            <FileInput
+              :error-message="errorMessage"
+              v-on:on-select="handleInputChange"
+              :file-path="defaultValue"
+              :original-file-name="getFileName(defaultValue)"
+              :data="additionValue"
+              :disable-input="disabled ? true : false"
+              :file-label="fileLabel"
+            />
+          </div>
         </template>
         <template v-if="type === 'sort'">
           <div class="flex items-end">

@@ -11,6 +11,7 @@ type FileInputProps = {
   originalFileName?: string;
   data?: any;
   errorMessage?: string | boolean;
+  fileLabel?: string;
   disableInput?: boolean;
 };
 
@@ -52,47 +53,55 @@ onUpdated(() => {
         { 'border border-solid rounded border-[var(--default-failed)]': error || errorMessage },
       ]"
     >
-      <div class="flex items-center mr-auto" v-if="!disableInput">
+      <div class="flex items-center justify-between w-full" v-if="!disableInput">
         <FileUpload
           ref="fileUpload"
           mode="basic"
           :accept="acceptFileTypes.join(', ')"
           :maxFileSize="maxFileSize"
           @select="onFileSelect"
-          :chooseButtonProps="{ severity: 'secondary', class: 'text-sm' }"
+          :chooseButtonProps="{ severity: 'secondary', class: 'text-sm w-[100px] min-w-[100px]' }"
           :pt="{
             pcMessage: { root: { class: `pp-file-input-pc-message` } },
             root: { class: 'text-sm' },
           }"
         >
+          <template #filelabel>
+            <div class="truncate relative">
+              {{ fileUploaded?.name || fileLabel || "No file chosen" }}
+            </div>
+          </template>
         </FileUpload>
-        <button
-          class="flex p-[7px] items-center ml-3 rounded-[50px] bg-[#EDEDED] text-[var(--default-failed)]"
-          v-if="fileUploaded !== null"
-          type="button"
-          @click="onFileClear"
-        >
-          <Icon icon="fa-solid:times" />
-        </button>
+        <div>
+          <template v-if="filePath">
+            <FileIcon
+              :get-full-name="disableInput"
+              :original-file-name="originalFileName"
+              :filePath="filePath"
+              :data
+              disable-download-popup-message
+            />
+          </template>
+          <button
+            class="flex p-[7px] items-center ml-3 rounded-[50px] bg-[#EDEDED] text-[var(--default-failed)]"
+            v-if="fileUploaded !== null"
+            type="button"
+            @click="onFileClear"
+          >
+            <Icon icon="fa-solid:times" />
+          </button>
+        </div>
         <span v-if="error" class="text-sm font-400 text-[var(--default-failed)] ml-1"
           >*{{ error }}</span
         >
       </div>
-      <template v-if="filePath">
-        <FileIcon
-          :get-full-name="disableInput"
-          :original-file-name="originalFileName"
-          :filePath="filePath"
-          :data
-          disable-download-popup-message
-        />
-      </template>
     </div>
   </div>
 </template>
 
 <style>
 .p-fileupload-basic {
+  flex-wrap: nowrap;
   height: 100%;
   overflow: auto;
 }
