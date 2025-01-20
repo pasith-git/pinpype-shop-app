@@ -16,6 +16,7 @@ export type DynamicFieldType =
   | "checkbox"
   | "image"
   | "sort"
+  | "radio"
   | "file";
 
 export interface DynamicField {

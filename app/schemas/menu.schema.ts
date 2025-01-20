@@ -1,4 +1,5 @@
 import zod from "zod";
+import { zodPathSchema } from "~/utils/zodSchema";
 
 export const createdMenuSchema = zod
   .object({

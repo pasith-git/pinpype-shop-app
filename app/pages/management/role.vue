@@ -10,7 +10,6 @@ import { apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
 import dayjs from "@/helpers/dayjs.helper";
-import type Permission from "@/interfaces/models/permission.model";
 import type Response from "@/interfaces/models/response.model";
 import type Role from "@/interfaces/models/role.model";
 import { useToast } from "@/lib/toast/useToast";
@@ -25,6 +24,9 @@ import NoPermissionAllowed from "../../components/NoPermissionAllowed.vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useFeatureStore } from "~/store/feature";
+import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
+import { exportTableToExcelFromJson } from "~/utils/xlsx";
+import { generateBreadcrumb } from "~/utils/feature";
 
 const preAuthStore = usePreAuthStore();
 
@@ -86,13 +88,6 @@ const {
 watch(dataTableFilters, () => {
   roleRefresh();
 });
-
-const { data: roleSelectors } = useAsyncData(`roleSelectors`, () =>
-  $ppFetch<Response<Permission[]>>(apiPath.role.getAll, {
-    ignoreResponseError: true,
-    method: "get",
-  }),
-);
 
 const currentPage = ref(1);
 
@@ -529,26 +524,6 @@ const descriptionUpdatedField = ref<DynamicField>({
   },
 });
 
-const permissionsUpdatedField = ref<DynamicField>({
-  name: "permissions",
-  type: "selector",
-  label: "Permissions",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  options: roleSelectors.value?.data || [],
-  inputAttributes: {
-    multiple: true,
-    appendToBody: true,
-    placeholder: "Permissions",
-    label: "name",
-    class: "h-[40px]",
-  },
-});
-
 function handleCreatedFormFieldsChange(e: any) {
   switch (e.name) {
     case "name":
@@ -602,9 +577,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
   }
 }
 
-function handleCreatedFormOnUpdatingData() {
-  permissionsCreatedField.value.options = roleSelectors.value?.data || [];
-}
+function handleCreatedFormOnUpdatingData() {}
 
 function handleCreatedFormOnHidden(e: any) {
   nameCreatedField.value.value = "";
@@ -625,14 +598,6 @@ function handleUpdatedFormFieldsChange(e: any) {
         descriptionUpdatedField.value.isNull = e.isNull;
         if (e.value !== undefined) {
           descriptionUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-    case "permissions":
-      {
-        permissionsUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          permissionsUpdatedField.value.value = e.value.length > 0 ? e.value : "";
         }
       }
       break;
@@ -658,15 +623,6 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
                   description: e.description,
                 }),
               }),
-          ...(permissionsUpdatedField.value.isNull
-            ? {
-                clear_permissions: true,
-              }
-            : {
-                ...(e.permissions && {
-                  permission_names: e.permissions.map((permission: any) => permission.name),
-                }),
-              }),
         },
       },
     );
@@ -687,25 +643,15 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 }
 
 function handleUpdatedFormOnUpdatingData(e: any) {
-  const rolePermissions = filterArrayObjectByKey(
-    roleSelectors.value?.data || [],
-    data.value[e]?.permissions || [],
-    "id",
-  ).map((permisson) => ({ id: permisson.id, name: permisson.name }));
   idActiveUpdated.value = data.value[e]?.id || "";
   nameUpdatedField.value.value = data.value[e]?.name || "";
   descriptionUpdatedField.value.value = data.value[e]?.description || "";
-  permissionsUpdatedField.value.value = rolePermissions.length > 0 ? rolePermissions : "";
-  permissionsUpdatedField.value.options = roleSelectors.value?.data || [];
 }
 
 function handleUpdatedFormOnHidden(e: any) {
   nameUpdatedField.value.value = "";
   descriptionUpdatedField.value.value = "";
   descriptionUpdatedField.value.isNull = false;
-  permissionsUpdatedField.value.value = "";
-  permissionsUpdatedField.value.isNull = false;
-  permissionsUpdatedField.value.options = [];
 }
 
 async function handleDeleteOne(index: number) {

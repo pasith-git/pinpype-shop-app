@@ -1,4 +1,10 @@
-import { apiBaseUrl, apiBpFileUploadUrl, apiPath } from "@/constants/api.constant";
+import {
+  apiBaseUrl,
+  apiBpFileUploadUrl,
+  apiPath,
+  apiReconcileUrl,
+  apiTelecomUrl,
+} from "@/constants/api.constant";
 import jwtDecode from "jwt-decode";
 import { Headers, ofetch } from "ofetch";
 import { useRouter } from "vue-router";
@@ -6,7 +12,10 @@ import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 
 export const authToken =
-  "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCQ0VMMjQ2MiIsImV4cCI6MTczNzA5ODUxMiwiaWF0IjoxNzM3MDgwNTEyfQ.B5lcfedDxOBa6NV3LWX_TFs3vJ-MITg9DJDk-UiBHfILIQtlJ36ZkgPRda_8GQa1fGBKaErTLJRPu5pMxuIM-g";
+  "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCQ0VMMjQ2MiIsImV4cCI6MTczNzM3NDEyNCwiaWF0IjoxNzM3MzU2MTI0fQ.oGaDTGH75G_tE2Rn9KMBjeW0pnYBQzae73jG506JvmyqV9ueyvKwAC8h4KN24GcWORZIFeACwmyODRT5NiLU3Q";
+
+export const authTokenReconcile =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6IkJDRUwyNDYyIiwicm9sZSI6IlVzZXJzIiwidXNlckJyYW5jaCI6Ijg4ODAxMCIsInVzZXJCcmFuY2hObSI6IkJDRUwgUFVCTElDLUhFQUQgT0ZGSUNFIiwidXNlckRlcHQiOiJJVCIsInVzZXJSZXF1ZXN0IjoiQkNFTDI0NjIiLCJzdGFmZk5vIjoiMDI1NDEiLCJ1c2VyTm1FIjoiUEFTSVRIIFZPTkdOT1JLRU8iLCJ1c2VyTGV2ZWwiOiIxIiwidXNlckF1dGhMZXZlbCI6IjAiLCJ1c2VyU3RhdHVzIjoiTiIsInVzZXJMaW1pdHMiOlt7IkNDWSI6IkxBSyIsIkNBU0hfV0RfTUFYIjoiMjAwMDAwMDAuMDAiLCJUUkZfTUFYIjoiMjAwMDAwMDAuMDAifSx7IkNDWSI6IlVTRCIsIkNBU0hfV0RfTUFYIjoiMjAwMC4wMCIsIlRSRl9NQVgiOiIyMDAwLjAwIn0seyJDQ1kiOiJUSEIiLCJDQVNIX1dEX01BWCI6IjgwMDAwLjAwIiwiVFJGX01BWCI6IjgwMDAwLjAwIn1dLCJzcE1lbnUiOnRydWUsImlzQ29wIjpmYWxzZSwiaXNJdEhxIjp0cnVlLCJpc1ZpcERlcCI6ZmFsc2UsInNwTWVudTEiOnRydWUsInVzZXJSb2xlcyI6eyJleFNvdXJjZSI6IkNPVU5URVIiLCJ4UmVmIjoiQ1VTUklOUTI1MDEyMDE0MjExMzI2MDMiLCJ1c2VyUmVxdWVzdCI6IjAyNTQxIiwidXNlckJyYW5jaCI6Ijg4ODAxMCIsInVzZXJSb2xlIjp7InJvbGVOYW1lIjoiVEVMTEVSMSIsImxpc3RSdWxlIjpbeyJydWxlTmFtZSI6IlJVTEVfVEVMRUNPTSJ9LHsicnVsZU5hbWUiOiJSVUxFX0VMRUNUUklDIn0seyJydWxlTmFtZSI6IlJVTEVfV0FURVIifSx7InJ1bGVOYW1lIjoiUlVMRV9MRUFTSU5HIn0seyJydWxlTmFtZSI6IlJVTEVfSU5TVVJBTkNFIn1dfSwicmVzcENvZGUiOiIwMCIsInJlc3BERVNDIjoiT3BlcmF0aW9uIFN1Y2Nlc3MifSwiYnJvd3NlcklkIjoiRmdCMnJ1Wm5Sb3FHNXBVNjFYWEsiLCJuYmYiOjE3MzczNTc2NzMsImV4cCI6MTczNzM3MjA3MywiaWF0IjoxNzM3MzU3NjczfQ.ePG3qQUHW6165Ap4R_nyFrmj2v4UxBUkaPitNix84ko";
 
 export function fetchJwtToken(token: string) {
   return jwtDecode(token) as { [key: string]: any };
@@ -17,6 +26,8 @@ declare module "#app" {
   interface NuxtApp {
     $ppFetch: PPFetch;
     $bpFetch: PPFetch;
+    $bprcFetch: PPFetch;
+    $bptlcFetch: PPFetch;
   }
 }
 
@@ -60,6 +71,84 @@ export default defineNuxtPlugin((nuxtApp) => {
         onRequest({ request, options: requestOptions }) {
           requestOptions.headers = new Headers(requestOptions.headers);
           requestOptions.headers.set("Authorization", `Bearer ${authToken}`);
+          options.onRequest?.(request);
+        },
+        onResponse(context: any) {
+          if (context.response.ok) {
+            preAuthStore.isForbidden = false;
+            options.onSuccess?.();
+            options.onResponse?.(context);
+          }
+        },
+        onResponseError: async (error) => {
+          try {
+            console.error("Error response received:", error);
+            options.onResponseError?.(error);
+            featureStore.globalLoading = true;
+          } catch (e) {
+            console.log(e);
+          } finally {
+            featureStore.globalLoading = false;
+          }
+        },
+      });
+    };
+
+    return fetchWithRetry();
+  };
+
+  const bprcFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
+    const fetchWithRetry = async (): Promise<T> => {
+      return instance(apiReconcileUrl)(url, {
+        credentials: "omit",
+        ...options,
+        onRequestError({ error }) {
+          console.log("Request error:", error);
+          options.onRequestError?.();
+        },
+        onRequest({ request, options: requestOptions }) {
+          requestOptions.headers = new Headers(requestOptions.headers);
+          requestOptions.headers.set("Authorization", `Bearer ${authTokenReconcile}`);
+          requestOptions.headers.set("Content-type", `application/json`);
+          options.onRequest?.(request);
+        },
+        onResponse(context: any) {
+          if (context.response.ok) {
+            preAuthStore.isForbidden = false;
+            options.onSuccess?.();
+            options.onResponse?.(context);
+          }
+        },
+        onResponseError: async (error) => {
+          try {
+            console.error("Error response received:", error);
+            options.onResponseError?.(error);
+            featureStore.globalLoading = true;
+          } catch (e) {
+            console.log(e);
+          } finally {
+            featureStore.globalLoading = false;
+          }
+        },
+      });
+    };
+
+    return fetchWithRetry();
+  };
+
+  const bptlcFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
+    const fetchWithRetry = async (): Promise<T> => {
+      return instance(apiTelecomUrl)(url, {
+        credentials: "omit",
+        ...options,
+        onRequestError({ error }) {
+          console.log("Request error:", error);
+          options.onRequestError?.();
+        },
+        onRequest({ request, options: requestOptions }) {
+          requestOptions.headers = new Headers(requestOptions.headers);
+          requestOptions.headers.set("Authorization", `Bearer ${authTokenReconcile}`);
+          requestOptions.headers.set("Content-type", `application/json`);
           options.onRequest?.(request);
         },
         onResponse(context: any) {
@@ -145,6 +234,8 @@ export default defineNuxtPlugin((nuxtApp) => {
       ofetch: instance,
       bpFetch,
       ppFetch,
+      bprcFetch,
+      bptlcFetch,
     },
   };
 });

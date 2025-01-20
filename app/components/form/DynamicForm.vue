@@ -3,6 +3,7 @@ import { toTypedSchema } from "@vee-validate/zod";
 import { useForm } from "vee-validate";
 import DynamicInput from "../input/DynamicInput.vue";
 import type { DynamicField } from "@/types/field";
+import { toRoman } from "~/utils/number";
 
 type DynamicFormProps = {
   schema?: any;

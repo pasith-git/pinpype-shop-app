@@ -200,15 +200,6 @@ const items = ref([
         label: "ລົບ",
         icon: "fa-solid:trash",
       },
-      /* ...(!props.disabledDeletingForever
-        ? [
-            {
-              action: "delete forever",
-              label: "Delete forver",
-              icon: "fa-solid:trash",
-            },
-          ]
-        : []), */
     ],
   },
 ]);

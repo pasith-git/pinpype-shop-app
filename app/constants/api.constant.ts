@@ -1,6 +1,8 @@
 const apiBaseUrl = "http://localhost:8086/v1";
 
 const apiBpFileUploadUrl = "http://10.0.2.184:8080";
+const apiReconcileUrl = "http://10.0.2.187:8080";
+const apiTelecomUrl = "http://10.0.2.251:8080";
 
 const apiPath = {
   user: {
@@ -31,6 +33,10 @@ const apiPath = {
     updateOne: "/groups",
     selector: "/groups/selectors",
     delete: "/groups",
+  },
+  telecom: {
+    provider: "/api/Options/providers",
+    download: "/telecomservices/downloadzip",
   },
   country: {
     getAll: "/countries",
@@ -141,4 +147,4 @@ const apiPath = {
   },
 };
 
-export { apiBaseUrl, apiBpFileUploadUrl, apiPath };
+export { apiBaseUrl, apiBpFileUploadUrl, apiPath, apiReconcileUrl, apiTelecomUrl };

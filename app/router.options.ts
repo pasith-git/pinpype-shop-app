@@ -13,6 +13,7 @@ import MyProfile from "./pages/myProfile.vue";
 import ModificationDocument from "./pages/management/modificationDocument.vue";
 import ContractDocument from "./pages/management/contractDocument.vue";
 import DatePickerV1 from "./components/date-picker/DatePickerV1.vue";
+import TelecomSummary from "./pages/summary/telecomSummary.vue";
 
 export default {
   routes: (_routes) => [
@@ -90,6 +91,14 @@ export default {
           path: "/upload-modification-documents",
           components: {
             default: ModificationDocument,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "telecom-summary",
+          path: "/telecom-summary",
+          components: {
+            default: TelecomSummary,
             pageLoad: PageLoad,
           },
         },

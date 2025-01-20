@@ -14,6 +14,7 @@ import { ref, toRef } from "vue";
 import CheckBox from "../checkbox/CheckBox.vue";
 import FileInput from "./FileInput.vue";
 import ImageInput from "./ImageInput.vue";
+import { getFileName } from "~/utils/file";
 
 const emit = defineEmits(["inputChange", "onInput", "onSearch"]);
 
@@ -264,6 +265,32 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             <label :for="name" class="ml-2 font-bold text-sm">{{ label }}</label>
           </div>
         </template>
+        <template v-if="type === 'radio'">
+          <div class="flex items-center gap-4">
+            <div
+              v-for="option in options"
+              :key="option[inputAttributes?.label || 'id']"
+              class="flex items-center gap-1"
+            >
+              <RadioButton
+                :invalid="!!errorMessage"
+                :model-value="inputValue"
+                @update:model-value="handleInputChange"
+                :inputId="option[inputAttributes?.label || 'id']"
+                :name="name"
+                :value="option[inputAttributes?.key || 'id']"
+                :class="{
+                  'p-success': !errorMessage && inputValue,
+                  'items-center': true,
+                  'cursor-not-allowed': disabled,
+                }"
+              />
+              <label :for="option[inputAttributes?.label || 'id']" class="text-sm">{{
+                option[inputAttributes?.label || "label"]
+              }}</label>
+            </div>
+          </div>
+        </template>
         <template v-if="type === 'date'">
           <DatePicker
             append-to="self"
@@ -288,7 +315,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             v-bind="{ ...restProps, ...inputAttributes }"
             :deselectFromDropdown="true"
             :model-value="inputValue"
-            :filterable="false"
+            :filterable="true"
             @search="handleOnSearch"
             @input="handleOnInput"
             @update:model-value="handleInputChange"
@@ -445,14 +472,12 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
 .customized-selector .vs__dropdown-toggle {
   padding: 0;
   height: 100%;
-  border: 1px solid var(--p-inputtext-border-color);
-  box-shadow: var(--p-inputtext-shadow);
-  transition:
-    background var(--p-textarea-transition-duration),
-    color var(--p-textarea-transition-duration),
-    border-color var(--p-textarea-transition-duration),
-    outline-color var(--p-textarea-transition-duration),
-    box-shadow var(--p-textarea-transition-duration);
+  border: 1px solid #cbd5e1;
+  box-shadow:
+    0 0 #0000,
+    0 0 #0000,
+    0 1px 2px 0 rgba(18, 18, 23, 0.05);
+  transition: all 0.2s;
 }
 
 .customized-selector.disabled .vs__dropdown-toggle {
@@ -460,11 +485,11 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
 }
 
 .customized-selector .vs__dropdown-toggle:hover {
-  border-color: var(--p-inputtext-hover-border-color);
+  border-color: #2864f6;
 }
 
 .customized-selector.p-focus .vs__dropdown-toggle {
-  border-color: var(--p-inputtext-focus-border-color);
+  border-color: #2864f6;
 }
 
 .customized-selector.p-invalid .vs__dropdown-toggle {

@@ -13,6 +13,7 @@ import { createColumnHelper } from "@tanstack/vue-table";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
+import { useRefRef } from "~/composables/useRefRef";
 import type Branch from "~/interfaces/models/branch.model";
 import type ModificationDocument from "~/interfaces/models/modificationDocument.model";
 import {
@@ -23,6 +24,12 @@ import {
 import { RoleSystem } from "~/interfaces/models/role.model";
 import { authToken, fetchJwtToken } from "~/plugins/ofetch";
 import { usePreAuthStore } from "~/store/preAuth";
+import { dynamicMultiSort } from "~/utils/array";
+import { fetchPaginatedData } from "~/utils/data";
+import { generateBreadcrumb } from "~/utils/feature";
+import { openNewTab } from "~/utils/file";
+import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
+import { exportTableToExcelFromJson } from "~/utils/xlsx";
 import ModificationApprovalDialog from "~/views/ModificationApprovalDialog.vue";
 
 const preAuthStore = usePreAuthStore();

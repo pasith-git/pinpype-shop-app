@@ -60,7 +60,7 @@ export const noSpacesSchema = zod.string().refine((val) => val.trim() !== "", {
 });
 
 export const arraySchema = zod
-  .array(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
+  .array(zod.any().and(nonFalsySchema), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
   .min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
   .refine((val) => Array.isArray(val), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" });
 

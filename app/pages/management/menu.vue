@@ -24,6 +24,11 @@ import { RoleSystem } from "~/interfaces/models/role.model";
 import { usePreAuthStore } from "~/store/preAuth";
 import { useFeatureStore } from "~/store/feature";
 import type Role from "~/interfaces/models/role.model";
+import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
+import useDataTable from "~/composables/useDataTable";
+import { generateBreadcrumb } from "~/utils/feature";
+import { exportTableToExcelFromJson } from "~/utils/xlsx";
+import { filterArrayObjectByKey } from "~/utils/array";
 
 const sideBarStore = useSideBarStore();
 
@@ -111,6 +116,7 @@ const data = computed(() => {
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
     ...value,
+    can_delete_row: true,
   }));
   return result;
 });
@@ -1183,8 +1189,8 @@ const breadcrumbList = ref(
         @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
         @updatedFormOnHidden="handleUpdatedFormOnHidden"
         @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
-        @deleteAll="handleDeleteAll"
-        @deleteOne="handleDeleteOne"
+        @deleteAll="handleDeleteAllForever"
+        @deleteOne="handleDeleteOneForever"
         @deleteAllForever="handleDeleteAllForever"
         @deleteOneForever="handleDeleteOneForever"
         @pageSelectionChange="handlePageSelectionChange"

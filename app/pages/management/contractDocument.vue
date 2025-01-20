@@ -14,6 +14,7 @@ import qs from "qs";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
+import useDataTable from "~/composables/useDataTable";
 import type Branch from "~/interfaces/models/branch.model";
 import type ModificationDocument from "~/interfaces/models/modificationDocument.model";
 import {
@@ -26,6 +27,12 @@ import { RoleSystem } from "~/interfaces/models/role.model";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 import { useSideBarStore } from "~/store/sidebar";
+import { dynamicMultiSort } from "~/utils/array";
+import { fetchPaginatedData } from "~/utils/data";
+import { generateBreadcrumb } from "~/utils/feature";
+import { openNewTab } from "~/utils/file";
+import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
+import { exportTableToExcelFromJson } from "~/utils/xlsx";
 
 const sideBarStore = useSideBarStore();
 

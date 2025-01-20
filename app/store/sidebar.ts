@@ -2,6 +2,7 @@ import { apiPath } from "@/constants/api.constant";
 import type Response from "@/interfaces/models/response.model";
 import { defineStore } from "pinia";
 import type Menu from "~/interfaces/models/menu.model";
+import { generateMenu } from "~/utils/menu";
 
 export const useSideBarStore = defineStore("sidebar", () => {
   const { $ppFetch } = useNuxtApp();
