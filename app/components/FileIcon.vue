@@ -4,6 +4,7 @@ import { Icon } from "@iconify/vue";
 import { computed } from "vue";
 import { apiPath } from "~/constants/api.constant";
 import Tooltip from "./tooltips/Tooltip.vue";
+import { getFileExtension, openNewTab } from "~/utils/file";
 
 const { addToast } = useToast();
 
