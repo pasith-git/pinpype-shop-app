@@ -4,7 +4,13 @@ import Forbidden from "../features/Forbidden.vue";
 import LeftSideBar from "~/views/LeftSideBar.vue";
 import NavBar from "~/views/NavBar.vue";
 import Footer from "~/views/Footer.vue";
+import { Transition } from "vue";
+import { useRoute } from "vue-router";
+
+const route = useRoute();
+
 const preAuthStore = usePreAuthStore();
+const preAuth = storeToRefs(preAuthStore);
 </script>
 
 <template>
@@ -12,21 +18,24 @@ const preAuthStore = usePreAuthStore();
     <template v-if="preAuthStore.loading">
       <router-view name="pageLoad" />
     </template>
-    <template v-if="!preAuthStore.loading && preAuthStore.isAuthenticated">
+    <div v-if="!preAuthStore.loading && preAuthStore.isAuthenticated" class="w-full flex">
       <div class="left-panel">
         <LeftSideBar />
       </div>
       <div class="right-panel grow flex flex-col overflow-auto relative">
         <NavBar />
-        <div
-          class="main-content p-5 overflow-auto flex flex-col h-full min-h-[500px]"
-          id="main-content"
-        >
-          <router-view />
-        </div>
+        <Transition name="fade" mode="out-in" appear>
+          <div
+            :key="route.path"
+            class="main-content p-5 overflow-auto flex flex-col h-full min-h-[500px]"
+            id="main-content"
+          >
+            <router-view />
+          </div>
+        </Transition>
         <Footer />
       </div>
-    </template>
+    </div>
     <template
       v-if="!preAuthStore.loading && preAuthStore.isForbidden && !preAuthStore.isAuthenticated"
     >
@@ -34,3 +43,14 @@ const preAuthStore = usePreAuthStore();
     </template>
   </div>
 </template>
+<style>
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.1s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style>

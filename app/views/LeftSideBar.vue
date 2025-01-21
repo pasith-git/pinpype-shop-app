@@ -80,17 +80,19 @@ watch(
     </div>
     <div
       class="left-side-bar w-full h-full relative transition transition-all flex flex-col amazon-shadow z-50"
-      :class="[isLeftSideBarExpanded ? 'w-[55px] min-w-[55px]' : 'w-[250px] min-w-[250px]']"
+      :class="[isLeftSideBarExpanded ? 'w-[55px] min-w-[55px]' : 'w-[270px] min-w-[270px]']"
     >
       <div
         class="left-side-bar-header h-[52.5px] flex text-white items-center justify-center font-bold whitespace-nowrap sticky bg-[var(--default-bp-main-color)]"
         :class="{ 'text-lg': isLeftSideBarExpanded }"
       >
         <div class="bcel-logo flex">
-          <img
-            src="http://10.0.2.187:8080/assets/dist/img/logobcel.png"
-            class="h-[35px] w-[35px]"
-          />
+          <button class="flex" @click="navigateTo('/')">
+            <img
+              src="http://10.0.2.187:8080/assets/dist/img/logobcel.png"
+              class="h-[35px] w-[35px]"
+            />
+          </button>
         </div>
         <!-- <Tooltip
           :content="`BCEL Bill Payment`"

@@ -10,6 +10,9 @@ import Tag from "primevue/tag";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { usePreAuthStore } from "~/store/preAuth";
+import { generateBreadcrumb } from "~/utils/feature";
+import { bgHexColor, textHexColor } from "~/utils/randomColor";
+import { Icon } from "@iconify/vue";
 
 const { addToast } = useToast();
 
@@ -76,12 +79,16 @@ function setDefaultImage(event: Event) {
         class="my-profile-layout grid gap-3 sm-grid-cols-1 md-grid-cols-1 lg-grid-cols-2 2xl-grid-cols-3 md:gap-x-3"
       >
         <div class="profile-details amazon-shadow p-4 rounded flex">
-          <div class="mr-4">
-            <img
-              class="w-[50px] h-[50px] rounded-[50px] st-shadow"
-              :src="`${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${activeUser.image?.profile_image_path}`"
-              @error="setDefaultImage"
-            />
+          <div class="mr-4 flex justify-center rounded-full items-center">
+            <div
+              class="flex bg-blue items-center rounded-full border border-solid border-white h-[50px] trello-shadow"
+            >
+              <Icon
+                icon="heroicons:user-20-solid"
+                height="none"
+                :style="{ width: '50px', height: '30px', color: 'white' }"
+              />
+            </div>
           </div>
           <div class="flex flex-col">
             <div class="flex">
@@ -93,30 +100,24 @@ function setDefaultImage(event: Event) {
             }}</span>
           </div>
         </div>
-        <div
-          class="profile-details amazon-shadow p-4 rounded grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-2 2xl-grid-cols-2 md:gap-x-3"
-        >
-          <div class="flex flex-col">
-            <span class="font-bold">ບົດບາດ</span>
-            <span
-              class="text-sm font-bold color-[var(--default-semi-text)]"
-              v-if="preAuthStore.activeUser?.role_names"
+        <div class="profile-details amazon-shadow p-4 rounded">
+          <div class="font-bold">ບົດບາດ</div>
+          <div
+            class="text-sm font-bold color-[var(--default-semi-text)] grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-2 2xl-grid-cols-2 md:gap-x-3"
+            v-if="preAuthStore.activeUser?.role_names"
+          >
+            <div
+              class="trello-shadow"
+              v-for="role in preAuthStore.activeUser?.role_names"
+              :style="{ color: textHexColor(role), background: bgHexColor(role) }"
             >
-              <Tag
-                v-for="role in preAuthStore.activeUser?.role_names"
-                class="mr-2"
-                :style="{ background: bgHexColor(role) }"
-              >
-                <span :style="{ color: textHexColor(role) }">
-                  {{ role }}
-                </span>
-              </Tag>
-            </span>
+              <div class="border border-solid border-white p-2">
+                {{ role }}
+              </div>
+            </div>
           </div>
         </div>
-        <div
-          class="profile-details amazon-shadow p-4 rounded grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-2 2xl-grid-cols-2 md:gap-x-3"
-        >
+        <div class="profile-details amazon-shadow p-4 rounded">
           <div class="flex flex-col">
             <span class="font-bold">Last login</span>
             <span class="text-sm font-bold color-[var(--default-semi-text)]">{{

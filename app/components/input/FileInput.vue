@@ -5,6 +5,7 @@ import { ref } from "vue";
 import { acceptFileTypes, maxFileSize } from "~/constants/feature.constant";
 import FileIcon from "../FileIcon.vue";
 import FileUpload from "primevue/fileupload";
+import { isAllowedFileType } from "~/utils/file";
 
 type FileInputProps = {
   filePath?: string;
@@ -53,8 +54,9 @@ onUpdated(() => {
         { 'border border-solid rounded border-[var(--default-failed)]': error || errorMessage },
       ]"
     >
-      <div class="flex items-center justify-between w-full" v-if="!disableInput">
+      <div class="flex items-center justify-between w-full">
         <FileUpload
+          v-if="!disableInput"
           ref="fileUpload"
           mode="basic"
           :accept="acceptFileTypes.join(', ')"

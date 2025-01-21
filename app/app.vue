@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import "@/assets/scrollbar.css";
+import { Transition } from "vue";
 import { useI18n } from "vue-i18n";
 
 const { setLocale } = useI18n();

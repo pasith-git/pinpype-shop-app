@@ -192,6 +192,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               "
               :model-value="inputValue"
               @update:model-value="handleInputChange"
+              @input="({ value }) => handleInputChange(value)"
               @blur="(e: any) => handleBlur(e, true)"
               :invalid="!!errorMessage"
               :inputClass="{

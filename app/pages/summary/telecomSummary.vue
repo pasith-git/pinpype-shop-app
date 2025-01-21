@@ -1,10 +1,11 @@
 <script setup lang="tsx">
 import { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiPath } from "@/constants/api.constant";
+import { apiPath, apiTelecomUrl } from "@/constants/api.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import { useToast } from "@/lib/toast/useToast";
 import type { DynamicField } from "@/types/field";
 import { Icon } from "@iconify/vue";
+import { ofetch } from "ofetch";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import DynamicForm from "~/components/form/DynamicForm.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
@@ -155,6 +156,20 @@ async function handleFormDownloadSubmit(e: any) {
           ]
         : [];
     const providerCode = (e.telecom_provider.id as string).toUpperCase();
+
+    const response = await ofetch.raw(apiTelecomUrl + apiPath.telecom.download, {
+      method: "GET",
+      query: {
+        provider_code: providerCode,
+        type: e.telecom_type,
+        status: e.telecom_status,
+        fdate: telecomDate[0],
+        tdate: telecomDate[1],
+      },
+    });
+
+    console.log(response.headers.get("content-length"));
+
     const res = await $bptlcFetch<Response<any>>(apiPath.telecom.download, {
       method: "GET",
       query: {

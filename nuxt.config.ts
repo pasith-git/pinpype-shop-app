@@ -6,7 +6,7 @@ export default defineNuxtConfig({
     compatibilityVersion: 4,
   },
 
-  devtools: { enabled: false },
+  devtools: { enabled: true },
 
   modules: [
     "@nuxtjs/i18n",
@@ -44,6 +44,7 @@ export default defineNuxtConfig({
   ],
 
   app: {
+    layoutTransition: { name: "layout", mode: "out-in" },
     rootAttrs: {
       id: "app",
     },
