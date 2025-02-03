@@ -7,49 +7,27 @@ export function filterArrayObjectByKey(
   findCommon: boolean = true,
 ): ObjectType[] {
   if (findCommon) {
-    // Return common elements
     return array1.filter((obj1) => array2.some((obj2) => obj1[key] === obj2[key]));
   } else {
-    // Return unique elements in array1 that are not in array2
     return array1.filter((obj1) => !array2.some((obj2) => obj1[key] === obj2[key]));
   }
 }
 
-/* sorting */
-
-type SortOrder = "asc" | "desc";
-
-type SortCriteria<T> = {
-  key: keyof T;
-  order: SortOrder;
-};
+type SortCriteria<T> = { key: keyof T; order: "asc" | "desc" | "" };
 
 export function dynamicMultiSort<T>(array: T[], criteria: SortCriteria<T>[]): T[] {
-  const arrayWithIndex = array.map((item, index) => ({ item, index }));
+  if (criteria.length === 0) return [...array];
 
-  arrayWithIndex.sort((a, b) => {
+  return [...array].sort((a, b) => {
     for (const { key, order } of criteria) {
       if (!order) continue;
 
-      const aValue = a.item[key];
-      const bValue = b.item[key];
-      let comparison = 0;
+      const valueA = a[key];
+      const valueB = b[key];
 
-      if (typeof aValue === "string" && typeof bValue === "string") {
-        comparison = aValue.localeCompare(bValue);
-      } else if (typeof aValue === "number" && typeof bValue === "number") {
-        comparison = aValue - bValue;
-      } else if (aValue instanceof Date && bValue instanceof Date) {
-        comparison = aValue.getTime() - bValue.getTime();
-      }
-
-      if (comparison !== 0) {
-        return order === "asc" ? comparison : -comparison;
-      }
+      if (valueA < valueB) return order === "asc" ? -1 : 1;
+      if (valueA > valueB) return order === "asc" ? 1 : -1;
     }
-
-    return a.index - b.index;
+    return 0;
   });
-
-  return arrayWithIndex.map(({ item }) => item);
 }

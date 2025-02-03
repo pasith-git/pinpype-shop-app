@@ -28,6 +28,7 @@ import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
+import { getNestedValue } from "~/utils/object";
 
 interface ChildTable {
   title?: string;
@@ -59,11 +60,11 @@ type DataTableProps = {
   numberOfRowPerPage: number;
   fieldsFilter: DynamicField[];
   fieldsSort: DynamicField[];
-  childTables?: ChildTable[];
   disabledAction?: boolean;
   disabledFilter?: boolean;
   disabledSort?: boolean;
-  disabledApprove?: boolean;
+  addSavingSuccessModification?: boolean;
+  addDisplayingModification?: boolean;
   disabledCreating?: boolean;
   disabledUpdating?: boolean;
   disabledDeletingForever?: boolean;
@@ -176,17 +177,15 @@ const items = ref([
   {
     label: "ຈັດການ",
     items: [
-      {
-        action: "display",
-        label: "ສະແດງເອກະສານ",
-        icon: "fa-solid:search",
-      },
+      ...(props.addDisplayingModification
+        ? [{ action: "display", label: "ສະແດງເອກະສານ", icon: "fa-solid:search" }]
+        : []),
       {
         action: "update",
         label: "ແກ້ໄຂ",
         icon: "fa-solid:edit",
       },
-      ...(!props.disabledApprove
+      ...(props.addSavingSuccessModification
         ? [
             {
               action: "approve",
@@ -302,11 +301,20 @@ const selectedPageNumber = computed(() => {
 });
 
 const pageNumbers = ref([
-  { name: 10, code: 10 },
-  { name: props.numberOfRowPerPage, code: props.numberOfRowPerPage },
-  { name: 50, code: 50 },
-  { name: 100, code: 100 },
+  { name: "10", code: 10 },
+  { name: "50", code: 50 },
+  { name: "100", code: 100 },
 ]);
+
+watch(
+  () => props.totalCount,
+  (v) => {
+    pageNumbers.value = [...pageNumbers.value, { name: "ALL", code: Number(v) + 1 }];
+  },
+  {
+    once: true,
+  },
+);
 
 /* handling actions */
 
@@ -400,15 +408,6 @@ function handleOnSearch(e: any) {
 function handleExportXlsxTableData() {
   emits("exportXlsxTableData", true);
   addToast(message.exported, "success");
-}
-
-function checkChildRow(row: any, childTable: ChildTable): any[] {
-  const nestedRowValue = getNestedValue(row, childTable.accessor);
-  return childTable.type === "object"
-    ? Object.values(nestedRowValue).length > 0
-      ? [nestedRowValue]
-      : []
-    : nestedRowValue;
 }
 
 function handleSort(inputSortValue: string) {
@@ -918,78 +917,17 @@ function handleSort(inputSortValue: string) {
                 </div>
               </td>
             </tr>
-            <template v-if="childTables && childTables.length > 0">
+            <template v-if="$slots['childTable']">
               <tr>
-                <td colspan="100" class="!h-0 !p-0">
+                <td
+                  colspan="100"
+                  class="!h-0 !p-0"
+                  :class="{ 'border-solid border-b border-[#d8d8d8]': row.getIsExpanded() }"
+                >
                   <Transition name="child-table">
                     <div v-if="row.getIsExpanded()">
                       <div class="p-5 flex gap-5">
-                        <div
-                          class="wrapper"
-                          v-for="(childTable, index) in childTables"
-                          :key="index"
-                          :class="{
-                            ...(index !== 0 && { 'mt-0': true }),
-                          }"
-                        >
-                          <table class="w-auto st-shadow rounded">
-                            <thead class="!bg-transparent">
-                              <tr>
-                                <th
-                                  colspan="100"
-                                  class="rounded-t !bg-[var(--default-blue)] font-bold !h-[40px] !py-0 text-white"
-                                >
-                                  {{ _.capitalize(childTable.title) }}
-                                </th>
-                              </tr>
-                              <tr class="![&>th]:py-0 ![&>th]:h-[35px]">
-                                <th>No</th>
-                                <th v-for="(column, index) in childTable.columns" :key="index">
-                                  {{ _.capitalize(column) }}
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              <template v-if="checkChildRow(row.original, childTable).length > 0">
-                                <tr
-                                  v-for="(childRow, index) in checkChildRow(
-                                    row.original,
-                                    childTable,
-                                  )"
-                                  :key="index"
-                                >
-                                  <td>
-                                    <span class="overflow-hidden text-ellipsis">
-                                      <div class="cell-wrapper">
-                                        <div class="cell-tooltip">
-                                          {{ index + 1 }}
-                                        </div>
-                                      </div>
-                                    </span>
-                                  </td>
-                                  <td v-for="(column, index) in childTable.columns" :key="index">
-                                    <div class="grid">
-                                      <span class="overflow-hidden text-ellipsis">
-                                        <div class="cell-wrapper">
-                                          <div class="cell-tooltip">
-                                            {{ childRow[column] }}
-                                          </div>
-                                        </div>
-                                      </span>
-                                    </div>
-                                  </td>
-                                </tr>
-                              </template>
-                              <template v-else>
-                                <tr>
-                                  <td colspan="100">
-                                    <DataNotFound />
-                                  </td>
-                                </tr>
-                              </template>
-                            </tbody>
-                          </table>
-                        </div>
+                        <slot name="childTable" :index></slot>
                       </div>
                     </div>
                   </Transition>
@@ -1052,7 +990,7 @@ function handleSort(inputSortValue: string) {
 .data-table > thead {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 100;
 }
 
 .data-table thead {

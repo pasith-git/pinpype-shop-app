@@ -17,7 +17,7 @@ import { createRoleSchema, updateRoleSchema } from "@/schemas/role.schema";
 import type DataTableFilter from "@/types/dataTableFilter";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
-import { filterArrayObjectByKey } from "@/utils/array";
+import { dynamicMultiSort, filterArrayObjectByKey } from "@/utils/array";
 import { usePreAuthStore } from "~/store/preAuth";
 import { RoleSystem } from "@/interfaces/models/role.model";
 import NoPermissionAllowed from "../../components/NoPermissionAllowed.vue";
@@ -27,6 +27,7 @@ import { useFeatureStore } from "~/store/feature";
 import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 import { generateBreadcrumb } from "~/utils/feature";
+import { useRefRef } from "~/composables/useRefRef";
 
 const preAuthStore = usePreAuthStore();
 
@@ -47,13 +48,20 @@ const isRoleAllowed = computed(() =>
 const isCreating = ref(false);
 const isUpdating = ref(false);
 
-const dataTableFilters = ref<DataTableFilter>({
+const {
+  value: dataTableFilters,
+  nonUndefinedValue: nonUndefineDdataTableFilters,
+  update: updateDataTableFilters,
+  reset: resetDataTableFilters,
+} = useRefRef({
+  offset: undefined as undefined | number,
+  name: "data-filters",
   limit: 10,
+  current_page: 1,
+  filter_global: undefined as undefined | string,
 });
 
 const rowStatus = ref<RowStatus>("idle");
-
-const globalSearch = ref("");
 
 const totalCountRoles = ref("");
 const numberOfRowPerPage = ref(10);
@@ -89,49 +97,36 @@ watch(dataTableFilters, () => {
   roleRefresh();
 });
 
-const currentPage = ref(1);
+function sortData(v: any[], sorts: any) {
+  return dynamicMultiSort(v, [
+    { key: "no", order: sorts?.["sort_by_no"] },
+    { key: "name", order: sorts?.["sort_by_name"] },
+    { key: "description", order: sorts?.["sort_by_description"] },
+    { key: "readable_created_at", order: sorts?.["sort_by_created_at"] },
+    { key: "readable_updated_at", order: sorts?.["sort_by_updated_at"] },
+  ]);
+}
 
-const data = computed(() => {
-  const result = (roleData.value?.data || []).map((value, index) => ({
+function mutateData(v: any[]) {
+  return v.map((value, index) => ({
     no: dataTableFilters.value.limit
-      ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString()
+      ? (
+          index +
+          1 +
+          (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
+        ).toString()
       : (index + 1).toString(),
-    ...value,
     readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
+    can_delete_row: true,
+    ...value,
   }));
-  return result;
-});
+}
+
+const data = ref<Role[]>([]);
+const originalData = ref<Role[]>([]);
 
 const columnHelper = createColumnHelper<Role>();
-
-const expandColumn = columnHelper.accessor("expand", {
-  enableResizing: false,
-  header: ({ table }) => {
-    return (
-      <button
-        onClick={table.getToggleAllRowsExpandedHandler()}
-        class={{ "flex items-center": true }}
-      >
-        <Icon
-          icon={"fa-solid:angle-right"}
-          class={{ "rotate-90": table.getIsAllRowsExpanded(), "flex items-center": true }}
-        />
-      </button>
-    );
-  },
-  cell: ({ row }) => {
-    return (
-      <button onClick={row.getToggleExpandedHandler()} class={{ "flex items-center": true }}>
-        <Icon
-          icon={"fa-solid:angle-right"}
-          class={{ "rotate-90": row.getIsExpanded(), "flex items-center": true }}
-        />
-      </button>
-    );
-  },
-  footer: (props) => props.column.id,
-});
 
 const selectColumn = columnHelper.accessor("select", {
   enableResizing: false,
@@ -173,14 +168,14 @@ const mainColumns = [
     header: "Description",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("readable_created_at", {
-    id: "readable_created_at",
+  columnHelper.accessor((row) => row.readable_created_at, {
+    id: "created_at",
     cell: (info) => info.getValue(),
     header: "Created at",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("readable_updated_at", {
-    id: "readable_updated_at",
+  columnHelper.accessor((row) => row.readable_updated_at, {
+    id: "updated_at",
     cell: (info) => info.getValue(),
     header: "Updated at",
     footer: (props) => props.column.id,
@@ -190,14 +185,14 @@ const mainColumns = [
 const roleColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
-  roleColumns.value = [
-    // ...(rowStatus.value === "found" ? [expandColumn] : []),
-    ...(rowStatus.value === "found" ? [selectColumn] : []),
-    ...mainColumns,
-  ];
+  roleColumns.value = [...(rowStatus.value === "found" ? [selectColumn] : []), ...mainColumns];
 });
 
-const namefieldFilter = ref<DynamicField>({
+const {
+  value: nameFieldFilter,
+  update: updateNameFieldFilter,
+  reset: resetNameFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_like_by_name",
   type: "string",
   label: "Name",
@@ -208,7 +203,11 @@ const namefieldFilter = ref<DynamicField>({
   },
 });
 
-const descriptionFieldFilter = ref<DynamicField>({
+const {
+  value: descriptionFieldFilter,
+  update: updateDescriptionFieldFilter,
+  reset: resetDescriptionFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_like_by_description",
   type: "string",
   label: "Description",
@@ -219,7 +218,11 @@ const descriptionFieldFilter = ref<DynamicField>({
   },
 });
 
-const createdAtBetweenFieldFilter = ref<DynamicField>({
+const {
+  value: createdAtBetweenFieldFilter,
+  update: updateCreatedAtBetweenFieldFilter,
+  reset: resetCreatedAtBetweenFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_created_at",
   type: "date",
   label: "Created at",
@@ -235,7 +238,11 @@ const createdAtBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
-const updatedAtBetweenFieldFilter = ref<DynamicField>({
+const {
+  value: updatedAtBetweenFieldFilter,
+  update: updateUpdatedAtBetweenFieldFilter,
+  reset: resetUpdatedAtBetweenFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_updated_at",
   type: "date",
   label: "Updated at",
@@ -251,96 +258,116 @@ const updatedAtBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
-const nameFieldSort = ref<DynamicField>({
+function handleResetFieldFilters() {
+  resetNameFieldFilter();
+  resetDescriptionFieldFilter();
+  resetCreatedAtBetweenFieldFilter();
+  resetUpdatedAtBetweenFieldFilter();
+}
+
+const {
+  value: noSort,
+  update: updateNoSort,
+  reset: resetNoSort,
+} = useRefRef<DynamicField>({
+  id: "no",
+  name: "sort_by_no",
+  type: "sort",
+  label: "no",
+  value: "",
+});
+
+const {
+  value: nameFieldSort,
+  update: updateNameFieldSort,
+  reset: resetNameFieldSort,
+} = useRefRef<DynamicField>({
+  id: "name",
   name: "sort_by_name",
   type: "sort",
   label: "name",
   value: "",
 });
 
-const descriptionFieldSort = ref<DynamicField>({
+const {
+  value: descriptionFieldSort,
+  update: updateDescriptionFieldSort,
+  reset: resetDescriptionFieldSort,
+} = useRefRef<DynamicField>({
+  id: "description",
   name: "sort_by_description",
   type: "sort",
   label: "description",
   value: "",
 });
 
-const createdAtFieldSort = ref<DynamicField>({
+const {
+  value: createdAtFieldSort,
+  update: updateCreatedAtFieldSort,
+  reset: resetCreatedAtFieldSort,
+} = useRefRef<DynamicField>({
+  id: "created_at",
   name: "sort_by_created_at",
   type: "sort",
   label: "created_at",
   value: "",
 });
 
-const updatedAtFieldSort = ref<DynamicField>({
+const {
+  value: updatedAtFieldSort,
+  update: updateUpdatedAtFieldSort,
+  reset: resetUpdatedAtFieldSort,
+} = useRefRef<DynamicField>({
+  id: "updated_at",
   name: "sort_by_updated_at",
   type: "sort",
   label: "updated_at",
   value: "",
 });
 
+watch(
+  () => roleData.value?.data,
+  (v) => {
+    data.value = sortData(mutateData(v || []), {
+      sort_by_no: noSort.value.value,
+      sort_by_name: nameFieldSort.value.value,
+      sort_by_description: descriptionFieldSort.value.value,
+      sort_by_created_at: createdAtFieldSort.value.value,
+      sort_by_updated_at: updatedAtFieldSort.value.value,
+    });
+    originalData.value = mutateData(v || []);
+  },
+);
+
+function handleResetFieldSorts() {
+  resetNoSort();
+  resetNameFieldSort();
+  resetNameFieldSort();
+  resetCreatedAtFieldSort();
+  resetUpdatedAtFieldSort();
+}
+
 function handleFieldFilterChange(e: any) {
-  switch (e.name) {
-    case "filter_like_by_name":
-      {
-        namefieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_like_by_description":
-      {
-        descriptionFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_date_time_between_by_created_at":
-      {
-        createdAtBetweenFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_date_time_between_by_updated_at":
-      {
-        updatedAtBetweenFieldFilter.value.value = e.value;
-      }
-      break;
-  }
+  updateNameFieldSort("value", e.value, e.name);
+  updateDescriptionFieldSort("value", e.value, e.name);
+  updateCreatedAtFieldSort("value", e.value, e.name);
+  updateUpdatedAtFieldSort("value", e.value, e.name);
 }
 
 function handleGlobalSearchSubmit() {
-  const dataTableFiltersCurrent = {
+  updateDataTableFilters("offset", 0);
+  updateDataTableFilters("current_page", 1);
+  dataTableFilters.value = {
     ...dataTableFilters.value,
-    filter_global: globalSearch.value,
-  } as any;
-
-  if (currentPage.value > 1) {
-    delete dataTableFiltersCurrent["offset"];
-    currentPage.value = 1;
-  }
-
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+  };
 }
 
 function handleFieldSortChange(e: any) {
-  switch (e.name) {
-    case "sort_by_name":
-      {
-        nameFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_description":
-      {
-        descriptionFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_created_at":
-      {
-        createdAtFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_updated_at":
-      {
-        updatedAtFieldSort.value.value = e.value;
-      }
-      break;
-  }
+  updateNoSort("value", e.value, e.name);
+  updateNameFieldSort("value", e.value, e.name);
+  updateDescriptionFieldSort("value", e.value, e.name);
+  updateCreatedAtFieldSort("value", e.value, e.name);
+  updateUpdatedAtFieldSort("value", e.value, e.name);
 }
 
 function handleFilterSubmit(e: any) {
@@ -384,70 +411,55 @@ function handleFilterSubmit(e: any) {
     }),
   };
 
-  if (currentPage.value > 1) {
-    delete dataTableFiltersCurrent["offset"];
-    currentPage.value = 1;
-  }
+  updateDataTableFilters("offset", undefined);
+  updateDataTableFilters("current_page", 1);
 
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    ...dataTableFiltersCurrent,
+  }) as any;
 }
 
 function handleSortSubmit(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
-    ...dataTableFilters.value,
-    ...e,
-  }) as any;
+  data.value = sortData(originalData.value, e);
 }
 
 function handleResetFilters(e: any) {
-  namefieldFilter.value.value = "";
-  descriptionFieldFilter.value.value = "";
-  createdAtBetweenFieldFilter.value.value = "";
-  updatedAtBetweenFieldFilter.value.value = "";
-
-  nameFieldSort.value.value = "";
-  descriptionFieldSort.value.value = "";
-  createdAtFieldSort.value.value = "";
-  updatedAtFieldSort.value.value = "";
-
-  globalSearch.value = "";
-
-  dataTableFilters.value = {
-    limit: 10,
-  };
+  handleResetFieldFilters();
+  handleResetFieldSorts();
+  resetDataTableFilters();
 }
 
 function handlePageSelectionChange(e: any) {
-  const dataTableFiltersCurrent = {
-    ...dataTableFilters.value,
-    limit: e,
-  } as any;
+  updateDataTableFilters("offset", undefined);
+  updateDataTableFilters("current_page", 1);
 
-  if (currentPage.value > 1) {
-    delete dataTableFiltersCurrent["offset"];
-    currentPage.value = 1;
+  if (e === parseInt(totalCountRoles.value)) {
+    updateDataTableFilters("limit", parseInt(totalCountRoles.value));
   }
 
-  if (e === "ALL") {
-    delete dataTableFiltersCurrent["limit"];
-  }
-
-  numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountRoles.value) : e;
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+  updateDataTableFilters(
+    "limit",
+    e === parseInt(totalCountRoles.value) ? parseInt(totalCountRoles.value) : e,
+  );
 }
 
 function handlePaginationChange(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  updateDataTableFilters("current_page", e);
+  updateDataTableFilters("offset", (e - 1) * (dataTableFilters.value.limit || 0));
+  dataTableFilters.value = {
     ...dataTableFilters.value,
-    offset: (e - 1) * numberOfRowPerPage.value,
-  }) as any;
-  currentPage.value = e;
+  };
 }
 
 const isCreatedDialogOpen = ref(false);
 const isUpdatedDialogOpen = ref(false);
 
-const nameCreatedField = ref<DynamicField>({
+const {
+  value: nameField,
+  reset: resetNameField,
+  update: updateNameField,
+} = useRefRef<DynamicField>({
   name: "name",
   type: "string",
   label: "Name",
@@ -461,7 +473,11 @@ const nameCreatedField = ref<DynamicField>({
   },
 });
 
-const descriptionCreatedField = ref<DynamicField>({
+const {
+  value: descriptionField,
+  update: updateDescriptionField,
+  reset: resetDescriptionField,
+} = useRefRef<DynamicField>({
   name: "description",
   type: "textarea",
   label: "Description",
@@ -472,75 +488,17 @@ const descriptionCreatedField = ref<DynamicField>({
   inputAttributes: {
     placeholder: "Description",
     class: "h-[100px]",
-  },
-});
-
-const permissionsCreatedField = ref<DynamicField>({
-  name: "permissions",
-  type: "selector",
-  label: "Permissions",
-  value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
-    multiple: true,
-    appendToBody: true,
-    placeholder: "Permissions",
-    label: "name",
-    class: "h-[40px]",
   },
 });
 
 const idActiveUpdated = ref();
 
-const nameUpdatedField = ref<DynamicField>({
-  name: "name",
-  type: "string",
-  label: "Name",
-  value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
-    placeholder: "Name",
-    class: "h-[40]",
-  },
-});
-
-const descriptionUpdatedField = ref<DynamicField>({
-  name: "description",
-  type: "textarea",
-  label: "Description",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
-    placeholder: "Description",
-    class: "h-[100px]",
-  },
-});
-
-function handleCreatedFormFieldsChange(e: any) {
-  switch (e.name) {
-    case "name":
-      {
-        nameCreatedField.value.value = e.value;
-      }
-      break;
-    case "description":
-      {
-        descriptionCreatedField.value.value = e.value;
-      }
-      break;
-    case "permissions":
-      {
-        permissionsCreatedField.value.value = e.value;
-      }
-      break;
+function handleFormFieldsChange(e: any) {
+  if (e.isNull === undefined) {
+    updateNameField("value", e.value, e.name);
+    updateDescriptionField("value", e.value, e.name);
+  } else {
+    updateDescriptionField("isNull", e.isNull, e.name);
   }
 }
 
@@ -553,19 +511,15 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       body: {
         name: e.name,
         description: e.description || undefined,
-        ...(e.permissions && {
-          permission_names: e.permissions.map((permission: any) => permission.name),
-        }),
       },
     });
 
-    if (!res.errors) {
+    if (res.status === 200) {
       addToast(message.created, "success");
       isCreatedDialogOpen.value = false;
       const dataTableFiltersCurrent = dataTableFilters.value;
-      if (currentPage.value > 1) {
-        delete dataTableFiltersCurrent["offset"];
-      }
+      updateDataTableFilters("offset", undefined);
+      updateDataTableFilters("current_page", 1);
       dataTableFilters.value = {
         ...dataTableFiltersCurrent,
       };
@@ -579,29 +533,9 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 
 function handleCreatedFormOnUpdatingData() {}
 
-function handleCreatedFormOnHidden(e: any) {
-  nameCreatedField.value.value = "";
-  descriptionCreatedField.value.value = "";
-  permissionsCreatedField.value.value = "";
-  permissionsCreatedField.value.options = [];
-}
-
-function handleUpdatedFormFieldsChange(e: any) {
-  switch (e.name) {
-    case "name":
-      {
-        nameUpdatedField.value.value = e.value;
-      }
-      break;
-    case "description":
-      {
-        descriptionUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          descriptionUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-  }
+function handleFormOnHidden(e: any) {
+  resetNameField();
+  resetDescriptionField();
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
@@ -614,20 +548,13 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         method: "PUT",
         body: {
           name: e.name,
-          ...(descriptionUpdatedField.value.isNull
-            ? {
-                clear_description: true,
-              }
-            : {
-                ...(e.description && {
-                  description: e.description,
-                }),
-              }),
+          description: e.description || undefined,
+          clear_description: descriptionField.value.isNull || undefined,
         },
       },
     );
 
-    if (!res.errors) {
+    if (res.status === 200) {
       addToast(message.updated, "success");
       isUpdatedDialogOpen.value = false;
 
@@ -644,14 +571,9 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 
 function handleUpdatedFormOnUpdatingData(e: any) {
   idActiveUpdated.value = data.value[e]?.id || "";
-  nameUpdatedField.value.value = data.value[e]?.name || "";
-  descriptionUpdatedField.value.value = data.value[e]?.description || "";
-}
-
-function handleUpdatedFormOnHidden(e: any) {
-  nameUpdatedField.value.value = "";
-  descriptionUpdatedField.value.value = "";
-  descriptionUpdatedField.value.isNull = false;
+  updateNameField("value", data.value[e]?.name || "");
+  updateDescriptionField("value", data.value[e]?.description || "");
+  updateDescriptionField("canBeNull", true);
 }
 
 async function handleDeleteOne(index: number) {
@@ -660,16 +582,10 @@ async function handleDeleteOne(index: number) {
     method: "DELETE",
   });
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
+    updateDataTableFilters("offset", undefined);
+    updateDataTableFilters("current_page", 1);
     dataTableFilters.value = {
       ...dataTableFilters.value,
     };
@@ -689,16 +605,10 @@ async function handleDeleteAll(indexes: number[]) {
     },
   );
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
+    updateDataTableFilters("offset", undefined);
+    updateDataTableFilters("current_page", 1);
     dataTableFilters.value = {
       ...dataTableFilters.value,
     };
@@ -707,62 +617,9 @@ async function handleDeleteAll(indexes: number[]) {
   }
 }
 
-async function handleDeleteOneForever(index: number) {
-  const res = await $ppFetch<Response<any>>(
-    apiPath.role.delete + "/forever" + "?id=" + data.value[index]?.id,
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+async function handleDeleteOneForever(index: number) {}
 
-  if (!res.errors) {
-    addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
-  }
-}
-
-async function handleDeleteAllForever(indexes: number[]) {
-  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $ppFetch<Response<any>>(
-    apiPath.role.delete +
-      "/forever" +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
-
-  if (!res.errors) {
-    addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
-  }
-}
+async function handleDeleteAllForever(indexes: number[]) {}
 
 function handleExportXlsxTableData() {
   exportTableToExcelFromJson(data.value);
@@ -784,6 +641,7 @@ const breadcrumbList = ref(
         <Breadcrumb :breadcrumbList />
       </div>
       <DataTable
+        sort-mode="attached"
         create-form-title="Create role"
         update-form-title="Update role"
         id="role-management"
@@ -791,31 +649,37 @@ const breadcrumbList = ref(
         :rowStatus
         :columns="roleColumns"
         :totalCount="totalCountRoles"
-        v-model:globalSearch="globalSearch"
+        v-model:globalSearch="dataTableFilters.filter_global"
         @globalSearchSubmit="handleGlobalSearchSubmit"
         :fieldsFilter="[
-          namefieldFilter,
+          nameFieldFilter,
           descriptionFieldFilter,
           createdAtBetweenFieldFilter,
           updatedAtBetweenFieldFilter,
         ]"
-        :fieldsSort="[nameFieldSort, descriptionFieldSort, createdAtFieldSort, updatedAtFieldSort]"
-        :numberOfRowPerPage
-        :currentPage
+        :fieldsSort="[
+          noSort,
+          nameFieldSort,
+          descriptionFieldSort,
+          createdAtFieldSort,
+          updatedAtFieldSort,
+        ]"
+        :numberOfRowPerPage="dataTableFilters.limit"
+        :currentPage="dataTableFilters.current_page"
         v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-        :createdFormFields="[nameCreatedField, descriptionCreatedField]"
-        :updatedFormFields="[nameUpdatedField, descriptionUpdatedField]"
+        :createdFormFields="[nameField, descriptionField]"
+        :updatedFormFields="[nameField, descriptionField]"
         :createdFormSchema="createRoleSchema"
         :updatedFormSchema="updateRoleSchema"
         @exportXlsxTableData="handleExportXlsxTableData"
         @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-        @createdFormFieldsChange="handleCreatedFormFieldsChange"
+        @createdFormFieldsChange="handleFormFieldsChange"
         @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-        @createdFormOnHidden="handleCreatedFormOnHidden"
-        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+        @createdFormOnHidden="handleFormOnHidden"
+        @updatedFormFieldsChange="handleFormFieldsChange"
         @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-        @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnHidden="handleFormOnHidden"
         @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
         @deleteAll="handleDeleteAll"
         @deleteOne="handleDeleteOne"

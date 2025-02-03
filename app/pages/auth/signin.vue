@@ -70,7 +70,7 @@ async function handleSignInSubmit(e: any) {
     passwordSignInField.value.disableErrorMessage = false;
     addToast(message.loggedIn + "...", "success");
     setTimeout(() => {
-      window.location.href = "/management/loans";
+      window.location.href = "/";
       signInLoading.value = false;
     }, 1000);
   } else {

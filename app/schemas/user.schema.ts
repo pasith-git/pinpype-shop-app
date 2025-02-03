@@ -2,7 +2,7 @@ import zod from "zod";
 import { acceptedMimeTypes, maxImageSize } from "@/constants/feature.constant";
 import { zodPasswordSchema } from "@/utils/zodSchema";
 
-export const createdUserchema = zod
+export const createdUserschema = zod
   .object({
     email: zod
       .string()
@@ -25,8 +25,6 @@ export const createdUserchema = zod
     //     message: `File is too large. Maximum size is ${maxImageSize / (1024 * 1024)} MB.`,
     //   })
     //   .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
-    bcel_hrm: zod.any(),
-    is_deleted: zod.any(),
     is_active: zod.any(),
   })
   .strict()
@@ -58,8 +56,6 @@ export const updatedUserSchema = zod
     //     message: `File is too large. Maximum size is ${maxImageSize / (1024 * 1024)} MB.`,
     //   })
     //   .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
-    bcel_hrm: zod.any(),
-    is_deleted: zod.any(),
     is_active: zod.any(),
   })
   .strict()

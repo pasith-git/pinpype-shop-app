@@ -845,7 +845,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
   isCreating.value = true;
   try {
     console.log(e);
-    /* const resCreated = await $ppFetch<Response<any>>(apiPath.modificationDocument.createOne, {
+    /* const res = await $ppFetch<Response<any>>(apiPath.modificationDocument.createOne, {
       ignoreResponseError: true,
       method: "post",
       body: {
@@ -868,7 +868,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       },
     });
 
-    if (!resCreated.errors) {
+    if (res.status === 200) {
       addToast(message.created, "success");
       isCreatedDialogOpen.value = false;
       const dataTableFiltersCurrent = dataTableFilters.value;
@@ -879,7 +879,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         ...dataTableFiltersCurrent,
       };
     } else {
-      addToast(JSON.stringify(resCreated.errors), "error");
+      addToast(JSON.stringify(res.errors), "error");
     } */
   } finally {
     isCreating.value = false;
@@ -892,7 +892,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
   try {
     console.log(e);
-    /* const resUpdated = await $ppFetch<Response<any>>(
+    /* const res = await $ppFetch<Response<any>>(
       apiPath.modificationDocument.updateOne + "/" + idActiveUpdated.value,
       {
         ignoreResponseError: true,
@@ -901,7 +901,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       },
     );
 
-    if (!resUpdated.errors) {
+    if (res.status === 200) {
       addToast(message.updated, "success");
       isUpdatedDialogOpen.value = false;
 
@@ -910,7 +910,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       };
       sideBarStore.fetchSideBar();
     } else {
-      addToast(JSON.stringify(resUpdated.errors), "error");
+      addToast(JSON.stringify(res.errors), "error");
     } */
   } finally {
     isUpdating.value = false;
@@ -977,7 +977,7 @@ async function handleDeleteOne(index: number) {
     method: "DELETE",
   });
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deleted, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
     resetOffset();
@@ -1005,7 +1005,7 @@ async function handleDeleteAll(indexes: number[]) {
     },
   );
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deleted, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
     resetOffset();
@@ -1030,7 +1030,7 @@ async function handleDeleteOneForever(index: number) {
     },
   );
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deletedForever, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
     resetOffset();
@@ -1059,7 +1059,7 @@ async function handleDeleteAllForever(indexes: number[]) {
     },
   );
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deletedForever, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
     resetOffset();

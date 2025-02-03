@@ -1,7 +1,5 @@
 <script setup lang="tsx">
-import Null from "@/components/feature/Null.vue";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { Icon } from "@iconify/vue";
 import { apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
@@ -10,25 +8,28 @@ import type Menu from "@/interfaces/models/menu.model";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import { createdMenuSchema, updatedMenuSchema } from "@/schemas/menu.schema";
-import type DataTableFilter from "@/types/dataTableFilter";
 import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
+import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
+import Null from "~/components/feature/Null.vue";
 import PreLoad from "~/components/PreLoad.vue";
-import { useSideBarStore } from "~/store/sidebar";
-import { RoleSystem } from "~/interfaces/models/role.model";
-import { usePreAuthStore } from "~/store/preAuth";
-import { useFeatureStore } from "~/store/feature";
+import { useRefRef } from "~/composables/useRefRef";
 import type Role from "~/interfaces/models/role.model";
-import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
-import useDataTable from "~/composables/useDataTable";
+import { RoleSystem } from "~/interfaces/models/role.model";
+import { useFeatureStore } from "~/store/feature";
+import { usePreAuthStore } from "~/store/preAuth";
+import { useSideBarStore } from "~/store/sidebar";
+import { dynamicMultiSort, filterArrayObjectByKey } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
+import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
-import { filterArrayObjectByKey } from "~/utils/array";
+import MenuChildrenDatable from "~/views/data-table/MenuChildrenDatable.vue";
+import MenuParentDataTable from "~/views/data-table/MenuParentDataTable.vue";
 
 const sideBarStore = useSideBarStore();
 
@@ -52,14 +53,22 @@ const { $ppFetch } = useNuxtApp();
 const isCreating = ref(false);
 const isUpdating = ref(false);
 
-const { dataTableFilters, resetOffset, currentPage } = useDataTable();
+const {
+  value: dataTableFilters,
+  update: updateDataTableFilters,
+  nonUndefinedValue: nonUndefinedDataTableFilters,
+  reset: resetDataTableFilters,
+} = useRefRef({
+  name: "data_table_filters",
+  limit: 10,
+  filter_global: undefined as undefined | string,
+  current_page: 1,
+  offset: undefined as undefined | number,
+});
 
 const rowStatus = ref<RowStatus>("idle");
 
-const globalSearch = ref("");
-
 const totalCountMenus = ref("");
-const numberOfRowPerPage = ref(10);
 
 const {
   data: menuData,
@@ -90,36 +99,70 @@ const {
   }),
 );
 
-watch(dataTableFilters, () => {
+watch(dataTableFilters, (v) => {
   menuRefresh();
 });
 
-const { data: menuSelectors, refresh: menuSelectorRefresh } = useAsyncData(`menuSelectors`, () =>
-  $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
-    ignoreResponseError: true,
-    method: "get",
-  }),
+function sortData(v: any[], sorts: any) {
+  return dynamicMultiSort(v, [
+    { key: "no", order: sorts?.["sort_by_no"] },
+    { key: "title", order: sorts?.["sort_by_title"] },
+    { key: "url", order: sorts?.["sort_by_url"] },
+    { key: "icon", order: sorts?.["sort_by_icon"] },
+    { key: "order_number", order: sorts?.["sort_by_order_number"] },
+    { key: "readable_created_at", order: sorts?.["sort_by_created_at"] },
+    { key: "readable_updated_at", order: sorts?.["sort_by_updated_at"] },
+  ]);
+}
+
+function mutateData(v: any[]) {
+  return v.map((value, index) => ({
+    no: dataTableFilters.value.limit
+      ? (
+          index +
+          1 +
+          (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
+        ).toString()
+      : (index + 1).toString(),
+    readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
+    readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
+    can_delete_row: true,
+    ...value,
+  }));
+}
+
+const { data: baseMenuSelectors, refresh: menuSelectorRefresh } = useAsyncData(
+  `menuSelectors`,
+  () =>
+    $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
+      ignoreResponseError: true,
+      method: "get",
+    }),
 );
 
-const { data: roleSelectors } = useAsyncData(`roleSelectors`, () =>
+const menuSelectors = computed(() => {
+  return baseMenuSelectors.value?.data.map((v) => ({
+    id: v.id,
+    name: v.title,
+  }));
+});
+
+const { data: baseRoleSelectors } = useAsyncData(`roleSelectors`, () =>
   $ppFetch<Response<Role[]>>(apiPath.role.getAll, {
     ignoreResponseError: true,
     method: "get",
   }),
 );
 
-const data = computed(() => {
-  const result = (menuData.value?.data || []).map((value, index) => ({
-    no: dataTableFilters.value.limit
-      ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString()
-      : (index + 1).toString(),
-    readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
-    readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
-    ...value,
-    can_delete_row: true,
+const roleSelectors = computed(() => {
+  return baseRoleSelectors.value?.data.map((v) => ({
+    id: v.id,
+    name: v.name,
   }));
-  return result;
 });
+
+const data = ref<Menu[]>([]);
+const originalData = ref<Menu[]>([]);
 
 const columnHelper = createColumnHelper<Menu>();
 
@@ -227,7 +270,11 @@ watch(rowStatus, () => {
   ];
 });
 
-const titleFieldFilter = ref<DynamicField>({
+const {
+  value: titleFieldFilter,
+  update: updateTitleFieldFilter,
+  reset: resetTitleFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_like_by_title",
   type: "string",
   label: "Title",
@@ -238,7 +285,11 @@ const titleFieldFilter = ref<DynamicField>({
   },
 });
 
-const urlFieldFilter = ref<DynamicField>({
+const {
+  value: urlFieldFilter,
+  update: updateUrlFieldFilter,
+  reset: resetUrlFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_like_by_url",
   type: "string",
   label: "Url",
@@ -249,7 +300,11 @@ const urlFieldFilter = ref<DynamicField>({
   },
 });
 
-const iconFieldFilter = ref<DynamicField>({
+const {
+  value: iconFieldFilter,
+  update: updateIconFieldFilter,
+  reset: resetIconFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_like_by_icon",
   type: "string",
   label: "Icon",
@@ -260,7 +315,11 @@ const iconFieldFilter = ref<DynamicField>({
   },
 });
 
-const orderNumberFieldFilter = ref<DynamicField>({
+const {
+  value: orderNumberFieldFilter,
+  update: updateOrderNumberFieldFilter,
+  reset: resetOrderNumberFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_like_by_order_number",
   type: "string",
   label: "Order number",
@@ -271,7 +330,11 @@ const orderNumberFieldFilter = ref<DynamicField>({
   },
 });
 
-const createdAtBetweenFieldFilter = ref<DynamicField>({
+const {
+  value: createdAtBetweenFieldFilter,
+  update: updateCreatedAtBetweenFieldFilter,
+  reset: resetCreatedAtBetweenFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_created_at",
   type: "date",
   label: "Created at",
@@ -287,7 +350,11 @@ const createdAtBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
-const updatedAtBetweenFieldFilter = ref<DynamicField>({
+const {
+  value: updatedAtBetweenFieldFilter,
+  update: updateUpdatedAtBetweenFieldFilter,
+  reset: resetUpdatedAtBetweenFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_updated_at",
   type: "date",
   label: "Updated at",
@@ -303,7 +370,32 @@ const updatedAtBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
-const titleFieldSort = ref<DynamicField>({
+function handleResetFieldFilters() {
+  resetTitleFieldFilter();
+  resetUrlFieldFilter();
+  resetIconFieldFilter();
+  resetOrderNumberFieldFilter();
+  resetCreatedAtBetweenFieldFilter();
+  resetUpdatedAtBetweenFieldFilter();
+}
+
+const {
+  value: noSort,
+  update: updateNoSort,
+  reset: resetNoSort,
+} = useRefRef<DynamicField>({
+  id: "no",
+  name: "sort_by_no",
+  type: "sort",
+  label: "no",
+  value: "",
+});
+
+const {
+  value: titleFieldSort,
+  update: updateTitleFieldSort,
+  reset: resetTitleFieldSort,
+} = useRefRef<DynamicField>({
   id: "title",
   name: "sort_by_title",
   type: "sort",
@@ -311,120 +403,117 @@ const titleFieldSort = ref<DynamicField>({
   value: "",
 });
 
-const urlFieldSort = ref<DynamicField>({
+const {
+  value: urlFieldSort,
+  update: updateUrlFieldSort,
+  reset: resetUrlFieldSort,
+} = useRefRef<DynamicField>({
+  id: "url",
   name: "sort_by_url",
   type: "sort",
   label: "Url",
   value: "",
 });
 
-const iconFieldSort = ref<DynamicField>({
+const {
+  value: iconFieldSort,
+  update: updateIconFieldSort,
+  reset: resetIconFieldSort,
+} = useRefRef<DynamicField>({
+  id: "icon",
   name: "sort_by_icon",
   type: "sort",
   label: "Icon",
   value: "",
 });
 
-const orderNumberFieldSort = ref<DynamicField>({
+const {
+  value: orderNumberFieldSort,
+  update: updateOrderNumberFieldSort,
+  reset: resetOrderNumberFieldSort,
+} = useRefRef<DynamicField>({
+  id: "order_number",
   name: "sort_by_order_number",
   type: "sort",
   label: "Order number",
   value: "",
 });
 
-const createdAtFieldSort = ref<DynamicField>({
+const {
+  value: createdAtFieldSort,
+  update: updateCreatedAtFieldSort,
+  reset: resetCreatedAtFieldSort,
+} = useRefRef<DynamicField>({
+  id: "created_at",
   name: "sort_by_created_at",
   type: "sort",
   label: "created_at",
   value: "",
 });
 
-const updatedAtFieldSort = ref<DynamicField>({
+const {
+  value: updatedAtFieldSort,
+  update: updateUpdatedAtFieldSort,
+  reset: resetUpdatedAtFieldSort,
+} = useRefRef<DynamicField>({
+  id: "updated_at",
   name: "sort_by_updated_at",
   type: "sort",
   label: "updated_at",
   value: "",
 });
 
+watch(
+  () => menuData.value?.data,
+  (v) => {
+    data.value = sortData(mutateData(v || []), {
+      sort_by_no: noSort.value.value,
+      sort_by_title: titleFieldSort.value.value,
+      sort_by_url: urlFieldSort.value.value,
+      sort_by_icon: iconFieldSort.value.value,
+      sort_by_order_number: orderNumberFieldSort.value.value,
+      sort_by_created_at: createdAtFieldSort.value.value,
+      sort_by_updated_at: updatedAtFieldSort.value.value,
+    });
+    originalData.value = mutateData(v || []);
+  },
+);
+
+function handleResetFieldSorts() {
+  resetNoSort();
+  resetTitleFieldSort();
+  resetUrlFieldSort();
+  resetIconFieldSort();
+  resetOrderNumberFieldSort();
+  resetCreatedAtFieldSort();
+  resetUpdatedAtFieldSort();
+}
+
 function handleFieldFilterChange(e: any) {
-  switch (e.name) {
-    case "filter_like_by_title":
-      {
-        titleFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_like_by_url":
-      {
-        urlFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_like_by_icon":
-      {
-        iconFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_like_by_order_number":
-      {
-        orderNumberFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_date_time_between_by_created_at":
-      {
-        createdAtBetweenFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_date_time_between_by_updated_at":
-      {
-        updatedAtBetweenFieldFilter.value.value = e.value;
-      }
-      break;
-  }
+  updateTitleFieldFilter("value", e.value, e.name);
+  updateUrlFieldFilter("value", e.value, e.name);
+  updateIconFieldFilter("value", e.value, e.name);
+  updateOrderNumberFieldFilter("value", e.value, e.name);
+  updateCreatedAtBetweenFieldFilter("value", e.value, e.name);
+  updateUpdatedAtBetweenFieldFilter("value", e.value, e.name);
 }
 
 function handleGlobalSearchSubmit() {
-  const dataTableFiltersCurrent = {
+  updateDataTableFilters("offset", undefined);
+  updateDataTableFilters("current_page", 1);
+  dataTableFilters.value = {
     ...dataTableFilters.value,
-    filter_global: globalSearch.value,
-  } as any;
-
-  resetOffset();
-
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+  };
 }
 
 function handleFieldSortChange(e: any) {
-  switch (e.name) {
-    case "sort_by_title":
-      {
-        titleFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_url":
-      {
-        urlFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_icon":
-      {
-        iconFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_order_number":
-      {
-        iconFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_created_at":
-      {
-        createdAtFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_updated_at":
-      {
-        updatedAtFieldSort.value.value = e.value;
-      }
-      break;
-  }
+  updateNoSort("value", e.value, e.name);
+  updateTitleFieldSort("value", e.value, e.name);
+  updateUrlFieldSort("value", e.value, e.name);
+  updateIconFieldSort("value", e.value, e.name);
+  updateOrderNumberFieldSort("value", e.value, e.name);
+  updateCreatedAtFieldSort("value", e.value, e.name);
+  updateUpdatedAtFieldSort("value", e.value, e.name);
 }
 
 function handleFilterSubmit(e: any) {
@@ -469,69 +558,58 @@ function handleFilterSubmit(e: any) {
     }),
   };
 
-  resetOffset();
+  updateDataTableFilters("offset", undefined);
+  updateDataTableFilters("current_page", 1);
 
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    ...dataTableFiltersCurrent,
+  }) as any;
 }
 
 function handleSortSubmit(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
-    ...dataTableFilters.value,
-    ...e,
-  }) as any;
+  data.value = sortData(originalData.value, e);
 }
 
 function handleResetFilters(e: any) {
-  titleFieldFilter.value.value = "";
-  urlFieldFilter.value.value = "";
-  iconFieldFilter.value.value = "";
-  orderNumberFieldFilter.value.value = 0;
-  createdAtBetweenFieldFilter.value.value = "";
-  updatedAtBetweenFieldFilter.value.value = "";
-
-  titleFieldSort.value.value = "";
-  urlFieldSort.value.value = "";
-  iconFieldSort.value.value = "";
-  orderNumberFieldSort.value.value = "";
-  orderNumberCreatedField;
-  createdAtFieldSort.value.value = "";
-  updatedAtFieldSort.value.value = "";
-
-  globalSearch.value = "";
-
-  dataTableFilters.value = {
-    limit: 10,
-  };
+  handleResetFieldFilters();
+  handleResetFieldSorts();
+  resetDataTableFilters();
 }
 
 function handlePageSelectionChange(e: any) {
-  const dataTableFiltersCurrent = {
-    ...dataTableFilters.value,
-    limit: e,
-  } as any;
+  updateDataTableFilters("offset", undefined);
+  updateDataTableFilters("current_page", 1);
 
-  resetOffset();
-
-  if (e === "ALL") {
-    delete dataTableFiltersCurrent["limit"];
+  if (e === parseInt(totalCountMenus.value)) {
+    updateDataTableFilters("limit", parseInt(totalCountMenus.value));
   }
 
-  numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountMenus.value) : e;
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+  updateDataTableFilters(
+    "limit",
+    e === parseInt(totalCountMenus.value) ? parseInt(totalCountMenus.value) : e,
+  );
+  dataTableFilters.value = {
+    ...dataTableFilters.value,
+  };
 }
 
 function handlePaginationChange(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+  updateDataTableFilters("current_page", e);
+  updateDataTableFilters("offset", (e - 1) * (dataTableFilters.value.limit || 0));
+  dataTableFilters.value = {
     ...dataTableFilters.value,
-    offset: (e - 1) * numberOfRowPerPage.value,
-  }) as any;
-  currentPage.value = e;
+  };
 }
 
 const isCreatedDialogOpen = ref(false);
 const isUpdatedDialogOpen = ref(false);
 
-const titleCreatedField = ref<DynamicField>({
+const {
+  value: titleField,
+  update: updateTitleField,
+  reset: resetTitleField,
+} = useRefRef<DynamicField>({
   name: "title",
   type: "string",
   label: "Title",
@@ -542,7 +620,11 @@ const titleCreatedField = ref<DynamicField>({
   },
 });
 
-const urlCreatedField = ref<DynamicField>({
+const {
+  value: urlField,
+  update: updateUrlField,
+  reset: resetUrlField,
+} = useRefRef<DynamicField>({
   name: "url",
   type: "string",
   label: "Url",
@@ -553,7 +635,11 @@ const urlCreatedField = ref<DynamicField>({
   },
 });
 
-const iconCreatedField = ref<DynamicField>({
+const {
+  value: iconField,
+  update: updateIconField,
+  reset: resetIconField,
+} = useRefRef<DynamicField>({
   name: "icon",
   type: "string",
   label: "Icon",
@@ -564,7 +650,11 @@ const iconCreatedField = ref<DynamicField>({
   },
 });
 
-const orderNumberCreatedField = ref<DynamicField>({
+const {
+  value: orderNumberField,
+  update: updateOrderNumberField,
+  reset: resetOrderNumberField,
+} = useRefRef<DynamicField>({
   name: "order_number",
   type: "number",
   label: "Order number",
@@ -577,7 +667,11 @@ const orderNumberCreatedField = ref<DynamicField>({
   },
 });
 
-const parentMenuCreatedField = ref<DynamicField>({
+const {
+  value: parentMenuField,
+  update: updateParentMenuField,
+  reset: resetParentMenuField,
+} = useRefRef<DynamicField>({
   name: "parent_menu",
   type: "selector",
   label: "Parent menu",
@@ -591,7 +685,11 @@ const parentMenuCreatedField = ref<DynamicField>({
   },
 });
 
-const subMenusCreatedField = ref<DynamicField>({
+const {
+  value: subMenusField,
+  update: updateSubMenusField,
+  reset: resetSubMenusField,
+} = useRefRef<DynamicField>({
   name: "sub_menus",
   type: "selector",
   label: "Sub menus",
@@ -606,7 +704,11 @@ const subMenusCreatedField = ref<DynamicField>({
   },
 });
 
-const roleCreatedField = ref<DynamicField>({
+const {
+  value: roleField,
+  update: updateRoleField,
+  reset: resetRoleField,
+} = useRefRef<DynamicField>({
   name: "role",
   type: "selector",
   label: "Role",
@@ -625,188 +727,52 @@ const roleCreatedField = ref<DynamicField>({
 
 const idActiveUpdated = ref();
 
-const titleUpdatedField = ref<DynamicField>({
-  name: "title",
-  type: "string",
-  label: "Title",
-  value: "",
-  inputAttributes: {
-    placeholder: "Title",
-    class: "h-[40px]",
-  },
-});
-
-const urlUpdatedField = ref<DynamicField>({
-  name: "url",
-  type: "string",
-  label: "Url",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  inputAttributes: {
-    placeholder: "Url",
-    class: "h-[40px]",
-  },
-});
-
-const iconUpdatedField = ref<DynamicField>({
-  name: "icon",
-  type: "string",
-  label: "Icon",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  inputAttributes: {
-    placeholder: "Icon",
-    class: "h-[40px]",
-  },
-});
-
-const orderNumberUpdatedField = ref<DynamicField>({
-  name: "order_number",
-  type: "number",
-  label: "Order number",
-  value: undefined,
-  inputAttributes: {
-    minFractionDigits: 0,
-    maxFractionDigits: 0,
-    placeholder: "Order number",
-    class: "h-[40px]",
-  },
-});
-
-const parentMenuUpdatedField = ref<DynamicField>({
-  name: "parent_menu",
-  type: "selector",
-  label: "Parent menu",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  options: [],
-  inputAttributes: {
-    appendToBody: true,
-    placeholder: "Parent menu",
-    label: "title",
-    class: "h-[40px]",
-  },
-});
-
-const subMenusUpdatedField = ref<DynamicField>({
-  name: "sub_menus",
-  type: "selector",
-  label: "Sub menus",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  options: [],
-  inputAttributes: {
-    multiple: true,
-    appendToBody: true,
-    placeholder: "Sub menus",
-    label: "title",
-    class: "h-[40px]",
-  },
-});
-
-const roleUpdatedField = ref<DynamicField>({
-  name: "role",
-  type: "selector",
-  label: "Role",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  options: [],
-  fieldControllerAttributes: {
-    class: "h-[40px]",
-  },
-  inputAttributes: {
-    appendToBody: true,
-    placeholder: "Role",
-    label: "name",
-    class: "h-[40px]",
-  },
-});
-
-function handleCreatedFormFieldsChange(e: any) {
-  switch (e.name) {
-    case "title":
-      {
-        titleCreatedField.value.value = e.value;
-      }
-      break;
-    case "url":
-      {
-        urlCreatedField.value.value = e.value;
-      }
-      break;
-    case "icon":
-      {
-        iconCreatedField.value.value = e.value;
-      }
-      break;
-    case "order_number":
-      {
-        orderNumberCreatedField.value.value = e.value;
-      }
-      break;
-    case "parent_menu":
-      {
-        parentMenuCreatedField.value.value = e.value;
-      }
-      break;
-    case "sub_menus":
-      {
-        subMenusCreatedField.value.value = e.value;
-      }
-      break;
-    case "role":
-      {
-        roleCreatedField.value.value = e.value;
-      }
-      break;
+function handleFormFieldsChange(e: any) {
+  if (e.isNull === undefined) {
+    updateTitleField("value", e.value, e.name);
+    updateUrlField("value", e.value, e.name);
+    updateIconField("value", e.value, e.name);
+    updateOrderNumberField("value", e.value, e.name);
+    updateTitleField("value", e.value, e.name);
+    updateParentMenuField("value", e.value, e.name);
+    updateSubMenusField("value", e.value, e.name);
+    updateRoleField("value", e.value, e.name);
+  } else {
+    updateUrlField("isNull", e.isNull, e.name);
+    updateIconField("isNull", e.isNull, e.name);
+    updateParentMenuField("isNull", e.isNull, e.name);
+    updateSubMenusField("isNull", e.isNull, e.name);
+    updateRoleField("isNull", e.isNull, e.name);
   }
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
   isCreating.value = true;
   try {
-    const resCreated = await $ppFetch<Response<any>>(apiPath.menu.createOne, {
+    const res = await $ppFetch<Response<any>>(apiPath.menu.createOne, {
       ignoreResponseError: true,
       method: "post",
       body: {
-        title: e.title,
-        ...(e.url && {
-          url: e.url,
-        }),
-        ...(e.icon && {
-          icon: e.icon,
-        }),
-        ...(e.order_number && {
-          order_number: e.order_number,
-        }),
-        ...(e.parent_menu.id && {
-          parent_id: e.parent_menu.id,
-        }),
-        ...(e.role && {
-          role_id: e.role.id,
-        }),
+        title: e.title || undefined,
+        url: e.url || undefined,
+        icon: e.icon || undefined,
+        order_number: e.order_number || undefined,
+        parent_id: e.parent_menu?.id || undefined,
+        role_id: e.role?.id || undefined,
       },
     });
 
-    if (!resCreated.errors) {
+    if (res.status === 200) {
       addToast(message.created, "success");
       isCreatedDialogOpen.value = false;
       const dataTableFiltersCurrent = dataTableFilters.value;
-
-      resetOffset();
-
+      updateDataTableFilters("offset", undefined);
+      updateDataTableFilters("current_page", 1);
       dataTableFilters.value = {
         ...dataTableFiltersCurrent,
       };
-      menuSelectorRefresh();
-      sideBarStore.fetchSideBar();
     } else {
-      addToast(JSON.stringify(resCreated.errors), "error");
+      addToast(JSON.stringify(res.errors), "error");
     }
   } finally {
     isCreating.value = false;
@@ -814,128 +780,49 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 }
 
 function handleCreatedFormOnUpdatingData() {
-  parentMenuCreatedField.value.options = menuSelectors.value?.data;
-  subMenusCreatedField.value.options = menuSelectors.value?.data;
-  roleCreatedField.value.options = roleSelectors.value?.data;
+  updateParentMenuField("options", menuSelectors.value);
+  updateRoleField("options", roleSelectors.value);
 }
 
-function handleCreatedFormOnHidden(e: any) {
-  titleCreatedField.value.value = "";
-  urlCreatedField.value.value = "";
-  iconCreatedField.value.value = "";
-  orderNumberCreatedField.value.value = undefined;
-  parentMenuCreatedField.value.value = "";
-  subMenusCreatedField.value.value = "";
-  parentMenuCreatedField.value.options = [];
-  subMenusCreatedField.value.options = [];
-  roleCreatedField.value.value = "";
-  roleCreatedField.value.options = [];
+function handleResetFields() {
+  resetTitleField();
+  resetIconField();
+  resetUrlField();
+  resetOrderNumberField();
+  resetRoleField();
+  resetParentMenuField();
+  resetOrderNumberField();
+  resetSubMenusField();
 }
 
-function handleUpdatedFormFieldsChange(e: any) {
-  switch (e.name) {
-    case "title":
-      {
-        titleUpdatedField.value.value = e.value;
-      }
-      break;
-    case "url":
-      {
-        urlUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          urlUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-    case "icon":
-      {
-        iconUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          iconUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-    case "order_number":
-      {
-        orderNumberUpdatedField.value.value = e.value;
-      }
-      break;
-    case "parent_menu":
-      {
-        parentMenuUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          parentMenuUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-    case "sub_menus":
-      {
-        subMenusUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          subMenusUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-
-    case "role":
-      {
-        roleUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          roleUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-  }
+function handleFormOnHidden(e: any) {
+  handleResetFields();
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
   try {
-    const resUpdated = await $ppFetch<Response<any>>(
+    const res = await $ppFetch<Response<any>>(
       apiPath.menu.updateOne + "/" + idActiveUpdated.value,
       {
         ignoreResponseError: true,
         method: "PUT",
         body: {
-          title: e.title,
-          ...(e.url && {
-            url: e.url,
-          }),
-          ...(e.icon && {
-            icon: e.icon,
-          }),
-          ...(e.order_number && {
-            order_number: e.order_number,
-          }),
-          ...(urlUpdatedField.value.isNull && {
-            clear_url: true,
-          }),
-          ...(iconUpdatedField.value.isNull && {
-            clear_icon: true,
-          }),
-          ...(parentMenuUpdatedField.value.isNull
-            ? {
-                clear_parent_menu: true,
-              }
-            : {
-                ...(e.parent_menu.id && {
-                  parent_id: e.parent_menu.id,
-                }),
-              }),
-          ...(roleUpdatedField.value.isNull
-            ? {
-                clear_role: true,
-              }
-            : {
-                ...(e.role && {
-                  role_id: e.role.id,
-                }),
-              }),
+          title: e.title || undefined,
+          url: e.url || undefined,
+          icon: e.icon || undefined,
+          order_number: e.order_number || undefined,
+          role_id: e.role.id || undefined,
+          parent_id: e.parent_menu?.id || undefined,
+          clear_url: urlField.value.isNull || undefined,
+          clear_icon: iconField.value.isNull || undefined,
+          clear_parent_menu: parentMenuField.value.isNull || undefined,
+          clear_role: roleField.value.isNull || undefined,
         },
       },
     );
 
-    if (!resUpdated.errors) {
+    if (res.status === 200) {
       addToast(message.updated, "success");
       isUpdatedDialogOpen.value = false;
 
@@ -945,7 +832,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       menuSelectorRefresh();
       sideBarStore.fetchSideBar();
     } else {
-      addToast(JSON.stringify(resUpdated.errors), "error");
+      addToast(JSON.stringify(res.errors), "error");
     }
   } finally {
     isUpdating.value = false;
@@ -958,46 +845,30 @@ function handleUpdatedFormOnUpdatingData(e: any) {
     title: data.value[e]?.parent_menu?.title,
   };
   const subMenus = filterArrayObjectByKey(
-    menuSelectors.value?.data || [],
+    menuSelectors.value || [],
     data.value[e]?.sub_menus || [],
     "id",
   ).map((sub_menu) => ({ id: sub_menu.id, title: sub_menu.title }));
 
   const roleID = (data.value[e] as any)?.role_id;
 
-  const role = roleSelectors.value?.data.find((selector) => selector.id === roleID);
+  const role = roleSelectors.value?.find((selector) => selector.id === roleID);
 
   idActiveUpdated.value = data.value[e]?.id || "";
-  titleUpdatedField.value.value = data.value[e]?.title || "";
-  urlUpdatedField.value.value = data.value[e]?.url || "";
-  iconUpdatedField.value.value = data.value[e]?.icon || "";
-  orderNumberUpdatedField.value.value = data.value[e]?.order_number || undefined;
-  parentMenuUpdatedField.value.value = data.value[e]?.parent_menu?.id ? parentMenu : "";
-  subMenusUpdatedField.value.value = subMenus.length > 0 ? subMenus : "";
-  parentMenuUpdatedField.value.options = menuSelectors.value?.data || [];
-  subMenusUpdatedField.value.options = menuSelectors.value?.data || [];
-  roleUpdatedField.value.value = role || "";
-  roleUpdatedField.value.options = roleSelectors.value?.data || [];
-}
 
-function handleUpdatedFormOnHidden(e: any) {
-  idActiveUpdated.value = "";
-  titleUpdatedField.value.value = "";
-  urlUpdatedField.value.value = "";
-  iconUpdatedField.value.value = "";
-  orderNumberUpdatedField.value.value = undefined;
-  parentMenuUpdatedField.value.value = "";
-  subMenusUpdatedField.value.value = "";
-  parentMenuUpdatedField.value.options = [];
-  subMenusUpdatedField.value.options = [];
-  roleUpdatedField.value.value = "";
-  roleUpdatedField.value.options = [];
+  updateTitleField("value", data.value[e]?.title || "");
+  updateUrlField("value", data.value[e]?.url || "");
+  updateIconField("value", data.value[e]?.icon || "");
+  updateOrderNumberField("value", data.value[e]?.order_number || undefined);
+  updateParentMenuField("options", menuSelectors.value);
+  updateParentMenuField("value", data.value[e]?.parent_menu?.id ? parentMenu : "");
+  updateSubMenusField("value", subMenus.length > 0 ? subMenus : "");
+  updateRoleField("options", roleSelectors.value);
+  updateRoleField("value", role || "");
 
-  urlUpdatedField.value.isNull = false;
-  iconUpdatedField.value.isNull = false;
-  parentMenuUpdatedField.value.isNull = false;
-  roleUpdatedField.value.isNull = false;
-  subMenusUpdatedField.value.isNull = false;
+  updateUrlField("canBeNull", true);
+  updateIconField("canBeNull", true);
+  updateOrderNumberField("canBeNull", true);
 }
 
 async function handleDeleteOne(index: number) {
@@ -1006,19 +877,13 @@ async function handleDeleteOne(index: number) {
     method: "DELETE",
   });
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    resetOffset();
-
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
+    updateDataTableFilters("offset", undefined);
+    updateDataTableFilters("current_page", 1);
     dataTableFilters.value = {
       ...dataTableFilters.value,
     };
-    menuSelectorRefresh();
   } else {
     addToast(JSON.stringify(res.errors), "error");
   }
@@ -1035,78 +900,21 @@ async function handleDeleteAll(indexes: number[]) {
     },
   );
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    resetOffset();
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
+    updateDataTableFilters("offset", undefined);
+    updateDataTableFilters("current_page", 1);
     dataTableFilters.value = {
       ...dataTableFilters.value,
     };
-    menuSelectorRefresh();
   } else {
     addToast(JSON.stringify(res.errors), "error");
   }
 }
 
-async function handleDeleteOneForever(index: number) {
-  const res = await $ppFetch<Response<any>>(
-    apiPath.menu.delete + "/forever?id=" + data.value[index]?.id,
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+async function handleDeleteOneForever(index: number) {}
 
-  if (!res.errors) {
-    addToast(message.deletedForever, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    resetOffset();
-
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-    menuSelectorRefresh();
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
-  }
-}
-
-async function handleDeleteAllForever(indexes: number[]) {
-  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $ppFetch<Response<any>>(
-    apiPath.menu.delete +
-      "/forever" +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
-
-  if (!res.errors) {
-    addToast(message.deletedForever, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
-    resetOffset();
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-    menuSelectorRefresh();
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
-  }
-}
+async function handleDeleteAllForever(indexes: number[]) {}
 
 function handleExportXlsxTableData() {
   exportTableToExcelFromJson(data.value);
@@ -1133,14 +941,9 @@ const breadcrumbList = ref(
         update-form-title="Update menu"
         :rows="data"
         :rowStatus
-        :childTables="[
-          { title: 'Role', accessor: 'role', type: 'object', columns: ['name'] },
-          { title: 'Parent menu', accessor: 'parent_menu', type: 'object', columns: ['title'] },
-          // { title: 'Sub menus', accessor: 'sub_menus', type: 'array', columns: ['title'] },
-        ]"
         :columns="menuColumns"
         :totalCount="totalCountMenus"
-        v-model:globalSearch="globalSearch"
+        v-model:globalSearch="dataTableFilters.filter_global"
         @globalSearchSubmit="handleGlobalSearchSubmit"
         :fieldsFilter="[
           titleFieldFilter,
@@ -1151,6 +954,7 @@ const breadcrumbList = ref(
           updatedAtBetweenFieldFilter,
         ]"
         :fieldsSort="[
+          noSort,
           titleFieldSort,
           urlFieldSort,
           iconFieldSort,
@@ -1158,39 +962,39 @@ const breadcrumbList = ref(
           createdAtFieldSort,
           updatedAtFieldSort,
         ]"
-        :numberOfRowPerPage
-        :currentPage
+        :numberOfRowPerPage="dataTableFilters.limit"
+        :currentPage="dataTableFilters.current_page"
         v-model:isCreatedDialogOpen="isCreatedDialogOpen"
         v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
         :createdFormFields="[
-          titleCreatedField,
-          urlCreatedField,
-          iconCreatedField,
-          orderNumberCreatedField,
-          parentMenuCreatedField,
-          roleCreatedField,
+          titleField,
+          urlField,
+          iconField,
+          orderNumberField,
+          parentMenuField,
+          roleField,
         ]"
         :updatedFormFields="[
-          titleUpdatedField,
-          urlUpdatedField,
-          iconUpdatedField,
-          orderNumberUpdatedField,
-          parentMenuUpdatedField,
-          roleUpdatedField,
+          titleField,
+          urlField,
+          iconField,
+          orderNumberField,
+          parentMenuField,
+          roleField,
         ]"
         :createdFormSchema="createdMenuSchema"
         :updatedFormSchema="updatedMenuSchema"
         @exportXlsxTableData="handleExportXlsxTableData"
         @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-        @createdFormFieldsChange="handleCreatedFormFieldsChange"
+        @createdFormFieldsChange="handleFormFieldsChange"
         @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-        @createdFormOnHidden="handleCreatedFormOnHidden"
-        @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+        @createdFormOnHidden="handleFormOnHidden"
+        @updatedFormFieldsChange="handleFormFieldsChange"
         @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-        @updatedFormOnHidden="handleUpdatedFormOnHidden"
+        @updatedFormOnHidden="handleFormOnHidden"
         @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
-        @deleteAll="handleDeleteAllForever"
-        @deleteOne="handleDeleteOneForever"
+        @deleteAll="handleDeleteAll"
+        @deleteOne="handleDeleteOne"
         @deleteAllForever="handleDeleteAllForever"
         @deleteOneForever="handleDeleteOneForever"
         @pageSelectionChange="handlePageSelectionChange"
@@ -1200,18 +1004,27 @@ const breadcrumbList = ref(
         @filterSubmit="handleFilterSubmit"
         @fieldSortChange="handleFieldSortChange"
         @sortSubmit="handleSortSubmit"
-        :disabled-deleting-forever="!isRoleAllowed"
+        :disabled-deleting-forever="true"
         :is-creating
         :is-updating
-      />
+      >
+        <template #childTable="{ index }">
+          <div class="children-tables flex gap-x-2">
+            <MenuParentDataTable
+              :rows="data[index]?.parent_menu?.id ? [data[index]?.parent_menu] : []"
+              :rowStatus="data[index]?.parent_menu?.id ? 'found' : 'not found'"
+            />
+            <MenuChildrenDatable
+              :rows="data[index]?.sub_menus || []"
+              :rowStatus="
+                data[index]?.sub_menus?.length && data[index]?.sub_menus?.length > 0
+                  ? 'found'
+                  : 'not found'
+              "
+            />
+          </div>
+        </template>
+      </DataTable>
     </template>
   </PreLoad>
 </template>
-<style>
-.filter-popper .v-popper__inner {
-  overflow: unset;
-}
-.sort-popper .v-popper__inner {
-  overflow: unset;
-}
-</style>

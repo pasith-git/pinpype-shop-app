@@ -1396,6 +1396,8 @@ const breadcrumbList = ref(
       @sortSubmit="handleSortSubmit"
       :disabled-deleting-forever="!isRoleAllowed"
       :disabled-updating="!canUpdateDialog"
+      :add-displaying-modification="true"
+      :add-saving-success-modification="true"
       :is-creating
       :is-updating
     />

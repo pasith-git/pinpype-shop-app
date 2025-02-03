@@ -1,35 +1,31 @@
 <script setup lang="tsx">
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { Icon } from "@iconify/vue";
-import { createColumnHelper } from "@tanstack/vue-table";
-import Checkbox from "primevue/checkbox";
-import qs from "qs";
-import { h } from "vue";
 import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
+import type Role from "@/interfaces/models/role.model";
 import type User from "@/interfaces/models/user.model";
 import { useToast } from "@/lib/toast/useToast";
-import { createdUserchema, updatedUserSchema } from "@/schemas/user.schema";
-import type DataTableFilter from "@/types/dataTableFilter";
+import { createdUserschema, updatedUserSchema } from "@/schemas/user.schema";
 import type { DynamicField } from "@/types/field";
-import type Role from "@/interfaces/models/role.model";
+import { dynamicMultiSort, filterArrayObjectByKey } from "@/utils/array";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
-import { filterArrayObjectByKey } from "@/utils/array";
-import Null from "~/components/feature/Null.vue";
+import { Icon } from "@iconify/vue";
+import { createColumnHelper } from "@tanstack/vue-table";
+import Checkbox from "primevue/checkbox";
+import qs from "qs";
+import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
-import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
-import _ from "lodash";
-import Image from "primevue/image";
-import { RoleSystem } from "@/interfaces/models/role.model";
-import { usePreAuthStore } from "~/store/preAuth";
+import Null from "~/components/feature/Null.vue";
+import { useRefRef } from "~/composables/useRefRef";
 import { useFeatureStore } from "~/store/feature";
-import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
+import { usePreAuthStore } from "~/store/preAuth";
 import { generateBreadcrumb } from "~/utils/feature";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
+import UserRoleDataTable from "~/views/data-table/UserRoleDataTable.vue";
 
 const preAuthStore = usePreAuthStore();
 
@@ -44,31 +40,29 @@ const { $ppFetch } = useNuxtApp();
 const isCreating = ref(false);
 const isUpdating = ref(false);
 
-const isRoleAllowed = computed(() =>
-  hasAtLeastOnePermissionOrRole(
-    [RoleSystem.SUPERADMIN],
-    preAuth.activeUser.value?.role_names || [],
-  ),
-);
-
-const dataTableFilters = ref<DataTableFilter>({
+const {
+  value: dataTableFilters,
+  nonUndefinedValue: nonUndefineDdataTableFilters,
+  update: updateDataTableFilters,
+  reset: resetDataTableFilters,
+} = useRefRef({
+  offset: undefined as undefined | number,
+  name: "data-filters",
   limit: 10,
+  current_page: 1,
+  filter_global: undefined as undefined | string,
 });
 
 const rowStatus = ref<RowStatus>("idle");
 
-const globalSearch = ref("");
-
 const totalCountUsers = ref("");
-const numberOfRowPerPage = ref(10);
-
 const {
   data: userData,
   status,
   refresh: userRefresh,
-} = useAsyncData(`data:${dataTableFilters.value}`, () =>
+} = useAsyncData(`data:${nonUndefineDdataTableFilters.value}`, () =>
   $ppFetch<Response<User[]>>(apiPath.user.getAll, {
-    query: dataTableFilters.value,
+    query: nonUndefineDdataTableFilters.value,
     onRequest() {
       rowStatus.value = "loading";
     },
@@ -90,40 +84,11 @@ const {
   }),
 );
 
-watch(dataTableFilters, () => {
+watch(dataTableFilters, (v) => {
   userRefresh();
 });
 
-const userBcelHrmQueryFilters = ref<DataTableFilter>({
-  limit: 50,
-});
-
-const { data: userBcelHrmSelectorData, refresh: refreshUserBcelHrmSelector } = useAsyncData(
-  `userBcelHrmSelectors:${userBcelHrmQueryFilters.value}`,
-  () =>
-    $ppFetch<Response<User[]>>(apiPath.user.getAll, {
-      onRefresh() {
-        refreshUserBcelHrmSelector();
-      },
-      query: userBcelHrmQueryFilters.value,
-      ignoreResponseError: true,
-      method: "get",
-    }),
-  { immediate: false },
-);
-
-const userBcelHrmSelectors = computed(
-  () =>
-    userBcelHrmSelectorData.value?.data?.map((value) => {
-      return {
-        ...value,
-        fullname: `${value.username} | ${value.fullname}`,
-        _fullname: value.fullname,
-      };
-    }) || [],
-);
-
-const { data: roleSelectors, refresh: refreshRoleSelector } = useAsyncData(
+const { data: baseRoleSelectors, refresh: refreshRoleSelector } = useAsyncData(
   `roleSelectors`,
   () =>
     $ppFetch<Response<Role[]>>(apiPath.role.getAll, {
@@ -132,24 +97,32 @@ const { data: roleSelectors, refresh: refreshRoleSelector } = useAsyncData(
       },
       ignoreResponseError: true,
     }),
-  {
-    immediate: false,
-  },
 );
 
-onMounted(() => {
-  if (isRoleAllowed.value) {
-    refreshRoleSelector();
-    refreshUserBcelHrmSelector();
-  }
+const roleSelectors = computed(() => {
+  return baseRoleSelectors.value?.data?.map((r) => ({ id: r.id, name: r.name })) || [];
 });
 
-const currentPage = ref(1);
+function sortData(v: any[], sorts: any) {
+  return dynamicMultiSort(v, [
+    { key: "no", order: sorts?.["sort_by_no"] },
+    { key: "fullname", order: sorts?.["sort_by_fullname"] },
+    { key: "username", order: sorts?.["sort_by_username"] },
+    { key: "email", order: sorts?.["sort_by_email"] },
+    { key: "readable_last_login", order: sorts?.["sort_by_last_login"] },
+    { key: "readable_created_at", order: sorts?.["sort_by_created_at"] },
+    { key: "readable_updated_at", order: sorts?.["sort_by_updated_at"] },
+  ]);
+}
 
-const data = computed(() => {
-  const result = (userData.value?.data || []).map((value, index) => ({
+function mutateData(v: any[]) {
+  return v.map((value, index) => ({
     no: dataTableFilters.value.limit
-      ? (index + 1 + (currentPage.value - 1) * dataTableFilters.value.limit).toString()
+      ? (
+          index +
+          1 +
+          (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
+        ).toString()
       : (index + 1).toString(),
     ...(value.last_login && {
       readable_last_login: dayjs.utc(value.last_login).tz().format(dateStr.dateTime),
@@ -158,8 +131,10 @@ const data = computed(() => {
     readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
     ...value,
   }));
-  return result;
-});
+}
+
+const data = ref<User[]>([]);
+const originalData = ref<User[]>([]);
 
 const columnHelper = createColumnHelper<User>();
 
@@ -219,16 +194,6 @@ const mainColumns = [
     header: () => "No",
     footer: (props) => props.column.id,
   }),
-  ...(isRoleAllowed.value
-    ? [
-        columnHelper.accessor("eid", {
-          id: "eid",
-          cell: (info) => info.getValue() || h(Null),
-          header: "EID",
-          footer: (props) => props.column.id,
-        }),
-      ]
-    : []),
   columnHelper.accessor("username", {
     id: "username",
     cell: (info) => info.getValue(),
@@ -241,89 +206,66 @@ const mainColumns = [
     header: "Full name",
     footer: (props) => props.column.id,
   }),
-  ...(isRoleAllowed.value
-    ? [
-        columnHelper.accessor("email", {
-          id: "email",
-          cell: (info) => info.getValue() || h(Null),
-          header: () => "Email",
-          footer: (props) => props.column.id,
-        }),
-      ]
-    : []),
-  columnHelper.accessor((row) => row.image?.profile_image_path, {
-    id: "profile_image_path",
-    cell: (info) =>
-      info.getValue()
-        ? h(Image, {
-            preview: true,
-            width: "30px",
-            height: "30px",
-            src: `${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${info.getValue()}`,
-          })
-        : h(Null),
-    header: "Profile image",
+  columnHelper.accessor("email", {
+    id: "email",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "Email",
     footer: (props) => props.column.id,
   }),
-  ...(isRoleAllowed.value
-    ? [
-        columnHelper.accessor("is_active", {
-          id: "is_active",
-          cell: (info) => h(TrueOrFalse, { trueOrFalse: !!info.getValue() }),
-          header: () => "is active",
-          footer: (props) => props.column.id,
-        }),
-        columnHelper.accessor("is_deleted", {
-          id: "is_deleted",
-          cell: (info) => h(TrueOrFalse, { trueOrFalse: !!info.getValue() }),
-          header: () => "Is deleted",
-          footer: (props) => props.column.id,
-        }),
-        // columnHelper.accessor("is_superadmin", {
-        //   id: "is_superadmin",
-        //   cell: (info) => h(TrueOrFalse, { trueOrFalse: !!info.getValue() }),
-        //   header: () => "Is superadmin",
-        //   footer: (props) => props.column.id,
-        // }),
-      ]
-    : []),
-
-  ...(isRoleAllowed.value
-    ? [
-        columnHelper.accessor("readable_last_login", {
-          id: "readable_last_login",
-          cell: (info) => info.getValue() || h(Null),
-          header: () => "Last login",
-          footer: (props) => props.column.id,
-        }),
-        columnHelper.accessor("readable_created_at", {
-          id: "readable_created_at",
-          cell: (info) => info.getValue(),
-          header: () => "Created at",
-          footer: (props) => props.column.id,
-        }),
-        columnHelper.accessor("readable_updated_at", {
-          id: "readable_updated_at",
-          cell: (info) => info.getValue(),
-          header: () => "Updated at",
-          footer: (props) => props.column.id,
-        }),
-      ]
-    : []),
+  columnHelper.accessor((row) => row.readable_last_login, {
+    id: "last_login",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "Last login",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor((row) => row.readable_created_at, {
+    id: "created_at",
+    cell: (info) => info.getValue(),
+    header: () => "Created at",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor((row) => row.readable_updated_at, {
+    id: "updated_at",
+    cell: (info) => info.getValue(),
+    header: () => "Updated at",
+    footer: (props) => props.column.id,
+  }),
 ];
 
 const userColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
   userColumns.value = [
-    ...(rowStatus.value === "found" && isRoleAllowed.value ? [expandColumn] : []),
-    ...(rowStatus.value === "found" && isRoleAllowed.value ? [selectColumn] : []),
+    ...(rowStatus.value === "found" ? [expandColumn] : []),
+    ...(rowStatus.value === "found" ? [selectColumn] : []),
     ...mainColumns,
   ];
 });
 
-const usernamefieldFilter = ref<DynamicField>({
+const {
+  value: fullnameFieldFilter,
+  update: updateFullnameFieldFilter,
+  reset: resetFullnameFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_like_by_fullname",
+  type: "string",
+  label: "Fullname",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Fullname",
+    class: "h-[40px]",
+  },
+});
+
+const {
+  value: usernameFieldFilter,
+  update: updateUsernameFieldFilter,
+  reset: resetUsernameFieldFilter,
+} = useRefRef<DynamicField>({
+  name: "filter_like_by_username",
   type: "string",
   label: "Username",
   value: "",
@@ -333,7 +275,11 @@ const usernamefieldFilter = ref<DynamicField>({
   },
 });
 
-const emailFieldFilter = ref<DynamicField>({
+const {
+  value: emailFieldFilter,
+  update: updateEmailFieldFilter,
+  reset: resetEmailFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_like_by_email",
   type: "string",
   label: "Email",
@@ -344,7 +290,11 @@ const emailFieldFilter = ref<DynamicField>({
   },
 });
 
-const createdAtBetweenFieldFilter = ref<DynamicField>({
+const {
+  value: createdAtBetweenFieldFilter,
+  update: updateCreatedAtBetweenFieldFilter,
+  reset: resetCreatedAtBetweenFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_created_at",
   type: "date",
   label: "Created at",
@@ -360,7 +310,11 @@ const createdAtBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
-const updatedAtBetweenFieldFilter = ref<DynamicField>({
+const {
+  value: updatedAtBetweenFieldFilter,
+  update: updateUpdatedAtBetweenFieldFilter,
+  reset: resetUpdatedAtBetweenFieldFilter,
+} = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_updated_at",
   type: "date",
   label: "Updated at",
@@ -376,96 +330,147 @@ const updatedAtBetweenFieldFilter = ref<DynamicField>({
   },
 });
 
-const usernameFieldSort = ref<DynamicField>({
+function handleResetFieldFilters() {
+  resetFullnameFieldFilter();
+  resetUsernameFieldFilter();
+  resetEmailFieldFilter();
+  resetCreatedAtBetweenFieldFilter();
+  resetUpdatedAtBetweenFieldFilter();
+}
+
+const {
+  value: noSort,
+  update: updateNoSort,
+  reset: resetNoSort,
+} = useRefRef<DynamicField>({
+  id: "no",
+  name: "sort_by_no",
+  type: "sort",
+  label: "no",
+  value: "",
+});
+
+const {
+  value: fullnameFieldSort,
+  update: updateFullnameFieldSort,
+  reset: resetFullnameFieldSort,
+} = useRefRef<DynamicField>({
+  id: "fullname",
+  name: "sort_by_fullname",
+  type: "sort",
+  label: "fullname",
+  value: "",
+});
+
+const {
+  value: usernameFieldSort,
+  update: updateUsernameFieldSort,
+  reset: resetUsernameFieldSort,
+} = useRefRef<DynamicField>({
+  id: "username",
   name: "sort_by_username",
   type: "sort",
   label: "username",
   value: "",
 });
 
-const emailFieldSort = ref<DynamicField>({
+const {
+  value: emailFieldSort,
+  update: updateEmailFieldSort,
+  reset: resetEmailFieldSort,
+} = useRefRef<DynamicField>({
+  id: "email",
   name: "sort_by_email",
   type: "sort",
   label: "email",
   value: "",
 });
 
-const createdAtFieldSort = ref<DynamicField>({
+const {
+  value: lastLoginFieldSort,
+  update: updateLastLoginFieldSort,
+  reset: resetLastLoginFieldSort,
+} = useRefRef<DynamicField>({
+  id: "last_login",
+  name: "sort_by_last_login",
+  type: "sort",
+  label: "last_login",
+  value: "",
+});
+
+const {
+  value: createdAtFieldSort,
+  update: updateCreatedAtFieldSort,
+  reset: resetCreatedAtFieldSort,
+} = useRefRef<DynamicField>({
+  id: "created_at",
   name: "sort_by_created_at",
   type: "sort",
   label: "created_at",
   value: "",
 });
 
-const updatedAtFieldSort = ref<DynamicField>({
+const {
+  value: updatedAtFieldSort,
+  update: updateUpdatedAtFieldSort,
+  reset: resetUpdatedAtFieldSort,
+} = useRefRef<DynamicField>({
+  id: "updated_at",
   name: "sort_by_updated_at",
   type: "sort",
   label: "updated_at",
   value: "",
 });
 
+watch(
+  () => userData.value?.data,
+  (v) => {
+    data.value = sortData(mutateData(v || []), {
+      sort_by_no: noSort.value.value,
+      sort_by_fullname: fullnameFieldSort.value.value,
+      sort_by_username: usernameFieldSort.value.value,
+      sort_by_email: emailFieldSort.value.value,
+      sort_by_last_login: lastLoginFieldSort.value.value,
+      sort_by_created_at: createdAtFieldSort.value.value,
+      sort_by_updated_at: updatedAtFieldSort.value.value,
+    });
+    originalData.value = mutateData(v || []);
+  },
+);
+
+function handleResetFieldSorts() {
+  resetNoSort();
+  resetFullnameFieldSort();
+  resetUsernameFieldSort();
+  resetEmailFieldSort();
+  resetCreatedAtFieldSort();
+  resetUpdatedAtFieldSort();
+}
+
 function handleFieldFilterChange(e: any) {
-  switch (e.name) {
-    case "filter_like_by_fullname":
-      {
-        usernamefieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_like_by_email":
-      {
-        emailFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_date_time_between_by_created_at":
-      {
-        createdAtBetweenFieldFilter.value.value = e.value;
-      }
-      break;
-    case "filter_date_time_between_by_updated_at":
-      {
-        updatedAtBetweenFieldFilter.value.value = e.value;
-      }
-      break;
-  }
+  updateFullnameFieldFilter("value", e.value, e.name);
+  updateUsernameFieldFilter("value", e.value, e.name);
+  updateEmailFieldFilter("value", e.value, e.name);
+  updateCreatedAtBetweenFieldFilter("value", e.value, e.name);
+  updateUpdatedAtBetweenFieldFilter("value", e.value, e.name);
 }
 
 function handleGlobalSearchSubmit() {
-  const dataTableFiltersCurrent = {
+  updateDataTableFilters("offset", 0);
+  updateDataTableFilters("current_page", 1);
+  dataTableFilters.value = {
     ...dataTableFilters.value,
-    filter_global: globalSearch.value,
-  } as any;
-
-  if (currentPage.value > 1) {
-    delete dataTableFiltersCurrent["offset"];
-    currentPage.value = 1;
-  }
-
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+  };
 }
 
 function handleFieldSortChange(e: any) {
-  switch (e.name) {
-    case "sort_by_username":
-      {
-        usernameFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_email":
-      {
-        emailFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_created_at":
-      {
-        createdAtFieldSort.value.value = e.value;
-      }
-      break;
-    case "sort_by_updated_at":
-      {
-        updatedAtFieldSort.value.value = e.value;
-      }
-      break;
-  }
+  updateNoSort("value", e.value, e.name);
+  updateFullnameFieldSort("value", e.value, e.name);
+  updateUsernameFieldSort("value", e.value, e.name);
+  updateEmailFieldSort("value", e.value, e.name);
+  updateLastLoginFieldSort("value", e.value, e.name);
+  updateCreatedAtFieldSort("value", e.value, e.name);
+  updateUpdatedAtFieldSort("value", e.value, e.name);
 }
 
 function handleFilterSubmit(e: any) {
@@ -510,70 +515,70 @@ function handleFilterSubmit(e: any) {
     }),
   };
 
-  if (currentPage.value > 1) {
-    delete dataTableFiltersCurrent["offset"];
-    currentPage.value = 1;
-  }
+  updateDataTableFilters("offset", undefined);
+  updateDataTableFilters("current_page", 1);
 
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent) as any;
+  dataTableFilters.value = removeObjectKeysWithFalsyValues({
+    ...dataTableFilters.value,
+    ...dataTableFiltersCurrent,
+  }) as any;
 }
 
 function handleSortSubmit(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
-    ...dataTableFilters.value,
-    ...e,
-  }) as any;
+  data.value = sortData(originalData.value, e);
 }
 
 function handleResetFilters(e: any) {
-  usernamefieldFilter.value.value = "";
-  emailFieldFilter.value.value = "";
-  createdAtBetweenFieldFilter.value.value = "";
-  updatedAtBetweenFieldFilter.value.value = "";
-
-  usernameFieldSort.value.value = "";
-  emailFieldSort.value.value = "";
-  createdAtFieldSort.value.value = "";
-  updatedAtFieldSort.value.value = "";
-
-  globalSearch.value = "";
-
-  dataTableFilters.value = {
-    limit: 10,
-  };
+  handleResetFieldFilters();
+  handleResetFieldSorts();
+  resetDataTableFilters();
 }
 
 function handlePageSelectionChange(e: any) {
-  const dataTableFiltersCurrent = {
-    ...dataTableFilters.value,
-    limit: e,
-  } as any;
+  updateDataTableFilters("offset", undefined);
+  updateDataTableFilters("current_page", 1);
 
-  if (currentPage.value > 1) {
-    delete dataTableFiltersCurrent["offset"];
-    currentPage.value = 1;
+  if (e === parseInt(totalCountUsers.value)) {
+    updateDataTableFilters("limit", parseInt(totalCountUsers.value));
   }
 
-  if (e === "ALL") {
-    delete dataTableFiltersCurrent["limit"];
-  }
-
-  numberOfRowPerPage.value = e === "ALL" ? parseInt(totalCountUsers.value) : e;
-  dataTableFilters.value = removeObjectKeysWithFalsyValues(dataTableFiltersCurrent);
+  updateDataTableFilters(
+    "limit",
+    e === parseInt(totalCountUsers.value) ? parseInt(totalCountUsers.value) : e,
+  );
 }
 
 function handlePaginationChange(e: any) {
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
-    ...dataTableFilters.value,
-    offset: (e - 1) * numberOfRowPerPage.value,
-  }) as any;
-  currentPage.value = e;
+  updateDataTableFilters("current_page", e);
+  updateDataTableFilters("offset", (e - 1) * (dataTableFilters.value.limit || 0));
 }
 
 const isCreatedDialogOpen = ref(false);
 const isUpdatedDialogOpen = ref(false);
 
-const usernameCreatedField = ref<DynamicField>({
+const {
+  value: fullnameField,
+  reset: resetFullnameField,
+  update: updateFullnameField,
+} = useRefRef<DynamicField>({
+  name: "fullname",
+  type: "string",
+  label: "Fullname",
+  value: "",
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
+  inputAttributes: {
+    placeholder: "Fullname",
+    class: "h-[40px]",
+  },
+});
+
+const {
+  value: usernameField,
+  reset: resetUsernameField,
+  update: updateUsernameField,
+} = useRefRef<DynamicField>({
   name: "username",
   type: "string",
   label: "Username",
@@ -584,7 +589,11 @@ const usernameCreatedField = ref<DynamicField>({
   },
 });
 
-const emailCreatedField = ref<DynamicField>({
+const {
+  value: emailField,
+  reset: resetEmailField,
+  update: updateEmailField,
+} = useRefRef<DynamicField>({
   name: "email",
   type: "string",
   label: "Email",
@@ -595,27 +604,19 @@ const emailCreatedField = ref<DynamicField>({
   },
 });
 
-const groupsCreatedField = ref<DynamicField>({
-  name: "groups",
-  type: "selector",
-  label: "Groups",
-  value: "",
-  options: [],
-  inputAttributes: {
-    multiple: true,
-    appendToBody: true,
-    placeholder: "Groups",
-    label: "name",
-    class: "h-[40px]",
-  },
-});
-
-const rolesCreatedField = ref<DynamicField>({
+const {
+  value: rolesField,
+  reset: resetRolesField,
+  update: updateRolesField,
+} = useRefRef<DynamicField>({
   name: "roles",
   type: "selector",
   label: "Roles",
   value: "",
   options: [],
+  fieldControllerAttributes: {
+    class: "col-span-full",
+  },
   inputAttributes: {
     multiple: true,
     appendToBody: true,
@@ -625,7 +626,11 @@ const rolesCreatedField = ref<DynamicField>({
   },
 });
 
-const passwordCreatedField = ref<DynamicField>({
+const {
+  value: passwordField,
+  reset: resetPasswordField,
+  update: updatePasswordField,
+} = useRefRef<DynamicField>({
   name: "password",
   type: "password",
   label: "Password",
@@ -636,7 +641,11 @@ const passwordCreatedField = ref<DynamicField>({
   },
 });
 
-const rePasswordCreatedField = ref<DynamicField>({
+const {
+  value: rePasswordField,
+  reset: resetRePasswordField,
+  update: updateRePasswordField,
+} = useRefRef<DynamicField>({
   name: "re-password",
   type: "password",
   label: "Re-password",
@@ -647,37 +656,11 @@ const rePasswordCreatedField = ref<DynamicField>({
   },
 });
 
-const profileImageCreatedField = ref<DynamicField>({
-  name: "profile-image",
-  type: "image",
-  label: "Profile image",
-  value: "",
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
-    placeholder: "Profile image",
-    class: "h-[40px]",
-  },
-});
-
-const bcelHrmCreatedField = ref<DynamicField>({
-  name: "bcel_hrm",
-  type: "selector",
-  label: "Employees",
-  value: "",
-  fieldControllerAttributes: {
-    class: "h-[40px]",
-  },
-  inputAttributes: {
-    label: "fullname",
-    inputId: "eid",
-    placeholder: "Eid",
-    class: "h-[40px]",
-  },
-});
-
-const isActiveCreatedField = ref<DynamicField>({
+const {
+  value: isActiveField,
+  update: updateIsActiveField,
+  reset: resetIsActiveField,
+} = useRefRef<DynamicField>({
   name: "is_active",
   type: "checkbox",
   label: "Is active",
@@ -685,298 +668,28 @@ const isActiveCreatedField = ref<DynamicField>({
   disableLabel: true,
   inputAttributes: {
     placeholder: "Is active",
-    class: "h-[40px]",
-  },
-});
-
-const isDeletedCreatedField = ref<DynamicField>({
-  name: "is_deleted",
-  type: "checkbox",
-  label: "Is deleted",
-  value: "",
-  disableLabel: true,
-  inputAttributes: {
-    placeholder: "Is deleted",
-    class: "h-[40px]",
-  },
-});
-
-const isSuperadminCreatedField = ref<DynamicField>({
-  name: "is_superadmin",
-  type: "checkbox",
-  label: "Is superadmin",
-  value: "",
-  disableLabel: true,
-  inputAttributes: {
-    placeholder: "Is superadmin",
     class: "h-[40px]",
   },
 });
 
 const idActiveUpdated = ref();
 
-const usernameUpdatedField = ref<DynamicField>({
-  name: "username",
-  type: "string",
-  label: "Username",
-  value: "",
-  inputAttributes: {
-    placeholder: "Username",
-    class: "h-[40px]",
-  },
-});
+async function handleOnSearchChange(e: any) {}
 
-const emailUpdatedField = ref<DynamicField>({
-  name: "email",
-  type: "string",
-  label: "Email",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  inputAttributes: {
-    placeholder: "Text",
-    class: "h-[40px]",
-  },
-});
-
-const groupsUpdatedField = ref<DynamicField>({
-  name: "groups",
-  type: "selector",
-  label: "Groups",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  options: [],
-  inputAttributes: {
-    multiple: true,
-    appendToBody: true,
-    placeholder: "Groups",
-    label: "name",
-    class: "h-[40px]",
-  },
-});
-
-const rolesUpdatedField = ref<DynamicField>({
-  name: "roles",
-  type: "selector",
-  label: "Roles",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  options: [],
-  inputAttributes: {
-    multiple: true,
-    appendToBody: true,
-    placeholder: "Roles",
-    label: "name",
-    class: "h-[40px]",
-  },
-});
-
-const passwordUpdatedField = ref<DynamicField>({
-  name: "password",
-  type: "password",
-  label: "Password",
-  value: "",
-  inputAttributes: {
-    placeholder: "Password",
-    class: "h-[40px]",
-  },
-});
-
-const rePasswordUpdatedField = ref<DynamicField>({
-  name: "re-password",
-  type: "password",
-  label: "Re-password",
-  value: "",
-  inputAttributes: {
-    placeholder: "Re-password",
-    class: "h-[40px]",
-  },
-});
-
-const profileImageUpdatedField = ref<DynamicField>({
-  name: "profile-image",
-  type: "image",
-  label: "Profile image",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  fieldControllerAttributes: {
-    class: "col-span-full",
-  },
-  inputAttributes: {
-    placeholder: "Profile image",
-    class: "h-[40px]",
-  },
-});
-
-const bcelHrmUpdatedField = ref<DynamicField>({
-  name: "bcel_hrm",
-  type: "selector",
-  label: "Employees",
-  value: "",
-  canBeNull: true,
-  isNull: false,
-  fieldControllerAttributes: {
-    class: "h-[40px]",
-  },
-  inputAttributes: {
-    inputId: "eid",
-    label: "fullname",
-    placeholder: "Eid",
-    class: "h-[40px]",
-  },
-});
-
-const isActiveUpdatedField = ref<DynamicField>({
-  name: "is_active",
-  type: "checkbox",
-  label: "Is active",
-  value: "",
-  disableLabel: true,
-  inputAttributes: {
-    placeholder: "Is active",
-    class: "h-[40px]",
-  },
-});
-
-const isDeletedUpdatedField = ref<DynamicField>({
-  name: "is_deleted",
-  type: "checkbox",
-  label: "Is deleted",
-  value: "",
-  disableLabel: true,
-  inputAttributes: {
-    placeholder: "Is deleted",
-    class: "h-[40px]",
-  },
-});
-
-const isSuperadminUpdatedField = ref<DynamicField>({
-  name: "is_superadmin",
-  type: "checkbox",
-  label: "Is superadmin",
-  value: "",
-  disableLabel: true,
-  inputAttributes: {
-    placeholder: "Is superadmin",
-    class: "h-[40px]",
-  },
-});
-
-function handleCreatedFormFieldsChange(e: any) {
-  switch (e.name) {
-    case "username":
-      {
-        usernameCreatedField.value.value = e.value;
-      }
-      break;
-    case "email":
-      {
-        emailCreatedField.value.value = e.value;
-      }
-      break;
-    case "groups":
-      {
-        groupsCreatedField.value.value = e.value;
-      }
-      break;
-    case "roles":
-      {
-        rolesCreatedField.value.value = e.value;
-      }
-      break;
-    case "profile-image":
-      {
-        profileImageCreatedField.value.value = e.value;
-      }
-      break;
-    case "is_active":
-      {
-        isActiveCreatedField.value.value = e.value;
-      }
-      break;
-    case "is_deleted":
-      {
-        isDeletedCreatedField.value.value = e.value;
-      }
-      break;
-    case "is_superadmin":
-      {
-        isSuperadminCreatedField.value.value = e.value;
-      }
-      break;
-    case "bcel_hrm":
-      {
-        bcelHrmCreatedField.value.value = e.value;
-      }
-      break;
-  }
-}
-
-const refetchBcelHrmSelectors = _.debounce((value: string) => {
-  userBcelHrmQueryFilters.value = {
-    ...userBcelHrmQueryFilters.value,
-    filter_global: value,
-  };
-  if (!value) {
-    delete userBcelHrmQueryFilters.value.filter_global;
-  }
-
-  refreshUserBcelHrmSelector().then((_) => {
-    bcelHrmCreatedField.value = {
-      ...bcelHrmCreatedField.value,
-      options: userBcelHrmSelectors.value,
-    };
-
-    bcelHrmUpdatedField.value = {
-      ...bcelHrmUpdatedField.value,
-      options: userBcelHrmSelectors.value,
-    };
-  });
-}, 2000);
-
-async function handleOnSearchChange(e: any) {
-  refetchBcelHrmSelectors(e.value.target.value);
-}
-
-async function handleCreatedFormFieldsSubmit(e: any) {
+async function handleFormFieldsSubmit(e: any) {
   isCreating.value = true;
 
   try {
-    const resCreated = await $ppFetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
+    const res = await $ppFetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
       ignoreResponseError: true,
       method: "post",
       body: {
-        ...(e.username && {
-          username: e.username,
-        }),
-        ...(e.email && {
-          email: e.email,
-        }),
-        ...(e.password && {
-          password: e.password,
-        }),
-        ...(e.groups && {
-          group_names: e.groups.map((group: any) => group.name),
-        }),
-        ...(e.roles && {
-          role_names: e.roles.map((role: any) => role.name),
-        }),
-        ...(e.is_active !== "" && {
-          is_active: e.is_active,
-        }),
-        ...(e.is_deleted !== "" && {
-          is_deleted: e.is_deleted,
-        }),
-        ...(e.is_superadmin !== "" && {
-          is_superadmin: e.is_superadmin,
-        }),
-        ...(e.bcel_hrm.id && {
-          eid: e.bcel_hrm.eid,
-          fullname: e.bcel_hrm._fullname,
-        }),
+        fullname: e.fullname || undefined,
+        username: e.username || undefined,
+        email: e.email || undefined,
+        password: e.password || undefined,
+        is_active: e.is_active || undefined,
+        role_ids: e.roles.map?.((role: any) => role.id) || undefined,
       },
     });
 
@@ -984,7 +697,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       const formData = new FormData();
       formData.append("image", e["profile-image"]);
       const resUploaded = await $ppFetch<Response<any>>(
-        apiPath.image.upload + "/" + resCreated.data.id + "/user-profile-image",
+        apiPath.image.upload + "/" + res.data.id + "/user-profile-image",
         {
           ignoreResponseError: true,
           method: "post",
@@ -996,19 +709,17 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       }
     }
 
-    if (!resCreated.errors) {
+    if (res.status === 200) {
       addToast(message.created, "success");
       isCreatedDialogOpen.value = false;
       const dataTableFiltersCurrent = dataTableFilters.value;
-      if (currentPage.value > 1) {
-        delete dataTableFiltersCurrent["offset"];
-        currentPage.value = 1;
-      }
+      updateDataTableFilters("offset", undefined);
+      updateDataTableFilters("current_page", 1);
       dataTableFilters.value = {
         ...dataTableFiltersCurrent,
       };
     } else {
-      addToast(JSON.stringify(resCreated.errors), "error");
+      addToast(JSON.stringify(res.errors), "error");
     }
   } finally {
     isCreating.value = false;
@@ -1016,175 +727,54 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 }
 
 function handleCreatedFormOnUpdatingData() {
-  rolesCreatedField.value.options = roleSelectors.value?.data || [];
-  bcelHrmCreatedField.value.options = userBcelHrmSelectors.value;
+  updateRolesField("options", roleSelectors.value);
 }
 
-function handleCreatedFormOnHidden(e: any) {
-  usernameCreatedField.value.value = "";
-  emailCreatedField.value.value = "";
-  groupsCreatedField.value.value = "";
-  rolesCreatedField.value.value = "";
-  groupsCreatedField.value.options = [];
-  rolesCreatedField.value.options = [];
-  bcelHrmCreatedField.value.options = [];
-  bcelHrmCreatedField.value.isNull = false;
+function handleResetFields() {
+  resetFullnameField();
+  resetUsernameField();
+  resetEmailField();
+  resetPasswordField();
+  resetRePasswordField();
+  resetRolesField();
+  resetIsActiveField();
 }
 
-function handleUpdatedFormFieldsChange(e: any) {
-  switch (e.name) {
-    case "username":
-      {
-        usernameUpdatedField.value.value = e.value;
-      }
-      break;
-    case "email":
-      {
-        emailUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          emailUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-    case "roles":
-      {
-        rolesUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          rolesUpdatedField.value.value = e.value && e.value.length > 0 ? e.value : "";
-        }
-      }
-      break;
-    case "profile-image":
-      {
-        profileImageUpdatedField.value.isNull = e.isNull;
-        if (e.isNull) {
-          profileImageUpdatedField.value.value = "";
-        }
-        if (e.value !== undefined) {
-          profileImageUpdatedField.value.value = e.value;
-        }
-      }
-      break;
-    case "is_active":
-      {
-        isActiveUpdatedField.value.value = e.value;
-      }
-      break;
-    case "is_deleted":
-      {
-        isDeletedUpdatedField.value.value = e.value;
-      }
-      break;
-    case "is_superadmin":
-      {
-        isSuperadminUpdatedField.value.value = e.value;
-      }
-      break;
-    case "bcel_hrm":
-      {
-        bcelHrmUpdatedField.value.isNull = e.isNull;
-        if (e.value !== undefined) {
-          bcelHrmUpdatedField.value.value = e.value;
-        }
-        if (!e.value && bcelHrmUpdatedField.value.value) {
-          userBcelHrmQueryFilters.value = {
-            ...userBcelHrmQueryFilters.value,
-            filter_global: "",
-          };
-        }
-      }
-      break;
-  }
+function formOnHidden(e: any) {
+  handleResetFields();
+}
+
+function formFieldsChange(e: any) {
+  updateFullnameField("value", e.value, e.name);
+  updateUsernameField("value", e.value, e.name);
+  updateEmailField("value", e.value, e.name);
+  updateRolesField("value", e.value, e.name);
+  updatePasswordField("value", e.value, e.name);
+  updateRePasswordField("value", e.value, e.name);
+  updateIsActiveField("value", e.value, e.name);
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
 
   try {
-    const resUpdated = await $ppFetch<Response<any>>(
+    const res = await $ppFetch<Response<any>>(
       apiBaseUrl + apiPath.user.updateOne + "/" + idActiveUpdated.value,
       {
         ignoreResponseError: true,
         method: "PUT",
         body: {
-          ...(e.username && {
-            username: e.username,
-          }),
-          ...(emailUpdatedField.value.isNull
-            ? {
-                clear_email: true,
-              }
-            : {
-                ...(e.email && {
-                  email: e.email,
-                }),
-              }),
-          ...(e.password && {
-            password: e.password,
-          }),
-          ...(rolesUpdatedField.value.isNull
-            ? {
-                clear_roles: true,
-              }
-            : {
-                ...(e.roles && {
-                  role_ids: e.roles.map((role: any) => role.id),
-                }),
-              }),
-          ...(e.is_active !== "" && {
-            is_active: e.is_active,
-          }),
-          ...(e.is_deleted !== "" && {
-            is_deleted: e.is_deleted,
-          }),
-          ...(e.is_superadmin !== "" && {
-            is_superadmin: e.is_superadmin,
-          }),
-          ...(bcelHrmUpdatedField.value.isNull
-            ? {
-                clear_EID: true,
-                clear_fullname: true,
-              }
-            : {
-                ...(e.bcel_hrm.id && {
-                  eid: e.bcel_hrm.eid,
-                  fullname: e.bcel_hrm._fullname,
-                }),
-              }),
+          fullname: e.fullname || undefined,
+          username: e.username || undefined,
+          email: e.email || undefined,
+          password: e.password || undefined,
+          is_active: e.is_active || undefined,
+          role_ids: e.roles?.map?.((role: any) => role.id) || undefined,
         },
       },
     );
 
-    if (e["profile-image"]) {
-      const formData = new FormData();
-      formData.append("image", e["profile-image"]);
-      const resUploaded = await $ppFetch<Response<any>>(
-        apiBaseUrl + apiPath.image.upload + "/" + idActiveUpdated.value + "/user-profile-image",
-        {
-          ignoreResponseError: true,
-          method: "post",
-          body: formData,
-        },
-      );
-      if (resUploaded.errors) {
-        return addToast(JSON.stringify(resUploaded.errors), "error");
-      }
-    } else {
-      if (profileImageUpdatedField.value.defaultValue && profileImageUpdatedField.value.isNull) {
-        const resDeletedImage = await $ppFetch<Response<any>>(
-          apiBaseUrl + apiPath.image.delete + "/" + idActiveUpdated.value + "/user-profile-image",
-          {
-            ignoreResponseError: true,
-            method: "delete",
-          },
-        );
-        if (resDeletedImage.errors) {
-          return addToast(JSON.stringify(resDeletedImage.errors), "error");
-        }
-      }
-    }
-
-    if (!resUpdated.errors) {
+    if (res.status === 200) {
       addToast(message.updated, "success");
       isUpdatedDialogOpen.value = false;
 
@@ -1192,7 +782,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         ...dataTableFilters.value,
       };
     } else {
-      addToast(JSON.stringify(resUpdated.errors), "error");
+      addToast(JSON.stringify(res.errors), "error");
     }
   } finally {
     isUpdating.value = false;
@@ -1202,64 +792,17 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 function handleUpdatedFormOnUpdatingData(e: any) {
   idActiveUpdated.value = data.value[e]?.id || "";
   const userRoles = filterArrayObjectByKey(
-    roleSelectors.value?.data || [],
+    roleSelectors.value || [],
     data.value[e]?.roles || [],
     "id",
   ).map((role) => ({ id: role.id, name: role.name }));
-  const profileImagePath = data.value[e]?.image?.profile_image_path;
-  profileImageUpdatedField.value.value = profileImagePath || "";
-  profileImageUpdatedField.value.defaultValue = profileImagePath
-    ? `${apiBaseUrl}${apiPath.image.read}/user-profile-images?q=compressed_${profileImagePath}`
-    : "";
 
-  let bcelHrm = null;
-  if (data.value[e]?.eid)
-    userBcelHrmQueryFilters.value = {
-      ...userBcelHrmQueryFilters.value,
-      filter_global: data.value[e]?.eid || "",
-    };
-
-  refreshUserBcelHrmSelector().then((_) => {
-    bcelHrmUpdatedField.value = {
-      ...bcelHrmUpdatedField.value,
-      options: userBcelHrmSelectors.value,
-    };
-    bcelHrm = userBcelHrmSelectors.value.find((selector) => selector.eid === data.value[e]?.eid);
-    bcelHrmUpdatedField.value.value = bcelHrm || "";
-  });
-
-  usernameUpdatedField.value.value = data.value[e]?.username || "";
-  emailUpdatedField.value.value = data.value[e]?.email || "";
-  rolesUpdatedField.value.value = userRoles.length > 0 ? userRoles : "";
-  passwordUpdatedField.value.value = "";
-  rePasswordUpdatedField.value.value = "";
-  rolesUpdatedField.value.options = roleSelectors.value?.data || [];
-  isActiveUpdatedField.value.value = !!data.value[e]?.is_active;
-  isDeletedUpdatedField.value.value = !!data.value[e]?.is_deleted;
-  isSuperadminUpdatedField.value.value = !!data.value[e]?.is_superadmin;
-  bcelHrmUpdatedField.value.options = userBcelHrmSelectors.value || [];
-}
-
-function handleUpdatedFormOnHidden(e: any) {
-  profileImageUpdatedField.value.value = "";
-  profileImageUpdatedField.value.defaultValue = "";
-  profileImageUpdatedField.value.isNull = false;
-  usernameUpdatedField.value.value = "";
-  emailUpdatedField.value.value = "";
-  groupsUpdatedField.value.value = "";
-  rolesUpdatedField.value.value = "";
-  isActiveUpdatedField.value.value = false;
-  isDeletedUpdatedField.value.value = false;
-  isDeletedUpdatedField.value.value = false;
-
-  bcelHrmUpdatedField.value.value = "";
-  bcelHrmUpdatedField.value.isNull = false;
-  bcelHrmUpdatedField.value.options = [];
-
-  groupsUpdatedField.value.isNull = false;
-  rolesUpdatedField.value.isNull = false;
-  groupsUpdatedField.value.options = [];
-  rolesUpdatedField.value.value = [];
+  updateRolesField("options", roleSelectors.value);
+  updateRolesField("value", userRoles.length > 0 ? userRoles : "");
+  updateUsernameField("value", data.value[e]?.username || "");
+  updateEmailField("value", data.value[e]?.email || "");
+  updateFullnameField("value", data.value[e]?.fullname || "");
+  updateIsActiveField("value", data.value[e]?.is_active || "");
 }
 
 async function handleDeleteOne(index: number) {
@@ -1271,12 +814,11 @@ async function handleDeleteOne(index: number) {
     },
   );
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deleted, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
+    updateDataTableFilters("offset", undefined);
+    updateDataTableFilters("current_page", 1);
     dataTableFilters.value = {
       ...dataTableFiltersCurrent,
     };
@@ -1302,12 +844,11 @@ async function handleDeleteAllForever(indexes: number[]) {
     },
   );
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deletedForever, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
+    updateDataTableFilters("offset", undefined);
+    updateDataTableFilters("current_page", 1);
     dataTableFilters.value = {
       ...dataTableFiltersCurrent,
     };
@@ -1322,19 +863,18 @@ async function handleDeleteAllForever(indexes: number[]) {
 
 async function handleDeleteOneForever(index: number) {
   const res = await $ppFetch<Response<any>>(
-    apiBaseUrl + apiPath.user.delete + "/forever" + "?id=" + data.value[index]?.id,
+    apiBaseUrl + apiPath.user.delete + "?id=" + data.value[index]?.id,
     {
       ignoreResponseError: true,
       method: "DELETE",
     },
   );
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deletedForever, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
+    updateDataTableFilters("offset", 0);
+    updateDataTableFilters("current_page", 1);
     dataTableFilters.value = {
       ...dataTableFiltersCurrent,
     };
@@ -1359,12 +899,11 @@ async function handleDeleteAll(indexes: number[]) {
     },
   );
 
-  if (!res.errors) {
+  if (res.status === 200) {
     addToast(message.deleted, "success");
     const dataTableFiltersCurrent = dataTableFilters.value;
-    if (currentPage.value > 1) {
-      delete dataTableFiltersCurrent["offset"];
-    }
+    updateDataTableFilters("offset", 0);
+    updateDataTableFilters("current_page", 1);
     dataTableFilters.value = {
       ...dataTableFiltersCurrent,
     };
@@ -1378,9 +917,7 @@ async function handleDeleteAll(indexes: number[]) {
 }
 
 function handleExportXlsxTableData() {
-  exportTableToExcelFromJson(
-    data.value.map((item) => _.omit(item, ["is_active", "is_deleted", "is_superadmin"])),
-  );
+  exportTableToExcelFromJson(data.value);
 }
 
 const breadcrumbList = ref(
@@ -1396,61 +933,63 @@ const breadcrumbList = ref(
       <Breadcrumb :breadcrumbList />
     </div>
     <DataTable
+      sort-mode="attached"
       create-form-title="Create user"
       update-form-title="Update user"
-      :childTables="[{ accessor: 'roles', title: 'roles', type: 'array', columns: ['name'] }]"
       :rows="data"
       :rowStatus
       :columns="userColumns"
       :totalCount="totalCountUsers"
-      v-model:globalSearch="globalSearch"
+      v-model:globalSearch="dataTableFilters.filter_global"
       @globalSearchSubmit="handleGlobalSearchSubmit"
       :fieldsFilter="[
-        usernamefieldFilter,
+        fullnameFieldFilter,
+        usernameFieldFilter,
         emailFieldFilter,
-        ...(isRoleAllowed ? [createdAtBetweenFieldFilter, updatedAtBetweenFieldFilter] : []),
+        createdAtBetweenFieldFilter,
+        updatedAtBetweenFieldFilter,
       ]"
       :fieldsSort="[
+        noSort,
+        fullnameFieldSort,
         usernameFieldSort,
         emailFieldSort,
-        ...(isRoleAllowed ? [createdAtFieldSort, updatedAtFieldSort] : []),
+        lastLoginFieldSort,
+        createdAtFieldSort,
+        updatedAtFieldSort,
       ]"
-      :numberOfRowPerPage
-      :currentPage
+      :numberOfRowPerPage="dataTableFilters.limit"
+      :currentPage="dataTableFilters.current_page"
       v-model:isCreatedDialogOpen="isCreatedDialogOpen"
       v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
       :createdFormFields="[
-        usernameCreatedField,
-        emailCreatedField,
-        rolesCreatedField,
-        passwordCreatedField,
-        rePasswordCreatedField,
-        bcelHrmCreatedField,
-        isActiveCreatedField,
-        isDeletedCreatedField,
-        // profileImageCreatedField,
+        fullnameField,
+        usernameField,
+        emailField,
+        passwordField,
+        rePasswordField,
+        rolesField,
+        isActiveField,
       ]"
       :updatedFormFields="[
-        usernameUpdatedField,
-        emailUpdatedField,
-        rolesUpdatedField,
-        passwordUpdatedField,
-        rePasswordUpdatedField,
-        bcelHrmUpdatedField,
-        isActiveUpdatedField,
-        isDeletedUpdatedField,
-        // profileImageUpdatedField,
+        fullnameField,
+        usernameField,
+        emailField,
+        passwordField,
+        rePasswordField,
+        rolesField,
+        isActiveField,
       ]"
-      :createdFormSchema="createdUserchema"
+      :createdFormSchema="createdUserschema"
       :updatedFormSchema="updatedUserSchema"
       @exportXlsxTableData="handleExportXlsxTableData"
       @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-      @createdFormFieldsChange="handleCreatedFormFieldsChange"
-      @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
-      @createdFormOnHidden="handleCreatedFormOnHidden"
-      @updatedFormFieldsChange="handleUpdatedFormFieldsChange"
+      @createdFormFieldsChange="formFieldsChange"
+      @createdFormFieldsSubmit="handleFormFieldsSubmit"
+      @createdFormOnHidden="formOnHidden"
+      @updatedFormFieldsChange="formFieldsChange"
       @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-      @updatedFormOnHidden="handleUpdatedFormOnHidden"
+      @updatedFormOnHidden="formOnHidden"
       @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
       @deleteAll="handleDeleteAll"
       @deleteOne="handleDeleteOne"
@@ -1464,13 +1003,24 @@ const breadcrumbList = ref(
       @fieldSortChange="handleFieldSortChange"
       @onInput="handleOnSearchChange"
       @sortSubmit="handleSortSubmit"
-      :disabledAction="!isRoleAllowed"
-      :disabledCreating="!isRoleAllowed"
-      :disabledUpdating="!isRoleAllowed"
-      :disabledDeleting="!isRoleAllowed"
-      :disabled-deleting-forever="!isRoleAllowed"
+      :disabled-deleting-forever="true"
       :is-creating
       :is-updating
-    />
+    >
+      <template #childTable="{ index }">
+        <UserRoleDataTable
+          :rows="data[index]?.roles || []"
+          :rowStatus="data[index]?.roles && data[index].roles.length > 0 ? 'found' : 'not found'"
+        />
+      </template>
+    </DataTable>
   </PreLoad>
 </template>
+<style>
+.filter-popper .v-popper__inner {
+  overflow: unset;
+}
+.sort-popper .v-popper__inner {
+  overflow: unset;
+}
+</style>
