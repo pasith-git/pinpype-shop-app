@@ -20,6 +20,15 @@ const apiPath = {
     selector: "/roles/selectors",
     delete: "/roles",
   },
+
+  session: {
+    getAll: "/sessions",
+    createOne: "/sessions",
+    updateOne: "/sessions",
+    selector: "/sessions/selectors",
+    delete: "/sessions",
+  },
+
   permission: {
     getAll: "/permissions",
     createOne: "/permissions",

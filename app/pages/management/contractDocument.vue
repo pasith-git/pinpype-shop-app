@@ -34,19 +34,23 @@ import { openNewTab } from "~/utils/file";
 import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 
-const sideBarStore = useSideBarStore();
-
 const preAuthStore = usePreAuthStore();
 
 const featureStore = useFeatureStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
-const isRoleAllowed = computed(() =>
-  hasAtLeastOnePermissionOrRole(
-    [RoleSystem.SUPERADMIN],
-    preAuth.activeUser.value?.role_names || [],
-  ),
+const isRoleAllowed = ref(false);
+
+watch(
+  preAuth.activeUser,
+  (v) => {
+    isRoleAllowed.value = hasAtLeastOnePermissionOrRole(
+      [RoleSystem.SUPERADMIN],
+      v?.role_names || [],
+    );
+  },
+  { immediate: true },
 );
 
 const { addToast } = useToast();
@@ -81,6 +85,7 @@ const {
       rowStatus.value = "loading";
     },
     onResponse(context: any) {
+      isRoleAllowed.value = true;
       const xTotalLength = ((context.response._data || []) as any[]).length;
 
       totalCountMenus.value = xTotalLength !== 0 ? xTotalLength.toString() || "" : "";
@@ -90,7 +95,10 @@ const {
         rowStatus.value = "not found";
       }
     },
-    onResponseError(e: any) {
+    onResponseError(context: any) {
+      if (context.response.status === 403) {
+        isRoleAllowed.value = false;
+      }
       rowStatus.value = "not found";
     },
     onRefresh() {
@@ -979,12 +987,7 @@ async function handleDeleteOne(index: number) {
 
   if (res.status === 200) {
     addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
     resetOffset();
-
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
 
     dataTableFilters.value = {
       ...dataTableFilters.value,
@@ -1007,11 +1010,7 @@ async function handleDeleteAll(indexes: number[]) {
 
   if (res.status === 200) {
     addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
     resetOffset();
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
 
     dataTableFilters.value = {
       ...dataTableFilters.value,
@@ -1032,12 +1031,7 @@ async function handleDeleteOneForever(index: number) {
 
   if (res.status === 200) {
     addToast(message.deletedForever, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
     resetOffset();
-
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
 
     dataTableFilters.value = {
       ...dataTableFilters.value,
@@ -1061,12 +1055,7 @@ async function handleDeleteAllForever(indexes: number[]) {
 
   if (res.status === 200) {
     addToast(message.deletedForever, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
     resetOffset();
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
     dataTableFilters.value = {
       ...dataTableFilters.value,
     };

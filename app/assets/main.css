@@ -4,6 +4,10 @@
 @import "./scrollbar.css";
 @import "./tooltip.css";
 
+html {
+  overflow: hidden;
+}
+
 body {
   font-family: "Noto Sans", "Noto Sans Lao", sans-serif;
 }

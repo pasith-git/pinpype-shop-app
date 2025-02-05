@@ -1,7 +1,7 @@
-import FloatingVue from "floating-vue";
+import FloatingVue, { vTooltip } from "floating-vue";
 import { floatingVueTheme } from "@/themes";
 import "floating-vue/dist/style.css";
 
 export default defineNuxtPlugin(({ vueApp }) => {
-  vueApp.use(FloatingVue, floatingVueTheme);
+  vueApp.directive("ptooltip", vTooltip);
 });

@@ -2,10 +2,9 @@
 import type Menu from "@/interfaces/models/menu.model";
 import { Icon } from "@iconify/vue";
 import { provide, ref } from "vue";
-import { useSideBarStore } from "~/store/sidebar";
-import MenuListSideBar from "~/components/sidebar/MenuListSideBar.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
-import Tooltip from "~/components/tooltips/Tooltip.vue";
+import MenuListSideBar from "~/components/sidebar/MenuListSideBar.vue";
+import { useSideBarStore } from "~/store/sidebar";
 
 const sideBarStore = useSideBarStore();
 

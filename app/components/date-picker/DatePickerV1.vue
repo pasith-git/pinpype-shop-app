@@ -1,7 +1,6 @@
 <script setup lang="tsx">
 import dayjs from "@/helpers/dayjs.helper";
 import { Icon } from "@iconify/vue";
-import { vTooltip } from "floating-vue";
 const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const currentDate = ref(dayjs());
 

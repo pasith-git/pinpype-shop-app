@@ -5,5 +5,6 @@ export default interface DataTable {
   actions?: string;
   update?: string;
   delete?: string;
+  is_unactive?: boolean;
   can_delete_row?: boolean;
 }

@@ -1,20 +1,22 @@
 import dayjs from "@/helpers/dayjs.helper";
 import zod from "zod";
 
+export const zodString = zod.string().trim().min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" });
+
 export const zodPasswordSchema = zod
   .string()
-  .min(8, "Password must be at least 8 characters long")
+  .min(8, "Password ຕ້ອງບໍ່ຕ່ຳກວ່າ 8 ຕົວອັກສອນ")
   .refine((value) => /.*[A-Z].*/.test(value), {
-    message: "Password must contain at least one uppercase letter",
+    message: "Password ຕ້ອງປະກອບດ້ວຍຕົວອັກສອນໃຫຍ່ ຢ່າງໜ້ອຍ 1 ຕົວ",
   })
   .refine((value) => /.*[a-z].*/.test(value), {
-    message: "Password must contain at least one lowercase letter",
+    message: "Password ຕ້ອງປະກອບດ້ວຍຕົວອັກສອນນ້ອຍ ຢ່າງໜ້ອຍ 1 ຕົວ",
   })
   .refine((value) => /.*\d.*/.test(value), {
-    message: "Password must contain at least one digit",
+    message: "Password ຕ້ອງປະກອບດ້ວຍຕົວເລກ ຢ່າງໜ້ອຍ 1 ຕົວ",
   })
   .refine((value) => /.*[!@#$%^&*(),.?":{}|<>].*/.test(value), {
-    message: "Password must contain at least one special character",
+    message: `Password ຕ້ອງປະກອບດ້ວຍຕົວອັກສອນພິເສດ (*[!@#$%^&*(),.?":{}|<>) ຢ່າງໜ້ອຍ 1 ຕົວ`,
   });
 
 export const zodWebsiteSchema = zod
@@ -54,6 +56,8 @@ export const nonFalsySchema = zod.custom(
     message: "*ຕ້ອງປ້ອນຂໍ້ມູນ",
   },
 );
+
+export const allowedEmptySchema = zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" });
 
 export const noSpacesSchema = zod.string().refine((val) => val.trim() !== "", {
   message: "*ຕ້ອງປ້ອນຂໍ້ມູນ",

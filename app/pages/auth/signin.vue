@@ -71,7 +71,6 @@ async function handleSignInSubmit(e: any) {
     addToast(message.loggedIn + "...", "success");
     setTimeout(() => {
       window.location.href = "/";
-      signInLoading.value = false;
     }, 1000);
   } else {
     addToast(JSON.stringify(resLogin.errors), "error");

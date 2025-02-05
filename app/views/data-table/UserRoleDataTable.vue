@@ -156,8 +156,16 @@ const table = useVueTable(tableOptions.value);
             >
               <div class="grid cell-wrapper relative">
                 <template v-if="cell.getContext().getValue()">
-                  <div class="grid cell-wrapper relative">
-                    <span class="cell-tooltip"> {{ cell.renderValue() }}</span>
+                  <div
+                    class="grid cell-wrapper relative"
+                    v-ptooltip="{
+                      ariaId: 'cell',
+                      computeTransformOrigin: true,
+                      popperTriggers: ['hover'],
+                      content: cell.getValue(),
+                      placement: 'top',
+                    }"
+                  >
                     <span class="overflow-hidden text-ellipsis">
                       <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
                     </span>

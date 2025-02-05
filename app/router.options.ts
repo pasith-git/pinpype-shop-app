@@ -14,6 +14,7 @@ import ModificationDocument from "./pages/management/modificationDocument.vue";
 import ContractDocument from "./pages/management/contractDocument.vue";
 import DatePickerV1 from "./components/date-picker/DatePickerV1.vue";
 import TelecomSummary from "./pages/summary/telecomSummary.vue";
+import Session from "./pages/management/session.vue";
 
 export default {
   routes: (_routes) => [
@@ -75,6 +76,14 @@ export default {
           path: "/management/roles",
           components: {
             default: Role,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "management-sessions",
+          path: "/management/sessions",
+          components: {
+            default: Session,
             pageLoad: PageLoad,
           },
         },

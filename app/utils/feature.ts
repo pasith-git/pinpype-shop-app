@@ -17,3 +17,12 @@ export function generateBreadcrumb(breadcrumbs: BreadcrumbList[]): BreadcrumbLis
     };
   });
 }
+
+export function getUserAgentInfo(ua: string): string {
+  const platform: string = navigator.platform;
+
+  const browserMatch = ua.match(/chrome|firefox|safari|edge|opera/i);
+  const browser: string = browserMatch ? browserMatch[0] : "Unknown Browser";
+
+  return `Browser: ${browser}, Platform: ${platform}, User-Agent: ${ua}`;
+}

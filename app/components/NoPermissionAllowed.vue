@@ -9,7 +9,7 @@ const props = defineProps<NoPermissionAllowedProps>();
 <template>
   <div class="no-permissions-allowed flex flex-col justify-center items-center h-full pb-10">
     <span class="font-bold text-[1.25rem] text-center">{{
-      props.message || "You dont have permissions access to this page!"
+      props.message || "ບໍ່ມີໄດ້ຮັບສິດໃນການດຳເນີນການໜ້ານີ້ !"
     }}</span>
     <span class="mt-2">
       <Icon icon="teenyicons:calendar-no-access-solid" class="no-access" />

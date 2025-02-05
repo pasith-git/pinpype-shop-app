@@ -2,8 +2,6 @@
 import { useToast } from "@/lib/toast/useToast";
 import { Icon } from "@iconify/vue";
 import { computed } from "vue";
-import { apiPath } from "~/constants/api.constant";
-import Tooltip from "./tooltips/Tooltip.vue";
 import { getFileExtension, openNewTab } from "~/utils/file";
 
 const { addToast } = useToast();
@@ -82,16 +80,18 @@ const isHovered = ref(false);
       <div class="flex items-center gap-x-2">
         <span> ເປີດເອກະສານ</span>
         <span>|</span>
-        <Tooltip
-          :content="props.originalFileName || ''"
-          :triggers="['hover', 'focus']"
-          :popperTriggers="['hover', 'focus']"
+        <div
+          v-ptooltip="{
+            content: props.originalFileName || '',
+            popperTriggers: ['hover'],
+            placement: 'top',
+          }"
         >
           <div class="max-w-[150px] overflow-hidden flex mr-2 file-title">
             <div class="truncate w-fit">{{ props.originalFileName }}</div>
           </div>
           <Icon :icon="iconName" height="none" class="w-[27px] h-[27px]" />
-        </Tooltip>
+        </div>
       </div>
 
       <!-- <span class="extension">{{ extension }}</span> -->

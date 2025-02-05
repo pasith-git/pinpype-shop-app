@@ -8,7 +8,10 @@ export default defineNuxtConfig({
 
   devtools: { enabled: true },
 
+  plugins: [{ src: "~/plugins/floating-vue", mode: "client" }],
+
   modules: [
+    "floating-vue/nuxt",
     "@nuxtjs/i18n",
     "@unocss/nuxt",
     "@primevue/nuxt-module",

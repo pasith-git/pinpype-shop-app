@@ -1,13 +1,13 @@
 export const dateStr = {
-  readableDate: "DD-MM-YYYY",
-  readableDateTime: "DD-MM-YYYY HH:mm:ss",
+  readableDate: "DD/MM/YYYY",
+  readableDateTime: "DD/MM/YYYY HH:mm:ss",
   date: "DD/MM/YYYY",
   time: "HH:mm:ss",
   dateTime: "DD/MM/YYYY HH:mm:ss",
-  dbDatetime: "YYYY-MM-DD HH:mm:ss",
-  dbDatetimeWithoutSecond: "YYYY-MM-DD HH:mm",
+  dbDatetime: "DD/MM/YYYY HH:mm:ss",
+  dbDatetimeWithoutSecond: "DD/MM/YYYY HH:mm",
   dbDatetimeWithoutSecondSlash: "DD/MM/YYYY HH:mm",
-  dbDate: "YYYY-MM-DD",
+  dbDate: "DD/MM/YYYY",
 };
 
 export const acceptedMimeTypes = ["image/jpeg", "image/png", "image/jpg"];

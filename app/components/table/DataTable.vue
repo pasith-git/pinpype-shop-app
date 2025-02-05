@@ -12,7 +12,6 @@ import {
   type RowSelectionState,
   type TableOptionsWithReactiveData,
 } from "@tanstack/vue-table";
-import _ from "lodash";
 import Button from "primevue/button";
 import ConfirmDialog from "primevue/confirmdialog";
 import Dialog from "primevue/dialog";
@@ -21,21 +20,13 @@ import Menu from "primevue/menu";
 import Popover from "primevue/popover";
 import Select from "primevue/select";
 import { useConfirm } from "primevue/useconfirm";
-import { computed, ref, Teleport } from "vue";
+import { computed, ref } from "vue";
 import message from "~/constants/message.constant";
 import { useFeatureStore } from "~/store/feature";
 import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
-import { getNestedValue } from "~/utils/object";
-
-interface ChildTable {
-  title?: string;
-  type: "object" | "array";
-  accessor: string;
-  columns: string[];
-}
 
 export type RowStatus = "idle" | "loading" | "not found" | "found";
 
@@ -180,11 +171,16 @@ const items = ref([
       ...(props.addDisplayingModification
         ? [{ action: "display", label: "ສະແດງເອກະສານ", icon: "fa-solid:search" }]
         : []),
-      {
-        action: "update",
-        label: "ແກ້ໄຂ",
-        icon: "fa-solid:edit",
-      },
+
+      ...(!props.disabledUpdating
+        ? [
+            {
+              action: "update",
+              label: "ແກ້ໄຂ",
+              icon: "fa-solid:edit",
+            },
+          ]
+        : []),
       ...(props.addSavingSuccessModification
         ? [
             {
@@ -480,7 +476,7 @@ function handleSort(inputSortValue: string) {
         }"
       >
         <template #btn-submit>
-          <Button label="Submit" type="submit" class="mt-3 w-full">
+          <Button label="Submit" type="submit" class="mt-3 w-full h-[40px]">
             <template v-if="isCreating">
               <Spinner01 :loader-attributes="{ class: `!w-[20px] !h-[20px] !bg-white` }" />
             </template>
@@ -534,7 +530,11 @@ function handleSort(inputSortValue: string) {
         }"
       >
         <template #btn-submit>
-          <Button label="Submit" type="submit" class="mt-3 w-full" v-if="!props.disabledUpdating"
+          <Button
+            label="Submit"
+            type="submit"
+            class="mt-3 w-full h-[40px]"
+            v-if="!props.disabledUpdating"
             ><template v-if="isUpdating">
               <Spinner01 :loader-attributes="{ class: `!w-[20px] !h-[20px] !bg-white` }" />
             </template>
@@ -619,7 +619,7 @@ function handleSort(inputSortValue: string) {
             class="h-[35px]"
             size="small"
             severity="danger"
-            v-if="canDeleteMultiple && !disabledDeleting"
+            v-if="canDeleteMultiple && !disabledDeleting && !disabledDeletingForever"
             @click="requireDeleteAllForeverConfirmation"
           >
             <Icon icon="fa-solid:trash"></Icon>
@@ -827,7 +827,7 @@ function handleSort(inputSortValue: string) {
             <tr
               :class="{
                 'bg-[rgba(0,35,171,0.07)]': row.getIsSelected() || menuIndexFocused === index,
-                'bg-[#ff8888] inner-border-red': !!row.original?.is_deleted,
+                'bg-[#ff8888] inner-border-red': !!row.original?.is_unactive,
                 'parent-tr': true,
               }"
             >
@@ -847,13 +847,16 @@ function handleSort(inputSortValue: string) {
                       !cell.id.includes('is_')
                     "
                   >
-                    <div class="grid cell-wrapper relative w-fit">
-                      <span class="cell-tooltip"
-                        ><FlexRender
-                          class="!text-white !font-normal"
-                          :render="cell.column.columnDef.cell"
-                          :props="cell.getContext()"
-                      /></span>
+                    <div
+                      class="grid cell-wrapper relative w-fit"
+                      v-ptooltip="{
+                        ariaId: 'cell',
+                        computeTransformOrigin: true,
+                        popperTriggers: ['hover'],
+                        content: cell.getValue(),
+                        placement: 'top',
+                      }"
+                    >
                       <span class="overflow-hidden text-ellipsis">
                         <FlexRender
                           :render="cell.column.columnDef.cell"
@@ -981,7 +984,6 @@ function handleSort(inputSortValue: string) {
   bottom: 35px;
   opacity: 1;
 }
-
 .data-table {
   width: 100%;
   position: relative;

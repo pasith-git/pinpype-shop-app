@@ -4,7 +4,6 @@ import { Icon } from "@iconify/vue";
 import _ from "lodash";
 import { inject } from "vue";
 import DetectLink from "../link/DetectLink.vue";
-import Tooltip from "../tooltips/Tooltip.vue";
 
 const props = defineProps<MenuItemSideBarProps>();
 
@@ -53,81 +52,74 @@ const listExists = props.list && props.list.length > 0;
 
 <template>
   <div class="menu-item-sidebar-wrapper w-full">
-    <Tooltip
-      :content="title"
-      theme="customized-left-side-bar"
-      placement="right"
-      :distance="10"
-      :disabled="!isLeftSideBarExpanded"
-    >
-      <DetectLink :to="url" custom v-slot="{ isActive, navigate }">
-        <button
-          class="min-h-[40px] min-w-[40px] flex w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#E9E9E7] rounded-md my-[1px]"
+    <DetectLink :to="url" custom v-slot="{ isActive, navigate }">
+      <button
+        v-ptooltip="{ content: title, placement: 'right', popperTriggers: ['hover'], distance: 10 }"
+        class="min-h-[40px] min-w-[40px] flex w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#E9E9E7] rounded-md my-[1px]"
+        :class="{
+          '!bg-[#34d399] text-white !hover:bg-[#2fc68f] transition-all': route.path === url,
+          'bg-[#E9E9E7] !hover:bg-[#dfdfdf] transition-all': isToggle,
+        }"
+        :style="{
+          ...(!isLeftSideBarExpanded && {
+            paddingLeft: `${padding}px`,
+          }),
+          ...(!listExists &&
+            !url && {
+              opacity: 0.4,
+              pointerEvents: 'none',
+            }),
+        }"
+        v-on="{
+          ...(listExists && {
+            click: () => handleToggleMenuItem(id),
+          }),
+          ...(!listExists &&
+            url && {
+              click: () => navigate(),
+            }),
+        }"
+      >
+        <div
+          class="menu-item-sidebar-icon"
           :class="{
-            '!bg-[#34d399] text-white !hover:bg-[#2fc68f] transition-all': route.path === url,
-            'bg-[#E9E9E7] !hover:bg-[#dfdfdf] transition-all': isToggle,
-          }"
-          :style="{
-            ...(!isLeftSideBarExpanded && {
-              paddingLeft: `${padding}px`,
-            }),
-            ...(!listExists &&
-              !url && {
-                opacity: 0.4,
-                pointerEvents: 'none',
-              }),
-          }"
-          v-on="{
-            ...(listExists && {
-              click: () => handleToggleMenuItem(id),
-            }),
-            ...(!listExists &&
-              url && {
-                click: () => navigate(),
-              }),
+            'w-full text-xl flex justify-center': isLeftSideBarExpanded,
+            'pl-1': !isLeftSideBarExpanded,
           }"
         >
-          <div
-            class="menu-item-sidebar-icon"
-            :class="{
-              'w-full text-xl flex justify-center': isLeftSideBarExpanded,
-              'pl-1': !isLeftSideBarExpanded,
-            }"
-          >
-            <div class="flex p-1 icon items-center">
-              <Icon
-                :icon="icon || prefixIcon.name"
-                height="none"
-                :style="{
-                  width: `${prefixIcon.width}px`,
-                  height: `${prefixIcon.height}px`,
-                }"
-              />
-            </div>
+          <div class="flex p-1 icon items-center">
+            <Icon
+              :icon="icon || prefixIcon.name"
+              height="none"
+              :style="{
+                width: `${prefixIcon.width}px`,
+                height: `${prefixIcon.height}px`,
+              }"
+            />
           </div>
-          <template v-if="!isLeftSideBarExpanded">
-            <div class="text-left menu-item-sidebar-title grow ml-1 truncate">
-              {{ title }}
-            </div>
-            <div class="menu-item-sidebar-toggle mr-1" v-if="listExists">
-              <button class="flex">
-                <Icon
-                  icon="fa-solid:angle-right"
-                  class="transition"
-                  :class="{ 'rotate-90': isToggle }"
-                  height="none"
-                  style="width: 20px; height: 20px"
-                >
-                </Icon>
-              </button>
-            </div>
-          </template>
-        </button>
-      </DetectLink>
-    </Tooltip>
+        </div>
+        <template v-if="!isLeftSideBarExpanded">
+          <div class="text-left menu-item-sidebar-title grow ml-1 truncate">
+            {{ title }}
+          </div>
+          <div class="menu-item-sidebar-toggle mr-1" v-if="listExists">
+            <button class="flex">
+              <Icon
+                icon="fa-solid:angle-right"
+                class="transition"
+                :class="{ 'rotate-90': isToggle }"
+                height="none"
+                style="width: 20px; height: 20px"
+              >
+              </Icon>
+            </button>
+          </div>
+        </template>
+      </button>
+    </DetectLink>
     <Transition class="overflow-hidden">
       <div class="menu-item-sidebar-list" v-if="isToggle">
-        <ul class="text-[15px] flex flex-col menu-item-sidebar-list-menu gap-y-[0.5px]">
+        <ul class="text-[16px] flex flex-col menu-item-sidebar-list-menu gap-y-[0.5px]">
           <MenuItemSideBar
             v-for="menu in list"
             :key="menu.id"

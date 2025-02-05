@@ -1,33 +1,31 @@
 <script setup lang="tsx">
-import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { Icon } from "@iconify/vue";
-import { createColumnHelper } from "@tanstack/vue-table";
-import Checkbox from "primevue/checkbox";
-import qs from "qs";
-import { h } from "vue";
 import Null from "@/components/feature/Null.vue";
+import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import { apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import type Role from "@/interfaces/models/role.model";
+import { RoleSystem } from "@/interfaces/models/role.model";
 import { useToast } from "@/lib/toast/useToast";
 import { createRoleSchema, updateRoleSchema } from "@/schemas/role.schema";
-import type DataTableFilter from "@/types/dataTableFilter";
 import type { DynamicField } from "@/types/field";
+import { dynamicMultiSort } from "@/utils/array";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
-import { dynamicMultiSort, filterArrayObjectByKey } from "@/utils/array";
-import { usePreAuthStore } from "~/store/preAuth";
-import { RoleSystem } from "@/interfaces/models/role.model";
-import NoPermissionAllowed from "../../components/NoPermissionAllowed.vue";
+import { createColumnHelper } from "@tanstack/vue-table";
+import Checkbox from "primevue/checkbox";
+import qs from "qs";
+import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
+import { useRefRef } from "~/composables/useRefRef";
 import { useFeatureStore } from "~/store/feature";
+import { usePreAuthStore } from "~/store/preAuth";
+import { generateBreadcrumb } from "~/utils/feature";
 import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
-import { generateBreadcrumb } from "~/utils/feature";
-import { useRefRef } from "~/composables/useRefRef";
+import NoPermissionAllowed from "../../components/NoPermissionAllowed.vue";
 
 const preAuthStore = usePreAuthStore();
 
@@ -39,12 +37,19 @@ const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
 
-const isRoleAllowed = computed(() =>
-  hasAtLeastOnePermissionOrRole(
-    [RoleSystem.SUPERADMIN],
-    preAuth.activeUser.value?.role_names || [],
-  ),
+const isRoleAllowed = ref(false);
+
+watch(
+  preAuth.activeUser,
+  (v) => {
+    isRoleAllowed.value = hasAtLeastOnePermissionOrRole(
+      [RoleSystem.SUPERADMIN],
+      v?.role_names || [],
+    );
+  },
+  { immediate: true },
 );
+
 const isCreating = ref(false);
 const isUpdating = ref(false);
 
@@ -76,6 +81,7 @@ const {
       rowStatus.value = "loading";
     },
     onResponse(context: any) {
+      isRoleAllowed.value = true;
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountRoles.value = xTotalLength !== "0" ? xTotalLength || "" : "";
       if (totalCountRoles.value) {
@@ -84,7 +90,10 @@ const {
         rowStatus.value = "not found";
       }
     },
-    onResponseError() {
+    onResponseError(context: any) {
+      if (context.response.status === 403) {
+        isRoleAllowed.value = false;
+      }
       rowStatus.value = "not found";
     },
     onRefresh() {
@@ -110,14 +119,10 @@ function sortData(v: any[], sorts: any) {
 function mutateData(v: any[]) {
   return v.map((value, index) => ({
     no: dataTableFilters.value.limit
-      ? (
-          index +
-          1 +
-          (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
-        ).toString()
-      : (index + 1).toString(),
-    readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
-    readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
+      ? index + 1 + (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
+      : index + 1,
+    readable_created_at: dayjs(value.created_at).format(dateStr.dateTime),
+    readable_updated_at: dayjs(value.updated_at).format(dateStr.dateTime),
     can_delete_row: true,
     ...value,
   }));
@@ -342,16 +347,16 @@ watch(
 function handleResetFieldSorts() {
   resetNoSort();
   resetNameFieldSort();
-  resetNameFieldSort();
+  resetDescriptionFieldSort();
   resetCreatedAtFieldSort();
   resetUpdatedAtFieldSort();
 }
 
 function handleFieldFilterChange(e: any) {
-  updateNameFieldSort("value", e.value, e.name);
-  updateDescriptionFieldSort("value", e.value, e.name);
-  updateCreatedAtFieldSort("value", e.value, e.name);
-  updateUpdatedAtFieldSort("value", e.value, e.name);
+  updateNameFieldFilter("value", e.value, e.name);
+  updateDescriptionFieldFilter("value", e.value, e.name);
+  updateCreatedAtBetweenFieldFilter("value", e.value, e.name);
+  updateUpdatedAtBetweenFieldFilter("value", e.value, e.name);
 }
 
 function handleGlobalSearchSubmit() {
@@ -692,7 +697,7 @@ const breadcrumbList = ref(
         @filterSubmit="handleFilterSubmit"
         @fieldSortChange="handleFieldSortChange"
         @sortSubmit="handleSortSubmit"
-        :disabled-deleting-forever="!isRoleAllowed"
+        :disabled-deleting-forever="true"
         :is-creating
         :is-updating
       />

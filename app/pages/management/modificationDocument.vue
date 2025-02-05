@@ -36,11 +36,17 @@ const preAuthStore = usePreAuthStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
-const isRoleAllowed = computed(() =>
-  hasAtLeastOnePermissionOrRole(
-    [RoleSystem.SUPERADMIN],
-    preAuth.activeUser.value?.role_names || [],
-  ),
+const isRoleAllowed = ref(false);
+
+watch(
+  preAuth.activeUser,
+  (v) => {
+    isRoleAllowed.value = hasAtLeastOnePermissionOrRole(
+      [RoleSystem.SUPERADMIN],
+      v?.role_names || [],
+    );
+  },
+  { immediate: true },
 );
 
 const { addToast } = useToast();
@@ -83,6 +89,7 @@ const {
         rowStatus.value = "loading";
       },
       onResponse(context: any) {
+        isRoleAllowed.value = true;
         const xTotalLength = ((context.response._data || []) as any[]).length;
 
         totalCountMenus.value = xTotalLength !== 0 ? xTotalLength.toString() || "" : "";
@@ -92,7 +99,10 @@ const {
           rowStatus.value = "not found";
         }
       },
-      onResponseError(e: any) {
+      onResponseError(context: any) {
+        if (context.response.status === 403) {
+          isRoleAllowed.value = false;
+        }
         rowStatus.value = "not found";
       },
       onRefresh() {

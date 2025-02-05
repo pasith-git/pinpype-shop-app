@@ -1,18 +1,15 @@
 <script setup lang="tsx">
 import { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import dayjs from "@/helpers/dayjs.helper";
-import type Response from "@/interfaces/models/response.model";
-import type User from "@/interfaces/models/user.model";
 import { useToast } from "@/lib/toast/useToast";
+import { Icon } from "@iconify/vue";
 import Tag from "primevue/tag";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { usePreAuthStore } from "~/store/preAuth";
 import { generateBreadcrumb } from "~/utils/feature";
 import { bgHexColor, textHexColor } from "~/utils/randomColor";
-import { Icon } from "@iconify/vue";
 
 const { addToast } = useToast();
 
@@ -20,38 +17,10 @@ const { $ppFetch } = useNuxtApp();
 
 const preAuthStore = usePreAuthStore();
 
+const preAuth = storeToRefs(preAuthStore);
+
 const totalCountUsers = ref("");
 const rowStatus = ref<RowStatus>("idle");
-
-const {
-  data: userData,
-  status,
-  refresh: userRefresh,
-} = useAsyncData(`data`, () =>
-  $ppFetch<Response<User[]>>(apiPath.user.getAll, {
-    query: {
-      filter_equal_by_id: preAuthStore.activeUser?.id,
-    },
-    onRequest() {
-      rowStatus.value = "loading";
-    },
-    onResponse(context: any) {
-      const xTotalLength = context.response.headers.get("X-total-length");
-      totalCountUsers.value = xTotalLength !== "0" ? xTotalLength || "" : "";
-      if (totalCountUsers.value) {
-        rowStatus.value = "found";
-      } else {
-        rowStatus.value = "not found";
-      }
-    },
-    onResponseError() {
-      rowStatus.value = "not found";
-    },
-    onRefresh() {
-      userRefresh();
-    },
-  }),
-);
 
 const breadcrumbList = ref(
   generateBreadcrumb([
@@ -60,7 +29,7 @@ const breadcrumbList = ref(
   ]),
 );
 
-const activeUser = computed(() => userData.value?.data?.[0] || null);
+const activeUser = computed(() => preAuth.activeUser.value || null);
 
 function setDefaultImage(event: Event) {
   const target = event.target as HTMLImageElement;
@@ -107,7 +76,7 @@ function setDefaultImage(event: Event) {
             v-if="preAuthStore.activeUser?.role_names"
           >
             <div
-              class="trello-shadow"
+              class="amazon-shadow"
               v-for="role in preAuthStore.activeUser?.role_names"
               :style="{ color: textHexColor(role), background: bgHexColor(role) }"
             >
@@ -122,9 +91,7 @@ function setDefaultImage(event: Event) {
             <span class="font-bold">Last login</span>
             <span class="text-sm font-bold color-[var(--default-semi-text)]">{{
               activeUser.last_login
-                ? dayjs.utc(activeUser.last_login).tz().format(dateStr.dbDatetimeWithoutSecond) +
-                  " " +
-                  `(${dayjs.utc().tz().format("Z")})`
+                ? dayjs(activeUser.last_login).format(dateStr.dbDatetimeWithoutSecond)
                 : "null"
             }}</span>
           </div>

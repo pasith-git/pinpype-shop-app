@@ -28,7 +28,6 @@ import { dynamicMultiSort, filterArrayObjectByKey } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
 import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
-import MenuChildrenDatable from "~/views/data-table/MenuChildrenDatable.vue";
 import MenuParentDataTable from "~/views/data-table/MenuParentDataTable.vue";
 
 const sideBarStore = useSideBarStore();
@@ -39,11 +38,17 @@ const featureStore = useFeatureStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
-const isRoleAllowed = computed(() =>
-  hasAtLeastOnePermissionOrRole(
-    [RoleSystem.SUPERADMIN],
-    preAuth.activeUser.value?.role_names || [],
-  ),
+const isRoleAllowed = ref(false);
+
+watch(
+  preAuth.activeUser,
+  (v) => {
+    isRoleAllowed.value = hasAtLeastOnePermissionOrRole(
+      [RoleSystem.SUPERADMIN],
+      v?.role_names || [],
+    );
+  },
+  { immediate: true },
 );
 
 const { addToast } = useToast();
@@ -81,6 +86,7 @@ const {
       rowStatus.value = "loading";
     },
     onResponse(context: any) {
+      isRoleAllowed.value = true;
       const xTotalLength = context.response.headers.get("X-total-length");
 
       totalCountMenus.value = xTotalLength !== "0" ? xTotalLength || "" : "";
@@ -90,7 +96,10 @@ const {
         rowStatus.value = "not found";
       }
     },
-    onResponseError() {
+    onResponseError(context: any) {
+      if (context.response.status === 403) {
+        isRoleAllowed.value = false;
+      }
       rowStatus.value = "not found";
     },
     onRefresh() {
@@ -103,7 +112,7 @@ watch(dataTableFilters, (v) => {
   menuRefresh();
 });
 
-function sortData(v: any[], sorts: any) {
+function sortData(v: Menu[], sorts: any) {
   return dynamicMultiSort(v, [
     { key: "no", order: sorts?.["sort_by_no"] },
     { key: "title", order: sorts?.["sort_by_title"] },
@@ -115,17 +124,13 @@ function sortData(v: any[], sorts: any) {
   ]);
 }
 
-function mutateData(v: any[]) {
+function mutateData(v: Menu[]) {
   return v.map((value, index) => ({
     no: dataTableFilters.value.limit
-      ? (
-          index +
-          1 +
-          (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
-        ).toString()
-      : (index + 1).toString(),
-    readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
-    readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
+      ? index + 1 + (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
+      : index + 1,
+    readable_created_at: dayjs(value.created_at).format(dateStr.dateTime),
+    readable_updated_at: dayjs(value.updated_at).format(dateStr.dateTime),
     can_delete_row: true,
     ...value,
   }));
@@ -246,14 +251,14 @@ const mainColumns = [
     header: () => "Order number",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("readable_created_at", {
-    id: "readable_created_at",
+  columnHelper.accessor((row) => row.readable_created_at, {
+    id: "created_at",
     cell: (info) => info.getValue(),
     header: () => "Created at",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("readable_updated_at", {
-    id: "readable_updated_at",
+  columnHelper.accessor((row) => row.readable_updated_at, {
+    id: "updated_at",
     cell: (info) => info.getValue(),
     header: () => "Updated at",
     footer: (props) => props.column.id,
@@ -680,7 +685,7 @@ const {
   inputAttributes: {
     appendToBody: true,
     placeholder: "Parent menu",
-    label: "title",
+    label: "name",
     class: "h-[40px]",
   },
 });
@@ -765,12 +770,12 @@ async function handleCreatedFormFieldsSubmit(e: any) {
     if (res.status === 200) {
       addToast(message.created, "success");
       isCreatedDialogOpen.value = false;
-      const dataTableFiltersCurrent = dataTableFilters.value;
       updateDataTableFilters("offset", undefined);
       updateDataTableFilters("current_page", 1);
       dataTableFilters.value = {
-        ...dataTableFiltersCurrent,
+        ...dataTableFilters.value,
       };
+      sideBarStore.fetchSideBar();
     } else {
       addToast(JSON.stringify(res.errors), "error");
     }
@@ -926,6 +931,7 @@ const breadcrumbList = ref(
     { name: "menus", url: "/management/menus" },
   ]),
 );
+const route = useRoute();
 </script>
 <template>
   <PreLoad>
@@ -1013,14 +1019,6 @@ const breadcrumbList = ref(
             <MenuParentDataTable
               :rows="data[index]?.parent_menu?.id ? [data[index]?.parent_menu] : []"
               :rowStatus="data[index]?.parent_menu?.id ? 'found' : 'not found'"
-            />
-            <MenuChildrenDatable
-              :rows="data[index]?.sub_menus || []"
-              :rowStatus="
-                data[index]?.sub_menus?.length && data[index]?.sub_menus?.length > 0
-                  ? 'found'
-                  : 'not found'
-              "
             />
           </div>
         </template>

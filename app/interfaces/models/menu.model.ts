@@ -18,5 +18,4 @@ export default interface Menu extends DataTable {
   list: any[];
   readable_created_at?: string;
   readable_updated_at?: string;
-  is_deleted?: number;
 }

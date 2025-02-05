@@ -6,9 +6,10 @@ import message from "@/constants/message.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import type Role from "@/interfaces/models/role.model";
+import { RoleSystem } from "@/interfaces/models/role.model";
 import type User from "@/interfaces/models/user.model";
 import { useToast } from "@/lib/toast/useToast";
-import { createdUserschema, updatedUserSchema } from "@/schemas/user.schema";
+import { createdUserSchema, updatedUserSchema } from "@/schemas/user.schema";
 import type { DynamicField } from "@/types/field";
 import { dynamicMultiSort, filterArrayObjectByKey } from "@/utils/array";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
@@ -36,6 +37,19 @@ const preAuth = storeToRefs(preAuthStore);
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
+
+const isRoleAllowed = ref(false);
+
+watch(
+  preAuth.activeUser,
+  (v) => {
+    isRoleAllowed.value = hasAtLeastOnePermissionOrRole(
+      [RoleSystem.SUPERADMIN],
+      v?.role_names || [],
+    );
+  },
+  { immediate: true },
+);
 
 const isCreating = ref(false);
 const isUpdating = ref(false);
@@ -67,6 +81,7 @@ const {
       rowStatus.value = "loading";
     },
     onResponse(context: any) {
+      isRoleAllowed.value = true;
       const xTotalLength = context.response.headers.get("X-total-length");
       totalCountUsers.value = xTotalLength !== "0" ? xTotalLength || "" : "";
       if (totalCountUsers.value) {
@@ -75,7 +90,10 @@ const {
         rowStatus.value = "not found";
       }
     },
-    onResponseError() {
+    onResponseError(context: any) {
+      if (context.response.status === 403) {
+        isRoleAllowed.value = false;
+      }
       rowStatus.value = "not found";
     },
     onRefresh() {
@@ -115,20 +133,18 @@ function sortData(v: any[], sorts: any) {
   ]);
 }
 
-function mutateData(v: any[]) {
+function mutateData(v: User[]) {
   return v.map((value, index) => ({
     no: dataTableFilters.value.limit
-      ? (
-          index +
-          1 +
-          (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
-        ).toString()
-      : (index + 1).toString(),
+      ? index + 1 + (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
+      : index + 1,
     ...(value.last_login && {
-      readable_last_login: dayjs.utc(value.last_login).tz().format(dateStr.dateTime),
+      readable_last_login: dayjs(value.last_login).format(dateStr.dateTime),
     }),
-    readable_created_at: dayjs.utc(value.created_at).tz().format(dateStr.dateTime),
-    readable_updated_at: dayjs.utc(value.updated_at).tz().format(dateStr.dateTime),
+    readable_created_at: dayjs(value.created_at).format(dateStr.dateTime),
+    readable_updated_at: dayjs(value.updated_at).format(dateStr.dateTime),
+    is_unactive: !value.is_active || !!value.is_deleted,
+    can_delete_row: true,
     ...value,
   }));
 }
@@ -210,6 +226,18 @@ const mainColumns = [
     id: "email",
     cell: (info) => info.getValue() || h(Null),
     header: () => "Email",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("user_level", {
+    id: "user_level",
+    cell: (info) => info.getValue() || h(Null),
+    header: "User level",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor("department_no", {
+    id: "department_no",
+    cell: (info) => info.getValue() || h(Null),
+    header: "Department no",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.readable_last_login, {
@@ -387,6 +415,30 @@ const {
 });
 
 const {
+  value: userLevelSort,
+  update: updateUserLevelSort,
+  reset: resetUserLevelSort,
+} = useRefRef<DynamicField>({
+  id: "user_level",
+  name: "sort_by_user_level",
+  type: "sort",
+  label: "user_level",
+  value: "",
+});
+
+const {
+  value: departmentNoSort,
+  update: updateDepartmentNoSort,
+  reset: resetDepartmentNoSort,
+} = useRefRef<DynamicField>({
+  id: "department_no",
+  name: "sort_by_department_no",
+  type: "sort",
+  label: "department_no",
+  value: "",
+});
+
+const {
   value: lastLoginFieldSort,
   update: updateLastLoginFieldSort,
   reset: resetLastLoginFieldSort,
@@ -443,6 +495,9 @@ function handleResetFieldSorts() {
   resetFullnameFieldSort();
   resetUsernameFieldSort();
   resetEmailFieldSort();
+  resetUserLevelSort();
+  resetDepartmentNoSort();
+  resetLastLoginFieldSort();
   resetCreatedAtFieldSort();
   resetUpdatedAtFieldSort();
 }
@@ -468,6 +523,8 @@ function handleFieldSortChange(e: any) {
   updateFullnameFieldSort("value", e.value, e.name);
   updateUsernameFieldSort("value", e.value, e.name);
   updateEmailFieldSort("value", e.value, e.name);
+  updateUserLevelSort("value", e.value, e.name);
+  updateDepartmentNoSort("value", e.value, e.name);
   updateLastLoginFieldSort("value", e.value, e.name);
   updateCreatedAtFieldSort("value", e.value, e.name);
   updateUpdatedAtFieldSort("value", e.value, e.name);
@@ -478,14 +535,8 @@ function handleFilterSubmit(e: any) {
     e.filter_date_time_between_by_created_at &&
     e.filter_date_time_between_by_created_at.length === 2
       ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
+          dayjs(e.filter_date_time_between_by_created_at[0]).second(0).format(dateStr.dbDatetime),
+          dayjs(e.filter_date_time_between_by_created_at[1]).second(59).format(dateStr.dbDatetime),
         ].join(", ")
       : "";
 
@@ -676,7 +727,7 @@ const idActiveUpdated = ref();
 
 async function handleOnSearchChange(e: any) {}
 
-async function handleFormFieldsSubmit(e: any) {
+async function handleCreateFormFieldsSubmit(e: any) {
   isCreating.value = true;
 
   try {
@@ -744,14 +795,18 @@ function formOnHidden(e: any) {
   handleResetFields();
 }
 
-function formFieldsChange(e: any) {
-  updateFullnameField("value", e.value, e.name);
-  updateUsernameField("value", e.value, e.name);
-  updateEmailField("value", e.value, e.name);
-  updateRolesField("value", e.value, e.name);
-  updatePasswordField("value", e.value, e.name);
-  updateRePasswordField("value", e.value, e.name);
-  updateIsActiveField("value", e.value, e.name);
+function handleFormFieldsChange(e: any) {
+  if (e.isNull === undefined) {
+    updateFullnameField("value", e.value, e.name);
+    updateUsernameField("value", e.value, e.name);
+    updateEmailField("value", e.value, e.name);
+    updateRolesField("value", e.value, e.name);
+    updatePasswordField("value", e.value, e.name);
+    updateRePasswordField("value", e.value, e.name);
+    updateIsActiveField("value", e.value, e.name);
+  } else {
+    updateFullnameField("isNull", e.isNull, e.name);
+  }
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
@@ -768,7 +823,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
           username: e.username || undefined,
           email: e.email || undefined,
           password: e.password || undefined,
-          is_active: e.is_active || undefined,
+          is_active: e.is_active,
           role_ids: e.roles?.map?.((role: any) => role.id) || undefined,
         },
       },
@@ -802,7 +857,9 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   updateUsernameField("value", data.value[e]?.username || "");
   updateEmailField("value", data.value[e]?.email || "");
   updateFullnameField("value", data.value[e]?.fullname || "");
-  updateIsActiveField("value", data.value[e]?.is_active || "");
+  updateIsActiveField("value", !!data.value[e]?.is_active);
+
+  updateFullnameField("canBeNull", true);
 }
 
 async function handleDeleteOne(index: number) {
@@ -816,13 +873,8 @@ async function handleDeleteOne(index: number) {
 
   if (res.status === 200) {
     addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
     updateDataTableFilters("offset", undefined);
     updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
     dataTableFilters.value = {
       ...dataTableFilters.value,
     };
@@ -846,13 +898,8 @@ async function handleDeleteAllForever(indexes: number[]) {
 
   if (res.status === 200) {
     addToast(message.deletedForever, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
     updateDataTableFilters("offset", undefined);
     updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
-
     dataTableFilters.value = {
       ...dataTableFilters.value,
     };
@@ -872,12 +919,8 @@ async function handleDeleteOneForever(index: number) {
 
   if (res.status === 200) {
     addToast(message.deletedForever, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
     updateDataTableFilters("offset", 0);
     updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
 
     dataTableFilters.value = {
       ...dataTableFilters.value,
@@ -901,12 +944,8 @@ async function handleDeleteAll(indexes: number[]) {
 
   if (res.status === 200) {
     addToast(message.deleted, "success");
-    const dataTableFiltersCurrent = dataTableFilters.value;
     updateDataTableFilters("offset", 0);
     updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFiltersCurrent,
-    };
 
     dataTableFilters.value = {
       ...dataTableFilters.value,
@@ -929,91 +968,96 @@ const breadcrumbList = ref(
 </script>
 <template>
   <PreLoad>
-    <div class="management-breadcrumb mb-4">
-      <Breadcrumb :breadcrumbList />
-    </div>
-    <DataTable
-      sort-mode="attached"
-      create-form-title="Create user"
-      update-form-title="Update user"
-      :rows="data"
-      :rowStatus
-      :columns="userColumns"
-      :totalCount="totalCountUsers"
-      v-model:globalSearch="dataTableFilters.filter_global"
-      @globalSearchSubmit="handleGlobalSearchSubmit"
-      :fieldsFilter="[
-        fullnameFieldFilter,
-        usernameFieldFilter,
-        emailFieldFilter,
-        createdAtBetweenFieldFilter,
-        updatedAtBetweenFieldFilter,
-      ]"
-      :fieldsSort="[
-        noSort,
-        fullnameFieldSort,
-        usernameFieldSort,
-        emailFieldSort,
-        lastLoginFieldSort,
-        createdAtFieldSort,
-        updatedAtFieldSort,
-      ]"
-      :numberOfRowPerPage="dataTableFilters.limit"
-      :currentPage="dataTableFilters.current_page"
-      v-model:isCreatedDialogOpen="isCreatedDialogOpen"
-      v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-      :createdFormFields="[
-        fullnameField,
-        usernameField,
-        emailField,
-        passwordField,
-        rePasswordField,
-        rolesField,
-        isActiveField,
-      ]"
-      :updatedFormFields="[
-        fullnameField,
-        usernameField,
-        emailField,
-        passwordField,
-        rePasswordField,
-        rolesField,
-        isActiveField,
-      ]"
-      :createdFormSchema="createdUserschema"
-      :updatedFormSchema="updatedUserSchema"
-      @exportXlsxTableData="handleExportXlsxTableData"
-      @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
-      @createdFormFieldsChange="formFieldsChange"
-      @createdFormFieldsSubmit="handleFormFieldsSubmit"
-      @createdFormOnHidden="formOnHidden"
-      @updatedFormFieldsChange="formFieldsChange"
-      @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
-      @updatedFormOnHidden="formOnHidden"
-      @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
-      @deleteAll="handleDeleteAll"
-      @deleteOne="handleDeleteOne"
-      @deleteAllForever="handleDeleteAllForever"
-      @deleteOneForever="handleDeleteOneForever"
-      @pageSelectionChange="handlePageSelectionChange"
-      @paginationChange="handlePaginationChange"
-      @fieldFilterChange="handleFieldFilterChange"
-      @resetFilters="handleResetFilters"
-      @filterSubmit="handleFilterSubmit"
-      @fieldSortChange="handleFieldSortChange"
-      @onInput="handleOnSearchChange"
-      @sortSubmit="handleSortSubmit"
-      :disabled-deleting-forever="true"
-      :is-creating
-      :is-updating
-    >
-      <template #childTable="{ index }">
-        <UserRoleDataTable
-          :rows="data[index]?.roles || []"
-          :rowStatus="data[index]?.roles && data[index].roles.length > 0 ? 'found' : 'not found'"
-        />
-      </template>
-    </DataTable>
+    <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />
+    <template v-else>
+      <div class="management-breadcrumb mb-4">
+        <Breadcrumb :breadcrumbList />
+      </div>
+      <DataTable
+        sort-mode="attached"
+        create-form-title="Create user"
+        update-form-title="Update user"
+        :rows="data"
+        :rowStatus
+        :columns="userColumns"
+        :totalCount="totalCountUsers"
+        v-model:globalSearch="dataTableFilters.filter_global"
+        @globalSearchSubmit="handleGlobalSearchSubmit"
+        :fieldsFilter="[
+          fullnameFieldFilter,
+          usernameFieldFilter,
+          emailFieldFilter,
+          createdAtBetweenFieldFilter,
+          updatedAtBetweenFieldFilter,
+        ]"
+        :fieldsSort="[
+          noSort,
+          fullnameFieldSort,
+          usernameFieldSort,
+          emailFieldSort,
+          userLevelSort,
+          departmentNoSort,
+          lastLoginFieldSort,
+          createdAtFieldSort,
+          updatedAtFieldSort,
+        ]"
+        :numberOfRowPerPage="dataTableFilters.limit"
+        :currentPage="dataTableFilters.current_page"
+        v-model:isCreatedDialogOpen="isCreatedDialogOpen"
+        v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
+        :createdFormFields="[
+          fullnameField,
+          usernameField,
+          emailField,
+          passwordField,
+          rePasswordField,
+          rolesField,
+          isActiveField,
+        ]"
+        :updatedFormFields="[
+          fullnameField,
+          usernameField,
+          emailField,
+          passwordField,
+          rePasswordField,
+          rolesField,
+          isActiveField,
+        ]"
+        :createdFormSchema="createdUserSchema"
+        :updatedFormSchema="updatedUserSchema"
+        @exportXlsxTableData="handleExportXlsxTableData"
+        @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
+        @createdFormFieldsChange="handleFormFieldsChange"
+        @createdFormFieldsSubmit="handleCreateFormFieldsSubmit"
+        @createdFormOnHidden="formOnHidden"
+        @updatedFormFieldsChange="handleFormFieldsChange"
+        @updatedFormFieldsSubmit="handleUpdatedFormFieldsSubmit"
+        @updatedFormOnHidden="formOnHidden"
+        @updatedFormOnUpdatingData="handleUpdatedFormOnUpdatingData"
+        @deleteAll="handleDeleteAll"
+        @deleteOne="handleDeleteOne"
+        @deleteAllForever="handleDeleteAllForever"
+        @deleteOneForever="handleDeleteOneForever"
+        @pageSelectionChange="handlePageSelectionChange"
+        @paginationChange="handlePaginationChange"
+        @fieldFilterChange="handleFieldFilterChange"
+        @resetFilters="handleResetFilters"
+        @filterSubmit="handleFilterSubmit"
+        @fieldSortChange="handleFieldSortChange"
+        @onInput="handleOnSearchChange"
+        @sortSubmit="handleSortSubmit"
+        :disabled-deleting-forever="true"
+        :is-creating
+        :is-updating
+      >
+        <template #childTable="{ index }">
+          <UserRoleDataTable
+            :rows="data[index]?.roles || []"
+            :rowStatus="data[index]?.roles && data[index].roles.length > 0 ? 'found' : 'not found'"
+          />
+        </template>
+      </DataTable>
+    </template>
   </PreLoad>
 </template>
 <style>

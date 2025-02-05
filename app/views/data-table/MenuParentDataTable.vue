@@ -154,21 +154,27 @@ const table = useVueTable(tableOptions.value);
               :class="[cell.column.id]"
               :style="{ width: `${cell.column.getSize()}px` }"
             >
-              <div class="grid cell-wrapper relative">
-                <template v-if="cell.getContext().getValue()">
-                  <div class="grid cell-wrapper relative">
-                    <span class="cell-tooltip"> {{ cell.renderValue() }}</span>
-                    <span class="overflow-hidden text-ellipsis">
-                      <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
-                    </span>
-                  </div>
-                </template>
-                <template v-else>
+              <template v-if="cell.getContext().getValue()">
+                <div
+                  class="grid cell-wrapper relative"
+                  v-ptooltip="{
+                    ariaId: 'cell',
+                    computeTransformOrigin: true,
+                    popperTriggers: ['hover'],
+                    content: cell.getValue(),
+                    placement: 'top',
+                  }"
+                >
                   <span class="overflow-hidden text-ellipsis">
                     <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
                   </span>
-                </template>
-              </div>
+                </div>
+              </template>
+              <template v-else>
+                <span class="overflow-hidden text-ellipsis">
+                  <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
+                </span>
+              </template>
             </td>
           </tr>
         </template>

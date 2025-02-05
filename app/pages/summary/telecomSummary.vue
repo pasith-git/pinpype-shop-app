@@ -151,8 +151,8 @@ async function handleFormDownloadSubmit(e: any) {
     const telecomDate =
       e.telecom_date && e.telecom_date.length === 2
         ? [
-            dayjs.utc(e.telecom_date[0]).tz().second(0).format("YYYY-DD-MM"),
-            dayjs.utc(e.telecom_date[1]).tz().second(59).format("YYYY-DD-MM"),
+            dayjs(e.telecom_date[0]).second(0).format("YYYY-DD-MM"),
+            dayjs(e.telecom_date[1]).second(59).format("YYYY-DD-MM"),
           ]
         : [];
     const providerCode = (e.telecom_provider.id as string).toUpperCase();

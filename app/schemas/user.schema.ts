@@ -1,21 +1,20 @@
 import zod from "zod";
 import { acceptedMimeTypes, maxImageSize } from "@/constants/feature.constant";
-import { zodPasswordSchema } from "@/utils/zodSchema";
+import {
+  allowedEmptySchema,
+  nonFalsySchema,
+  zodPasswordSchema,
+  zodString,
+} from "@/utils/zodSchema";
 
-export const createdUserschema = zod
+export const createdUserSchema = zod
   .object({
-    email: zod
-      .string()
-      .email()
-      .min(1)
-      .trim()
-      .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
-    username: zod.string().min(1).trim(),
+    fullname: zodString.and(nonFalsySchema).or(allowedEmptySchema),
+    email: zodString.email().or(allowedEmptySchema),
+    username: zodString,
     password: zodPasswordSchema,
-    "re-password": zod.string(),
-    roles: zod
-      .array(zod.record(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }))
-      .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
+    "re-password": zodString,
+    roles: zod.array(zod.record(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })).or(allowedEmptySchema),
     // "profile-image": zod
     //   .instanceof(File)
     //   .refine((file) => acceptedMimeTypes.includes(file.type), {
@@ -35,18 +34,12 @@ export const createdUserschema = zod
 
 export const updatedUserSchema = zod
   .object({
-    email: zod
-      .string()
-      .email()
-      .min(1)
-      .trim()
-      .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
-    username: zod.string().min(1).trim(),
-    password: zodPasswordSchema.or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
-    "re-password": zod.string(),
-    roles: zod
-      .array(zod.record(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }))
-      .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
+    fullname: zodString.and(nonFalsySchema).or(allowedEmptySchema),
+    email: zodString.email().or(allowedEmptySchema),
+    username: zodString,
+    password: zodPasswordSchema.or(allowedEmptySchema),
+    "re-password": zodString.or(allowedEmptySchema),
+    roles: zod.array(zod.record(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })).or(allowedEmptySchema),
     // "profile-image": zod
     //   .instanceof(File)
     //   .refine((file) => acceptedMimeTypes.includes(file.type), {
