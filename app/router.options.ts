@@ -13,8 +13,13 @@ import MyProfile from "./pages/myProfile.vue";
 import ModificationDocument from "./pages/management/modificationDocument.vue";
 import ContractDocument from "./pages/management/contractDocument.vue";
 import DatePickerV1 from "./components/date-picker/DatePickerV1.vue";
-import TelecomSummary from "./pages/summary/telecomSummary.vue";
+import TelecomSummary from "./pages/telecom/telecomSummary.vue";
 import Session from "./pages/management/session.vue";
+import TelecomComparingFiles from "./pages/telecom/telecomComparingFiles.vue";
+import TelecomCheckingBalances from "./pages/telecom/telecomCheckingBalances.vue";
+import TelecomUploadedFiles from "./pages/telecom/telecomUploadedFiles.vue";
+import TelecomSearchDetails from "./pages/telecom/telecomSearchDetails.vue";
+import TelecomCheckingPending from "./pages/telecom/telecomCheckingPending.vue";
 
 export default {
   routes: (_routes) => [
@@ -108,6 +113,46 @@ export default {
           path: "/telecom-summary",
           components: {
             default: TelecomSummary,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "telecom-comparing-files",
+          path: "/telecom-comparing-files",
+          components: {
+            default: TelecomComparingFiles,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "telecom-checking-balances",
+          path: "/telecom-checking-balances",
+          components: {
+            default: TelecomCheckingBalances,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "telecom-uploaded-files",
+          path: "/telecom-uploaded-files",
+          components: {
+            default: TelecomUploadedFiles,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "telecom-searching-details",
+          path: "/telecom-searching-details",
+          components: {
+            default: TelecomSearchDetails,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "telecom-checking-pending",
+          path: "/telecom-checking-pending",
+          components: {
+            default: TelecomCheckingPending,
             pageLoad: PageLoad,
           },
         },

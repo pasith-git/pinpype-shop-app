@@ -1,5 +1,4 @@
 <script setup lang="tsx">
-
 const isChecked = ref(false);
 const emits = defineEmits(["onChange"]);
 
@@ -13,6 +12,7 @@ function handleCheckBoxChange(e: any) {
     <div
       :distance="10"
       v-ptooltip="{
+        ariaId: 'checkbox-removal',
         content: 'remove',
         popperTriggers: ['hover'],
         distance: 10,

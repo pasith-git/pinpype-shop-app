@@ -58,6 +58,8 @@ type DataTableProps = {
   addDisplayingModification?: boolean;
   disabledCreating?: boolean;
   disabledUpdating?: boolean;
+  disabledExporting?: boolean;
+  disabledSearchGlobal?: boolean;
   disabledDeletingForever?: boolean;
   disabledDeleting?: boolean;
   isCreating?: boolean;
@@ -563,7 +565,7 @@ function handleSort(inputSortValue: string) {
     :id="id"
   >
     <div class="p-2 pb-0 bg-white">
-      <InputGroup class="max-h-[40px] max-w-[500px]">
+      <InputGroup class="max-h-[40px] max-w-[500px]" v-if="!disabledSearchGlobal">
         <InputText
           placeholder="ຄົ້ນຫາ"
           v-model:model-value="globalSearch"
@@ -580,13 +582,18 @@ function handleSort(inputSortValue: string) {
           </button>
         </InputGroupAddon>
       </InputGroup>
-      <div class="table-tools flex justify-between min-h-[40px] mt-4 bg-transparent">
-        <div class="panel-left flex gap-x-1">
+      <div
+        class="table-tools flex justify-between min-h-[40px] bg-transparent"
+        :class="{ 'mt-4': !props.disabledSearchGlobal }"
+      >
+        <div class="panel-left-header flex gap-x-1">
+          <slot name="panel-left-header"></slot>
           <Button class="h-[35px]" @click="handleCreatedDialogOpen" v-if="!disabledCreating">
             <Icon icon="fa-solid:plus"></Icon>
             <span>ເພີ່ມຂໍ້ມູນ</span>
           </Button>
           <button
+            v-if="!props.disabledExporting"
             class="h-[35px] px-2 bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c]"
             v-bind="{
               ...(rowStatus === 'not found' && {
@@ -720,7 +727,7 @@ function handleSort(inputSortValue: string) {
             @click="resetPopperToggle"
           >
             <Icon icon="fa:refresh"></Icon>
-            <span>ລີເຊັດຂໍ້ມູນ</span>
+            <span>refresh</span>
           </Button>
         </div>
       </div>

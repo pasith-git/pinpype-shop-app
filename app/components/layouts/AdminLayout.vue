@@ -46,11 +46,19 @@ const preAuth = storeToRefs(preAuthStore);
 <style>
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.1s ease;
+  transition: all 0.1s ease;
 }
 
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+.fade-enter-from {
+  transform: scale(0.9);
+}
+
+.fade-leave-to {
+  transform: none;
 }
 </style>

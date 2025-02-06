@@ -2,11 +2,11 @@ import zod from "zod";
 
 export const createdContractDocumentSchema = zod
   .object({
-    title: zod.string().min(1).max(255).trim(),
+    title: zod.string().min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).max(255).trim(),
     url: zodPathSchema.or(zod.literal("/")).or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
     icon: zod
       .string()
-      .min(1)
+      .min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
       .max(255)
       .trim()
       .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
@@ -29,11 +29,11 @@ export const createdContractDocumentSchema = zod
 
 export const updatedContractDocumentSchema = zod
   .object({
-    title: zod.string().min(1).max(255).trim(),
+    title: zod.string().min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).max(255).trim(),
     url: zodPathSchema.or(zod.literal("/")).or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
     icon: zod
       .string()
-      .min(1)
+      .min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
       .max(255)
       .trim()
       .or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),

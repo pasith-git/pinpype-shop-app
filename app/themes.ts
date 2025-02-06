@@ -10,6 +10,11 @@ const DefaultPreset = definePreset(Aura, {
             border: {
               radius: "4px",
             },
+            hover: {
+              border: {
+                color: "var(--default-blue)",
+              },
+            },
             focus: {
               border: {
                 color: "var(--default-blue)",
@@ -30,6 +35,11 @@ const DefaultPreset = definePreset(Aura, {
           root: {
             border: {
               radius: "4px",
+            },
+            hover: {
+              border: {
+                color: "var(--default-blue)",
+              },
             },
             focus: {
               border: {

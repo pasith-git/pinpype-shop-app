@@ -10,7 +10,7 @@ export const signInSchema = zod
 
 export const signUpSchema = zod
   .object({
-    email: zod.string().email().min(1).trim(),
+    email: zod.string().email().min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).trim(),
     username: zod.string().min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).trim(),
     password: zodPasswordSchema,
     "re-password": zod.string(),

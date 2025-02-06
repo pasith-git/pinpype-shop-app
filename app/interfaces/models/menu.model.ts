@@ -14,6 +14,8 @@ export default interface Menu extends DataTable {
   parent_menu?: Partial<Menu>;
   sub_menus?: Menu[];
   padding?: number;
+  is_deleted: number;
+  is_active: number;
   isToggle?: boolean;
   list: any[];
   readable_created_at?: string;

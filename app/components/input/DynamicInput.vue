@@ -11,7 +11,7 @@ import Password from "primevue/password";
 import Textarea from "primevue/textarea";
 import { useField } from "vee-validate";
 import { ref, toRef } from "vue";
-import CheckBox from "../checkbox/CheckBox.vue";
+import CheckBoxRemoval from "../checkbox/CheckBoxRemoval.vue";
 import FileInput from "./FileInput.vue";
 import ImageInput from "./ImageInput.vue";
 import { getFileName } from "~/utils/file";
@@ -369,6 +369,27 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             />
           </div>
         </template>
+        <template v-if="type === 'file2'">
+          <div
+            class="file2 border border-solid border-[#cbd5e1] rounded-[4px]"
+            :class="{
+              'p-success': !errorMessage && inputValue,
+              'p-invalid': errorMessage,
+              'p-focus': isFocus,
+              disabled: disabled,
+            }"
+          >
+            <FileInput
+              :error-message="errorMessage"
+              v-on:on-select="handleInputChange"
+              :file-path="defaultValue"
+              :original-file-name="getFileName(defaultValue)"
+              :data="additionValue"
+              :disable-input="disabled ? true : false"
+              :file-label="fileLabel"
+            />
+          </div>
+        </template>
         <template v-if="type === 'sort'">
           <div class="flex items-end">
             <button
@@ -391,7 +412,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
       </div>
       <div class="set-null ml-2 flex items-center" v-if="canBeNull">
-        <CheckBox @on-change="handleSetNullChange" />
+        <CheckBoxRemoval @on-change="handleSetNullChange" />
       </div>
     </div>
     <div
@@ -507,6 +528,26 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
 
 .vs__dropdown-menu {
   z-index: 99999 !important;
+}
+
+.file2 {
+  box-shadow:
+    0 0 #0000,
+    0 0 #0000,
+    0 1px 2px 0 rgba(18, 18, 23, 0.05);
+  transition: all 0.2s;
+}
+
+.file2:hover {
+  border-color: #2864f6;
+}
+
+.file2.p-invalid {
+  border-color: var(--default-failed) !important;
+}
+
+.file2.p-success {
+  border-color: var(--default-success) !important;
 }
 
 :root,

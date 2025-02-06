@@ -14,6 +14,9 @@ export const useSideBarStore = defineStore("sidebar", () => {
     loading.value = true;
     try {
       $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
+        query: {
+          filter_equal_by_is_active: true,
+        },
         credentials: "include",
         ignoreResponseError: true,
         method: "get",

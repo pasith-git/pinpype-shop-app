@@ -141,7 +141,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       return instance(apiTelecomUrl)(url, {
         credentials: "omit",
         ...options,
-        onRequestError({ error }) {
+        onRequestError({ error, ...context }) {
           console.log("Request error:", error);
           options.onRequestError?.();
         },
@@ -180,7 +180,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       return instance(apiBaseUrl)(url, {
         ...options,
         onRequestError({ error }) {
-          console.log("Request error:", error);
           options.onRequestError?.();
         },
         onRequest(req) {
@@ -222,6 +221,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           } catch (e) {
           } finally {
             featureStore.globalLoading = false;
+            preAuthStore.loading = false;
           }
         },
       });

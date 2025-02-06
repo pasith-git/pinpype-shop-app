@@ -57,8 +57,8 @@ const listExists = props.list && props.list.length > 0;
         v-ptooltip="{ content: title, placement: 'right', popperTriggers: ['hover'], distance: 10 }"
         class="min-h-[40px] min-w-[40px] flex w-full p-1 py-1.5 menu-item-sidebar items-center hover:bg-[#E9E9E7] rounded-md my-[1px]"
         :class="{
-          '!bg-[#34d399] text-white !hover:bg-[#2fc68f] transition-all': route.path === url,
-          'bg-[#E9E9E7] !hover:bg-[#dfdfdf] transition-all': isToggle,
+          'text-white active': route.path === url,
+          'bg-[#E9E9E7] !hover:bg-[#dfdfdf]': isToggle,
         }"
         :style="{
           ...(!isLeftSideBarExpanded && {
@@ -133,8 +133,18 @@ const listExists = props.list && props.list.length > 0;
 </template>
 
 <style>
+.menu-item-sidebar {
+  transition: background-color 0.2s ease;
+}
+
 .menu-item-sidebar-list-menu .v-popper--theme-customized .v-popper__inner {
   font-weight: bold !important;
+}
+
+.menu-item-sidebar.active {
+  position: relative;
+  background: linear-gradient(118deg, #f31010, rgba(243, 16, 16, 0.7));
+  box-shadow: 0 0 10px 1px rgba(243, 16, 16, 0.7);
 }
 
 .v-enter-active,

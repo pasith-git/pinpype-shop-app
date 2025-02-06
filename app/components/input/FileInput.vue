@@ -69,8 +69,16 @@ onUpdated(() => {
           }"
         >
           <template #filelabel>
-            <div class="truncate relative">
-              {{ fileUploaded?.name || fileLabel || "No file chosen" }}
+            <div
+              class="truncate relative"
+              :class="{ 'font-bold text-red-500': !fileUploaded?.name }"
+              v-ptooltip="{
+                content: fileUploaded?.name || fileLabel || '*No file chosen',
+                distance: 11,
+                popperTriggers: ['hover'],
+              }"
+            >
+              {{ fileUploaded?.name || fileLabel || "*No file chosen" }}
             </div>
           </template>
         </FileUpload>
@@ -85,7 +93,7 @@ onUpdated(() => {
             />
           </template>
           <button
-            class="flex p-[7px] items-center ml-3 rounded-[50px] bg-[#EDEDED] text-[var(--default-failed)]"
+            class="flex p-[7px] items-center ml-3 mr-1 rounded-[50px] bg-[#EDEDED] text-[var(--default-failed)]"
             v-if="fileUploaded !== null"
             type="button"
             @click="onFileClear"

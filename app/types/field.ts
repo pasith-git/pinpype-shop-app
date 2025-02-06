@@ -17,6 +17,7 @@ export type DynamicFieldType =
   | "image"
   | "sort"
   | "radio"
+  | "file2"
   | "file";
 
 export interface DynamicField {

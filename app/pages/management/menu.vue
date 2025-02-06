@@ -17,6 +17,7 @@ import qs from "qs";
 import { h } from "vue";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
+import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
 import type Role from "~/interfaces/models/role.model";
@@ -249,6 +250,12 @@ const mainColumns = [
     id: "order_number",
     cell: (info) => info.getValue() || h(Null),
     header: () => "Order number",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor((row) => !!row.is_active, {
+    id: "is_active",
+    cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
+    header: () => "is active",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.readable_created_at, {
@@ -730,6 +737,22 @@ const {
   },
 });
 
+const {
+  value: isActiveField,
+  update: updateIsActiveField,
+  reset: resetIsActiveField,
+} = useRefRef<DynamicField>({
+  name: "is_active",
+  type: "checkbox",
+  label: "Is active",
+  value: true,
+  disableLabel: true,
+  inputAttributes: {
+    placeholder: "Is active",
+    class: "h-[40px]",
+  },
+});
+
 const idActiveUpdated = ref();
 
 function handleFormFieldsChange(e: any) {
@@ -742,6 +765,7 @@ function handleFormFieldsChange(e: any) {
     updateParentMenuField("value", e.value, e.name);
     updateSubMenusField("value", e.value, e.name);
     updateRoleField("value", e.value, e.name);
+    updateIsActiveField("value", e.value, e.name);
   } else {
     updateUrlField("isNull", e.isNull, e.name);
     updateIconField("isNull", e.isNull, e.name);
@@ -764,6 +788,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         order_number: e.order_number || undefined,
         parent_id: e.parent_menu?.id || undefined,
         role_id: e.role?.id || undefined,
+        is_active: e.is_active,
       },
     });
 
@@ -785,6 +810,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 }
 
 function handleCreatedFormOnUpdatingData() {
+  updateIsActiveField("value", true);
   updateParentMenuField("options", menuSelectors.value);
   updateRoleField("options", roleSelectors.value);
 }
@@ -798,6 +824,7 @@ function handleResetFields() {
   resetParentMenuField();
   resetOrderNumberField();
   resetSubMenusField();
+  resetIsActiveField();
 }
 
 function handleFormOnHidden(e: any) {
@@ -823,6 +850,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
           clear_icon: iconField.value.isNull || undefined,
           clear_parent_menu: parentMenuField.value.isNull || undefined,
           clear_role: roleField.value.isNull || undefined,
+          is_active: e.is_active,
         },
       },
     );
@@ -847,7 +875,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
 function handleUpdatedFormOnUpdatingData(e: any) {
   const parentMenu = {
     id: data.value[e]?.parent_menu?.id,
-    title: data.value[e]?.parent_menu?.title,
+    name: data.value[e]?.parent_menu?.title,
   };
   const subMenus = filterArrayObjectByKey(
     menuSelectors.value || [],
@@ -868,12 +896,12 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   updateParentMenuField("options", menuSelectors.value);
   updateParentMenuField("value", data.value[e]?.parent_menu?.id ? parentMenu : "");
   updateSubMenusField("value", subMenus.length > 0 ? subMenus : "");
+  updateIsActiveField("value", !!data.value[e]?.is_active);
   updateRoleField("options", roleSelectors.value);
   updateRoleField("value", role || "");
 
   updateUrlField("canBeNull", true);
   updateIconField("canBeNull", true);
-  updateOrderNumberField("canBeNull", true);
 }
 
 async function handleDeleteOne(index: number) {
@@ -979,6 +1007,7 @@ const route = useRoute();
           orderNumberField,
           parentMenuField,
           roleField,
+          isActiveField,
         ]"
         :updatedFormFields="[
           titleField,
@@ -987,6 +1016,7 @@ const route = useRoute();
           orderNumberField,
           parentMenuField,
           roleField,
+          isActiveField,
         ]"
         :createdFormSchema="createdMenuSchema"
         :updatedFormSchema="updatedMenuSchema"

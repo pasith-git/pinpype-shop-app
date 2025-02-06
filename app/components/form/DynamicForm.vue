@@ -101,6 +101,7 @@ watch(errors, (v) => {
             :ref="(el) => (inputRefsArray[index] = el)"
           />
         </div>
+        <slot name="btn-submit-2" />
       </div>
       <div
         :class="[

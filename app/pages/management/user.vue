@@ -858,8 +858,6 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   updateEmailField("value", data.value[e]?.email || "");
   updateFullnameField("value", data.value[e]?.fullname || "");
   updateIsActiveField("value", !!data.value[e]?.is_active);
-
-  updateFullnameField("canBeNull", true);
 }
 
 async function handleDeleteOne(index: number) {

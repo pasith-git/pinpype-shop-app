@@ -78,3 +78,13 @@
     background-color: black;
     text-align: center;
 }
+
+#checkbox-removal .v-popper__inner {
+    background-color: var(--default-failed);
+    font-weight: 600;
+    color: white;
+}
+
+#checkbox-removal .v-popper__arrow-outer {
+    border-color: #d82f30;
+}
