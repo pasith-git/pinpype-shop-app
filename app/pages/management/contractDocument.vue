@@ -852,7 +852,6 @@ function handleFormFieldsChange(e: any) {
 async function handleCreatedFormFieldsSubmit(e: any) {
   isCreating.value = true;
   try {
-    console.log(e);
     /* const res = await $ppFetch<Response<any>>(apiPath.modificationDocument.createOne, {
       ignoreResponseError: true,
       method: "post",

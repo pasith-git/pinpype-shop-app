@@ -29,7 +29,7 @@ const numberOfRowPerPage = ref(15);
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
-    { name: "ຫນ້າຫຼັກ", url: "/management" },
+    { name: "ຫນ້າຫຼັກ", url: "/" },
   ]),
 );
 
@@ -106,12 +106,15 @@ const {
         class="total-cards col-span-full grid sm:gap-y-4 gap-2 grid-cols-1 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-3 2xl-grid-cols-5 2xl-grid-cols-5 md:gap-x-4"
       >
         <TotalCard
-          title="ຜູ້ໃຊ້"
+          title="ຜູ້ໃຊ້ (active)"
           :total-count="reportData?.data.user_total || 0"
           link="/management/users"
         />
         <TotalCard
-          title="ເມນູ"
+          :barProps="{
+            class: 'bg-green-500',
+          }"
+          title="ເມນູ (active)"
           :total-count="reportData?.data.menu_total || 0"
           link="/management/products"
         />
@@ -121,7 +124,7 @@ const {
         <div
           class="grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-4 2xl-grid-cols-6 md:gap-x-3"
         >
-          <MenuCard v-bind="menu" v-for="(menu, index) in menus" :key="index" />
+          <MenuCard v-bind="menu" v-for="(menu, index) in menus" :key="index" :no="index + 1" />
         </div>
       </div>
     </div>

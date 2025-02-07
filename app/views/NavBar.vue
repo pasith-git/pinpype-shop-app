@@ -18,7 +18,7 @@ onMounted(() => {
       <div class="nav-bar-left-panel grow">
         <ul class="nav-bar-menu flex gap-1 font-bold items-center gap-x-6 text-white">
           <li class="nav-bar-item">
-            <NuxtLink to="/about-us"
+            <NuxtLink to="/"
               ><div class="flex items-end gap-x-1">
                 <Icon
                   icon="fa:home"
@@ -40,7 +40,7 @@ onMounted(() => {
             </NuxtLink>
           </li>
           <li class="nav-bar-item">
-            <NuxtLink to="/about-us"
+            <NuxtLink to="/contact-us"
               ><div class="flex items-end gap-x-1">
                 <Icon
                   icon="fluent:call-24-filled"
@@ -53,9 +53,10 @@ onMounted(() => {
         </ul>
       </div>
       <div class="nav-bar-right-panel flex items-center">
-        <div class="lang-dropdown mr-3">
+        <!-- <div class="lang-dropdown mr-3">
           <LangDropdown />
-        </div>
+        </div> -->
+        <div class="mr-3 font-bold text-white">LA</div>
         <VDropdown :distance="5" :skidding="-65" ref="vDropdownRef" auto-hide>
           <button class="user-options flex items-center text-white">
             <span class="i-fa6-regular:circle-user text-2xl" />

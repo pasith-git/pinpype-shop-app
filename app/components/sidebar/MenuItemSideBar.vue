@@ -70,15 +70,7 @@ const listExists = props.list && props.list.length > 0;
               pointerEvents: 'none',
             }),
         }"
-        v-on="{
-          ...(listExists && {
-            click: () => handleToggleMenuItem(id),
-          }),
-          ...(!listExists &&
-            url && {
-              click: () => navigate(),
-            }),
-        }"
+        @click="() => (listExists ? handleToggleMenuItem(id) : navigate())"
       >
         <div
           class="menu-item-sidebar-icon"
@@ -117,7 +109,7 @@ const listExists = props.list && props.list.length > 0;
         </template>
       </button>
     </DetectLink>
-    <Transition class="overflow-hidden">
+    <Transition>
       <div class="menu-item-sidebar-list" v-if="isToggle">
         <ul class="text-[16px] flex flex-col menu-item-sidebar-list-menu gap-y-[0.5px]">
           <MenuItemSideBar

@@ -1,4 +1,4 @@
 <script setup lang="ts"></script>
 <template>
-  <div>B-Loan</div>
+  <div>Help center</div>
 </template>

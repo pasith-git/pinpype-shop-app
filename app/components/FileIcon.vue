@@ -71,24 +71,25 @@ const isHovered = ref(false);
       <span>here !</span>
     </span>
     <button
-      class="file-icon justify-center align-center py-1 px-3 st-shadow rounded-md font-bold"
+      class="file-icon font-bold w-full"
       @mouseover="isHovered = true"
       type="button"
       @mouseleave="isHovered = false"
       @click="download"
     >
-      <div class="flex items-center gap-x-2">
-        <span> ເປີດເອກະສານ</span>
+      <div class="flex py-1 px-3 st-shadow rounded-md">
+        <span class="whitespace-nowrap"> ເປີດເອກະສານ</span>
         <span>|</span>
         <div
+          class="flex truncate"
           v-ptooltip="{
             content: props.originalFileName || '',
             popperTriggers: ['hover'],
             placement: 'top',
           }"
         >
-          <div class="max-w-[150px] overflow-hidden flex mr-2 file-title">
-            <div class="truncate w-fit">{{ props.originalFileName }}</div>
+          <div class="overflow-hidden flex items-center mr-2 file-title max-w-full">
+            <div class="truncate">{{ props.originalFileName }}</div>
           </div>
           <Icon :icon="iconName" height="none" class="w-[27px] h-[27px]" />
         </div>
@@ -101,10 +102,8 @@ const isHovered = ref(false);
 
 <style scoped>
 .file-icon {
-  display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   background-color: white;
 }
 

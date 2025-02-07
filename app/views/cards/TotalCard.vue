@@ -1,9 +1,11 @@
 <script setup lang="tsx">
 import { Icon } from "@iconify/vue";
+import type { HtmlHTMLAttributes } from "vue";
 type TotalCardProps = {
   title: string;
   link: string;
   totalCount: number;
+  barProps?: HtmlHTMLAttributes;
 };
 
 const props = defineProps<TotalCardProps>();
@@ -24,6 +26,7 @@ const props = defineProps<TotalCardProps>();
     <div class="footer mt-3">
       <div
         class="bg-blue-500 font-extrabold w-full h-[12.5px] mt-2 px-2 w-auto rounded text-white flex justify-center items-center opacity-90 hover:opacity-100 transition-opacity"
+        v-bind="props.barProps"
       >
         <!-- <Icon
           class="ml-2"

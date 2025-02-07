@@ -1,4 +1,7 @@
-const apiBaseUrl = "http://localhost:8088/v1";
+const apiBaseUrl =
+  process.env.NODE_ENV === "production"
+    ? "http://10.1.20.25:8080/billweb/v1"
+    : "http://localhost:8088/v1";
 
 const apiBpFileUploadUrl = "http://10.0.2.184:8080";
 const apiReconcileUrl = "http://10.0.2.187:8080";

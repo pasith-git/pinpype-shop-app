@@ -756,7 +756,7 @@ function handleSort(inputSortValue: string) {
                   v-if="!header.isPlaceholder"
                   :render="
                     typeof header.column.columnDef.header === 'string'
-                      ? $t(header.column.columnDef.header)
+                      ? header.column.columnDef.header
                       : header.column.columnDef.header
                   "
                   :props="header.getContext()"
@@ -799,7 +799,7 @@ function handleSort(inputSortValue: string) {
                   v-if="!header.isPlaceholder"
                   :render="
                     typeof header.column.columnDef.header === 'string'
-                      ? $t(header.column.columnDef.header)
+                      ? header.column.columnDef.header
                       : header.column.columnDef.header
                   "
                   :props="header.getContext()"

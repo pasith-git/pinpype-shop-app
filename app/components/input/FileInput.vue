@@ -6,8 +6,10 @@ import { acceptFileTypes, maxFileSize } from "~/constants/feature.constant";
 import FileIcon from "../FileIcon.vue";
 import FileUpload from "primevue/fileupload";
 import { isAllowedFileType } from "~/utils/file";
+import type { DynamicFieldType } from "~/types/field";
 
 type FileInputProps = {
+  inputType?: DynamicFieldType;
   filePath?: string;
   originalFileName?: string;
   data?: any;
@@ -47,43 +49,60 @@ onUpdated(() => {
 </script>
 
 <template>
-  <div class="flex file-input h-full">
+  <div class="file-input h-full">
     <div
       :class="[
-        'flex items-center h-full w-full',
         { 'border border-solid rounded border-[var(--default-failed)]': error || errorMessage },
       ]"
     >
-      <div class="flex items-center justify-between w-full">
-        <FileUpload
-          v-if="!disableInput"
-          ref="fileUpload"
-          mode="basic"
-          :accept="acceptFileTypes.join(', ')"
-          :maxFileSize="maxFileSize"
-          @select="onFileSelect"
-          :chooseButtonProps="{ severity: 'secondary', class: 'text-sm w-[100px] min-w-[100px]' }"
-          :pt="{
-            pcMessage: { root: { class: `pp-file-input-pc-message` } },
-            root: { class: 'text-sm' },
+      <div class="grid grid-cols-1 md-grid-cols-3 md:gap-x-3">
+        <div
+          class="flex"
+          :class="{
+            'col-span-full': !(fileUploaded?.name || filePath) || props.inputType === 'file2',
           }"
         >
-          <template #filelabel>
-            <div
-              class="truncate relative"
-              :class="{ 'font-bold text-red-500': !fileUploaded?.name }"
-              v-ptooltip="{
-                content: fileUploaded?.name || fileLabel || '*No file chosen',
-                distance: 11,
-                popperTriggers: ['hover'],
-              }"
-            >
-              {{ fileUploaded?.name || fileLabel || "*No file chosen" }}
-            </div>
-          </template>
-        </FileUpload>
-        <div>
-          <template v-if="filePath">
+          <FileUpload
+            v-if="!disableInput"
+            mode="basic"
+            ref="fileUpload"
+            :accept="acceptFileTypes.join(', ')"
+            :maxFileSize="maxFileSize"
+            @select="onFileSelect"
+            :chooseButtonProps="{ severity: 'secondary', class: 'text-sm w-[100px] min-w-[100px]' }"
+            :pt="{
+              pcMessage: { root: { class: `pp-file-input-pc-message` } },
+              root: { class: 'text-sm' },
+            }"
+          >
+            <template #filelabel>
+              <div
+                class="truncate relative font-bold"
+                :class="{ 'text-red-500': !fileUploaded?.name }"
+                v-ptooltip="{
+                  content: fileUploaded?.name || fileLabel || '*No file chosen',
+                  distance: 11,
+                  popperTriggers: ['hover'],
+                  flip: true,
+                  shift: true,
+                }"
+              >
+                {{ fileUploaded?.name || fileLabel || "*No file chosen" }}
+              </div>
+              <button
+                class="flex p-[7px] items-center ml-3 mr-1 rounded-[50px] bg-[#EDEDED] text-[var(--default-failed)]"
+                v-if="fileUploaded !== null"
+                type="button"
+                @click="onFileClear"
+              >
+                <Icon icon="fa-solid:times" />
+              </button>
+            </template>
+          </FileUpload>
+        </div>
+
+        <template v-if="filePath">
+          <div class="md-col-span-2">
             <FileIcon
               :get-full-name="disableInput"
               :original-file-name="originalFileName"
@@ -91,20 +110,13 @@ onUpdated(() => {
               :data
               disable-download-popup-message
             />
-          </template>
-          <button
-            class="flex p-[7px] items-center ml-3 mr-1 rounded-[50px] bg-[#EDEDED] text-[var(--default-failed)]"
-            v-if="fileUploaded !== null"
-            type="button"
-            @click="onFileClear"
-          >
-            <Icon icon="fa-solid:times" />
-          </button>
-        </div>
-        <span v-if="error" class="text-sm font-400 text-[var(--default-failed)] ml-1"
-          >*{{ error }}</span
-        >
+          </div>
+        </template>
       </div>
+
+      <span v-if="error" class="text-sm font-400 text-[var(--default-failed)] ml-1"
+        >*{{ error }}</span
+      >
     </div>
   </div>
 </template>

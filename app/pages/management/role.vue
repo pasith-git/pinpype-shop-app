@@ -633,7 +633,7 @@ function handleExportXlsxTableData() {
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
-    { name: "roles", url: "/management/roles" },
+    { name: "ບົດບາດ", url: "/management/roles" },
   ]),
 );
 </script>

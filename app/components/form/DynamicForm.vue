@@ -76,7 +76,6 @@ function handleOnSearch(e: any) {
 }
 
 watch(errors, (v) => {
-  console.log(v);
 });
 </script>
 <template>

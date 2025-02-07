@@ -111,7 +111,7 @@ async function handleSignInSubmit(e: any) {
             <template #under-form>
               <div class="mt-1">
                 <span class="text-xs"
-                  ><span class="font-bold">Your BCEL HRM account.</span>
+                  ><span class="font-bold">Your Core IBS account.</span>
                   <!-- <span class="font-bold underline ml-1"><a href="/sign-up">Sign up</a></span> --></span
                 >
               </div>

@@ -109,7 +109,7 @@ const table = useVueTable(tableOptions.value);
                 v-if="!header.isPlaceholder"
                 :render="
                   typeof header.column.columnDef.header === 'string'
-                    ? $t(header.column.columnDef.header)
+                    ? header.column.columnDef.header
                     : header.column.columnDef.header
                 "
                 :props="header.getContext()"

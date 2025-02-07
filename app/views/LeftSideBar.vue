@@ -54,6 +54,21 @@ function handleAutoToggleMenuItem(menuList: Menu[], path: string) {
   });
 }
 
+function areAllParentMenuItemsToggled(menuList: Menu[]): boolean {
+  return menuList.every(
+    (item) => item.list.length === 0 || (item.isToggle && areAllParentMenuItemsToggled(item.list)),
+  );
+}
+
+function handleToggleAllMenuItems(menuList: Menu[], isToggle: boolean) {
+  menuList.forEach((item) => {
+    if (item.list.length > 0) {
+      item.isToggle = !isToggle;
+      handleToggleAllMenuItems(item.list, !isToggle);
+    }
+  });
+}
+
 watch(
   [() => route.path, () => menuList.value],
   ([p, m]) => {
@@ -65,7 +80,23 @@ watch(
 
 <template>
   <div class="left-side-bar-resize-wrapper relative h-full w-full">
-    <div class="absolute right-0 top-[50%] translate-x-1/2 translate-y-1/2 z-100">
+    <div
+      class="absolute right-0 top-[25%] translate-x-1/2 translate-y-1/2 z-200"
+      v-if="menuList.length > 0"
+    >
+      <button
+        @click="handleToggleAllMenuItems(menuList, areAllParentMenuItemsToggled(menuList))"
+        class="left-side-bar-resize-btn p-2 bg-white rounded-full flex st-shadow border-1 border-solid border-[#d5d5d5] hover:scale-130 transition-all"
+      >
+        <Icon
+          :icon="`${areAllParentMenuItemsToggled(menuList) ? 'fa-solid:angle-up' : 'fa-solid:angle-down'}`"
+          height="none"
+          :style="{ width: '24px', height: '24px' }"
+        ></Icon>
+      </button>
+    </div>
+
+    <div class="absolute right-0 top-[50%] translate-x-1/2 translate-y-1/2 z-200">
       <button
         @click="isLeftSideBarExpanded = !isLeftSideBarExpanded"
         class="left-side-bar-resize-btn p-2 bg-white rounded-full flex st-shadow border-1 border-solid border-[#d5d5d5] hover:scale-130 transition-all"

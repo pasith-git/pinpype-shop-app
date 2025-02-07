@@ -20,6 +20,7 @@ import TelecomCheckingBalances from "./pages/telecom/telecomCheckingBalances.vue
 import TelecomUploadedFiles from "./pages/telecom/telecomUploadedFiles.vue";
 import TelecomSearchDetails from "./pages/telecom/telecomSearchDetails.vue";
 import TelecomCheckingPending from "./pages/telecom/telecomCheckingPending.vue";
+import ContactUs from "./pages/contactUs.vue";
 
 export default {
   routes: (_routes) => [
@@ -52,54 +53,53 @@ export default {
             pageLoad: PageLoad,
           },
         },
-        /* {
-          name: "loan-overview-dn",
-          path: "/loan-overview/:dn",
-          components: {
-            default: LoanOverviewDetails,
-            pageLoad: PageLoad,
-          },
-        }, */
         {
-          name: "management-users",
-          path: "/management/users",
+          name: "contact-us",
+          path: "/contact-us",
           components: {
-            default: User,
+            default: ContactUs,
             pageLoad: PageLoad,
           },
         },
         {
-          name: "management-users",
-          path: "/management/users",
-          components: {
-            default: User,
-            pageLoad: PageLoad,
-          },
+          name: "management",
+          path: "/management",
+          children: [
+            {
+              name: "management-users",
+              path: "users",
+              components: {
+                default: User,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "management-role",
+              path: "roles",
+              components: {
+                default: Role,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "management-sessions",
+              path: "sessions",
+              components: {
+                default: Session,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "management-menus",
+              path: "menus",
+              components: {
+                default: Menu,
+                pageLoad: PageLoad,
+              },
+            },
+          ],
         },
-        {
-          name: "management-role",
-          path: "/management/roles",
-          components: {
-            default: Role,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "management-sessions",
-          path: "/management/sessions",
-          components: {
-            default: Session,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "management-menus",
-          path: "/management/menus",
-          components: {
-            default: Menu,
-            pageLoad: PageLoad,
-          },
-        },
+
         {
           name: "upload-modification-documents",
           path: "/upload-modification-documents",

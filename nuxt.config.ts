@@ -1,7 +1,11 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  nitro: {
+    output: {
+      dir: "v1.0",
+    },
+  },
   ssr: false,
-
   future: {
     compatibilityVersion: 4,
   },

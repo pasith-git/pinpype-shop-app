@@ -160,7 +160,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               v-bind="{ ...restProps, ...inputAttributes }"
               :id="name"
               fluid
-              :placeholder="$t(inputAttributes.placeholder || '')"
+              :placeholder="inputAttributes.placeholder"
               :model-value="inputValue"
               @update:model-value="handleInputChange"
               @blur="handleBlur"
@@ -178,7 +178,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               v-bind="{ ...restProps, ...inputAttributes }"
               :id="name"
               fluid
-              :placeholder="$t(inputAttributes.placeholder || '')"
+              :placeholder="inputAttributes.placeholder"
               :format="true"
               :minFractionDigits="
                 typeof inputAttributes.minFractionDigits !== 'undefined'
@@ -209,7 +209,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             :id="name"
             class="resize-none"
             fluid
-            :placeholder="$t(inputAttributes.placeholder || '')"
+            :placeholder="inputAttributes.placeholder"
             :model-value="inputValue"
             @update:model-value="handleInputChange"
             @blur="handleBlur"
@@ -380,6 +380,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             }"
           >
             <FileInput
+              :input-type="'file2'"
               :error-message="errorMessage"
               v-on:on-select="handleInputChange"
               :file-path="defaultValue"

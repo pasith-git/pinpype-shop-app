@@ -20,7 +20,7 @@ defineProps<TotalCardProps>();
         >
           <Icon :icon="icon" height="none" :style="{ width: '25px', height: '25px' }" />
         </div>
-        <div class="title font-bold truncate">{{ $t(title) }}</div>
+        <div class="title font-bold truncate">{{ title) }}</div>
       </div>
     </div>
     <div class="body py-2">

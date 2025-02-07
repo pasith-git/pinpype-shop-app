@@ -9,7 +9,7 @@ defineProps<{ breadcrumbList: BreadcrumbList[] }>();
     <div class="breadcrumb-menu flex text-[#7b7b7b] items-center">
       <div class="breadcrumb-list flex" v-for="(breadcrumb, index) in breadcrumbList" :key="index">
         <NuxtLink :to="breadcrumb.url" v-if="breadcrumb.url">
-          <span v-if="!breadcrumb.onlyIcon">{{ $t(breadcrumb.name) }}</span>
+          <span v-if="!breadcrumb.onlyIcon">{{ breadcrumb.name }}</span>
           <span v-else class="flex">
             <Icon
               :icon="breadcrumb.onlyIcon"

@@ -1,11 +1,11 @@
 module.exports = {
   apps: [
     {
-      name: "bp-counter",
-      port: "3003",
+      name: "bp-app",
+      port: "3000",
       exec_mode: "cluster",
       instances: "max",
-      script: "./.output/server/index.mjs",
+      script: "./v1.0/server/index.mjs",
     },
   ],
 };

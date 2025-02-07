@@ -977,7 +977,7 @@ function handleExportXlsxTableData() {
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
-    { name: "ຟາຍທີ່ອັບໂຫລດແລ້ວ", url: "/telecom-uploaded-files" },
+    { name: "ກວດສອບລາຍການຄົງຄ້າງ", url: "/telecom-uploaded-files" },
   ]),
 );
 </script>
