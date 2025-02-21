@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { usePreAuthStore } from "~/store/preAuth";
-import Forbidden from "../features/Forbidden.vue";
-import LeftSideBar from "~/views/LeftSideBar.vue";
-import NavBar from "~/views/NavBar.vue";
-import Footer from "~/views/Footer.vue";
 import { Transition } from "vue";
 import { useRoute } from "vue-router";
+import { usePreAuthStore } from "~/store/preAuth";
+import Footer from "~/views/Footer.vue";
+import LeftSideBar from "~/views/LeftSideBar.vue";
+import NavBar from "~/views/NavBar.vue";
+import Forbidden from "../features/Forbidden.vue";
+import ResetPassword from "../features/ResetPassword.vue";
 
 const route = useRoute();
 
 const preAuthStore = usePreAuthStore();
-const preAuth = storeToRefs(preAuthStore);
 </script>
 
 <template>
@@ -39,7 +39,8 @@ const preAuth = storeToRefs(preAuthStore);
     <template
       v-if="!preAuthStore.loading && preAuthStore.isForbidden && !preAuthStore.isAuthenticated"
     >
-      <Forbidden />
+      <ResetPassword v-if="preAuthStore.status === 'resetPassword'" />
+      <Forbidden v-if="preAuthStore.status === 'unactivated'" />
     </template>
   </div>
 </template>

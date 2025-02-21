@@ -50,11 +50,7 @@ onUpdated(() => {
 
 <template>
   <div class="file-input h-full">
-    <div
-      :class="[
-        { 'border border-solid rounded border-[var(--default-failed)]': error || errorMessage },
-      ]"
-    >
+    <div>
       <div class="grid grid-cols-1 md-grid-cols-3 md:gap-x-3">
         <div
           class="flex"

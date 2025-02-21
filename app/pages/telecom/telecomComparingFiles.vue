@@ -1,22 +1,21 @@
 <script setup lang="tsx">
 import { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiPath, apiTelecomUrl } from "@/constants/api.constant";
+import { apiPath } from "@/constants/api.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import { useToast } from "@/lib/toast/useToast";
 import type { DynamicField } from "@/types/field";
 import { Icon } from "@iconify/vue";
-import { ofetch } from "ofetch";
+import { storeToRefs } from "pinia";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import DynamicForm from "~/components/form/DynamicForm.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
 import type Response from "~/interfaces/models/response.model";
-import { telecomStatus, telecomType } from "~/interfaces/models/telecom.model";
-import { telecomSummaryDownloadSchema } from "~/schemas/telecom.schema";
+import { telecomProviders } from "~/interfaces/models/telecom.model";
+import { telecomUploadComparedFileSchema } from "~/schemas/telecom.schema";
 import { usePreAuthStore } from "~/store/preAuth";
 import { generateBreadcrumb } from "~/utils/feature";
-import { downloadFile } from "~/utils/file";
 
 const preAuthStore = usePreAuthStore();
 
@@ -26,9 +25,11 @@ const { addToast } = useToast();
 
 const { $bpFetch, $bprcFetch, $bptlcFetch } = useNuxtApp();
 
+const { $ppFetch } = useNuxtApp();
+
 const isCreating = ref(false);
 const isUpdating = ref(false);
-const isDownloading = ref(false);
+const isUploading = ref(false);
 
 const globalSearch = ref("");
 
@@ -48,21 +49,6 @@ const rowStatus = ref<RowStatus>("idle");
 
 const totalCountMenus = ref("");
 
-const { data: telecomProviderSelectors, refresh: refreshTelecomProviderSelectors } = useAsyncData(
-  `baseTelecomProviderSelectors`,
-  () =>
-    $bprcFetch<string>(apiPath.telecom.provider, {
-      ignoreResponseError: true,
-      method: "post",
-      body: {
-        providerGroup: "TELECOM",
-      },
-      onRefresh() {
-        refreshTelecomProviderSelectors();
-      },
-    }),
-);
-
 const {
   value: telecomProviderField,
   update: updateTelecomProviderField,
@@ -72,7 +58,7 @@ const {
   type: "selector",
   label: "ຜູ້ໃຫ້ບໍລິການ",
   value: "",
-  options: [],
+  options: telecomProviders,
   fieldControllerAttributes: {
     class: "!w-[300px]",
   },
@@ -109,53 +95,39 @@ function handleFormFieldsChange(e: any) {
   }
 }
 
-async function handleFormDownloadSubmit(e: any) {
-  isDownloading.value = true;
+async function handleFormUploadSubmit(e: any) {
   try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast("Uploaded file successfully", "success");
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+    isUploading.value = true;
     const telecomDate =
       e.telecom_date && e.telecom_date.length === 2
         ? [
-            dayjs(e.telecom_date[0]).second(0).format("YYYY-DD-MM"),
-            dayjs(e.telecom_date[1]).second(59).format("YYYY-DD-MM"),
+            dayjs(e.telecom_date[0]).utc(true).format("YYYY-MM-DD"),
+            dayjs(e.telecom_date[1]).utc(true).format("YYYY-MM-DD"),
           ]
-        : [];
-    const providerCode = (e.telecom_provider.id as string).toUpperCase();
-
-    const response = await ofetch.raw(apiTelecomUrl + apiPath.telecom.download, {
-      method: "GET",
-      query: {
-        provider_code: providerCode,
-        type: e.telecom_type,
-        status: e.telecom_status,
-        fdate: telecomDate[0],
-        tdate: telecomDate[1],
+        : "";
+    const formData = new FormData();
+    formData.append("provider", e.telecom_provider?.id || "");
+    formData.append("file", e.compared_file || "");
+    const res = await $ppFetch<Response<any>>(apiPath.reconcile.importFiles, {
+      onRefresh(res: any) {
+        handleResponse(res);
       },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "POST",
+      body: formData,
     });
-
-    console.log(response.headers.get("content-length"));
-
-    const res = await $bptlcFetch<Response<any>>(apiPath.telecom.download, {
-      method: "GET",
-      query: {
-        provider_code: providerCode,
-        type: e.telecom_type,
-        status: e.telecom_status,
-        fdate: telecomDate[0],
-        tdate: telecomDate[1],
-      },
-      onResponse(c: any) {
-        const filename = `${providerCode}_${e.telecom_status}_${telecomDate[0]}_${telecomDate[1]}`;
-        downloadFile(c.response._data, { type: c.response._data.type, filename });
-        addToast(JSON.stringify(`Downloaded file ${filename} successfully`), "success");
-      },
-      onResponseError(e: any) {
-        addToast(JSON.stringify(e.response._data.error || "Error"), "error");
-      },
-    });
-  } catch (e) {
-    addToast(JSON.stringify(e), "error");
+    handleResponse(res);
   } finally {
-    isDownloading.value = false;
+    isUploading.value = false;
   }
 }
 
@@ -164,27 +136,6 @@ const breadcrumbList = ref(
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
     { name: "ອັບໂຫລດຟາຍສົມທຽບ", url: "/telecom-comparing-files" },
   ]),
-);
-
-watch(
-  telecomProviderSelectors,
-  () => {
-    let result = [];
-    try {
-      result = JSON.parse(telecomProviderSelectors.value || "").map((v: any) => {
-        return {
-          id: v.typeCode,
-          name: v.providerName,
-        };
-      });
-      updateTelecomProviderField("options", result);
-    } catch (e) {
-      result = [];
-    }
-  },
-  {
-    immediate: true,
-  },
 );
 </script>
 
@@ -199,9 +150,9 @@ watch(
       <div class="p-4 pb-0 bg-white w-fit">
         <div class="form">
           <DynamicForm
-            :schema="telecomSummaryDownloadSchema"
+            :schema="telecomUploadComparedFileSchema"
             @input-change="handleFormFieldsChange"
-            @submit="handleFormDownloadSubmit"
+            @submit="handleFormUploadSubmit"
             class="mt-0"
             :fieldList="[telecomProviderField, comparedFileField]"
             :dynamicFormLayoutAttrs="{
@@ -212,9 +163,9 @@ watch(
               <button
                 label="Submit"
                 type="submit"
-                class="w-[120px] justify-center mt-4 p-2 flex text-sm text-white bg-[var(--default-bp-main-color)] rounded transition-all opacity-90 hover:opacity-100"
+                class="w-[150px] justify-center mt-4 p-2 flex text-sm text-white bg-[var(--default-bp-main-color)] rounded transition-all opacity-90 hover:opacity-100"
               >
-                <template v-if="isDownloading">
+                <template v-if="isUploading">
                   <Spinner01 :loader-attributes="{ class: `!w-[20px] !h-[20px] !bg-white` }" />
                 </template>
                 <template v-else>
@@ -223,7 +174,7 @@ watch(
                     height="none"
                     :style="{ width: '20px', height: '20px' }"
                   />
-                  <span class="ml-1">Upload</span>
+                  <span class="ml-1">ອັບໂຫລດໄຟລ໌ຂໍ້ມູນ</span>
                 </template>
               </button>
             </template>

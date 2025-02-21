@@ -33,26 +33,7 @@ const iconName = computed(() => {
 });
 
 async function download() {
-  /* try {
-    const filename = getFileName(props.originalFileName || props.filePath);
-    const filePath = props.filePath.replace(/\\/g, "/");
-    const res = await $ppFetch<any>(apiPath.file.download + `?q=${filePath}`, {
-      responseType: "blob",
-      ignoreResponseError: true,
-      method: "get",
-    });
-    const url = window.URL.createObjectURL(new Blob([res]));
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", filename);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.URL.revokeObjectURL(url);
-  } catch (e) {
-    console.error(e);
-    return addToast(JSON.stringify(e), "error");
-  } */
+  
   openNewTab(props.filePath);
 }
 

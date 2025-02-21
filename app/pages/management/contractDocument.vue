@@ -852,42 +852,6 @@ function handleFormFieldsChange(e: any) {
 async function handleCreatedFormFieldsSubmit(e: any) {
   isCreating.value = true;
   try {
-    /* const res = await $ppFetch<Response<any>>(apiPath.modificationDocument.createOne, {
-      ignoreResponseError: true,
-      method: "post",
-      body: {
-        title: e.title,
-        ...(e.url && {
-          url: e.url,
-        }),
-        ...(e.icon && {
-          icon: e.icon,
-        }),
-        ...(e.order_number && {
-          order_number: e.order_number,
-        }),
-        ...(e.parent_modificationDocument.id && {
-          parent_id: e.parent_modificationDocument.id,
-        }),
-        ...(e.role && {
-          role_id: e.role.id,
-        }),
-      },
-    });
-
-    if (res.status === 200) {
-      addToast(message.created, "success");
-      isCreatedDialogOpen.value = false;
-      const dataTableFiltersCurrent = dataTableFilters.value;
-
-      resetOffset();
-
-      dataTableFilters.value = {
-        ...dataTableFiltersCurrent,
-      };
-    } else {
-      addToast(JSON.stringify(res.errors), "error");
-    } */
   } finally {
     isCreating.value = false;
   }
@@ -898,27 +862,6 @@ function handleCreatedFormOnUpdatingData() {}
 async function handleUpdatedFormFieldsSubmit(e: any) {
   isUpdating.value = true;
   try {
-    console.log(e);
-    /* const res = await $ppFetch<Response<any>>(
-      apiPath.modificationDocument.updateOne + "/" + idActiveUpdated.value,
-      {
-        ignoreResponseError: true,
-        method: "PUT",
-        body: {},
-      },
-    );
-
-    if (res.status === 200) {
-      addToast(message.updated, "success");
-      isUpdatedDialogOpen.value = false;
-
-      dataTableFilters.value = {
-        ...dataTableFilters.value,
-      };
-      sideBarStore.fetchSideBar();
-    } else {
-      addToast(JSON.stringify(res.errors), "error");
-    } */
   } finally {
     isUpdating.value = false;
   }
@@ -979,87 +922,135 @@ function handleFormOnHidden(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.modificationDocument.delete + "?id=" + "1", {
-    ignoreResponseError: true,
-    method: "DELETE",
-  });
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deleted, "success");
+        resetOffset();
 
-  if (res.status === 200) {
-    addToast(message.deleted, "success");
-    resetOffset();
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
 
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+    const res = await $ppFetch<Response<any>>(apiPath.modificationDocument.delete + "?id=" + "1", {
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "DELETE",
+    });
+    handleResponse(res);
+  } finally {
   }
 }
 
 async function handleDeleteAll(indexes: number[]) {
-  const ids = [1];
-  const res = await $ppFetch<Response<any>>(
-    apiPath.modificationDocument.delete +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deleted, "success");
+        resetOffset();
 
-  if (res.status === 200) {
-    addToast(message.deleted, "success");
-    resetOffset();
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
 
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+    const ids = [1];
+    const res = await $ppFetch<Response<any>>(
+      apiPath.modificationDocument.delete +
+        qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+        method: "DELETE",
+      },
+    );
+
+    handleResponse(res);
+  } finally {
   }
 }
 
 async function handleDeleteOneForever(index: number) {
-  const res = await $ppFetch<Response<any>>(
-    apiPath.modificationDocument.delete + "/forever?id=" + "1",
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deleted, "success");
+        resetOffset();
 
-  if (res.status === 200) {
-    addToast(message.deletedForever, "success");
-    resetOffset();
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
 
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+    const res = await $ppFetch<Response<any>>(
+      apiPath.modificationDocument.delete + "/forever?id=" + "1",
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+
+        method: "DELETE",
+      },
+    );
+
+    handleResponse(res);
+  } finally {
   }
 }
 
 async function handleDeleteAllForever(indexes: number[]) {
-  const ids = [1];
-  const res = await $ppFetch<Response<any>>(
-    apiPath.modificationDocument.delete +
-      "/forever" +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deletedForever, "success");
+        resetOffset();
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
 
-  if (res.status === 200) {
-    addToast(message.deletedForever, "success");
-    resetOffset();
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+    const ids = [1];
+    const res = await $ppFetch<Response<any>>(
+      apiPath.modificationDocument.delete +
+        "/forever" +
+        qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+        method: "DELETE",
+      },
+    );
+
+    handleResponse(res);
+  } finally {
   }
 }
 

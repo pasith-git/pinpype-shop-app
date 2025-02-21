@@ -29,7 +29,7 @@ onMounted(() => {
             >
           </li>
           <li class="nav-bar-item">
-            <NuxtLink to="/about-us">
+            <NuxtLink to="/guide">
               <div class="flex items-end gap-x-1">
                 <Icon
                   icon="ep:warning-filled"

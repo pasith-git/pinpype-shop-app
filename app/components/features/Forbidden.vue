@@ -29,9 +29,9 @@ async function handleLogout() {
 <template>
   <div class="forbidden w-full h-full flex items-center justify-center">
     <div class="no-permissions-allowed flex flex-col justify-center items-center h-full pb-10">
-      <span class="font-bold text-[2rem] text-center">Your account is unactivated!</span>
+      <span class="font-bold text-[2rem] text-center">ຜູ້ໃຊ້ສະຖານະ unactivated!</span>
       <span class="font-bold text-center text-[1.5rem] text-[var(--default-semi-text)]"
-        >Please contact the administrator</span
+        >ຕິດຕໍ່ admin</span
       >
       <span class="mt-3 px-3 py-2 rounded-[50px] amazon-shadow">
         <Icon icon="mdi:user-block" class="user-block" />
@@ -43,7 +43,7 @@ async function handleLogout() {
         severity="danger"
         @click="handleLogout"
       >
-        Quit
+        ອອກ
         <Icon icon="tabler:logout" height="none" :style="{ width: '25px', height: '25px' }" />
       </Button>
     </div>

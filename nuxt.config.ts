@@ -1,5 +1,13 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  app: {
+    baseURL: "/bill-payment/",
+    layoutTransition: { name: "layout", mode: "out-in" },
+    rootAttrs: {
+      id: "app",
+    },
+  },
+
   nitro: {
     output: {
       dir: "v1.0",
@@ -12,7 +20,10 @@ export default defineNuxtConfig({
 
   devtools: { enabled: true },
 
-  plugins: [{ src: "~/plugins/floating-vue", mode: "client" }],
+  plugins: [
+    { src: "~/plugins/floating-vue.ts", mode: "client" },
+    { src: "~/plugins/socket.ts", mode: "client" },
+  ],
 
   modules: [
     "floating-vue/nuxt",
@@ -49,13 +60,6 @@ export default defineNuxtConfig({
     "~/assets/color.css",
     "~/assets/main.css",
   ],
-
-  app: {
-    layoutTransition: { name: "layout", mode: "out-in" },
-    rootAttrs: {
-      id: "app",
-    },
-  },
 
   vite: {
     esbuild: {

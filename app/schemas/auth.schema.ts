@@ -17,6 +17,6 @@ export const signUpSchema = zod
   })
   .strict()
   .refine((data) => data.password === data["re-password"], {
-    message: "Password don't match",
+    message: "ລະຫັດຜ່ານບໍ່ຕົງກັນ",
     path: ["re-password"],
   });

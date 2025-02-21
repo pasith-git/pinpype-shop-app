@@ -1,17 +1,16 @@
 <script setup lang="ts">
+import { useToast } from "@/lib/toast/useToast";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import type { RowStatus } from "~/components/table/DataTable.vue";
+import { apiPath } from "~/constants/api.constant";
 import type Menu from "~/interfaces/models/menu.model";
+import type { Report } from "~/interfaces/models/report.model";
+import type Response from "~/interfaces/models/response.model";
 import type DataTableFilter from "~/types/dataTableFilter";
 import { generateBreadcrumb } from "~/utils/feature";
-import GoToCard from "~/views/cards/GoToCard.vue";
-import TotalCard from "~/views/cards/TotalCard.vue";
-import { useToast } from "@/lib/toast/useToast";
-import type Response from "~/interfaces/models/response.model";
-import { apiPath } from "~/constants/api.constant";
 import MenuCard from "~/views/cards/MenuCard.vue";
-import type { Report } from "~/interfaces/models/report.model";
+import TotalCard from "~/views/cards/TotalCard.vue";
 
 const { addToast } = useToast();
 
@@ -20,11 +19,6 @@ const { $ppFetch } = useNuxtApp();
 const dataTableFilters = ref<DataTableFilter>();
 
 const rowStatus = ref<RowStatus>("idle");
-
-const globalSearch = ref("");
-
-const totalCountReportLoans = ref("");
-const numberOfRowPerPage = ref(15);
 
 const breadcrumbList = ref(
   generateBreadcrumb([
@@ -91,7 +85,7 @@ const {
     ignoreResponseError: true,
     method: "get",
     onResponse(data: any) {
-      menus.value = generateUniqueMenuItemsWithUrl(data.response._data.data);
+      menus.value = generateFlattenMenu(data.response._data.data);
     },
   }),
 );

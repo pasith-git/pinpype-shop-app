@@ -19,7 +19,7 @@ export const createdSessionSchema = zod
   })
   .strict()
   .refine((data) => data.password === data["re-password"], {
-    message: "Password don't match",
+    message: "ລະຫັດຜ່ານບໍ່ຕົງກັນ",
     path: ["re-password"],
   });
 
@@ -35,6 +35,6 @@ export const updatedSessionSchema = zod
   })
   .strict()
   .refine((data) => data.password === data["re-password"], {
-    message: "Password don't match",
+    message: "ລະຫັດຜ່ານບໍ່ຕົງກັນ",
     path: ["re-password"],
   });

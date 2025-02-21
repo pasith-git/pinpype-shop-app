@@ -74,7 +74,7 @@ const renderPageNumbers = computed(() => {
         @click="onPageChange(renderPageNumber.pageNumber)"
         class="m-1 rounded px-3 py-2 text-blue-500 pagination"
         :class="{
-          'bg-blue-500 text-white': renderPageNumber.pageNumber === currentPage,
+          'bg-blue-500 text-white!': renderPageNumber.pageNumber === currentPage,
           'hover:bg-blue-300 hover:text-white transition-all':
             renderPageNumber.pageNumber !== currentPage,
         }"

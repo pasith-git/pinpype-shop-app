@@ -6,12 +6,12 @@ import {
   getCoreRowModel,
   getExpandedRowModel,
   useVueTable,
-  type AccessorColumnDef,
-  type AccessorKeyColumnDef,
+  type ColumnDef,
   type ExpandedState,
   type RowSelectionState,
   type TableOptionsWithReactiveData,
 } from "@tanstack/vue-table";
+import { useFullscreen } from "@vueuse/core";
 import Button from "primevue/button";
 import ConfirmDialog from "primevue/confirmdialog";
 import Dialog from "primevue/dialog";
@@ -25,6 +25,7 @@ import message from "~/constants/message.constant";
 import { useFeatureStore } from "~/store/feature";
 import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
+import Idle from "../Idle.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
 
@@ -33,7 +34,7 @@ export type RowStatus = "idle" | "loading" | "not found" | "found";
 type DataTableProps = {
   sortMode?: string;
   id?: string;
-  columns: AccessorKeyColumnDef<any, any>[] | AccessorColumnDef<any, any>[];
+  columns: ColumnDef<any, any>[];
   createForm?: any;
   updateForm?: any;
   rows: any[];
@@ -64,6 +65,7 @@ type DataTableProps = {
   disabledDeleting?: boolean;
   isCreating?: boolean;
   isUpdating?: boolean;
+  filterDialog?: any;
 };
 
 const { addToast } = useToast();
@@ -304,7 +306,7 @@ const pageNumbers = ref([
   { name: "100", code: 100 },
 ]);
 
-watch(
+/* watch(
   () => props.totalCount,
   (v) => {
     pageNumbers.value = [...pageNumbers.value, { name: "ALL", code: Number(v) + 1 }];
@@ -312,7 +314,7 @@ watch(
   {
     once: true,
   },
-);
+); */
 
 /* handling actions */
 
@@ -418,6 +420,14 @@ function handleSort(inputSortValue: string) {
       return "desc";
   }
 }
+
+const fullScreenRef = ref<HTMLElement | null>(null);
+const { isFullscreen, enter, exit, toggle: fullScreenToggle } = useFullscreen(fullScreenRef);
+
+defineExpose({
+  rowSelection,
+  table,
+});
 </script>
 
 <template>
@@ -561,7 +571,7 @@ function handleSort(inputSortValue: string) {
     </template>
   </ConfirmDialog>
   <div
-    class="table-management-wrapper rounded-md border border-solid border-[#d8d8d8] overflow-auto grid"
+    class="table-management-wrapper rounded-t-md border border-solid border-[#d8d8d8] overflow-auto grid bg-white border-b-0 customized-scrollbar"
     :id="id"
   >
     <div class="p-2 pb-0 bg-white">
@@ -582,12 +592,12 @@ function handleSort(inputSortValue: string) {
           </button>
         </InputGroupAddon>
       </InputGroup>
+      <slot name="panel-under-global-search"></slot>
       <div
         class="table-tools flex justify-between min-h-[40px] bg-transparent"
         :class="{ 'mt-4': !props.disabledSearchGlobal }"
       >
         <div class="panel-left-header flex gap-x-1">
-          <slot name="panel-left-header"></slot>
           <Button class="h-[35px]" @click="handleCreatedDialogOpen" v-if="!disabledCreating">
             <Icon icon="fa-solid:plus"></Icon>
             <span>ເພີ່ມຂໍ້ມູນ</span>
@@ -596,13 +606,13 @@ function handleSort(inputSortValue: string) {
             v-if="!props.disabledExporting"
             class="h-[35px] px-2 bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c]"
             v-bind="{
-              ...(rowStatus === 'not found' && {
+              ...((rowStatus === 'loading' || rows.length === 0) && {
                 style: {
                   cursor: 'not-allowed',
                   opacity: 0.4,
                 },
               }),
-              ...(rowStatus === 'found' && {
+              ...(rows.length > 0 && {
                 onClick: () => handleExportXlsxTableData(),
               }),
             }"
@@ -632,8 +642,9 @@ function handleSort(inputSortValue: string) {
             <Icon icon="fa-solid:trash"></Icon>
             <span>Delete forever</span>
           </Button>
+          <slot name="panel-left-header"></slot>
         </div>
-        <div class="panel-right flex gap-x-1">
+        <div class="panel-right flex items-end gap-x-1 mb-2">
           <VDropdown
             v-if="!disabledFilter"
             popperClass="filter-popper"
@@ -648,10 +659,13 @@ function handleSort(inputSortValue: string) {
               <span>ຄົ້ນຫາຂໍ້ມູນ</span>
             </Button>
             <template #popper>
-              <div class="w-[25rem] p-5 relative">
+              <div
+                class="w-[25rem] p-5 relative amazon-shadow bg-white rounded-md"
+                v-bind="props.filterDialog?.attributes"
+              >
                 <button
                   v-close-popper
-                  class="close amazon-shadow flex p-1 rounded-full absolute right-0 top-0 mx-3 my-2 text-[var(--default-failed)]"
+                  class="close flex p-1 rounded-full absolute right-0 top-0 mx-3 my-2 text-[var(--default-failed)]"
                 >
                   <Icon icon="fa-solid:times" />
                 </button>
@@ -662,6 +676,7 @@ function handleSort(inputSortValue: string) {
                   @submit="handleFilterSubmit"
                   :dynamicFormLayoutAttrs="{
                     class: `grid grid-cols-2 gap-y-2 md-grid-cols-2 md:gap-2`,
+                    ...(props.filterDialog?.dynamicFormLayoutAttrs || {}),
                   }"
                 >
                   <template #btn-submit>
@@ -670,7 +685,7 @@ function handleSort(inputSortValue: string) {
                       type="submit"
                       size="small"
                       class="mt-2 w-full !p-[0.5rem]"
-                      >Find</Button
+                      >ຄົ້ນຫາ</Button
                     >
                   </template>
                 </DynamicForm>
@@ -688,7 +703,7 @@ function handleSort(inputSortValue: string) {
           >
             <Button size="small" severity="info" class="h-[35px]" v-if="sortMode === 'splitted'">
               <Icon icon="fa-solid:sort"></Icon>
-              <span>Sort</span>
+              <span>ລຽງຂໍ້ມູນ</span>
             </Button>
             <template #popper v-if="sortMode === 'splitted'">
               <div class="w-[20rem] p-5 max-h-[500px] overflow-auto relative">
@@ -713,7 +728,7 @@ function handleSort(inputSortValue: string) {
                       type="submit"
                       size="small"
                       class="mt-2 w-full !p-[0.5rem]"
-                      >Execute</Button
+                      >ລຽງຂໍ້ມູນ</Button
                     >
                   </template>
                 </DynamicForm>
@@ -729,13 +744,27 @@ function handleSort(inputSortValue: string) {
             <Icon icon="fa:refresh"></Icon>
             <span>refresh</span>
           </Button>
+          <Button
+            class="h-[35px] text-[16px]"
+            size="small"
+            severity="secondary"
+            @click="fullScreenToggle"
+          >
+            <Icon icon="icons8:resize-four-directions"></Icon>
+            <span>resize the table</span>
+          </Button>
         </div>
       </div>
     </div>
-    <div class="customized-scrollbar table-layout overflow-auto relative">
+    <div
+      class="customized-scrollbar table-layout relative min-h-[200px] bg-white"
+      ref="fullScreenRef"
+      :class="{ 'overflow-auto': isFullscreen }"
+    >
       <table
         class="customized-scrollbar table data-table border-collapse whitespace-nowrap min-w-full"
         :style="{ width: `${table.getCenterTotalSize()}px !important` }"
+        :class="{ 'mb-[60px]': isFullscreen }"
       >
         <thead class="dynamic-table-thead bg-[#F2F4F7] st-shadow bg-white">
           <tr v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
@@ -815,13 +844,13 @@ function handleSort(inputSortValue: string) {
                 @touchstart="header.getResizeHandler()?.($event)"
               ></div>
             </th>
-            <th class="actions" v-if="!disabledAction">ຈັດການ</th>
+            <th class="actions" v-if="!disabledAction && !isFullscreen">ຈັດການ</th>
           </tr>
         </thead>
         <tbody class="parent-tbody dynamic-table-tbody">
           <template v-if="rowStatus === 'loading' || featureStore.globalLoading">
             <tr>
-              <td colspan="100">
+              <td colspan="100" class="h-[200px]">
                 <Spinner01 />
               </td>
             </tr>
@@ -855,6 +884,7 @@ function handleSort(inputSortValue: string) {
                     "
                   >
                     <div
+                      id="data-table-cell"
                       class="grid cell-wrapper relative w-fit"
                       v-ptooltip="{
                         ariaId: 'cell',
@@ -879,7 +909,10 @@ function handleSort(inputSortValue: string) {
                   </template>
                 </div>
               </td>
-              <td class="border-solid border-b border-[#d8d8d8] actions" v-if="!disabledAction">
+              <td
+                class="border-solid border-b border-[#d8d8d8] actions"
+                v-if="!disabledAction && !isFullscreen"
+              >
                 <div class="card flex justify-center relative">
                   <button
                     type="button"
@@ -927,6 +960,7 @@ function handleSort(inputSortValue: string) {
                 </div>
               </td>
             </tr>
+
             <template v-if="$slots['childTable']">
               <tr>
                 <td
@@ -945,9 +979,16 @@ function handleSort(inputSortValue: string) {
               </tr>
             </template>
           </template>
+          <template v-if="rowStatus === 'idle'">
+            <tr>
+              <td colspan="100" class="h-[200px]">
+                <Idle />
+              </td>
+            </tr>
+          </template>
           <template v-if="rowStatus === 'not found'">
             <tr>
-              <td colspan="100">
+              <td colspan="100" class="h-[200px]">
                 <DataNotFound />
               </td>
             </tr>
@@ -955,12 +996,15 @@ function handleSort(inputSortValue: string) {
         </tbody>
         <tfoot></tfoot>
       </table>
-    </div>
-    <div class="card flex p-2 h-[60px] border-solid border-t border-[#d8d8d8]">
-      <div class="flex items-center font-bold">
-        ສະແດງ 1-{{ selectedPageNumber }} ຈາກທັງໝົດ {{ totalCount }} ແຖວ
-      </div>
-      <div class="flex justify-end grow" v-if="totalCount">
+      <div
+        class="border-solid border-t border-[#d8d8d8] flex justify-between items-center fixed w-full px-2 bg-white bottom-0"
+        v-if="rowStatus === 'found' && isFullscreen"
+      >
+        <div>
+          <div class="flex items-center font-bold">
+            ສະແດງ 1-{{ selectedPageNumber }} ຈາກທັງໝົດ {{ totalCount }} ແຖວ
+          </div>
+        </div>
         <EllipsisPagination
           :currentPage
           @on-page-change="handlePaginationChange"
@@ -968,8 +1012,6 @@ function handleSort(inputSortValue: string) {
             Math.ceil((totalCount ? parseInt(totalCount) : 0) / props.numberOfRowPerPage)
           "
         />
-      </div>
-      <div class="flex justify-end grow">
         <Select
           v-model="selectedPageNumber"
           @update:model-value="handlePageSelectionChange"
@@ -979,8 +1021,33 @@ function handleSort(inputSortValue: string) {
           optionValue="code"
           placehoder="page"
           :labelStyle="{ overflow: 'unset' }"
+          :append-to="'self'"
         />
       </div>
+    </div>
+  </div>
+  <div class="card flex p-2 h-[60px] bg-white border border-solid border-[#d8d8d8] rounded-b-md">
+    <div class="flex items-center font-bold">
+      ສະແດງ 1-{{ selectedPageNumber }} ຈາກທັງໝົດ {{ totalCount }} ແຖວ
+    </div>
+    <div class="flex justify-end grow" v-if="totalCount">
+      <EllipsisPagination
+        :currentPage
+        @on-page-change="handlePaginationChange"
+        :totalPages="Math.ceil((totalCount ? parseInt(totalCount) : 0) / props.numberOfRowPerPage)"
+      />
+    </div>
+    <div class="flex justify-end grow">
+      <Select
+        v-model="selectedPageNumber"
+        @update:model-value="handlePageSelectionChange"
+        :options="pageNumbers"
+        style="width: 80px"
+        optionLabel="name"
+        optionValue="code"
+        placehoder="page"
+        :labelStyle="{ overflow: 'unset' }"
+      />
     </div>
   </div>
 </template>

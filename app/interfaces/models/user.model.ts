@@ -20,6 +20,8 @@ export default interface User extends DataTable {
   permission_names?: string[];
   role_names?: string[];
   roles?: Role[];
+  phone_number?: string;
+  is_from_bp_team: number;
   is_deleted: number;
   is_active: number;
 

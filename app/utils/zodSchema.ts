@@ -5,19 +5,39 @@ export const zodString = zod.string().trim().min(1, { message: "*ຕ້ອງປ
 
 export const zodPasswordSchema = zod
   .string()
-  .min(8, "Password ຕ້ອງບໍ່ຕ່ຳກວ່າ 8 ຕົວອັກສອນ")
+  .min(8, "*ລະຫັດຜ່ານຕ້ອງບໍ່ຕ່ຳກວ່າ 8 ຕົວອັກສອນ")
   .refine((value) => /.*[A-Z].*/.test(value), {
-    message: "Password ຕ້ອງປະກອບດ້ວຍຕົວອັກສອນໃຫຍ່ ຢ່າງໜ້ອຍ 1 ຕົວ",
+    message: "*ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນໃຫຍ່ ຢ່າງໜ້ອຍ 1 ຕົວ",
   })
   .refine((value) => /.*[a-z].*/.test(value), {
-    message: "Password ຕ້ອງປະກອບດ້ວຍຕົວອັກສອນນ້ອຍ ຢ່າງໜ້ອຍ 1 ຕົວ",
+    message: "*ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນນ້ອຍ ຢ່າງໜ້ອຍ 1 ຕົວ",
   })
   .refine((value) => /.*\d.*/.test(value), {
-    message: "Password ຕ້ອງປະກອບດ້ວຍຕົວເລກ ຢ່າງໜ້ອຍ 1 ຕົວ",
+    message: "*ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວເລກ ຢ່າງໜ້ອຍ 1 ຕົວ",
   })
   .refine((value) => /.*[!@#$%^&*(),.?":{}|<>].*/.test(value), {
-    message: `Password ຕ້ອງປະກອບດ້ວຍຕົວອັກສອນພິເສດ (*[!@#$%^&*(),.?":{}|<>) ຢ່າງໜ້ອຍ 1 ຕົວ`,
+    message: `*ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນພິເສດ *[!@#$%^&*(),.?":{}|<> ຢ່າງໜ້ອຍ 1 ຕົວ`,
   });
+
+export const passwordRules = [
+  { name: "minEight", rule: /^.{8,}$/, message: "ລະຫັດຜ່ານຕ້ອງບໍ່ຕ່ຳກວ່າ 8 ຕົວອັກສອນ" },
+  {
+    name: "minSmallCharacterOne",
+    rule: /.*[A-Z].*/,
+    message: "ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນໃຫຍ່ ຢ່າງໜ້ອຍ 1 ຕົວ",
+  },
+  {
+    name: "minCaptitalCharacterOne",
+    rule: /.*[a-z].*/,
+    message: "ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນນ້ອຍ ຢ່າງໜ້ອຍ 1 ຕົວ",
+  },
+  { name: "minNumberOne", rule: /.*\d.*/, message: "ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວເລກ ຢ່າງໜ້ອຍ 1 ຕົວ" },
+  {
+    name: "minSymbolOne",
+    rule: /.*[!@#$%^&*(),.?":{}|<>].*/,
+    message: `ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນພິເສດ *[!@#$%^&*(),.?":{}|<> ຢ່າງໜ້ອຍ 1 ຕົວ`,
+  },
+];
 
 export const zodWebsiteSchema = zod
   .string()

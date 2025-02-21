@@ -1,3 +1,6 @@
+import dayjs from "~/helpers/dayjs.helper";
+import type { DynamicFieldType } from "~/types/field";
+
 type ObjectType = { [key: string]: any }; // Define a generic object type
 
 export function filterArrayObjectByKey(
@@ -29,5 +32,40 @@ export function dynamicMultiSort<T>(array: T[], criteria: SortCriteria<T>[]): T[
       if (valueA > valueB) return order === "asc" ? 1 : -1;
     }
     return 0;
+  });
+}
+
+export function dynamicFilter<T extends { [key: string]: any }>(
+  data: T[],
+  filters: {
+    name: string;
+    value: any;
+    type: DynamicFieldType;
+    format?: string;
+  }[],
+) {
+  return data.filter((v) => {
+    return filters.every((filter) => {
+      if (filter.value) {
+        const mutatedV: { [key: string]: any } = v;
+        if (filter.type === "string") {
+          return mutatedV[filter.name].includes(filter.value);
+        }
+        if (filter.type === "number") {
+          return mutatedV[filter.name]?.toString()?.includes(filter.value);
+        }
+        if (filter.type === "date") {
+          const arrValue = filter.value as any[];
+          if (arrValue.length === 2) {
+            return dayjs(mutatedV[filter.name] as any, filter.format).isBetween(
+              dayjs(arrValue[0]),
+              dayjs(arrValue[1]),
+            );
+          }
+          return false;
+        }
+      }
+      return true;
+    });
   });
 }

@@ -25,7 +25,7 @@ defineProps<Spinner01Props>();
   mask: var(--_m);
   -webkit-mask-composite: source-out;
   mask-composite: subtract;
-  animation: l3 1s infinite linear;
+  animation: l3 500ms infinite linear;
 }
 
 @keyframes l3 {

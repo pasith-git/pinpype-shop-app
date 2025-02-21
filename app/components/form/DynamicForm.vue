@@ -75,8 +75,7 @@ function handleOnSearch(e: any) {
   emit("onSearch", e);
 }
 
-watch(errors, (v) => {
-});
+watch(errors, (v) => {});
 </script>
 <template>
   <div class="dynamic-form-layout mt-[1.5rem]">
@@ -100,7 +99,9 @@ watch(errors, (v) => {
             :ref="(el) => (inputRefsArray[index] = el)"
           />
         </div>
-        <slot name="btn-submit-2" />
+        <div v-if="$slots['btn-submit-2']">
+          <slot name="btn-submit-2" />
+        </div>
       </div>
       <div
         :class="[

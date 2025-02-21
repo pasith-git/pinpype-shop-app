@@ -25,13 +25,9 @@ export const useAuthStore = defineStore("auth", () => {
           options.onRequestError?.();
         },
 
-        onRefresh() {
-          $ppFetch<Response<User>>(apiPath.auth.checkpoint, {
-            credentials: "include",
-          }).then((res) => {
-            preAuthStore.isAuthenticated = true;
-            preAuthStore.activeUser = res.data;
-          });
+        onRefresh(response: any) {
+          preAuthStore.isAuthenticated = true;
+          preAuthStore.activeUser = response.data;
         },
         onSuccess() {
           preAuthStore.isAuthenticated = true;
@@ -54,8 +50,11 @@ export const useAuthStore = defineStore("auth", () => {
 
   async function fetchUnAuth(options?: any) {
     preAuthStore.loading = true;
-    const resAuth = $ppFetch<Response<User>>(apiBaseUrl + apiPath.auth.checkpoint, {
+    const resUnAuth = $ppFetch<Response<User>>(apiBaseUrl + apiPath.auth.checkpoint, {
       credentials: "include",
+      onRequest() {
+        options.onRequest?.();
+      },
       onRequestError(request: any) {
         options?.onRequestError?.(request);
       },
@@ -63,15 +62,11 @@ export const useAuthStore = defineStore("auth", () => {
         options?.onResponse?.(response);
       },
       onResponseError(context: any) {
-        if (context.response.status === 403) {
-          preAuthStore.isForbidden = true;
-        }
-
         options?.onResponseError?.(context);
       },
     });
 
-    return resAuth;
+    return resUnAuth;
   }
 
   return { fetchAuth, fetchUnAuth };

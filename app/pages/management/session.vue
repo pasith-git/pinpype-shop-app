@@ -13,7 +13,7 @@ import { createdSessionSchema, updatedSessionSchema } from "@/schemas/session.sc
 import type { DynamicField } from "@/types/field";
 import { dynamicMultiSort } from "@/utils/array";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
-import { createColumnHelper } from "@tanstack/vue-table";
+import { createColumnHelper, type ColumnDef } from "@tanstack/vue-table";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
@@ -22,11 +22,12 @@ import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
-import { generateBreadcrumb } from "~/utils/feature";
+import { generateBreadcrumb, getUserAgentInfo } from "~/utils/feature";
 import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 import NoPermissionAllowed from "../../components/NoPermissionAllowed.vue";
 import SessionUserDataTable from "~/views/data-table/SessionUserDataTable.vue";
+import { storeToRefs } from "pinia";
 
 const preAuthStore = usePreAuthStore();
 
@@ -186,7 +187,7 @@ const selectColumn = columnHelper.accessor("select", {
   footer: (props) => props.column.id,
 });
 
-const mainColumns = [
+const mainColumns: ColumnDef<Session, any>[] = [
   columnHelper.accessor("no", {
     enableResizing: false,
     id: "no",
@@ -599,29 +600,36 @@ function handleFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  isCreating.value = true;
   try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.created, "success");
+        isCreatedDialogOpen.value = false;
+        const dataTableFiltersCurrent = dataTableFilters.value;
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFiltersCurrent,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+    isCreating.value = true;
     const res = await $ppFetch<Response<any>>(apiPath.session.createOne, {
-      ignoreResponseError: true,
-      method: "post",
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "POST",
       body: {
         name: e.name,
         description: e.description || undefined,
       },
     });
-
-    if (res.status === 200) {
-      addToast(message.created, "success");
-      isCreatedDialogOpen.value = false;
-      const dataTableFiltersCurrent = dataTableFilters.value;
-      updateDataTableFilters("offset", undefined);
-      updateDataTableFilters("current_page", 1);
-      dataTableFilters.value = {
-        ...dataTableFiltersCurrent,
-      };
-    } else {
-      addToast(JSON.stringify(res.errors), "error");
-    }
+    handleResponse(res);
   } finally {
     isCreating.value = false;
   }
@@ -635,12 +643,29 @@ function handleFormOnHidden(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  isUpdating.value = true;
   try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.updated, "success");
+        isUpdatedDialogOpen.value = false;
+
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+    isUpdating.value = true;
     const res = await $ppFetch<Response<any>>(
       apiPath.session.updateOne + "/" + idActiveUpdated.value,
       {
-        ignoreResponseError: true,
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
         method: "PUT",
         body: {
           name: e.name,
@@ -649,17 +674,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         },
       },
     );
-
-    if (res.status === 200) {
-      addToast(message.updated, "success");
-      isUpdatedDialogOpen.value = false;
-
-      dataTableFilters.value = {
-        ...dataTableFilters.value,
-      };
-    } else {
-      addToast(JSON.stringify(res.errors), "error");
-    }
+    handleResponse(res);
   } finally {
     isUpdating.value = false;
   }
@@ -671,46 +686,67 @@ function handleUpdatedFormOnUpdatingData(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(
-    apiPath.session.delete + "?id=" + data.value[index]?.id,
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deleted, "success");
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
 
-  if (res.status === 200) {
-    addToast(message.deleted, "success");
-    updateDataTableFilters("offset", undefined);
-    updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+    const res = await $ppFetch<Response<any>>(
+      apiPath.session.delete + "?id=" + data.value[index]?.id,
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+        method: "DELETE",
+      },
+    );
+    handleResponse(res);
+  } finally {
   }
 }
 
 async function handleDeleteAll(indexes: number[]) {
-  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $ppFetch<Response<any>>(
-    apiPath.session.delete +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
-
-  if (res.status === 200) {
-    addToast(message.deleted, "success");
-    updateDataTableFilters("offset", undefined);
-    updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deleted, "success");
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+    const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
+    const res = await $ppFetch<Response<any>>(
+      apiPath.session.delete +
+        qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+        method: "DELETE",
+      },
+    );
+    handleResponse(res);
+  } finally {
   }
 }
 

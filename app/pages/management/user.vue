@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import { hasAtLeastOnePermissionOrRole } from "#imports";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
@@ -15,6 +16,7 @@ import { dynamicMultiSort, filterArrayObjectByKey } from "@/utils/array";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
+import { storeToRefs } from "pinia";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
@@ -238,6 +240,12 @@ const mainColumns = [
     id: "department_no",
     cell: (info) => info.getValue() || h(Null),
     header: "Department no",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor((row) => row.phone_number, {
+    id: "phone_number",
+    cell: (info) => info.getValue() || h(Null),
+    header: "Phone number",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.readable_last_login, {
@@ -723,54 +731,106 @@ const {
   },
 });
 
+const {
+  value: isFromBpTeamField,
+  update: updateIsFromBpTeamField,
+  reset: resetIsFromBpTeamField,
+} = useRefRef<DynamicField>({
+  name: "is_from_bp_team",
+  type: "checkbox",
+  label: "Is from bp team",
+  value: "",
+  disableLabel: true,
+  inputAttributes: {
+    placeholder: "Is from bp team",
+    class: "h-[40px]",
+  },
+});
+
+const {
+  value: phoneNumberField,
+  reset: resetPhoneNumberField,
+  update: updatePhoneNumberField,
+} = useRefRef<DynamicField>({
+  name: "phone_number",
+  type: "string",
+  label: "Phone number",
+  canBeNull: true,
+  value: "",
+  fieldControllerAttributes: {
+    class: `col-span-full`,
+  },
+  inputAttributes: {
+    placeholder: "Phone number",
+    class: "h-[40px]",
+  },
+});
+
 const idActiveUpdated = ref();
 
 async function handleOnSearchChange(e: any) {}
 
 async function handleCreateFormFieldsSubmit(e: any) {
-  isCreating.value = true;
-
   try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.created, "success");
+        isCreatedDialogOpen.value = false;
+        const dataTableFiltersCurrent = dataTableFilters.value;
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFiltersCurrent,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+
+    isCreating.value = true;
+
     const res = await $ppFetch<Response<any>>(apiBaseUrl + apiPath.user.createOne, {
-      ignoreResponseError: true,
-      method: "post",
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "POST",
       body: {
         fullname: e.fullname || undefined,
         username: e.username || undefined,
         email: e.email || undefined,
         password: e.password || undefined,
         is_active: e.is_active || undefined,
+        phone_number: e.phone_number || undefined,
         role_ids: e.roles.map?.((role: any) => role.id) || undefined,
       },
     });
 
     if (e["profile-image"]) {
+      function handleUploadProfileImageResponse(res: any) {
+        if (res.errors) {
+          return addToast(JSON.stringify(resUploaded.errors), "error");
+        }
+      }
+
       const formData = new FormData();
       formData.append("image", e["profile-image"]);
       const resUploaded = await $ppFetch<Response<any>>(
         apiPath.image.upload + "/" + res.data.id + "/user-profile-image",
         {
-          ignoreResponseError: true,
-          method: "post",
+          onRefresh(res: any) {
+            handleUploadProfileImageResponse(res);
+          },
+          onFailed(res: any) {
+            addToast(JSON.stringify(res._data?.errors), "error");
+          },
+          method: "POST",
           body: formData,
         },
       );
-      if (resUploaded.errors) {
-        return addToast(JSON.stringify(resUploaded.errors), "error");
-      }
-    }
-
-    if (res.status === 200) {
-      addToast(message.created, "success");
-      isCreatedDialogOpen.value = false;
-      const dataTableFiltersCurrent = dataTableFilters.value;
-      updateDataTableFilters("offset", undefined);
-      updateDataTableFilters("current_page", 1);
-      dataTableFilters.value = {
-        ...dataTableFiltersCurrent,
-      };
-    } else {
-      addToast(JSON.stringify(res.errors), "error");
+      handleUploadProfileImageResponse(resUploaded);
     }
   } finally {
     isCreating.value = false;
@@ -789,6 +849,8 @@ function handleResetFields() {
   resetRePasswordField();
   resetRolesField();
   resetIsActiveField();
+  resetIsFromBpTeamField();
+  resetPhoneNumberField();
 }
 
 function formOnHidden(e: any) {
@@ -804,19 +866,38 @@ function handleFormFieldsChange(e: any) {
     updatePasswordField("value", e.value, e.name);
     updateRePasswordField("value", e.value, e.name);
     updateIsActiveField("value", e.value, e.name);
+    updateIsFromBpTeamField("value", e.value, e.name);
+    updatePhoneNumberField("value", e.value, e.name);
   } else {
+    updatePhoneNumberField("isNull", e.isNull, e.name);
     updateFullnameField("isNull", e.isNull, e.name);
   }
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  isUpdating.value = true;
-
   try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.updated, "success");
+        isUpdatedDialogOpen.value = false;
+
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+    isUpdating.value = true;
     const res = await $ppFetch<Response<any>>(
       apiBaseUrl + apiPath.user.updateOne + "/" + idActiveUpdated.value,
       {
-        ignoreResponseError: true,
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
         method: "PUT",
         body: {
           fullname: e.fullname || undefined,
@@ -824,21 +905,14 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
           email: e.email || undefined,
           password: e.password || undefined,
           is_active: e.is_active,
+          is_from_bp_team: e.is_from_bp_team,
+          phone_number: e.phone_number || undefined,
+          clear_phone_number: phoneNumberField.value.isNull || undefined,
           role_ids: e.roles?.map?.((role: any) => role.id) || undefined,
         },
       },
     );
-
-    if (res.status === 200) {
-      addToast(message.updated, "success");
-      isUpdatedDialogOpen.value = false;
-
-      dataTableFilters.value = {
-        ...dataTableFilters.value,
-      };
-    } else {
-      addToast(JSON.stringify(res.errors), "error");
-    }
+    handleResponse(res);
   } finally {
     isUpdating.value = false;
   }
@@ -858,98 +932,143 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   updateEmailField("value", data.value[e]?.email || "");
   updateFullnameField("value", data.value[e]?.fullname || "");
   updateIsActiveField("value", !!data.value[e]?.is_active);
+  updateIsFromBpTeamField("value", !!data.value[e]?.is_from_bp_team);
+  updatePhoneNumberField("value", data.value[e]?.phone_number?.toString() || "");
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(
-    apiBaseUrl + apiPath.user.delete + "?id=" + data.value[index]?.id,
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deleted, "success");
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
 
-  if (res.status === 200) {
-    addToast(message.deleted, "success");
-    updateDataTableFilters("offset", undefined);
-    updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+    const res = await $ppFetch<Response<any>>(
+      apiBaseUrl + apiPath.user.delete + "?id=" + data.value[index]?.id,
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+
+        method: "DELETE",
+      },
+    );
+    handleResponse(res);
+  } finally {
   }
 }
 
 async function handleDeleteAllForever(indexes: number[]) {
-  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $ppFetch<Response<any>>(
-    apiBaseUrl +
-      apiPath.user.delete +
-      "/forever" +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
-
-  if (res.status === 200) {
-    addToast(message.deletedForever, "success");
-    updateDataTableFilters("offset", undefined);
-    updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deletedForever, "success");
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+    const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
+    const res = await $ppFetch<Response<any>>(
+      apiBaseUrl +
+        apiPath.user.delete +
+        "/forever" +
+        qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+        method: "DELETE",
+      },
+    );
+    handleResponse(res);
+  } finally {
   }
 }
 
 async function handleDeleteOneForever(index: number) {
-  const res = await $ppFetch<Response<any>>(
-    apiBaseUrl + apiPath.user.delete + "?id=" + data.value[index]?.id,
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deletedForever, "success");
+        updateDataTableFilters("offset", 0);
+        updateDataTableFilters("current_page", 1);
 
-  if (res.status === 200) {
-    addToast(message.deletedForever, "success");
-    updateDataTableFilters("offset", 0);
-    updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+    const res = await $ppFetch<Response<any>>(
+      apiBaseUrl + apiPath.user.delete + "?id=" + data.value[index]?.id,
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
 
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+        method: "DELETE",
+      },
+    );
+    handleResponse(res);
+  } finally {
   }
 }
 
 async function handleDeleteAll(indexes: number[]) {
-  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $ppFetch<Response<any>>(
-    apiBaseUrl +
-      apiPath.user.delete +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deleted, "success");
+        updateDataTableFilters("offset", 0);
+        updateDataTableFilters("current_page", 1);
 
-  if (res.status === 200) {
-    addToast(message.deleted, "success");
-    updateDataTableFilters("offset", 0);
-    updateDataTableFilters("current_page", 1);
-
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+    const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
+    const res = await $ppFetch<Response<any>>(
+      apiBaseUrl +
+        apiPath.user.delete +
+        qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+        method: "DELETE",
+      },
+    );
+    handleResponse(res);
+  } finally {
   }
 }
 
@@ -1010,7 +1129,9 @@ const breadcrumbList = ref(
           passwordField,
           rePasswordField,
           rolesField,
+          phoneNumberField,
           isActiveField,
+          isFromBpTeamField,
         ]"
         :updatedFormFields="[
           fullnameField,
@@ -1019,7 +1140,9 @@ const breadcrumbList = ref(
           passwordField,
           rePasswordField,
           rolesField,
+          phoneNumberField,
           isActiveField,
+          isFromBpTeamField,
         ]"
         :createdFormSchema="createdUserSchema"
         :updatedFormSchema="updatedUserSchema"

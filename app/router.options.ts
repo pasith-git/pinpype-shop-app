@@ -2,33 +2,27 @@ import type { RouterConfig } from "nuxt/schema";
 import AdminLayout from "./components/layouts/AdminLayout.vue";
 import UnAuth from "./components/layouts/UnAuth.vue";
 import PageLoad from "./components/loaders/PageLoad.vue";
-import AboutUs from "./pages/aboutUs.vue";
 import Login from "./pages/auth/signin.vue";
 import Signup from "./pages/auth/signup.vue";
+import ContactUs from "./pages/contactUs.vue";
+import Guide from "./pages/guide.vue";
 import Home from "./pages/home.vue";
+import ContractDocument from "./pages/management/contractDocument.vue";
 import Menu from "./pages/management/menu.vue";
+import ModificationDocument from "./pages/management/modificationDocument.vue";
 import Role from "./pages/management/role.vue";
+import Session from "./pages/management/session.vue";
 import User from "./pages/management/user.vue";
 import MyProfile from "./pages/myProfile.vue";
-import ModificationDocument from "./pages/management/modificationDocument.vue";
-import ContractDocument from "./pages/management/contractDocument.vue";
-import DatePickerV1 from "./components/date-picker/DatePickerV1.vue";
-import TelecomSummary from "./pages/telecom/telecomSummary.vue";
-import Session from "./pages/management/session.vue";
-import TelecomComparingFiles from "./pages/telecom/telecomComparingFiles.vue";
 import TelecomCheckingBalances from "./pages/telecom/telecomCheckingBalances.vue";
-import TelecomUploadedFiles from "./pages/telecom/telecomUploadedFiles.vue";
-import TelecomSearchDetails from "./pages/telecom/telecomSearchDetails.vue";
 import TelecomCheckingPending from "./pages/telecom/telecomCheckingPending.vue";
-import ContactUs from "./pages/contactUs.vue";
+import TelecomComparingFiles from "./pages/telecom/telecomComparingFiles.vue";
+import TelecomSearchDetails from "./pages/telecom/telecomSearchDetails.vue";
+import TelecomSummary from "./pages/telecom/telecomSummary.vue";
+import TelecomUploadedFiles from "./pages/telecom/telecomUploadedFiles.vue";
 
 export default {
   routes: (_routes) => [
-    {
-      name: "test",
-      path: "/test",
-      component: DatePickerV1,
-    },
     {
       name: "default-layout",
       path: "",
@@ -46,10 +40,10 @@ export default {
           },
         },
         {
-          name: "about-us",
-          path: "/about-us",
+          name: "guide",
+          path: "/guide",
           components: {
-            default: AboutUs,
+            default: Guide,
             pageLoad: PageLoad,
           },
         },
@@ -63,11 +57,11 @@ export default {
         },
         {
           name: "management",
-          path: "/management",
+          path: "",
           children: [
             {
               name: "management-users",
-              path: "users",
+              path: "/management/users",
               components: {
                 default: User,
                 pageLoad: PageLoad,
@@ -75,7 +69,7 @@ export default {
             },
             {
               name: "management-role",
-              path: "roles",
+              path: "/management/roles",
               components: {
                 default: Role,
                 pageLoad: PageLoad,
@@ -83,7 +77,7 @@ export default {
             },
             {
               name: "management-sessions",
-              path: "sessions",
+              path: "/management/sessions",
               components: {
                 default: Session,
                 pageLoad: PageLoad,
@@ -91,7 +85,7 @@ export default {
             },
             {
               name: "management-menus",
-              path: "menus",
+              path: "/management/menus",
               components: {
                 default: Menu,
                 pageLoad: PageLoad,

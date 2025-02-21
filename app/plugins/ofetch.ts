@@ -8,6 +8,7 @@ import {
 import jwtDecode from "jwt-decode";
 import { Headers, ofetch } from "ofetch";
 import { useRouter } from "vue-router";
+import { useToast } from "~/lib/toast/useToast";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 
@@ -41,7 +42,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       credentials: "include",
 
       onResponseError(error) {
-        console.log(error.response);
+        console.error(error.response);
       },
       onRequestError({ error }) {
         console.error(error);
@@ -65,7 +66,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         credentials: "omit",
         ...options,
         onRequestError({ error }) {
-          console.log("Request error:", error);
+          console.error("Request error:", error);
           options.onRequestError?.();
         },
         onRequest({ request, options: requestOptions }) {
@@ -86,7 +87,6 @@ export default defineNuxtPlugin((nuxtApp) => {
             options.onResponseError?.(error);
             featureStore.globalLoading = true;
           } catch (e) {
-            console.log(e);
           } finally {
             featureStore.globalLoading = false;
           }
@@ -103,7 +103,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         credentials: "omit",
         ...options,
         onRequestError({ error }) {
-          console.log("Request error:", error);
+          console.error("Request error:", error);
           options.onRequestError?.();
         },
         onRequest({ request, options: requestOptions }) {
@@ -125,7 +125,7 @@ export default defineNuxtPlugin((nuxtApp) => {
             options.onResponseError?.(error);
             featureStore.globalLoading = true;
           } catch (e) {
-            console.log(e);
+            console.error(e);
           } finally {
             featureStore.globalLoading = false;
           }
@@ -142,7 +142,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         credentials: "omit",
         ...options,
         onRequestError({ error, ...context }) {
-          console.log("Request error:", error);
+          console.error("Request error:", error);
           options.onRequestError?.();
         },
         onRequest({ request, options: requestOptions }) {
@@ -164,7 +164,7 @@ export default defineNuxtPlugin((nuxtApp) => {
             options.onResponseError?.(error);
             featureStore.globalLoading = true;
           } catch (e) {
-            console.log(e);
+            console.error(e);
           } finally {
             featureStore.globalLoading = false;
           }
@@ -192,31 +192,37 @@ export default defineNuxtPlugin((nuxtApp) => {
             options.onResponse?.(context);
           }
         },
-        onResponseError: async (error) => {
+        onResponseError: async (error: any) => {
           try {
             console.error("Error response received:", error);
             options.onResponseError?.(error);
             featureStore.globalLoading = true;
-            if (error.response.status === 403) {
+            const xStatus = error.response.headers.get("X-status");
+            if (xStatus) {
+              preAuthStore.status = xStatus;
               preAuthStore.isForbidden = true;
             }
+
             if (error.response.status === 401) {
-              console.log("Session cookie expired. Refreshing...");
+              console.error("Session cookie expired. Refreshing...");
 
               const refreshSuccess = await refreshSessionCookie();
 
               if (refreshSuccess) {
                 console.log("Session cookie refreshed. Retrying original request...");
                 preAuthStore.isForbidden = false;
-                options.onRefresh?.();
+                const response = await ppFetch(url, options);
+                options.onRefresh?.(response);
               } else {
-                console.log("Session cookie has expired");
+                console.error("Session cookie has expired");
                 options.onExpired?.();
                 preAuthStore.isAuthenticated = false;
                 if (preAuthStore.checkpointIsCalled) {
                   router.replace("/sign-in");
                 }
               }
+            } else {
+              options.onFailed?.(error.response);
             }
           } catch (e) {
           } finally {

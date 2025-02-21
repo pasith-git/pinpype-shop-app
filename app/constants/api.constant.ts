@@ -10,6 +10,7 @@ const apiTelecomUrl = "http://10.0.2.251:8080";
 const apiPath = {
   user: {
     getAll: "/users",
+    getBpTeam: "/users/bp-team",
     createOne: "/users",
     updateOne: "/users",
     selector: "/users/selectors",
@@ -48,7 +49,7 @@ const apiPath = {
   },
   telecom: {
     provider: "/api/Options/providers",
-    download: "/telecomservices/downloadzip",
+    download: "/telecom/download-zip",
   },
   country: {
     getAll: "/countries",
@@ -63,6 +64,15 @@ const apiPath = {
     updateOne: "/menus",
     selector: "/menus/selectors",
     delete: "/menus",
+  },
+  reconcile: {
+    getIncorrectData: "/reconciles/incorrect-data",
+    getUploadedFileData: "/reconciles/uploaded-files",
+    importFiles: "/reconciles/import-files",
+    getTelecomData: "/reconciles/telecom-data",
+    getTelecomPendingData: "/reconciles/telecom-pending-data",
+    markAsSuccess: "/reconciles/mark-as-success",
+    markAsRefund: "/reconciles/mark-as-refund",
   },
   image: {
     read: "/images",
@@ -97,9 +107,11 @@ const apiPath = {
     getAll: "FileUploadApi/branchList",
   },
   auth: {
+    resetPassword: "/auth/reset-password",
     checkpoint: "/auth/checkpoint",
     bcelHrmLogin: "/auth/bcel-hrm/login",
     login: "/auth/login",
+    loginIbs: "/auth/login/ibs",
     logout: "/auth/logout",
     register: "/auth/register",
     refreshToken: "/auth/refresh",

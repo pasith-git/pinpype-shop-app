@@ -1,11 +1,11 @@
 <script setup lang="tsx">
 import { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiPath, apiTelecomUrl } from "@/constants/api.constant";
+import { apiPath } from "@/constants/api.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import { useToast } from "@/lib/toast/useToast";
 import type { DynamicField } from "@/types/field";
 import { Icon } from "@iconify/vue";
-import { ofetch } from "ofetch";
+import { storeToRefs } from "pinia";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import DynamicForm from "~/components/form/DynamicForm.vue";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
@@ -13,7 +13,7 @@ import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
 import { modificationDocumentStatus } from "~/interfaces/models/modificationDocument.model";
 import type Response from "~/interfaces/models/response.model";
-import { telecomStatus, telecomType } from "~/interfaces/models/telecom.model";
+import { telecomProviders, telecomStatus, telecomType } from "~/interfaces/models/telecom.model";
 import { telecomSummaryDownloadSchema } from "~/schemas/telecom.schema";
 import { usePreAuthStore } from "~/store/preAuth";
 import { generateBreadcrumb } from "~/utils/feature";
@@ -25,7 +25,7 @@ const preAuth = storeToRefs(preAuthStore);
 
 const { addToast } = useToast();
 
-const { $bpFetch, $bprcFetch, $bptlcFetch } = useNuxtApp();
+const { $bpFetch, $bprcFetch, $bptlcFetch, $ppFetch } = useNuxtApp();
 
 const isCreating = ref(false);
 const isUpdating = ref(false);
@@ -49,21 +49,6 @@ const rowStatus = ref<RowStatus>("idle");
 
 const totalCountMenus = ref("");
 
-const { data: telecomProviderSelectors, refresh: refreshTelecomProviderSelectors } = useAsyncData(
-  `baseTelecomProviderSelectors`,
-  () =>
-    $bprcFetch<string>(apiPath.telecom.provider, {
-      ignoreResponseError: true,
-      method: "post",
-      body: {
-        providerGroup: "TELECOM",
-      },
-      onRefresh() {
-        refreshTelecomProviderSelectors();
-      },
-    }),
-);
-
 const {
   value: telecomProviderField,
   update: updateTelecomProviderField,
@@ -73,7 +58,7 @@ const {
   type: "selector",
   label: "ຜູ້ໃຫ້ບໍລິການ",
   value: "",
-  options: [],
+  options: telecomProviders,
   inputAttributes: {
     placeholder: "ເລືອກ",
     label: "name",
@@ -89,9 +74,10 @@ const {
   name: "telecom_date",
   type: "date",
   label: "ລະຫວ່າງວັນທີ ຫາ ວັນທີ",
-  value: "",
+  value: null,
   options: modificationDocumentStatus,
   inputAttributes: {
+    dateFormat: "dd/mm/yy",
     selectionMode: "range",
     placeholder: "ລະຫວ່າງວັນທີ ຫາ ວັນທີ",
     class: "h-[35px]",
@@ -146,50 +132,46 @@ function handleFormFieldsChange(e: any) {
 }
 
 async function handleFormDownloadSubmit(e: any) {
-  isDownloading.value = true;
   try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        const filename = `${providerCode}_${e.telecom_status}_${telecomDate[0]}_${telecomDate[1]}`;
+        downloadFile(res._data, { type: res._data.type, filename });
+        addToast(JSON.stringify(`Downloaded file ${filename} successfully`), "success");
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+
+    isDownloading.value = true;
     const telecomDate =
       e.telecom_date && e.telecom_date.length === 2
         ? [
-            dayjs(e.telecom_date[0]).second(0).format("YYYY-DD-MM"),
-            dayjs(e.telecom_date[1]).second(59).format("YYYY-DD-MM"),
+            dayjs(e.telecom_date[0]).utc(true).second(0).format("YYYY-DD-MM"),
+            dayjs(e.telecom_date[1]).utc(true).second(59).format("YYYY-DD-MM"),
           ]
         : [];
     const providerCode = (e.telecom_provider.id as string).toUpperCase();
 
-    const response = await ofetch.raw(apiTelecomUrl + apiPath.telecom.download, {
-      method: "GET",
-      query: {
+    const res = await $ppFetch<Response<any>>(apiPath.telecom.download, {
+      method: "POST",
+      body: {
         provider_code: providerCode,
         type: e.telecom_type,
         status: e.telecom_status,
-        fdate: telecomDate[0],
-        tdate: telecomDate[1],
+        start_date: telecomDate[0],
+        end_date: telecomDate[1],
+      },
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      onResponse(res: any) {
+        handleResponse(res.response);
       },
     });
-
-    console.log(response.headers.get("content-length"));
-
-    const res = await $bptlcFetch<Response<any>>(apiPath.telecom.download, {
-      method: "GET",
-      query: {
-        provider_code: providerCode,
-        type: e.telecom_type,
-        status: e.telecom_status,
-        fdate: telecomDate[0],
-        tdate: telecomDate[1],
-      },
-      onResponse(c: any) {
-        const filename = `${providerCode}_${e.telecom_status}_${telecomDate[0]}_${telecomDate[1]}`;
-        downloadFile(c.response._data, { type: c.response._data.type, filename });
-        addToast(JSON.stringify(`Downloaded file ${filename} successfully`), "success");
-      },
-      onResponseError(e: any) {
-        addToast(JSON.stringify(e.response._data.error || "Error"), "error");
-      },
-    });
-  } catch (e) {
-    addToast(JSON.stringify(e), "error");
   } finally {
     isDownloading.value = false;
   }
@@ -200,27 +182,6 @@ const breadcrumbList = ref(
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
     { name: "ສະຫລຸບຍອດລວມໂທລະຄົມ", url: "/telecom-summary" },
   ]),
-);
-
-watch(
-  telecomProviderSelectors,
-  () => {
-    let result = [];
-    try {
-      result = JSON.parse(telecomProviderSelectors.value || "").map((v: any) => {
-        return {
-          id: v.typeCode,
-          name: v.providerName,
-        };
-      });
-      updateTelecomProviderField("options", result);
-    } catch (e) {
-      result = [];
-    }
-  },
-  {
-    immediate: true,
-  },
 );
 </script>
 

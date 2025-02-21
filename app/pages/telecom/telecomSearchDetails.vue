@@ -1,37 +1,43 @@
 <script setup lang="tsx">
+import { fetchPaginatedData, formatNumber } from "#imports";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import { apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
 import message from "@/constants/message.constant";
 import dayjs from "@/helpers/dayjs.helper";
-import type Menu from "@/interfaces/models/menu.model";
 import type Response from "@/interfaces/models/response.model";
+import type Telecom from "@/interfaces/models/telecom.model";
 import { useToast } from "@/lib/toast/useToast";
 import { createdMenuSchema, updatedMenuSchema } from "@/schemas/menu.schema";
 import type { DynamicField } from "@/types/field";
-import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { Icon } from "@iconify/vue";
-import { createColumnHelper } from "@tanstack/vue-table";
+import { createColumnHelper, type ColumnDef } from "@tanstack/vue-table";
+import _ from "lodash";
+import { storeToRefs } from "pinia";
 import Checkbox from "primevue/checkbox";
-import qs from "qs";
-import { h } from "vue";
+import OverlayBadge from "primevue/overlaybadge";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
-import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
 import DynamicForm from "~/components/form/DynamicForm.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
-import type Role from "~/interfaces/models/role.model";
 import { RoleSystem } from "~/interfaces/models/role.model";
-import { telecomStatus, telecomType } from "~/interfaces/models/telecom.model";
+import {
+  telecomProviders,
+  telecomStatus,
+  telecomStatusDetail,
+  telecomType,
+  type TelecomDetails,
+} from "~/interfaces/models/telecom.model";
+import { telecomSearchingDataSchema } from "~/schemas/telecom.schema";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 import { useSideBarStore } from "~/store/sidebar";
-import { dynamicMultiSort, filterArrayObjectByKey } from "~/utils/array";
+import { useTemp } from "~/store/temp";
+import { dynamicFilter, dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
 import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
-import MenuParentDataTable from "~/views/data-table/MenuParentDataTable.vue";
 
 const sideBarStore = useSideBarStore();
 
@@ -56,7 +62,7 @@ watch(
 
 const { addToast } = useToast();
 
-const { $ppFetch } = useNuxtApp();
+const { $ppFetch, $nuxtSocket } = useNuxtApp();
 
 const isCreating = ref(false);
 const isUpdating = ref(false);
@@ -76,131 +82,107 @@ const {
 
 const rowStatus = ref<RowStatus>("idle");
 
-const totalCountMenus = ref("");
+const telecomData = ref<Telecom[]>([]);
 
-const {
-  data: menuData,
-  status,
-  refresh: menuRefresh,
-} = useAsyncData(`menus:${dataTableFilters.value}`, () =>
-  $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
-    query: dataTableFilters.value,
-    onRequest() {
-      rowStatus.value = "loading";
-    },
-    onResponse(context: any) {
-      isRoleAllowed.value = true;
-      const xTotalLength = context.response.headers.get("X-total-length");
-
-      totalCountMenus.value = xTotalLength !== "0" ? xTotalLength || "" : "";
-      if (totalCountMenus.value) {
-        rowStatus.value = "found";
-      } else {
-        rowStatus.value = "not found";
-      }
-    },
-    onResponseError(context: any) {
-      if (context.response.status === 403) {
-        isRoleAllowed.value = false;
-      }
-      rowStatus.value = "not found";
-    },
-    onRefresh() {
-      menuRefresh();
-    },
-  }),
-);
-
-watch(dataTableFilters, (v) => {
-  menuRefresh();
-});
-
-function sortData(v: Menu[], sorts: any) {
+function sortData(v: Telecom[], sorts: any) {
   return dynamicMultiSort(v, [
     { key: "no", order: sorts?.["sort_by_no"] },
-    { key: "title", order: sorts?.["sort_by_title"] },
-    { key: "url", order: sorts?.["sort_by_url"] },
-    { key: "icon", order: sorts?.["sort_by_icon"] },
-    { key: "order_number", order: sorts?.["sort_by_order_number"] },
-    { key: "readable_created_at", order: sorts?.["sort_by_created_at"] },
-    { key: "readable_updated_at", order: sorts?.["sort_by_updated_at"] },
+    { key: "date_log", order: sorts?.["sort_by_date_log"] },
+    { key: "transaction_id", order: sorts?.["sort_by_transaction_id"] },
+    { key: "phone_type", order: sorts?.["sort_by_phone_type"] },
+    { key: "phone_no", order: sorts?.["sort_by_phone_no"] },
+    { key: "amount", order: sorts?.["sort_by_amount"] },
+    { key: "statement_bill_no", order: sorts?.["sort_by_statement_bill_no"] },
+    { key: "status", order: sorts?.["sort_by_status"] },
+    { key: "remark", order: sorts?.["sort_by_remark"] },
   ]);
 }
 
-function mutateData(v: Menu[]) {
+function mutateData(v: Telecom[]) {
   return v.map((value, index) => ({
+    ...value,
     no: dataTableFilters.value.limit
       ? index + 1 + (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
       : index + 1,
-    readable_created_at: dayjs(value.created_at).format(dateStr.dateTime),
-    readable_updated_at: dayjs(value.updated_at).format(dateStr.dateTime),
-    can_delete_row: true,
-    ...value,
+    readable_date_log: dayjs(value.date_log).format(dateStr.dateTime),
+    readable_status: message[value.status],
+    readable_remark: message[value.remark],
   }));
 }
 
-const { data: baseMenuSelectors, refresh: menuSelectorRefresh } = useAsyncData(
-  `menuSelectors`,
-  () =>
-    $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
-      ignoreResponseError: true,
-      method: "get",
-    }),
-);
+const data = ref<Telecom[]>([]);
+const originalData = ref<Telecom[]>([]);
+const activeTelecomStatus = ref("");
+const activeTelecomPhoneType = ref("");
 
-const menuSelectors = computed(() => {
-  return baseMenuSelectors.value?.data.map((v) => ({
-    id: v.id,
-    name: v.title,
-  }));
-});
-
-const { data: baseRoleSelectors } = useAsyncData(`roleSelectors`, () =>
-  $ppFetch<Response<Role[]>>(apiPath.role.getAll, {
-    ignoreResponseError: true,
-    method: "get",
-  }),
-);
-
-const roleSelectors = computed(() => {
-  return baseRoleSelectors.value?.data.map((v) => ({
-    id: v.id,
-    name: v.name,
-  }));
-});
-
-const data = ref<Menu[]>([]);
-const originalData = ref<Menu[]>([]);
-
-const columnHelper = createColumnHelper<Menu>();
-
-const expandColumn = columnHelper.accessor("expand", {
-  enableResizing: false,
-  header: ({ table }) => {
+function globalFilter(data: Telecom[], inputValue: string) {
+  return data.filter((v) => {
     return (
-      <button
-        onClick={table.getToggleAllRowsExpandedHandler()}
-        class={{ "flex items-center": true }}
-      >
-        <Icon
-          icon={"fa-solid:angle-right"}
-          class={{ "rotate-90": table.getIsAllRowsExpanded(), "flex items-center": true }}
-        />
-      </button>
+      v.readable_date_log?.includes(inputValue) ||
+      v.transaction_id?.includes(inputValue) ||
+      v.phone_type?.includes(inputValue) ||
+      v.phone_no?.includes(inputValue) ||
+      v.amount?.toString()?.includes(inputValue) ||
+      v.statement_bill_no?.includes(inputValue) ||
+      v.status.toString()?.includes(inputValue) ||
+      v.remark.toString()?.includes(inputValue)
     );
-  },
-  cell: ({ row }) => {
-    return (
-      <button onClick={row.getToggleExpandedHandler()} class={{ "flex items-center": true }}>
-        <Icon
-          icon={"fa-solid:angle-right"}
-          class={{ "rotate-90": row.getIsExpanded(), "flex items-center": true }}
-        />
-      </button>
-    );
-  },
-  footer: (props) => props.column.id,
+  });
+}
+
+function filter(data: Telecom[]) {
+  return dynamicFilter(data, [
+    {
+      name: "transaction_id",
+      value: transactionIdFilter.value.value.value,
+      type: "string",
+    },
+    {
+      name: "phone_type",
+      value: phoneTypeFilter.value.value.value,
+      type: "string",
+    },
+    {
+      name: "phone_no",
+      value: phoneNoFilter.value.value.value,
+      type: "string",
+    },
+    {
+      name: "amount",
+      value: amountFilter.value.value.value,
+      type: "number",
+    },
+    {
+      name: "statement_bill_no",
+      value: statementBillNoFilter.value.value.value,
+      type: "string",
+    },
+    {
+      name: "readable_status",
+      value: statusFilter.value.value.value,
+      type: "string",
+    },
+    {
+      name: "readable_remark",
+      value: remarkFilter.value.value.value,
+      type: "string",
+    },
+    {
+      name: "date_log",
+      value: dateLogBetweenFilter.value.value.value,
+      type: "date",
+      format: "YYYY-MM-DD HH:mm:ss",
+    },
+  ]);
+}
+
+const dataLength = ref(0);
+
+watch(originalData, (v) => {
+  dataLength.value = v.length;
 });
+
+const columnHelper = createColumnHelper<Telecom>();
 
 const selectColumn = columnHelper.accessor("select", {
   enableResizing: false,
@@ -222,182 +204,194 @@ const selectColumn = columnHelper.accessor("select", {
   footer: (props) => props.column.id,
 });
 
-const mainColumns = [
-  columnHelper.accessor("no", {
+const mainColumns: ColumnDef<Telecom, any>[] = [
+  columnHelper.accessor((r, i) => i + 1, {
     enableResizing: false,
     id: "no",
     cell: (info) => info.getValue(),
     header: () => "No",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("title", {
-    id: "title",
+  columnHelper.accessor((row) => row.readable_date_log, {
+    id: "date_log",
     cell: (info) => info.getValue(),
-    header: () => "Title",
+    header: () => "ວັນທີບັນທຶກ",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor("url", {
-    id: "url",
-    cell: (info) => info.getValue() || h(Null),
-    header: () => "Url",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("icon", {
-    id: "icon",
-    cell: (info) => info.getValue() || h(Null),
-    header: () => "Icon",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor("order_number", {
-    id: "order_number",
-    cell: (info) => info.getValue() || h(Null),
-    header: () => "Order number",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor((row) => !!row.is_active, {
-    id: "is_active",
-    cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
-    header: () => "is active",
-    footer: (props) => props.column.id,
-  }),
-  columnHelper.accessor((row) => row.readable_created_at, {
-    id: "created_at",
+  columnHelper.accessor((row) => row.transaction_id, {
+    id: "transaction_id",
     cell: (info) => info.getValue(),
-    header: () => "Created at",
+    header: () => "ເລກລາຍການ",
     footer: (props) => props.column.id,
   }),
-  columnHelper.accessor((row) => row.readable_updated_at, {
-    id: "updated_at",
+  columnHelper.accessor((row) => row.phone_type, {
+    id: "phone_type",
     cell: (info) => info.getValue(),
-    header: () => "Updated at",
+    header: () => "ປະເພດເບີໂທ",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor((row) => row.phone_no, {
+    id: "phone_no",
+    cell: (info) => info.getValue(),
+    header: () => "ເບີໂທ / ເລກສັນຍາ",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor((row) => formatNumber(row.amount), {
+    id: "amount",
+    cell: (info) => info.getValue(),
+    header: () => "ຈຳນວນເງິນ",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor((row) => row.statement_bill_no, {
+    id: "statement_bill_no",
+    cell: (info) => info.getValue() || h(Null),
+    header: () => "ເລກບິນ",
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor((row) => message[row.status], {
+    id: "status",
+    cell: (info) =>
+      h(
+        "span",
+        {
+          style: {
+            backgroundColor: telecomStatusDetail.find((v) =>
+              info.row.original.status.toLowerCase().includes(v.status.toLowerCase()),
+            )?.color,
+            padding: "4px 6px",
+            color: "white",
+          },
+        },
+        info.getValue(),
+      ),
+    header: () => "ສະຖານະ",
+    footer: (props) => props.column.id,
+  }),
+
+  columnHelper.accessor((row) => message[row.remark], {
+    id: "remark",
+    cell: (info) => info.getValue(),
+    header: () => "ໝາຍເຫດ",
     footer: (props) => props.column.id,
   }),
 ];
 
-const menuColumns = ref([...mainColumns]);
+const telecomColumns = ref([...mainColumns]);
 
 watch(rowStatus, () => {
-  menuColumns.value = [
-    ...(rowStatus.value === "found" ? [expandColumn] : []),
-    ...(rowStatus.value === "found" ? [selectColumn] : []),
-    ...mainColumns,
-  ];
+  telecomColumns.value = [...(rowStatus.value === "found" ? [selectColumn] : []), ...mainColumns];
 });
 
-const {
-  value: titleFieldFilter,
-  update: updateTitleFieldFilter,
-  reset: resetTitleFieldFilter,
-} = useRefRef<DynamicField>({
-  name: "filter_like_by_title",
+const transactionIdFilter = useRefRef<DynamicField>({
+  name: "filter_by_transaction_id",
   type: "string",
-  label: "Title",
+  label: "ເລກລາຍການ",
   value: "",
   inputAttributes: {
-    placeholder: "Name",
+    placeholder: "ປ້ອນຂໍ້ມູນ",
     class: "h-[40px]",
   },
 });
 
-const {
-  value: urlFieldFilter,
-  update: updateUrlFieldFilter,
-  reset: resetUrlFieldFilter,
-} = useRefRef<DynamicField>({
-  name: "filter_like_by_url",
+const phoneTypeFilter = useRefRef<DynamicField>({
+  name: "filter_by_phone_type",
   type: "string",
-  label: "Url",
+  label: "ປະເພດເບີໂທ",
   value: "",
   inputAttributes: {
-    placeholder: "Url",
+    placeholder: "ປ້ອນຂໍ້ມູນ",
     class: "h-[40px]",
   },
 });
 
-const {
-  value: iconFieldFilter,
-  update: updateIconFieldFilter,
-  reset: resetIconFieldFilter,
-} = useRefRef<DynamicField>({
-  name: "filter_like_by_icon",
+const phoneNoFilter = useRefRef<DynamicField>({
+  name: "filter_by_phone_no",
   type: "string",
-  label: "Icon",
+  label: "ເບີໂທ / ເລກສັນຍາ",
   value: "",
   inputAttributes: {
-    placeholder: "Icon",
+    placeholder: "ປ້ອນຂໍ້ມູນ",
     class: "h-[40px]",
   },
 });
 
-const {
-  value: orderNumberFieldFilter,
-  update: updateOrderNumberFieldFilter,
-  reset: resetOrderNumberFieldFilter,
-} = useRefRef<DynamicField>({
-  name: "filter_like_by_order_number",
+const amountFilter = useRefRef<DynamicField>({
+  name: "filter_by_amount",
   type: "string",
-  label: "Order number",
-  value: 0,
+  label: "ຈຳນວນເງິນ",
+  value: "",
   inputAttributes: {
-    placeholder: "Order number",
+    placeholder: "ປ້ອນຂໍ້ມູນ",
     class: "h-[40px]",
   },
 });
 
-const {
-  value: createdAtBetweenFieldFilter,
-  update: updateCreatedAtBetweenFieldFilter,
-  reset: resetCreatedAtBetweenFieldFilter,
-} = useRefRef<DynamicField>({
-  name: "filter_date_time_between_by_created_at",
-  type: "date",
-  label: "Created at",
+const statementBillNoFilter = useRefRef<DynamicField>({
+  name: "filter_by_statement_bill_no",
+  type: "string",
+  label: "ເລກບິນ",
+  value: "",
+  inputAttributes: {
+    placeholder: "ປ້ອນຂໍ້ມູນ",
+    class: "h-[40px]",
+  },
+});
+
+const statusFilter = useRefRef<DynamicField>({
+  name: "filter_by_status",
+  type: "string",
+  label: "ສະຖານະ",
+  value: "",
+  inputAttributes: {
+    placeholder: "ປ້ອນຂໍ້ມູນ",
+    class: "h-[40px]",
+  },
+});
+
+const remarkFilter = useRefRef<DynamicField>({
+  name: "filter_by_remark",
+  type: "string",
+  label: "ໝາຍເຫດ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
   },
   inputAttributes: {
-    showTime: true,
-    selectionMode: "range",
-    placeholder: "Created at (between)",
+    placeholder: "ປ້ອນຂໍ້ມູນ",
     class: "h-[40px]",
   },
 });
 
-const {
-  value: updatedAtBetweenFieldFilter,
-  update: updateUpdatedAtBetweenFieldFilter,
-  reset: resetUpdatedAtBetweenFieldFilter,
-} = useRefRef<DynamicField>({
-  name: "filter_date_time_between_by_updated_at",
+const dateLogBetweenFilter = useRefRef<DynamicField>({
+  name: "filter_by_date_log",
   type: "date",
-  label: "Updated at",
-  value: "",
+  label: "ວັນທີບັນທຶກ",
+  value: null,
   fieldControllerAttributes: {
     class: "col-span-full",
   },
   inputAttributes: {
+    dateFormat: "dd/mm/yy",
     showTime: true,
     selectionMode: "range",
-    placeholder: "Updated at (between)",
+    placeholder: "ປ້ອນຂໍ້ມູນ",
     class: "h-[40px]",
   },
 });
 
 function handleResetFieldFilters() {
-  resetTitleFieldFilter();
-  resetUrlFieldFilter();
-  resetIconFieldFilter();
-  resetOrderNumberFieldFilter();
-  resetCreatedAtBetweenFieldFilter();
-  resetUpdatedAtBetweenFieldFilter();
+  transactionIdFilter.reset();
+  phoneTypeFilter.reset();
+  phoneNoFilter.reset();
+  phoneTypeFilter.reset();
+  amountFilter.reset();
+  statementBillNoFilter.reset();
+  statusFilter.reset();
+  remarkFilter.reset();
+  dateLogBetweenFilter.reset();
 }
 
-const {
-  value: noSort,
-  update: updateNoSort,
-  reset: resetNoSort,
-} = useRefRef<DynamicField>({
+const noSortField = useRefRef<DynamicField>({
   id: "no",
   name: "sort_by_no",
   type: "sort",
@@ -405,366 +399,227 @@ const {
   value: "",
 });
 
-const {
-  value: titleFieldSort,
-  update: updateTitleFieldSort,
-  reset: resetTitleFieldSort,
-} = useRefRef<DynamicField>({
-  id: "title",
-  name: "sort_by_title",
+const dateLogSortField = useRefRef<DynamicField>({
+  id: "date_log",
+  name: "sort_by_date_log",
   type: "sort",
-  label: "Title",
+  label: "date_log",
+  value: "desc",
+});
+
+const transactionIdSortField = useRefRef<DynamicField>({
+  id: "transaction_id",
+  name: "sort_by_transaction_id",
+  type: "sort",
+  label: "transaction_id",
   value: "",
 });
 
-const {
-  value: urlFieldSort,
-  update: updateUrlFieldSort,
-  reset: resetUrlFieldSort,
-} = useRefRef<DynamicField>({
-  id: "url",
-  name: "sort_by_url",
+const phoneTypeSortField = useRefRef<DynamicField>({
+  id: "phone_type",
+  name: "sort_by_phone_type",
   type: "sort",
-  label: "Url",
+  label: "phone_type",
   value: "",
 });
 
-const {
-  value: iconFieldSort,
-  update: updateIconFieldSort,
-  reset: resetIconFieldSort,
-} = useRefRef<DynamicField>({
-  id: "icon",
-  name: "sort_by_icon",
+const phoneNoSortField = useRefRef<DynamicField>({
+  id: "phone_no",
+  name: "sort_by_phone_no",
   type: "sort",
-  label: "Icon",
+  label: "phone_no",
   value: "",
 });
 
-const {
-  value: orderNumberFieldSort,
-  update: updateOrderNumberFieldSort,
-  reset: resetOrderNumberFieldSort,
-} = useRefRef<DynamicField>({
-  id: "order_number",
-  name: "sort_by_order_number",
+const amountSortField = useRefRef<DynamicField>({
+  id: "amount",
+  name: "sort_by_amount",
   type: "sort",
-  label: "Order number",
+  label: "amount",
   value: "",
 });
 
-const {
-  value: createdAtFieldSort,
-  update: updateCreatedAtFieldSort,
-  reset: resetCreatedAtFieldSort,
-} = useRefRef<DynamicField>({
-  id: "created_at",
-  name: "sort_by_created_at",
+const statementBillNoSortField = useRefRef<DynamicField>({
+  id: "statement_bill_no",
+  name: "sort_by_statement_bill_no",
   type: "sort",
-  label: "created_at",
+  label: "statement_bill_no",
   value: "",
 });
 
-const {
-  value: updatedAtFieldSort,
-  update: updateUpdatedAtFieldSort,
-  reset: resetUpdatedAtFieldSort,
-} = useRefRef<DynamicField>({
-  id: "updated_at",
-  name: "sort_by_updated_at",
+const statusSortField = useRefRef<DynamicField>({
+  id: "status",
+  name: "sort_by_status",
   type: "sort",
-  label: "updated_at",
+  label: "status",
   value: "",
 });
+
+const remarkSortField = useRefRef<DynamicField>({
+  id: "remark",
+  name: "sort_by_remark",
+  type: "sort",
+  label: "remark",
+  value: "",
+});
+
+function fullOptionFilter(data: Telecom[]) {
+  return fetchPaginatedData(
+    sortData(data || [], {
+      sort_by_no: noSortField.value.value.value,
+      sort_by_date_log: dateLogSortField.value.value.value,
+      sort_by_transaction_id: transactionIdSortField.value.value.value,
+      sort_by_phone_type: phoneTypeSortField.value.value.value,
+      sort_by_phone_no: phoneNoSortField.value.value.value,
+      sort_by_amount: amountSortField.value.value.value,
+      sort_by_statement_bill_no: statementBillNoSortField.value.value.value,
+      sort_by_status: statusSortField.value.value.value,
+      sort_by_remark: remarkSortField.value.value.value,
+    }),
+    dataTableFilters.value.current_page,
+    dataTableFilters.value.limit,
+  ).data;
+}
 
 watch(
-  () => menuData.value?.data,
+  () => telecomData.value,
   (v) => {
-    data.value = sortData(mutateData(v || []), {
-      sort_by_no: noSort.value.value,
-      sort_by_title: titleFieldSort.value.value,
-      sort_by_url: urlFieldSort.value.value,
-      sort_by_icon: iconFieldSort.value.value,
-      sort_by_order_number: orderNumberFieldSort.value.value,
-      sort_by_created_at: createdAtFieldSort.value.value,
-      sort_by_updated_at: updatedAtFieldSort.value.value,
-    });
+    const result = globalFilter(mutateData(v || []), dataTableFilters.value.filter_global || "");
+    if (result.length > 0) {
+      rowStatus.value = "found";
+    } else {
+      rowStatus.value = "not found";
+    }
+    data.value = fullOptionFilter(result);
     originalData.value = mutateData(v || []);
   },
 );
 
-function handleResetFieldSorts() {
-  resetNoSort();
-  resetTitleFieldSort();
-  resetUrlFieldSort();
-  resetIconFieldSort();
-  resetOrderNumberFieldSort();
-  resetCreatedAtFieldSort();
-  resetUpdatedAtFieldSort();
+function handleResetSortFields() {
+  noSortField.reset();
+  dateLogSortField.reset();
+  transactionIdSortField.reset();
+  phoneTypeSortField.reset();
+  phoneNoSortField.reset();
+  amountSortField.reset();
+  statementBillNoSortField.reset();
+  statusSortField.reset();
+  remarkSortField.reset();
 }
 
 function handleFieldFilterChange(e: any) {
-  updateTitleFieldFilter("value", e.value, e.name);
-  updateUrlFieldFilter("value", e.value, e.name);
-  updateIconFieldFilter("value", e.value, e.name);
-  updateOrderNumberFieldFilter("value", e.value, e.name);
-  updateCreatedAtBetweenFieldFilter("value", e.value, e.name);
-  updateUpdatedAtBetweenFieldFilter("value", e.value, e.name);
+  transactionIdFilter.update("value", e.value, e.name);
+  phoneTypeFilter.update("value", e.value, e.name);
+  phoneNoFilter.update("value", e.value, e.name);
+  phoneTypeFilter.update("value", e.value, e.name);
+  amountFilter.update("value", e.value, e.name);
+  statementBillNoFilter.update("value", e.value, e.name);
+  statusFilter.update("value", e.value, e.name);
+  remarkFilter.update("value", e.value, e.name);
+  dateLogBetweenFilter.update("value", e.value, e.name);
 }
 
 function handleGlobalSearchSubmit() {
-  updateDataTableFilters("offset", undefined);
+  const filterGlobalValue = dataTableFilters.value?.filter_global || "";
   updateDataTableFilters("current_page", 1);
-  dataTableFilters.value = {
-    ...dataTableFilters.value,
-  };
+  updateDataTableFilters("offset", undefined);
+
+  updateDataTableFilters("filter_global", filterGlobalValue);
+
+  const filteredOriginalData = globalFilter(filter(originalData.value), filterGlobalValue);
+
+  if (filterGlobalValue) {
+    data.value = fullOptionFilter(filteredOriginalData);
+    dataLength.value = filteredOriginalData.length;
+  } else {
+    data.value = fullOptionFilter(originalData.value);
+    dataLength.value = originalData.value.length;
+  }
+
+  if (data.value.length > 0) {
+    rowStatus.value = "found";
+  } else {
+    rowStatus.value = "not found";
+  }
 }
 
-function handleFieldSortChange(e: any) {
-  updateNoSort("value", e.value, e.name);
-  updateTitleFieldSort("value", e.value, e.name);
-  updateUrlFieldSort("value", e.value, e.name);
-  updateIconFieldSort("value", e.value, e.name);
-  updateOrderNumberFieldSort("value", e.value, e.name);
-  updateCreatedAtFieldSort("value", e.value, e.name);
-  updateUpdatedAtFieldSort("value", e.value, e.name);
+function handleSortFieldChange(e: any) {
+  noSortField.update("value", e.value, e.name);
+  dateLogSortField.update("value", e.value, e.name);
+  transactionIdSortField.update("value", e.value, e.name);
+  phoneTypeSortField.update("value", e.value, e.name);
+  phoneNoSortField.update("value", e.value, e.name);
+  amountSortField.update("value", e.value, e.name);
+  statementBillNoSortField.update("value", e.value, e.name);
+  statusSortField.update("value", e.value, e.name);
+  remarkSortField.update("value", e.value, e.name);
 }
 
 function handleFilterSubmit(e: any) {
-  const createdAtBetween =
-    e.filter_date_time_between_by_created_at &&
-    e.filter_date_time_between_by_created_at.length === 2
-      ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_created_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
-        ].join(", ")
-      : "";
-
-  const updatedAtBetween =
-    e.filter_date_time_between_by_updated_at &&
-    e.filter_date_time_between_by_updated_at.length === 2
-      ? [
-          dayjs
-            .utc(e.filter_date_time_between_by_updated_at[0])
-            .second(0)
-            .format(dateStr.dbDatetime),
-          dayjs
-            .utc(e.filter_date_time_between_by_updated_at[1])
-            .second(59)
-            .format(dateStr.dbDatetime),
-        ].join(", ")
-      : "";
-
-  const dataTableFiltersCurrent = {
-    ...dataTableFilters.value,
-    ...e,
-    ...(createdAtBetween && {
-      filter_date_time_between_by_created_at: createdAtBetween,
-    }),
-    ...(updatedAtBetween && {
-      filter_date_time_between_by_updated_at: updatedAtBetween,
-    }),
-  };
-
-  updateDataTableFilters("offset", undefined);
   updateDataTableFilters("current_page", 1);
+  updateDataTableFilters("offset", undefined);
 
-  dataTableFilters.value = removeObjectKeysWithFalsyValues({
-    ...dataTableFilters.value,
-    ...dataTableFiltersCurrent,
-  }) as any;
+  const filteredData = globalFilter(
+    filter(originalData.value),
+    dataTableFilters.value.filter_global || "",
+  );
+
+  data.value = fullOptionFilter(filteredData);
+  dataLength.value = filteredData.length;
+
+  if (data.value.length > 0) {
+    rowStatus.value = "found";
+  } else {
+    rowStatus.value = "not found";
+  }
 }
 
 function handleSortSubmit(e: any) {
-  data.value = sortData(originalData.value, e);
+  data.value = fetchPaginatedData(
+    sortData(
+      globalFilter(filter(originalData.value), dataTableFilters.value.filter_global || ""),
+      e,
+    ),
+    dataTableFilters.value.current_page,
+    dataTableFilters.value.limit,
+  ).data;
 }
 
-function handleResetFilters(e: any) {
+function handleResetFilters() {
   handleResetFieldFilters();
-  handleResetFieldSorts();
+  handleResetSortFields();
   resetDataTableFilters();
+  data.value = fullOptionFilter(originalData.value);
 }
 
 function handlePageSelectionChange(e: any) {
   updateDataTableFilters("offset", undefined);
   updateDataTableFilters("current_page", 1);
 
-  if (e === parseInt(totalCountMenus.value)) {
-    updateDataTableFilters("limit", parseInt(totalCountMenus.value));
-  }
+  updateDataTableFilters("limit", e);
 
-  updateDataTableFilters(
-    "limit",
-    e === parseInt(totalCountMenus.value) ? parseInt(totalCountMenus.value) : e,
+  data.value = fullOptionFilter(
+    globalFilter(filter(originalData.value), dataTableFilters.value.filter_global || ""),
   );
-  dataTableFilters.value = {
-    ...dataTableFilters.value,
-  };
 }
 
 function handlePaginationChange(e: any) {
   updateDataTableFilters("current_page", e);
   updateDataTableFilters("offset", (e - 1) * (dataTableFilters.value.limit || 0));
-  dataTableFilters.value = {
-    ...dataTableFilters.value,
-  };
+  data.value = fullOptionFilter(
+    globalFilter(filter(originalData.value), dataTableFilters.value.filter_global || ""),
+  );
 }
 
 const isCreatedDialogOpen = ref(false);
 const isUpdatedDialogOpen = ref(false);
 
-const {
-  value: titleField,
-  update: updateTitleField,
-  reset: resetTitleField,
-} = useRefRef<DynamicField>({
-  name: "title",
-  type: "string",
-  label: "Title",
-  value: "",
-  inputAttributes: {
-    placeholder: "Title",
-    class: "h-[40px]",
-  },
-});
-
-const {
-  value: urlField,
-  update: updateUrlField,
-  reset: resetUrlField,
-} = useRefRef<DynamicField>({
-  name: "url",
-  type: "string",
-  label: "Url",
-  value: "",
-  inputAttributes: {
-    placeholder: "Url",
-    class: "h-[40px]",
-  },
-});
-
-const {
-  value: iconField,
-  update: updateIconField,
-  reset: resetIconField,
-} = useRefRef<DynamicField>({
-  name: "icon",
-  type: "string",
-  label: "Icon",
-  value: "",
-  inputAttributes: {
-    placeholder: "Icon",
-    class: "h-[40px]",
-  },
-});
-
-const {
-  value: orderNumberField,
-  update: updateOrderNumberField,
-  reset: resetOrderNumberField,
-} = useRefRef<DynamicField>({
-  name: "order_number",
-  type: "number",
-  label: "Order number",
-  value: undefined,
-  inputAttributes: {
-    minFractionDigits: 0,
-    maxFractionDigits: 0,
-    placeholder: "Order number",
-    class: "h-[40px]",
-  },
-});
-
-const {
-  value: parentMenuField,
-  update: updateParentMenuField,
-  reset: resetParentMenuField,
-} = useRefRef<DynamicField>({
-  name: "parent_menu",
-  type: "selector",
-  label: "Parent menu",
-  value: "",
-  options: [],
-  inputAttributes: {
-    appendToBody: true,
-    placeholder: "Parent menu",
-    label: "name",
-    class: "h-[40px]",
-  },
-});
-
-const {
-  value: subMenusField,
-  update: updateSubMenusField,
-  reset: resetSubMenusField,
-} = useRefRef<DynamicField>({
-  name: "sub_menus",
-  type: "selector",
-  label: "Sub menus",
-  value: "",
-  options: [],
-  inputAttributes: {
-    multiple: true,
-    appendToBody: true,
-    placeholder: "Sub menus",
-    label: "title",
-    class: "h-[40px]",
-  },
-});
-
-const {
-  value: roleField,
-  update: updateRoleField,
-  reset: resetRoleField,
-} = useRefRef<DynamicField>({
-  name: "role",
-  type: "selector",
-  label: "Role",
-  value: "",
-  options: [],
-  fieldControllerAttributes: {
-    class: "h-[40px]",
-  },
-  inputAttributes: {
-    appendToBody: true,
-    placeholder: "Role",
-    label: "name",
-    class: "h-[40px]",
-  },
-});
-
-const {
-  value: isActiveField,
-  update: updateIsActiveField,
-  reset: resetIsActiveField,
-} = useRefRef<DynamicField>({
-  name: "is_active",
-  type: "checkbox",
-  label: "Is active",
-  value: true,
-  disableLabel: true,
-  inputAttributes: {
-    placeholder: "Is active",
-    class: "h-[40px]",
-  },
-});
-
-const {
-  value: telecomProviderField,
-  update: updateTelecomProviderField,
-  reset: resetTelecomProviderField,
-} = useRefRef<DynamicField>({
+const telecomProviderField = useRefRef<DynamicField>({
   name: "telecom_provider",
   type: "selector",
   label: "ຜູ້ໃຫ້ບໍລິການ",
   value: "",
-  options: [],
+  options: telecomProviders,
   inputAttributes: {
     placeholder: "ເລືອກ",
     label: "name",
@@ -772,28 +627,20 @@ const {
   },
 });
 
-const {
-  value: telecomDateField,
-  update: updateTelecomDateField,
-  reset: resetTelecomDateField,
-} = useRefRef<DynamicField>({
+const telecomDateField = useRefRef<DynamicField>({
   name: "telecom_date",
   type: "date",
   label: "ລະຫວ່າງວັນທີ ຫາ ວັນທີ",
-  value: "",
-  options: [],
+  value: null,
   inputAttributes: {
+    dateFormat: "dd/mm/yy",
     selectionMode: "range",
     placeholder: "ລະຫວ່າງວັນທີ ຫາ ວັນທີ",
     class: "h-[35px]",
   },
 });
 
-const {
-  value: telecomTypeField,
-  update: updateTelecomTypeField,
-  reset: resetTelecomTypeField,
-} = useRefRef<DynamicField>({
+const telecomTypeField = useRefRef<DynamicField>({
   name: "telecom_type",
   type: "radio",
   label: "ເລືອກປະເພດລາຍການ",
@@ -809,11 +656,7 @@ const {
   },
 });
 
-const {
-  value: telecomStatusField,
-  update: updateTelecomStatusField,
-  reset: resetTelecomStatusField,
-} = useRefRef<DynamicField>({
+const telecomStatusField = useRefRef<DynamicField>({
   name: "telecom_status",
   type: "radio",
   label: "ເລືອກສະຖານະລາຍການ",
@@ -831,32 +674,43 @@ const {
 
 const idActiveUpdated = ref();
 
-function handleFormFieldsChange(e: any) {
+function handleFormSearchingTelecomDataFieldsChange(e: any) {
   if (e.isNull === undefined) {
-    updateTitleField("value", e.value, e.name);
-    updateUrlField("value", e.value, e.name);
-    updateIconField("value", e.value, e.name);
-    updateOrderNumberField("value", e.value, e.name);
-    updateTitleField("value", e.value, e.name);
-    updateParentMenuField("value", e.value, e.name);
-    updateSubMenusField("value", e.value, e.name);
-    updateRoleField("value", e.value, e.name);
-    updateIsActiveField("value", e.value, e.name);
+    telecomProviderField.update("value", e.value, e.name);
+    telecomDateField.update("value", e.value, e.name);
+    telecomStatusField.update("value", e.value, e.name);
+    telecomTypeField.update("value", e.value, e.name);
   } else {
-    updateUrlField("isNull", e.isNull, e.name);
-    updateIconField("isNull", e.isNull, e.name);
-    updateParentMenuField("isNull", e.isNull, e.name);
-    updateSubMenusField("isNull", e.isNull, e.name);
-    updateRoleField("isNull", e.isNull, e.name);
   }
 }
 
+function handleFormFieldsChange(e: any) {}
+
 async function handleCreatedFormFieldsSubmit(e: any) {
-  isCreating.value = true;
   try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.created, "success");
+        isCreatedDialogOpen.value = false;
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+        sideBarStore.fetchSideBar();
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+    isCreating.value = true;
     const res = await $ppFetch<Response<any>>(apiPath.menu.createOne, {
-      ignoreResponseError: true,
-      method: "post",
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "POST",
       body: {
         title: e.title || undefined,
         url: e.url || undefined,
@@ -867,166 +721,100 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         is_active: e.is_active,
       },
     });
-
-    if (res.status === 200) {
-      addToast(message.created, "success");
-      isCreatedDialogOpen.value = false;
-      updateDataTableFilters("offset", undefined);
-      updateDataTableFilters("current_page", 1);
-      dataTableFilters.value = {
-        ...dataTableFilters.value,
-      };
-      sideBarStore.fetchSideBar();
-    } else {
-      addToast(JSON.stringify(res.errors), "error");
-    }
+    handleResponse(res);
   } finally {
     isCreating.value = false;
   }
 }
 
-function handleCreatedFormOnUpdatingData() {
-  updateIsActiveField("value", true);
-  updateParentMenuField("options", menuSelectors.value);
-  updateRoleField("options", roleSelectors.value);
-}
+function handleCreatedFormOnUpdatingData() {}
 
-function handleResetFields() {
-  resetTitleField();
-  resetIconField();
-  resetUrlField();
-  resetOrderNumberField();
-  resetRoleField();
-  resetParentMenuField();
-  resetOrderNumberField();
-  resetSubMenusField();
-  resetIsActiveField();
-}
+function handleResetFields() {}
 
 function handleFormOnHidden(e: any) {
   handleResetFields();
 }
 
-async function handleUpdatedFormFieldsSubmit(e: any) {
-  isUpdating.value = true;
-  try {
-    const res = await $ppFetch<Response<any>>(
-      apiPath.menu.updateOne + "/" + idActiveUpdated.value,
-      {
-        ignoreResponseError: true,
-        method: "PUT",
-        body: {
-          title: e.title || undefined,
-          url: e.url || undefined,
-          icon: e.icon || undefined,
-          order_number: e.order_number || undefined,
-          role_id: e.role.id || undefined,
-          parent_id: e.parent_menu?.id || undefined,
-          clear_url: urlField.value.isNull || undefined,
-          clear_icon: iconField.value.isNull || undefined,
-          clear_parent_menu: parentMenuField.value.isNull || undefined,
-          clear_role: roleField.value.isNull || undefined,
-          is_active: e.is_active,
-        },
-      },
-    );
+async function handleUpdatedFormFieldsSubmit(e: any) {}
 
-    if (res.status === 200) {
-      addToast(message.updated, "success");
-      isUpdatedDialogOpen.value = false;
+function handleUpdatedFormOnUpdatingData(e: any) {}
 
-      dataTableFilters.value = {
-        ...dataTableFilters.value,
-      };
-      menuSelectorRefresh();
-      sideBarStore.fetchSideBar();
-    } else {
-      addToast(JSON.stringify(res.errors), "error");
-    }
-  } finally {
-    isUpdating.value = false;
-  }
-}
+async function handleDeleteOne(index: number) {}
 
-function handleUpdatedFormOnUpdatingData(e: any) {
-  const parentMenu = {
-    id: data.value[e]?.parent_menu?.id,
-    name: data.value[e]?.parent_menu?.title,
-  };
-  const subMenus = filterArrayObjectByKey(
-    menuSelectors.value || [],
-    data.value[e]?.sub_menus || [],
-    "id",
-  ).map((sub_menu) => ({ id: sub_menu.id, title: sub_menu.title }));
-
-  const roleID = (data.value[e] as any)?.role_id;
-
-  const role = roleSelectors.value?.find((selector) => selector.id === roleID);
-
-  idActiveUpdated.value = data.value[e]?.id || "";
-
-  updateTitleField("value", data.value[e]?.title || "");
-  updateUrlField("value", data.value[e]?.url || "");
-  updateIconField("value", data.value[e]?.icon || "");
-  updateOrderNumberField("value", data.value[e]?.order_number || undefined);
-  updateParentMenuField("options", menuSelectors.value);
-  updateParentMenuField("value", data.value[e]?.parent_menu?.id ? parentMenu : "");
-  updateSubMenusField("value", subMenus.length > 0 ? subMenus : "");
-  updateIsActiveField("value", !!data.value[e]?.is_active);
-  updateRoleField("options", roleSelectors.value);
-  updateRoleField("value", role || "");
-
-  updateUrlField("canBeNull", true);
-  updateIconField("canBeNull", true);
-}
-
-async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.menu.delete + "?id=" + data.value[index]?.id, {
-    ignoreResponseError: true,
-    method: "DELETE",
-  });
-
-  if (res.status === 200) {
-    addToast(message.deleted, "success");
-    updateDataTableFilters("offset", undefined);
-    updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
-  }
-}
-
-async function handleDeleteAll(indexes: number[]) {
-  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $ppFetch<Response<any>>(
-    apiPath.menu.delete +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
-
-  if (res.status === 200) {
-    addToast(message.deleted, "success");
-    updateDataTableFilters("offset", undefined);
-    updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
-  }
-}
+async function handleDeleteAll(indexes: number[]) {}
 
 async function handleDeleteOneForever(index: number) {}
 
 async function handleDeleteAllForever(indexes: number[]) {}
 
 function handleExportXlsxTableData() {
-  exportTableToExcelFromJson(data.value);
+  const result = _.map(
+    data.value.map((v, i) => ({
+      i: i + 1,
+      ...v,
+    })),
+    (obj) =>
+      _.pick(obj, [
+        "i",
+        "date_log",
+        "transaction_id",
+        "phone_type",
+        "phone_no",
+        "amount",
+        "statement_bill_no",
+        "status",
+        "remark",
+      ]),
+  );
+  exportTableToExcelFromJson(result, undefined, [
+    [
+      "ລຳດັບ",
+      "ວັນທີບັນທຶກ",
+      "ເລກລາຍການ",
+      "ປະເພດເບີ",
+      "ເບີໂທ/ລະຫັດລູກຄ້າ",
+      "ຈຳນວນເງິນ",
+      "ເລກບິນ",
+      "ສະຖານະ",
+      "ໝາຍເຫດ",
+    ],
+  ]);
+}
+
+async function handleSearchTelecomDataSubmit(e: any) {
+  rowStatus.value = "loading";
+  dataLength.value = 0;
+  const telecomDate =
+    e.telecom_date && e.telecom_date.length === 2
+      ? [
+          dayjs(e.telecom_date[0]).utc(true).format("YYYY-MM-DD"),
+          dayjs(e.telecom_date[1]).utc(true).format("YYYY-MM-DD"),
+        ]
+      : "";
+  try {
+    const res = await $ppFetch<Response<TelecomDetails>>(apiPath.reconcile.getTelecomData, {
+      ignoreResponseError: true,
+      method: "POST",
+      body: {
+        start_date: telecomDate ? telecomDate[0] : undefined,
+        end_date: telecomDate ? telecomDate[1] : undefined,
+        provider_code: e.telecom_provider.id || undefined,
+        status: e.telecom_status || undefined,
+        type: e.telecom_type || undefined,
+      },
+    });
+
+    activeTelecomStatus.value = e.telecom_status;
+    activeTelecomPhoneType.value = e.telecom_type;
+
+    if (res.status === 200) {
+      telecomData.value = res.data.body;
+    } else {
+      addToast(JSON.stringify(res.errors), "error");
+      rowStatus.value = "not found";
+    }
+  } finally {
+  }
 }
 
 const breadcrumbList = ref(
@@ -1035,6 +823,62 @@ const breadcrumbList = ref(
     { name: "ຄົ້ນຫາລະອຽດຕາມເຄືອຂ່າຍ", url: "/telecom-uploaded-files" },
   ]),
 );
+
+function sortGroupedDataCount(data: any) {
+  return Object.entries(data).reduce((acc: any, [type, statuses]: any[]) => {
+    acc[type] = Object.fromEntries(
+      Object.entries(statuses).sort(([, a]: any[], [, b]: any[]) => b.count - a.count),
+    );
+    return acc;
+  }, {});
+}
+
+const groupedDataCount = computed(() => {
+  const result = sortGroupedDataCount(
+    originalData.value.reduce((acc: any, item) => {
+      if (message[item.phone_type]) {
+        if (!acc[message[item.phone_type]]) {
+          acc[message[item.phone_type]] = {};
+        }
+
+        if (message[item.remark]) {
+          acc[message[item.phone_type]][message[item.remark]] = {
+            count: (acc[message[item.phone_type]][message[item.remark]]?.count || 0) + 1,
+            color: telecomStatusDetail.find((v) =>
+              item.status.toLowerCase().includes(v.status.toLowerCase()),
+            )?.color,
+          };
+        } else {
+          acc[message[item.phone_type]]["ອື່ນໆ"] = {
+            count: (acc[message[item.phone_type]]["ອື່ນໆ"]?.count || 0) + 1,
+            color: "",
+          };
+        }
+      }
+
+      return acc;
+    }, {}),
+  );
+  return result;
+});
+
+const temp = useTemp();
+
+async function triggerWebSocket() {
+  try {
+    temp.data = {
+      name: "test",
+      type: "test",
+    };
+
+    const res = await $ppFetch<Response<TelecomDetails>>("/test/socket", {
+      ignoreResponseError: true,
+      method: "GET",
+    });
+  } catch (e) {
+    console.log(e);
+  }
+}
 </script>
 <template>
   <PreLoad>
@@ -1047,13 +891,15 @@ const breadcrumbList = ref(
         <div class="rounded-md border border-solid border-[#d8d8d8] grid p-2">
           <div class="form w-fit">
             <DynamicForm
-              @input-change="handleFormFieldsChange"
+              @input-change="handleFormSearchingTelecomDataFieldsChange"
+              :schema="telecomSearchingDataSchema"
+              @submit="handleSearchTelecomDataSubmit"
               class="mt-0"
               :fieldList="[
-                telecomProviderField,
-                telecomDateField,
-                telecomTypeField,
-                telecomStatusField,
+                telecomProviderField.value.value,
+                telecomDateField.value.value,
+                telecomTypeField.value.value,
+                telecomStatusField.value.value,
               ]"
               :dynamicFormLayoutAttrs="{
                 class: `mt-0 grid md-grid-cols-2 gap-y-4 lg-grid-cols-2 md:gap-4`,
@@ -1079,54 +925,49 @@ const breadcrumbList = ref(
         <div class="overflow-auto grid">
           <DataTable
             sort-mode="attached"
-            id="menu-management"
+            id="tsd-management"
             create-form-title="Create menu"
             update-form-title="Update menu"
             :rows="data"
             :rowStatus
-            :columns="menuColumns"
-            :totalCount="totalCountMenus"
+            :columns="telecomColumns"
+            :totalCount="dataLength.toString()"
             v-model:globalSearch="dataTableFilters.filter_global"
             @globalSearchSubmit="handleGlobalSearchSubmit"
             :fieldsFilter="[
-              titleFieldFilter,
-              urlFieldFilter,
-              iconFieldFilter,
-              orderNumberFieldFilter,
-              createdAtBetweenFieldFilter,
-              updatedAtBetweenFieldFilter,
+              dateLogBetweenFilter.value.value,
+              transactionIdFilter.value.value,
+              phoneTypeFilter.value.value,
+              phoneNoFilter.value.value,
+              amountFilter.value.value,
+              statementBillNoFilter.value.value,
+              statusFilter.value.value,
+              remarkFilter.value.value,
             ]"
+            :filterDialog="{
+              dynamicFormLayoutAttrs: {
+                class: 'grid grid-cols-3 gap-y-2 md-grid-cols-3 md:gap-2',
+              },
+              attributes: {
+                class: 'w-[40rem]',
+              },
+            }"
             :fieldsSort="[
-              noSort,
-              titleFieldSort,
-              urlFieldSort,
-              iconFieldSort,
-              orderNumberFieldSort,
-              createdAtFieldSort,
-              updatedAtFieldSort,
+              dateLogSortField.value.value,
+              transactionIdSortField.value.value,
+              phoneTypeSortField.value.value,
+              phoneNoSortField.value.value,
+              amountSortField.value.value,
+              statementBillNoSortField.value.value,
+              statusSortField.value.value,
+              remarkSortField.value.value,
             ]"
             :numberOfRowPerPage="dataTableFilters.limit"
             :currentPage="dataTableFilters.current_page"
             v-model:isCreatedDialogOpen="isCreatedDialogOpen"
             v-model:isUpdatedDialogOpen="isUpdatedDialogOpen"
-            :createdFormFields="[
-              titleField,
-              urlField,
-              iconField,
-              orderNumberField,
-              parentMenuField,
-              roleField,
-              isActiveField,
-            ]"
-            :updatedFormFields="[
-              titleField,
-              urlField,
-              iconField,
-              orderNumberField,
-              parentMenuField,
-              roleField,
-              isActiveField,
-            ]"
+            :createdFormFields="[]"
+            :updatedFormFields="[]"
             :createdFormSchema="createdMenuSchema"
             :updatedFormSchema="updatedMenuSchema"
             @exportXlsxTableData="handleExportXlsxTableData"
@@ -1147,21 +988,68 @@ const breadcrumbList = ref(
             @fieldFilterChange="handleFieldFilterChange"
             @resetFilters="handleResetFilters"
             @filterSubmit="handleFilterSubmit"
-            @fieldSortChange="handleFieldSortChange"
+            @fieldSortChange="handleSortFieldChange"
             @sortSubmit="handleSortSubmit"
             disabled-deleting-forever
-            disabled-filter
-            disabled-exporting
+            disabled-deleting
+            disabled-action
             disabled-creating
             :is-creating
             :is-updating
           >
-            <template #childTable="{ index }">
-              <div class="children-tables flex gap-x-2">
-                <MenuParentDataTable
-                  :rows="data[index]?.parent_menu?.id ? [data[index]?.parent_menu] : []"
-                  :rowStatus="data[index]?.parent_menu?.id ? 'found' : 'not found'"
-                />
+            <template
+              #panel-under-global-search
+              v-if="rowStatus !== 'loading' && originalData.length > 0"
+            >
+              <div class="flex flex-col text-[#4c5c79] mt-3">
+                <div class="text-xl underline">
+                  ຜູ້ໃຫ້ບໍລິການ
+                  <span class="font-bold">{{ telecomProviderField.value.value.value?.name }}</span>
+                </div>
+                <div class="text-xl">
+                  ລາຍການເຄື່ອນໄຫວລະຫວ່າງວັນທີ
+                  <span class="font-bold">{{
+                    dayjs(telecomDateField.value.value.value?.[0]).utc(true).format("DD/MM/YYYY")
+                  }}</span>
+                  ຫາ
+                  <span class="font-bold">{{
+                    dayjs(telecomDateField.value.value.value?.[1]).utc(true).format("DD/MM/YYYY")
+                  }}</span>
+                </div>
+                <div class="flex items-center h-[35px] text-xl">
+                  ລວມ
+                  <span class="font-bold mx-1">{{ originalData.length.toLocaleString() }}</span>
+                  ລາຍການ, ລວມເປັນເງິນ
+                  <span class="font-bold mx-1">{{
+                    formatNumber(originalData.reduce((sum, v) => sum + v.amount || 0, 0))
+                  }}</span>
+                  ກີບ
+                </div>
+              </div>
+              <div class="grouped-data-status flex gap-2 flex-wrap mt-2">
+                <div
+                  v-for="(ta, i) in Object.keys(groupedDataCount || {})"
+                  :key="i"
+                  class="p-2 rounded-sm trello-shadow flex flex-col"
+                >
+                  <div class="font-bold text-center">{{ ta }}</div>
+                  <div class="flex gap-2 mt-2">
+                    <div
+                      v-for="(ga, i) in Object.keys(groupedDataCount[ta] || {})"
+                      :key="i"
+                      class="py-1 px-2 rounded-sm trello-shadow flex items-center"
+                    >
+                      <span>{{ ga }}</span>
+                      <span
+                        class="p-0.1 px-1 ml-2 font-bold text-white rounded"
+                        :style="{
+                          backgroundColor: groupedDataCount[ta][ga]?.color || '#8D8D8D',
+                        }"
+                        >{{ groupedDataCount[ta][ga].count.toLocaleString() }}</span
+                      >
+                    </div>
+                  </div>
+                </div>
               </div>
             </template>
           </DataTable>

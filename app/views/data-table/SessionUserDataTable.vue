@@ -63,7 +63,7 @@ const mainColumns = [
   columnHelper.accessor((row) => row.fullname, {
     id: "fullname",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Fullname",
+    header: () => "Full name",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor(

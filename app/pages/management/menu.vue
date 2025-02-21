@@ -12,6 +12,7 @@ import type { DynamicField } from "@/types/field";
 import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper } from "@tanstack/vue-table";
+import { storeToRefs } from "pinia";
 import Checkbox from "primevue/checkbox";
 import qs from "qs";
 import { h } from "vue";
@@ -776,11 +777,31 @@ function handleFormFieldsChange(e: any) {
 }
 
 async function handleCreatedFormFieldsSubmit(e: any) {
-  isCreating.value = true;
   try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.created, "success");
+        isCreatedDialogOpen.value = false;
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+        sideBarStore.fetchSideBar();
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+
+    isCreating.value = true;
     const res = await $ppFetch<Response<any>>(apiPath.menu.createOne, {
-      ignoreResponseError: true,
-      method: "post",
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "POST",
       body: {
         title: e.title || undefined,
         url: e.url || undefined,
@@ -791,19 +812,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
         is_active: e.is_active,
       },
     });
-
-    if (res.status === 200) {
-      addToast(message.created, "success");
-      isCreatedDialogOpen.value = false;
-      updateDataTableFilters("offset", undefined);
-      updateDataTableFilters("current_page", 1);
-      dataTableFilters.value = {
-        ...dataTableFilters.value,
-      };
-      sideBarStore.fetchSideBar();
-    } else {
-      addToast(JSON.stringify(res.errors), "error");
-    }
+    handleResponse(res);
   } finally {
     isCreating.value = false;
   }
@@ -832,12 +841,32 @@ function handleFormOnHidden(e: any) {
 }
 
 async function handleUpdatedFormFieldsSubmit(e: any) {
-  isUpdating.value = true;
   try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.updated, "success");
+        isUpdatedDialogOpen.value = false;
+
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+        menuSelectorRefresh();
+        sideBarStore.fetchSideBar();
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+
+    isUpdating.value = true;
     const res = await $ppFetch<Response<any>>(
       apiPath.menu.updateOne + "/" + idActiveUpdated.value,
       {
-        ignoreResponseError: true,
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
         method: "PUT",
         body: {
           title: e.title || undefined,
@@ -854,19 +883,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         },
       },
     );
-
-    if (res.status === 200) {
-      addToast(message.updated, "success");
-      isUpdatedDialogOpen.value = false;
-
-      dataTableFilters.value = {
-        ...dataTableFilters.value,
-      };
-      menuSelectorRefresh();
-      sideBarStore.fetchSideBar();
-    } else {
-      addToast(JSON.stringify(res.errors), "error");
-    }
+    handleResponse(res);
   } finally {
     isUpdating.value = false;
   }
@@ -905,43 +922,69 @@ function handleUpdatedFormOnUpdatingData(e: any) {
 }
 
 async function handleDeleteOne(index: number) {
-  const res = await $ppFetch<Response<any>>(apiPath.menu.delete + "?id=" + data.value[index]?.id, {
-    ignoreResponseError: true,
-    method: "DELETE",
-  });
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deleted, "success");
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
 
-  if (res.status === 200) {
-    addToast(message.deleted, "success");
-    updateDataTableFilters("offset", undefined);
-    updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+    const res = await $ppFetch<Response<any>>(
+      apiPath.menu.delete + "?id=" + data.value[index]?.id,
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+
+        method: "DELETE",
+      },
+    );
+    handleResponse(res);
+  } finally {
   }
 }
 
 async function handleDeleteAll(indexes: number[]) {
-  const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
-  const res = await $ppFetch<Response<any>>(
-    apiPath.menu.delete +
-      qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
-    {
-      ignoreResponseError: true,
-      method: "DELETE",
-    },
-  );
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        addToast(message.deleted, "success");
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableFilters.value = {
+          ...dataTableFilters.value,
+        };
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+    const ids = data.value.filter((_, index) => indexes.includes(index)).map((value) => value.id);
+    const res = await $ppFetch<Response<any>>(
+      apiPath.menu.delete +
+        qs.stringify({ id: ids }, { arrayFormat: "repeat", addQueryPrefix: true }),
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+        method: "DELETE",
+      },
+    );
 
-  if (res.status === 200) {
-    addToast(message.deleted, "success");
-    updateDataTableFilters("offset", undefined);
-    updateDataTableFilters("current_page", 1);
-    dataTableFilters.value = {
-      ...dataTableFilters.value,
-    };
-  } else {
-    addToast(JSON.stringify(res.errors), "error");
+    handleResponse(res);
+  } finally {
   }
 }
 
@@ -959,7 +1002,6 @@ const breadcrumbList = ref(
     { name: "ເມນູ", url: "/management/menus" },
   ]),
 );
-const route = useRoute();
 </script>
 <template>
   <PreLoad>

@@ -17,5 +17,5 @@ export default interface Session extends DataTable {
   readable_updated_at?: string;
   readable_auth_token_expiry?: string;
   readable_refresh_token_expiry?: string;
-  user: User;
+  user?: User;
 }
