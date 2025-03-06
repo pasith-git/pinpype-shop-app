@@ -28,6 +28,7 @@ import DynamicForm from "../form/DynamicForm.vue";
 import Idle from "../Idle.vue";
 import Spinner01 from "../loaders/Spinner01.vue";
 import EllipsisPagination from "../pagination/EllipsisPagination.vue";
+import createWorker from "~/assets/workers/worker?worker";
 
 export type RowStatus = "idle" | "loading" | "not found" | "found";
 
@@ -116,6 +117,8 @@ const transformFieldSorts = (fieldsSort: DynamicField[]) => {
   }, {});
 };
 
+const data = ref<any>([]);
+
 const transformedFieldsSort = computed(() => transformFieldSorts(props.fieldsSort));
 
 const rowSelection = ref<RowSelectionState>({});
@@ -126,9 +129,36 @@ const canDeleteMultiple = computed(() => Object.keys(rowSelection.value).length 
 
 const featureStore = useFeatureStore();
 
+let worker: Worker | null = null;
+let rowWorker: Worker | null = null;
+
+onMounted(() => {
+  worker = new createWorker();
+  if (worker) {
+    worker.onmessage = (e) => {
+      rowSelection.value = JSON.parse(e.data);
+    };
+  }
+  rowWorker = new createWorker();
+  if (rowWorker) {
+    rowWorker.onmessage = (e) => {
+      data.value = JSON.parse(e.data);
+    };
+  }
+});
+
+watch(
+  () => props.rows,
+  (v) => {
+    if (rowWorker) {
+      rowWorker.postMessage(JSON.stringify(v));
+    }
+  },
+);
+
 const tableOptions = ref<TableOptionsWithReactiveData<any>>({
   get data() {
-    return props.rows;
+    return data.value;
   },
   state: {
     get rowSelection() {
@@ -143,8 +173,13 @@ const tableOptions = ref<TableOptionsWithReactiveData<any>>({
       typeof updateOrValue === "function" ? updateOrValue(expandedState.value) : updateOrValue;
   },
   onRowSelectionChange: (updateOrValue: any) => {
-    rowSelection.value =
-      typeof updateOrValue === "function" ? updateOrValue(rowSelection.value) : updateOrValue;
+    if (worker) {
+      worker.postMessage(
+        JSON.stringify(
+          typeof updateOrValue === "function" ? updateOrValue(rowSelection.value) : updateOrValue,
+        ),
+      );
+    }
   },
   columns: props.columns,
   columnResizeDirection: "ltr",
@@ -296,27 +331,13 @@ const requireDeleteAllForeverConfirmation = () => {
 };
 
 /* handling page numbers */
-const selectedPageNumber = computed(() => {
-  return props.numberOfRowPerPage;
-});
+const selectedPageNumber = ref(props.numberOfRowPerPage);
 
 const pageNumbers = ref([
   { name: "10", code: 10 },
   { name: "50", code: 50 },
   { name: "100", code: 100 },
 ]);
-
-/* watch(
-  () => props.totalCount,
-  (v) => {
-    pageNumbers.value = [...pageNumbers.value, { name: "ALL", code: Number(v) + 1 }];
-  },
-  {
-    once: true,
-  },
-); */
-
-/* handling actions */
 
 const handleAction = (action: string) => {
   switch (action) {
@@ -394,6 +415,13 @@ function handleUpdatedFormOnHidden() {
 }
 
 function handleGlobalSearchSubmit() {
+  if (props.rowStatus === "idle") return;
+  emits("globalSearchSubmit", true);
+}
+
+function handleGlobalSearchOnInput(e: any) {
+  if (props.rowStatus === "idle") return;
+  globalSearch.value = e.target?.value || "";
   emits("globalSearchSubmit", true);
 }
 
@@ -580,6 +608,8 @@ defineExpose({
           placeholder="ຄົ້ນຫາ"
           v-model:model-value="globalSearch"
           @keyup.enter="handleGlobalSearchSubmit"
+          @input="handleGlobalSearchOnInput"
+          :disabled="props.rowStatus === 'idle'"
         />
         <InputGroupAddon
           class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all overflow-hidden"
@@ -587,6 +617,7 @@ defineExpose({
           <button
             class="flex w-full h-full items-center justify-center text-white bg-[#EEF2F6]"
             @click="handleGlobalSearchSubmit"
+            :class="{ 'cursor-not-allowed': props.rowStatus === 'idle' }"
           >
             <Icon icon="fa-solid:search" class="text-black" />
           </button>
@@ -646,6 +677,7 @@ defineExpose({
         </div>
         <div class="panel-right flex items-end gap-x-1 mb-2">
           <VDropdown
+            :disabled="props.rowStatus === 'idle'"
             v-if="!disabledFilter"
             popperClass="filter-popper"
             strategy="fixed"
@@ -654,7 +686,19 @@ defineExpose({
             :shift="true"
             auto-boundary-max-size
           >
-            <Button size="small" severity="info" class="h-[35px] text-[16px]">
+            <Button
+              size="small"
+              severity="info"
+              class="h-[35px] text-[16px]"
+              v-bind="{
+                ...(props.rowStatus === 'idle' && {
+                  style: {
+                    cursor: 'not-allowed',
+                    opacity: 0.4,
+                  },
+                }),
+              }"
+            >
               <Icon icon="fa-solid:filter"></Icon>
               <span>ຄົ້ນຫາຂໍ້ມູນ</span>
             </Button>

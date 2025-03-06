@@ -117,6 +117,7 @@ function globalFilter(data: Telecom[], inputValue: string) {
   return data.filter((v) => {
     return (
       v.readable_txtime?.includes(inputValue) ||
+      v.trxno?.includes(inputValue) ||
       v.cusid?.includes(inputValue) ||
       v.custype?.includes(inputValue) ||
       v.txamt?.toString()?.includes(inputValue) ||

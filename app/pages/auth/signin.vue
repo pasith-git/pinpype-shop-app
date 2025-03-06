@@ -51,7 +51,7 @@ function handleSignInChange(e: any) {
 const signInLoading = ref(false);
 
 async function handleSignInSubmit(e: any) {
-  const resLogin = await $fetch<Response<any>>(apiBaseUrl + apiPath.auth.loginIbs, {
+  const resLogin: Response<any> = await $fetch(apiBaseUrl + apiPath.auth.loginIbs, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",

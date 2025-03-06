@@ -12,7 +12,7 @@ const { activeUser } = storeToRefs(preAuthStore);
 const emits = defineEmits(["hide"]);
 
 async function handleLogout() {
-  const resLogout = await $fetch<Response<any>>(apiBaseUrl + apiPath.auth.logout, {
+  const resLogout: Response<any> = await $fetch(apiBaseUrl + apiPath.auth.logout, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",
@@ -22,7 +22,7 @@ async function handleLogout() {
     addToast(message.loggedOut + "...", "error");
     emits("hide");
     setTimeout(() => {
-      window.location.href = "/sign-in";
+      window.location.href = "/";
     }, 1000);
   } else {
     addToast(JSON.stringify(resLogout.errors), "error");

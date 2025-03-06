@@ -1002,11 +1002,21 @@ const breadcrumbList = ref(
     { name: "ເມນູ", url: "/management/menus" },
   ]),
 );
+
+async function writeExcelFile() {
+  try {
+    const res = await $ppFetch<Response<any>>("/test/excel", {
+      method: "GET",
+    });
+  } finally {
+  }
+}
 </script>
 <template>
   <PreLoad>
     <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />
     <template v-else>
+      <button @click="writeExcelFile">download</button>
       <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
       </div>

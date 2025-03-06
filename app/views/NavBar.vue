@@ -1,8 +1,7 @@
 <script setup lang="ts">
+import { Icon } from "@iconify/vue";
 import { ref } from "vue";
 import UserDropdown from "~/components/dropdown/UserDropdown.vue";
-import LangDropdown from "~/components/LangDropdown.vue";
-import { Icon } from "@iconify/vue";
 
 const vDropdownRef = ref<any>(null);
 

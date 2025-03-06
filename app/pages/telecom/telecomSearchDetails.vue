@@ -15,7 +15,6 @@ import { createColumnHelper, type ColumnDef } from "@tanstack/vue-table";
 import _ from "lodash";
 import { storeToRefs } from "pinia";
 import Checkbox from "primevue/checkbox";
-import OverlayBadge from "primevue/overlaybadge";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
 import DynamicForm from "~/components/form/DynamicForm.vue";
@@ -33,7 +32,6 @@ import { telecomSearchingDataSchema } from "~/schemas/telecom.schema";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 import { useSideBarStore } from "~/store/sidebar";
-import { useTemp } from "~/store/temp";
 import { dynamicFilter, dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
 import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
@@ -48,6 +46,8 @@ const featureStore = useFeatureStore();
 const preAuth = storeToRefs(preAuthStore);
 
 const isRoleAllowed = ref(false);
+
+let worker: Worker | null = null;
 
 watch(
   preAuth.activeUser,
@@ -861,25 +861,8 @@ const groupedDataCount = computed(() => {
   );
   return result;
 });
-
-const temp = useTemp();
-
-async function triggerWebSocket() {
-  try {
-    temp.data = {
-      name: "test",
-      type: "test",
-    };
-
-    const res = await $ppFetch<Response<TelecomDetails>>("/test/socket", {
-      ignoreResponseError: true,
-      method: "GET",
-    });
-  } catch (e) {
-    console.log(e);
-  }
-}
 </script>
+
 <template>
   <PreLoad>
     <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />

@@ -1,7 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   app: {
-    baseURL: "/bill-payment/",
     layoutTransition: { name: "layout", mode: "out-in" },
     rootAttrs: {
       id: "app",
