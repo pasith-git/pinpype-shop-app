@@ -3,14 +3,11 @@ import { fetchPaginatedData, storeToRefs } from "#imports";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
 import { apiPath } from "@/constants/api.constant";
 import { dateStr } from "@/constants/feature.constant";
-import message from "@/constants/message.constant";
 import dayjs from "@/helpers/dayjs.helper";
-import type Menu from "@/interfaces/models/menu.model";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import { createdMenuSchema, updatedMenuSchema } from "@/schemas/menu.schema";
 import type { DynamicField } from "@/types/field";
-import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper, type ColumnDef } from "@tanstack/vue-table";
 import _ from "lodash";
@@ -19,24 +16,13 @@ import Breadcrumb from "~/components/Breadcrumb.vue";
 import DynamicForm from "~/components/form/DynamicForm.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
-import type Role from "~/interfaces/models/role.model";
-import { RoleSystem } from "~/interfaces/models/role.model";
-import {
-  telecomProviders,
-  type IncorrectTelecom,
-  type TelecomUploadedFile,
-} from "~/interfaces/models/telecom.model";
+import { telecomProviders, type TelecomUploadedFile } from "~/interfaces/models/telecom.model";
 import { telecomCheckingIncorrectDataSchema } from "~/schemas/telecom.schema";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
-import { useSideBarStore } from "~/store/sidebar";
 import { dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
-import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
-import IncorrectTelecomDataTable from "~/views/data-table/IncorrectTelecomDataTable.vue";
-
-const sideBarStore = useSideBarStore();
 
 const preAuthStore = usePreAuthStore();
 
@@ -44,18 +30,7 @@ const featureStore = useFeatureStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
-const isRoleAllowed = ref(false);
-
-watch(
-  preAuth.activeUser,
-  (v) => {
-    isRoleAllowed.value = hasAtLeastOnePermissionOrRole(
-      [RoleSystem.SUPERADMIN],
-      v?.role_names || [],
-    );
-  },
-  { immediate: true },
-);
+const isRoleAllowed = ref(true);
 
 const { addToast } = useToast();
 
@@ -80,6 +55,49 @@ const {
 const rowStatus = ref<RowStatus>("idle");
 
 const telecomUploadedFileData = ref<TelecomUploadedFile[]>([]);
+
+onMounted(() => {
+  const storedTelecomUploadedFileData = localStorage.getItem("telecom_uploaded_file_data");
+
+  if (storedTelecomUploadedFileData) {
+    let parsedStoredTelecomUploadedFileData = [];
+    try {
+      parsedStoredTelecomUploadedFileData = JSON.parse(storedTelecomUploadedFileData);
+    } catch (e) {}
+    telecomUploadedFileData.value = Array.isArray(parsedStoredTelecomUploadedFileData)
+      ? parsedStoredTelecomUploadedFileData
+      : [];
+  }
+});
+
+onMounted(() => {
+  const tufProvider = localStorage.getItem("tuf_provider");
+  if (tufProvider) {
+    let parsedTufProvider = "";
+    try {
+      parsedTufProvider = JSON.parse(tufProvider) || "";
+    } catch (e) {}
+
+    updateTelecomProviderField("value", parsedTufProvider);
+    parsedTufProvider;
+  }
+
+  const tufDate = localStorage.getItem("tuf_date");
+  if (tufDate) {
+    let parsedTufDate: any[] = [];
+    try {
+      parsedTufDate = JSON.parse(tufDate) || [];
+    } catch (e) {}
+    if (
+      parsedTufDate?.length &&
+      parsedTufDate.length === 2 &&
+      !isValidDate(parsedTufDate?.[0]) &&
+      !isValidDate(parsedTufDate?.[1])
+    ) {
+    }
+    updateTelecomDateField("value", [new Date(parsedTufDate[0]), new Date(parsedTufDate[1])]);
+  }
+});
 
 function sortData(v: TelecomUploadedFile[], sorts: any) {
   return dynamicMultiSort(v, [
@@ -145,13 +163,16 @@ const selectColumn = columnHelper.accessor("select", {
 });
 
 const mainColumns: ColumnDef<TelecomUploadedFile, any>[] = [
-  columnHelper.accessor((r, i) => i + 1, {
-    enableResizing: false,
-    id: "no",
-    cell: (info) => info.getValue(),
-    header: () => "No",
-    footer: (props) => props.column.id,
-  }),
+  columnHelper.accessor(
+    (r, i) => getSerialNumber(i, dataTableFilters.value.current_page, dataTableFilters.value.limit),
+    {
+      enableResizing: false,
+      id: "no",
+      cell: (info) => info.getValue(),
+      header: () => "ລຳດັບ",
+      footer: (props) => props.column.id,
+    },
+  ),
   columnHelper.accessor((row) => row.provider, {
     id: "provider",
     cell: (info) => info.getValue(),
@@ -342,10 +363,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "title",
   type: "string",
-  label: "Title",
+  label: "ຊື່",
   value: "",
   inputAttributes: {
-    placeholder: "Title",
+    placeholder: "ຊື່",
     class: "h-[40px]",
   },
 });
@@ -357,10 +378,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "url",
   type: "string",
-  label: "Url",
+  label: "Path",
   value: "",
   inputAttributes: {
-    placeholder: "Url",
+    placeholder: "Path",
     class: "h-[40px]",
   },
 });
@@ -387,12 +408,12 @@ const {
 } = useRefRef<DynamicField>({
   name: "order_number",
   type: "number",
-  label: "Order number",
+  label: "ລຳດັບການສະແດງ",
   value: undefined,
   inputAttributes: {
     minFractionDigits: 0,
     maxFractionDigits: 0,
-    placeholder: "Order number",
+    placeholder: "ລຳດັບການສະແດງ",
     class: "h-[40px]",
   },
 });
@@ -404,12 +425,12 @@ const {
 } = useRefRef<DynamicField>({
   name: "parent_menu",
   type: "selector",
-  label: "Parent menu",
+  label: "ເມນູຫັຼກ",
   value: "",
   options: [],
   inputAttributes: {
     appendToBody: true,
-    placeholder: "Parent menu",
+    placeholder: "ເມນູຫັຼກ",
     label: "name",
     class: "h-[40px]",
   },
@@ -441,7 +462,7 @@ const {
 } = useRefRef<DynamicField>({
   name: "role",
   type: "selector",
-  label: "Role",
+  label: "ບົດບາດ",
   value: "",
   options: [],
   fieldControllerAttributes: {
@@ -449,7 +470,7 @@ const {
   },
   inputAttributes: {
     appendToBody: true,
-    placeholder: "Role",
+    placeholder: "ບົດບາດ",
     label: "name",
     class: "h-[40px]",
   },
@@ -462,11 +483,11 @@ const {
 } = useRefRef<DynamicField>({
   name: "is_active",
   type: "checkbox",
-  label: "Is active",
+  label: "ເຄື່ອນໄຫວ",
   value: true,
   disableLabel: true,
   inputAttributes: {
-    placeholder: "Is active",
+    placeholder: "ເຄື່ອນໄຫວ",
     class: "h-[40px]",
   },
 });
@@ -551,24 +572,45 @@ async function handleDeleteOneForever(index: number) {}
 
 async function handleDeleteAllForever(indexes: number[]) {}
 
-function handleExportXlsxTableData() {
+function handleExportXlsxTableData(inputData: any) {
   const result = _.map(
-    data.value.map((v, i) => ({
+    inputData.map((v, i) => ({
       i: i + 1,
       ...v,
     })),
     (obj) => _.pick(obj, ["i", "provider", "ymd", "file_name", "status"]),
   );
-  exportTableToExcelFromJson(result, undefined, [
+
+  const firstDate = inputData[0].ymd;
+  const isSameDate = inputData.every(
+    (row) =>
+      dayjs(firstDate, "YYYYMMDD").format("DD/MM/YYYY") ===
+      dayjs(row.ymd, "YYYYMMDD").format("DD/MM/YYYY"),
+  );
+
+  const sortedDates = inputData.sort(
+    (a, b) => dayjs(a.ymd, "YYYYMMDD").valueOf() - dayjs(b.ymd, "YYYYMMDD").valueOf(),
+  );
+
+  const startDate = dayjs(sortedDates[0].ymd, "YYYYMMDD").format("YYYYMMDD");
+  const endDate = dayjs(sortedDates[sortedDates.length - 1].ymd, "YYYYMMDD").format("YYYYMMDD");
+
+  let excelName = `${telecomProviderField.value.value.name.toUpperCase()}_${isSameDate ? dayjs(firstDate, "YYYYMMDD").format("YYYYMMDD") : `${startDate}-${endDate}`}`;
+
+  exportTableToExcelFromJson(result, excelName, [
     ["ລຳດັບ", "ຜູ້ໃຫ້ບໍລິການ", "ວັນທີ", "ຊື່ໄຟລ໌", "ສະຖານະ"],
   ]);
 }
 
 async function handleSearchIncorrectDataSubmit(e: any) {
+  localStorage.setItem("tuf_provider", JSON.stringify(e.telecom_provider));
+  localStorage.setItem("tuf_date", JSON.stringify(e.telecom_date));
+
   try {
     function handleResponse(res: any) {
       if (res.status === 200) {
         telecomUploadedFileData.value = res.data;
+        localStorage.setItem("telecom_uploaded_file_data", JSON.stringify(res.data));
       } else {
         addToast(JSON.stringify(res.errors), "error");
         rowStatus.value = "not found";
@@ -655,8 +697,8 @@ const breadcrumbList = ref(
           <DataTable
             sort-mode="attached"
             id="menu-management"
-            create-form-title="Create menu"
-            update-form-title="Update menu"
+            create-form-title="ເພີ່ມຂໍ້ມູນ"
+            update-form-title="ອັບເດດຂໍ້ມູນ"
             :rows="data"
             :rowStatus
             :columns="telecomColumns"
@@ -694,7 +736,7 @@ const breadcrumbList = ref(
             ]"
             :createdFormSchema="createdMenuSchema"
             :updatedFormSchema="updatedMenuSchema"
-            @exportXlsxTableData="handleExportXlsxTableData"
+            @exportXlsxTableData="handleExportXlsxTableData(data)"
             @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
             @createdFormFieldsChange=""
             @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
@@ -721,6 +763,8 @@ const breadcrumbList = ref(
             disabled-action
             :is-creating
             :is-updating
+            enabled-orig-exporting
+            @exportXlsxOrigTableData="handleExportXlsxTableData(originalData)"
           >
           </DataTable>
         </div>

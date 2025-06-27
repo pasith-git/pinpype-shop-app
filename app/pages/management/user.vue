@@ -209,61 +209,61 @@ const mainColumns = [
     enableResizing: false,
     id: "no",
     cell: (info) => info.getValue(),
-    header: () => "No",
+    header: () => "ລຳດັບ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("username", {
     id: "username",
     cell: (info) => info.getValue(),
-    header: () => "Username",
+    header: () => "ຊື່ຜູ້ໃຊ້",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("fullname", {
     id: "fullname",
     cell: (info) => info.getValue() || h(Null),
-    header: "Full name",
+    header: "ຊື່ເຕັມ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("email", {
     id: "email",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Email",
+    header: () => "ອີເມວ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("user_level", {
     id: "user_level",
     cell: (info) => info.getValue() || h(Null),
-    header: "User level",
+    header: "ລະດັບຜູ້ໃຊ້",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("department_no", {
     id: "department_no",
     cell: (info) => info.getValue() || h(Null),
-    header: "Department no",
+    header: "ຂະແໜງ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.phone_number, {
     id: "phone_number",
     cell: (info) => info.getValue() || h(Null),
-    header: "Phone number",
+    header: "ເບີໂທ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.readable_last_login, {
     id: "last_login",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Last login",
+    header: () => "ເຂົ້າລະບົບຄັ້ງລ່າສຸດ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.readable_created_at, {
     id: "created_at",
     cell: (info) => info.getValue(),
-    header: () => "Created at",
+    header: () => "ສ້າງເມື່ອ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.readable_updated_at, {
     id: "updated_at",
     cell: (info) => info.getValue(),
-    header: () => "Updated at",
+    header: () => "ແກ້ໄຂເມື່ອ",
     footer: (props) => props.column.id,
   }),
 ];
@@ -285,13 +285,13 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_like_by_fullname",
   type: "string",
-  label: "Fullname",
+  label: "ຊື່ເຕັມ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
   },
   inputAttributes: {
-    placeholder: "Fullname",
+    placeholder: "ຊື່ເຕັມ",
     class: "h-[40px]",
   },
 });
@@ -303,10 +303,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_like_by_username",
   type: "string",
-  label: "Username",
+  label: "ຊື່ຜູ້ໃຊ້",
   value: "",
   inputAttributes: {
-    placeholder: "Username",
+    placeholder: "ຊື່ຜູ້ໃຊ້",
     class: "h-[40px]",
   },
 });
@@ -318,10 +318,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_like_by_email",
   type: "string",
-  label: "Email",
+  label: "ອີເມວ",
   value: "",
   inputAttributes: {
-    placeholder: "Email",
+    placeholder: "ອີເມວ",
     class: "h-[40px]",
   },
 });
@@ -333,7 +333,7 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_created_at",
   type: "date",
-  label: "Created at",
+  label: "ສ້າງເມື່ອ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
@@ -353,7 +353,7 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_updated_at",
   type: "date",
-  label: "Updated at",
+  label: "ແກ້ໄຂເມື່ອ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
@@ -597,19 +597,21 @@ function handlePageSelectionChange(e: any) {
   updateDataTableFilters("offset", undefined);
   updateDataTableFilters("current_page", 1);
 
-  if (e === parseInt(totalCountUsers.value)) {
-    updateDataTableFilters("limit", parseInt(totalCountUsers.value));
-  }
-
   updateDataTableFilters(
     "limit",
     e === parseInt(totalCountUsers.value) ? parseInt(totalCountUsers.value) : e,
   );
+  dataTableFilters.value = {
+    ...dataTableFilters.value,
+  };
 }
 
 function handlePaginationChange(e: any) {
   updateDataTableFilters("current_page", e);
   updateDataTableFilters("offset", (e - 1) * (dataTableFilters.value.limit || 0));
+  dataTableFilters.value = {
+    ...dataTableFilters.value,
+  };
 }
 
 const isCreatedDialogOpen = ref(false);
@@ -622,13 +624,13 @@ const {
 } = useRefRef<DynamicField>({
   name: "fullname",
   type: "string",
-  label: "Fullname",
+  label: "ຊື່ເຕັມ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
   },
   inputAttributes: {
-    placeholder: "Fullname",
+    placeholder: "ຊື່ເຕັມ",
     class: "h-[40px]",
   },
 });
@@ -640,10 +642,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "username",
   type: "string",
-  label: "Username",
+  label: "ຊື່ຜູ້ໃຊ້",
   value: "",
   inputAttributes: {
-    placeholder: "Username",
+    placeholder: "ຊື່ຜູ້ໃຊ້",
     class: "h-[40px]",
   },
 });
@@ -655,10 +657,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "email",
   type: "string",
-  label: "Email",
+  label: "ອີເມວ",
   value: "",
   inputAttributes: {
-    placeholder: "Email",
+    placeholder: "ອີເມວ",
     class: "h-[40px]",
   },
 });
@@ -670,7 +672,7 @@ const {
 } = useRefRef<DynamicField>({
   name: "roles",
   type: "selector",
-  label: "Roles",
+  label: "ບົດບາດ",
   value: "",
   options: [],
   fieldControllerAttributes: {
@@ -679,7 +681,7 @@ const {
   inputAttributes: {
     multiple: true,
     appendToBody: true,
-    placeholder: "Roles",
+    placeholder: "ບົດບາດ",
     label: "name",
     class: "h-[40px]",
   },
@@ -692,10 +694,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "password",
   type: "password",
-  label: "Password",
+  label: "ລະຫັດຜ່ານ",
   value: "",
   inputAttributes: {
-    placeholder: "Password",
+    placeholder: "ລະຫັດຜ່ານ",
     class: "h-[40px]",
   },
 });
@@ -707,10 +709,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "re-password",
   type: "password",
-  label: "Re-password",
+  label: "ລະຫັດຜ່ານອີກຄັ້ງ",
   value: "",
   inputAttributes: {
-    placeholder: "Re-password",
+    placeholder: "ລະຫັດຜ່ານອີກຄັ້ງ",
     class: "h-[40px]",
   },
 });
@@ -722,11 +724,11 @@ const {
 } = useRefRef<DynamicField>({
   name: "is_active",
   type: "checkbox",
-  label: "Is active",
+  label: "ເຄື່ອນໄຫວ",
   value: "",
   disableLabel: true,
   inputAttributes: {
-    placeholder: "Is active",
+    placeholder: "ເຄື່ອນໄຫວ",
     class: "h-[40px]",
   },
 });
@@ -738,11 +740,11 @@ const {
 } = useRefRef<DynamicField>({
   name: "is_from_bp_team",
   type: "checkbox",
-  label: "Is from bp team",
+  label: "ມາຈາກ ທີມ Bill Payment",
   value: "",
   disableLabel: true,
   inputAttributes: {
-    placeholder: "Is from bp team",
+    placeholder: "ມາຈາກ ທີມ Bill Payment",
     class: "h-[40px]",
   },
 });
@@ -754,14 +756,14 @@ const {
 } = useRefRef<DynamicField>({
   name: "phone_number",
   type: "string",
-  label: "Phone number",
+  label: "ເບີໂທ",
   canBeNull: true,
   value: "",
   fieldControllerAttributes: {
     class: `col-span-full`,
   },
   inputAttributes: {
-    placeholder: "Phone number",
+    placeholder: "ເບີໂທ",
     class: "h-[40px]",
   },
 });
@@ -832,6 +834,8 @@ async function handleCreateFormFieldsSubmit(e: any) {
       );
       handleUploadProfileImageResponse(resUploaded);
     }
+
+    handleResponse(res);
   } finally {
     isCreating.value = false;
   }
@@ -1092,8 +1096,8 @@ const breadcrumbList = ref(
       </div>
       <DataTable
         sort-mode="attached"
-        create-form-title="Create user"
-        update-form-title="Update user"
+        create-form-title="ເພີ່ມຂໍ້ມູນ"
+        update-form-title="ອັບເດດຂໍ້ມູນ"
         :rows="data"
         :rowStatus
         :columns="userColumns"

@@ -18,7 +18,7 @@ logs
 .fleet
 .idea
 
-# Local env files
+#r Local env files
 .env
 .env.*
 !.env.example

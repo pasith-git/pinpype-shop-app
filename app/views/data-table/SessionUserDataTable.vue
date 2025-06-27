@@ -49,21 +49,21 @@ const mainColumns = [
     enableResizing: false,
     id: "no",
     cell: (info) => h("div", { class: "align-center" }, info.getValue()),
-    header: () => "No",
+    header: () => "ລຳດັບ",
     footer: (props) => props.column.id,
   }),
 
   columnHelper.accessor((row) => row.username, {
     id: "username",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Username",
+    header: () => "ຊື່ຜູ້ໃຊ້",
     footer: (props) => props.column.id,
   }),
 
   columnHelper.accessor((row) => row.fullname, {
     id: "fullname",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Full name",
+    header: () => "ຊື່ເຕັມ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor(
@@ -71,7 +71,7 @@ const mainColumns = [
     {
       id: "last_login",
       cell: (info) => info.getValue() || h(Null),
-      header: () => "Last login",
+      header: () => "ເຂົ້າລະບົບຄັ້ງລ່າສຸດ",
       footer: (props) => props.column.id,
     },
   ),

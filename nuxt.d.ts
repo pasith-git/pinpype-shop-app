@@ -5,6 +5,8 @@ declare module "#app" {
     $nuxtSocket: {
       file: WebSocket;
       data: WebSocket;
+      notification: WebSocket;
+      announcement: WebSocket;
     };
   }
 }

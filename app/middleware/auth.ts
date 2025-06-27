@@ -1,9 +1,10 @@
 import { useAuthStore } from "@/store/auth";
 import { usePreAuthStore } from "~/store/preAuth";
+import { useToast } from "@/lib/toast/useToast";
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
   const authStore = useAuthStore();
-  const preAuthStore = usePreAuthStore();
+  const nuxtApp = useNuxtApp();
 
   if (import.meta.client) {
     authStore
@@ -11,7 +12,18 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         onRequestError() {
           navigateTo("/sign-in", { replace: true });
         },
-        onExpired() {
+        onFailed() {
+          navigateTo("/sign-in", { replace: true });
+        },
+        onExpired(res) {
+          const addToast = nuxtApp.$addToast as (msg: string, type: "success" | "error") => void;
+          if (
+            addToast &&
+            res &&
+            (res.errors as string).toLowerCase().includes("refresh token has expired")
+          ) {
+            addToast("Your session has expired", "error");
+          }
           navigateTo("/sign-in", { replace: true });
         },
       })

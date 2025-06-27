@@ -29,12 +29,7 @@ const preAuthStore = usePreAuthStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
-const isRoleAllowed = computed(() =>
-  hasAtLeastOnePermissionOrRole(
-    [RoleSystem.SUPERADMIN],
-    preAuth.activeUser.value?.role_names || [],
-  ),
-);
+const isRoleAllowed = ref(true);
 
 const { addToast } = useToast();
 
@@ -376,7 +371,7 @@ const {
   id: "provider_group",
   name: "sort_by_provider_group",
   type: "sort",
-  label: "Title",
+  label: "ຊື່",
   value: "",
 });
 

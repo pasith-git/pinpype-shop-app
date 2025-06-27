@@ -226,19 +226,19 @@ const mainColumns = [
     enableResizing: false,
     id: "no",
     cell: (info) => info.getValue(),
-    header: () => "No",
+    header: () => "ລຳດັບ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("title", {
     id: "title",
     cell: (info) => info.getValue(),
-    header: () => "Title",
+    header: () => "ຊື່",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("url", {
     id: "url",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Url",
+    header: () => "Path",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor("icon", {
@@ -250,25 +250,25 @@ const mainColumns = [
   columnHelper.accessor("order_number", {
     id: "order_number",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Order number",
+    header: () => "ລຳດັບການສະແດງ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => !!row.is_active, {
     id: "is_active",
     cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
-    header: () => "is active",
+    header: () => "ເຄື່ອນໄຫວ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.readable_created_at, {
     id: "created_at",
     cell: (info) => info.getValue(),
-    header: () => "Created at",
+    header: () => "ສ້າງເມື່ອ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.readable_updated_at, {
     id: "updated_at",
     cell: (info) => info.getValue(),
-    header: () => "Updated at",
+    header: () => "ແກ້ໄຂເມື່ອ",
     footer: (props) => props.column.id,
   }),
 ];
@@ -290,10 +290,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_like_by_title",
   type: "string",
-  label: "Title",
+  label: "ຊື່",
   value: "",
   inputAttributes: {
-    placeholder: "Name",
+    placeholder: "ຊື່",
     class: "h-[40px]",
   },
 });
@@ -305,10 +305,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_like_by_url",
   type: "string",
-  label: "Url",
+  label: "Path",
   value: "",
   inputAttributes: {
-    placeholder: "Url",
+    placeholder: "Path",
     class: "h-[40px]",
   },
 });
@@ -335,10 +335,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_like_by_order_number",
   type: "string",
-  label: "Order number",
-  value: 0,
+  label: "ລຳດັບການສະແດງ",
+  value: null,
   inputAttributes: {
-    placeholder: "Order number",
+    placeholder: "ລຳດັບການສະແດງ",
     class: "h-[40px]",
   },
 });
@@ -350,7 +350,7 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_created_at",
   type: "date",
-  label: "Created at",
+  label: "ສ້າງເມື່ອ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
@@ -370,7 +370,7 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_updated_at",
   type: "date",
-  label: "Updated at",
+  label: "ແກ້ໄຂເມື່ອ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
@@ -412,7 +412,7 @@ const {
   id: "title",
   name: "sort_by_title",
   type: "sort",
-  label: "Title",
+  label: "ຊື່",
   value: "",
 });
 
@@ -424,7 +424,7 @@ const {
   id: "url",
   name: "sort_by_url",
   type: "sort",
-  label: "Url",
+  label: "Path",
   value: "",
 });
 
@@ -448,7 +448,7 @@ const {
   id: "order_number",
   name: "sort_by_order_number",
   type: "sort",
-  label: "Order number",
+  label: "ລຳດັບການສະແດງ",
   value: "",
 });
 
@@ -625,10 +625,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "title",
   type: "string",
-  label: "Title",
+  label: "ຊື່",
   value: "",
   inputAttributes: {
-    placeholder: "Title",
+    placeholder: "ຊື່",
     class: "h-[40px]",
   },
 });
@@ -640,10 +640,10 @@ const {
 } = useRefRef<DynamicField>({
   name: "url",
   type: "string",
-  label: "Url",
+  label: "Path",
   value: "",
   inputAttributes: {
-    placeholder: "Url",
+    placeholder: "Path",
     class: "h-[40px]",
   },
 });
@@ -670,12 +670,12 @@ const {
 } = useRefRef<DynamicField>({
   name: "order_number",
   type: "number",
-  label: "Order number",
+  label: "ລຳດັບການສະແດງ",
   value: undefined,
   inputAttributes: {
     minFractionDigits: 0,
     maxFractionDigits: 0,
-    placeholder: "Order number",
+    placeholder: "ລຳດັບການສະແດງ",
     class: "h-[40px]",
   },
 });
@@ -687,12 +687,12 @@ const {
 } = useRefRef<DynamicField>({
   name: "parent_menu",
   type: "selector",
-  label: "Parent menu",
+  label: "ເມນູຫັຼກ",
   value: "",
   options: [],
   inputAttributes: {
     appendToBody: true,
-    placeholder: "Parent menu",
+    placeholder: "ເມນູຫັຼກ",
     label: "name",
     class: "h-[40px]",
   },
@@ -724,7 +724,7 @@ const {
 } = useRefRef<DynamicField>({
   name: "role",
   type: "selector",
-  label: "Role",
+  label: "ບົດບາດ",
   value: "",
   options: [],
   fieldControllerAttributes: {
@@ -732,7 +732,7 @@ const {
   },
   inputAttributes: {
     appendToBody: true,
-    placeholder: "Role",
+    placeholder: "ບົດບາດ",
     label: "name",
     class: "h-[40px]",
   },
@@ -745,11 +745,11 @@ const {
 } = useRefRef<DynamicField>({
   name: "is_active",
   type: "checkbox",
-  label: "Is active",
+  label: "ເຄື່ອນໄຫວ",
   value: true,
   disableLabel: true,
   inputAttributes: {
-    placeholder: "Is active",
+    placeholder: "ເຄື່ອນໄຫວ",
     class: "h-[40px]",
   },
 });
@@ -1002,29 +1002,19 @@ const breadcrumbList = ref(
     { name: "ເມນູ", url: "/management/menus" },
   ]),
 );
-
-async function writeExcelFile() {
-  try {
-    const res = await $ppFetch<Response<any>>("/test/excel", {
-      method: "GET",
-    });
-  } finally {
-  }
-}
 </script>
 <template>
   <PreLoad>
     <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />
     <template v-else>
-      <button @click="writeExcelFile">download</button>
       <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
       </div>
       <DataTable
         sort-mode="attached"
         id="menu-management"
-        create-form-title="Create menu"
-        update-form-title="Update menu"
+        create-form-title="ເພີ່ມຂໍ້ມູນ"
+        update-form-title="ອັບເດດຂໍ້ມູນ"
         :rows="data"
         :rowStatus
         :columns="menuColumns"

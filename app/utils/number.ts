@@ -1,5 +1,6 @@
 import dayjs from "@/helpers/dayjs.helper";
-export function formatNumber(num: number) {
+export function formatNumber(num: number | string) {
+  if (typeof num === "string") num = Number(num);
   const inputNumber = num || 0;
   let formattedNum = inputNumber.toFixed(2);
   return formattedNum.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -13,6 +14,11 @@ export function generateLoanDocumentNumber(branchCode: string): string {
   const uniqueNumber = Math.floor(100000 + Math.random() * 900000);
 
   return `${prefix}-${dateString}-${branchCode}-${uniqueNumber}`;
+}
+
+export function getSerialNumber(index: number, currentPage: number, pageSize: number): number {
+  const offset = (currentPage - 1) * pageSize;
+  return offset + index + 1;
 }
 
 export function toRoman(num: number): string {

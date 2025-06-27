@@ -192,7 +192,7 @@ const mainColumns: ColumnDef<Session, any>[] = [
     enableResizing: false,
     id: "no",
     cell: (info) => info.getValue(),
-    header: () => "No",
+    header: () => "ລຳດັບ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.ip_address, {
@@ -234,13 +234,13 @@ const mainColumns: ColumnDef<Session, any>[] = [
   columnHelper.accessor((row) => row.readable_created_at, {
     id: "created_at",
     cell: (info) => info.getValue(),
-    header: "Created at",
+    header: "ສ້າງເມື່ອ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.readable_updated_at, {
     id: "updated_at",
     cell: (info) => info.getValue(),
-    header: "Updated at",
+    header: "ແກ້ໄຂເມື່ອ",
     footer: (props) => props.column.id,
   }),
 ];
@@ -292,7 +292,7 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_created_at",
   type: "date",
-  label: "Created at",
+  label: "ສ້າງເມື່ອ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
@@ -312,7 +312,7 @@ const {
 } = useRefRef<DynamicField>({
   name: "filter_date_time_between_by_updated_at",
   type: "date",
-  label: "Updated at",
+  label: "ແກ້ໄຂເມື່ອ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
@@ -539,6 +539,10 @@ function handlePageSelectionChange(e: any) {
     "limit",
     e === parseInt(totalCountSessions.value) ? parseInt(totalCountSessions.value) : e,
   );
+
+  dataTableFilters.value = {
+    ...dataTableFilters.value,
+  };
 }
 
 function handlePaginationChange(e: any) {
@@ -559,13 +563,13 @@ const {
 } = useRefRef<DynamicField>({
   name: "name",
   type: "string",
-  label: "Name",
+  label: "ຊື່",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
   },
   inputAttributes: {
-    placeholder: "Name",
+    placeholder: "ຊື່",
     class: "h-[40]",
   },
 });
@@ -577,13 +581,13 @@ const {
 } = useRefRef<DynamicField>({
   name: "description",
   type: "textarea",
-  label: "Description",
+  label: "ລາຍລະອຽດ",
   value: "",
   fieldControllerAttributes: {
     class: "col-span-full",
   },
   inputAttributes: {
-    placeholder: "Description",
+    placeholder: "ລາຍລະອຽດ",
     class: "h-[100px]",
   },
 });
@@ -777,8 +781,8 @@ const breadcrumbList = ref(
         disabled-updating
         disabled-creating
         sort-mode="attached"
-        create-form-title="Create session"
-        update-form-title="Update session"
+        create-form-title="ເພີ່ມຂໍ້ມູນ"
+        update-form-title="ອັບເດດຂໍ້ມູນ"
         id="session-management"
         :rows="data"
         :rowStatus

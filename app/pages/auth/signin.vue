@@ -2,6 +2,7 @@
 import DynamicForm from "@/components/form/DynamicForm.vue";
 import Spinner01 from "@/components/loaders/Spinner01.vue";
 import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { Icon } from "@iconify/vue";
 import message from "@/constants/message.constant";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
@@ -10,14 +11,16 @@ import type { DynamicField } from "@/types/field";
 
 const { addToast } = useToast();
 
+const { $ppFetch, $bpFetch } = useNuxtApp();
+
 const usernameSignInField = ref<DynamicField>({
   name: "username",
   type: "string",
-  label: "Username",
+  label: "ຊື່ຜູ້ໃຊ້",
   value: "",
   suffixIcon: "fa-solid:user",
   inputAttributes: {
-    placeholder: "Username",
+    placeholder: "ຊື່ຜູ້ໃຊ້",
     class: "h-[40px]",
   },
 });
@@ -25,10 +28,10 @@ const usernameSignInField = ref<DynamicField>({
 const passwordSignInField = ref<DynamicField>({
   name: "password",
   type: "password",
-  label: "Password",
+  label: "ລະຫັດຜ່ານ",
   value: "",
   inputAttributes: {
-    placeholder: "Password",
+    placeholder: "ລະຫັດຜ່ານ",
     class: "h-[40px]",
   },
 });
@@ -51,7 +54,7 @@ function handleSignInChange(e: any) {
 const signInLoading = ref(false);
 
 async function handleSignInSubmit(e: any) {
-  const resLogin: Response<any> = await $fetch(apiBaseUrl + apiPath.auth.loginIbs, {
+  const resLogin: Response<any> = await $ppFetch(apiBaseUrl + apiPath.auth.loginIbs, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",
@@ -68,6 +71,8 @@ async function handleSignInSubmit(e: any) {
     usernameSignInField.value.disableErrorMessage = false;
     passwordSignInField.value.errorMessage = undefined;
     passwordSignInField.value.disableErrorMessage = false;
+    localStorage.setItem("auth_token", resLogin.data.auth_token);
+    localStorage.setItem("refresh_token", resLogin.data.refresh_token);
     addToast(message.loggedIn + "...", "success");
     setTimeout(() => {
       window.location.href = "/";
@@ -109,11 +114,18 @@ async function handleSignInSubmit(e: any) {
             :dynamicFormLayoutAttrs="{ class: `grid grid-cols-1 gap-1 md-grid-cols-1 md:gap-x-3` }"
           >
             <template #under-form>
-              <div class="mt-1">
-                <span class="text-xs"
-                  ><span class="font-bold">Your Core IBS account.</span>
-                  <!-- <span class="font-bold underline ml-1"><a href="/sign-up">Sign up</a></span> --></span
-                >
+              <div class="mt-2">
+                <div class="text-xs"><span class="font-bold">Your Core IBS account.</span></div>
+                <div class="text-xs mt-1 text-gray-500 flex items-center">
+                  <Icon
+                    icon="si:warning-fill"
+                    class="transition mr-1 text-yellow-400"
+                    height="none"
+                    style="width: 20px; height: 20px"
+                  >
+                  </Icon>
+                  <span class="font-bold">Please contact 602 to request a new password.</span>
+                </div>
               </div>
             </template>
             <template #btn-submit>

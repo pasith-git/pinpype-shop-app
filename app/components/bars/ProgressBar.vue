@@ -4,12 +4,15 @@ const props = defineProps({
     type: Number,
     default: 0,
   },
+  name: {
+    type: String,
+  },
 });
 </script>
 <template>
   <div class="progress-bar-container trello-shadow">
     <div class="progress-bar" :style="{ width: `${progress}%` }">
-      <span class="ml-3 font-bold loading">loading...</span>
+      <span class="ml-3 font-bold loading">{{ name || "loading" }}...</span>
     </div>
   </div>
 </template>

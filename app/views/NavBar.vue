@@ -12,7 +12,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="nav-bar flex min-h-[52.5px] st-shadow items-center bg-[var(--default-bp-main-color)]">
+  <div
+    class="nav-bar flex min-h-[52.5px] st-shadow items-center bg-[var(--default-bp-main-color)] shrink-0"
+  >
     <div class="nav-bar-fixed w-full flex items-center mx-4">
       <div class="nav-bar-left-panel grow">
         <ul class="nav-bar-menu flex gap-1 font-bold items-center gap-x-6 text-white">
@@ -45,7 +47,7 @@ onMounted(() => {
                   icon="fluent:call-24-filled"
                   height="none"
                   :style="{ width: '20px', height: `24px` }"
-                /><span>Bill Payment Team</span>
+                /><span>Bill Payment Support Team</span>
               </div></NuxtLink
             >
           </li>

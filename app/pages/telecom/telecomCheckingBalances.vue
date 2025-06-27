@@ -8,25 +8,29 @@ import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import { createdMenuSchema, updatedMenuSchema } from "@/schemas/menu.schema";
 import type { DynamicField } from "@/types/field";
-import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { Icon } from "@iconify/vue";
 import { createColumnHelper, type ColumnDef } from "@tanstack/vue-table";
 import _ from "lodash";
 import { storeToRefs } from "pinia";
 import Checkbox from "primevue/checkbox";
 import Breadcrumb from "~/components/Breadcrumb.vue";
+import ConfirmPopper from "~/components/features/ConfirmPopper.vue";
 import DynamicForm from "~/components/form/DynamicForm.vue";
+import Spinner01 from "~/components/loaders/Spinner01.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
-import { RoleSystem } from "~/interfaces/models/role.model";
 import type Telecom from "~/interfaces/models/telecom.model";
-import { telecomProviders, type IncorrectTelecom } from "~/interfaces/models/telecom.model";
+import {
+  telecomProviders,
+  type IncorrectTelecom,
+  type PendingTelecom,
+} from "~/interfaces/models/telecom.model";
 import { telecomCheckingIncorrectDataSchema } from "~/schemas/telecom.schema";
 import { useFeatureStore } from "~/store/feature";
+import { useLoadingStore } from "~/store/loading";
 import { usePreAuthStore } from "~/store/preAuth";
 import { dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
-import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 import IncorrectTelecomDataTable from "~/views/data-table/IncorrectTelecomDataTable.vue";
 
@@ -36,25 +40,28 @@ const featureStore = useFeatureStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
-const isRoleAllowed = ref(false);
+const loadingStore = useLoadingStore();
 
-watch(
-  preAuth.activeUser,
-  (v) => {
-    isRoleAllowed.value = hasAtLeastOnePermissionOrRole(
-      [RoleSystem.SUPERADMIN],
-      v?.role_names || [],
-    );
-  },
-  { immediate: true },
-);
+const loadingStoreRefs = storeToRefs(loadingStore);
+
+const isRoleAllowed = ref(true);
 
 const { addToast } = useToast();
 
 const { $ppFetch } = useNuxtApp();
 
+const dataTableRef = ref<any>(null);
+
+const rowSelection = computed(() =>
+  Object.keys(dataTableRef.value?.rowSelection || {}).map((v) => {
+    return parseInt(v);
+  }),
+);
+
 const isCreating = ref(false);
 const isUpdating = ref(false);
+const isMarkingAsSuccess = ref(false);
+const isMarkingAsFailed = ref(false);
 
 const {
   value: dataTableFilters,
@@ -73,6 +80,55 @@ const rowStatus = ref<RowStatus>("idle");
 
 const incorrectTelecomData = ref<Telecom[]>([]);
 const incorrectTelecomRecordData = ref<Telecom[]>([]);
+
+const isTriggeredUpdatingTelecomBalances = ref(true);
+
+onMounted(() => {
+  const storedTelecomCheckingBalancesActiveProvider = localStorage.getItem(
+    "telecom_checking_balances_active_provider",
+  );
+  if (storedTelecomCheckingBalancesActiveProvider) {
+    let parsedStoredTelecomCheckingBalancesActiveProvider = "";
+    try {
+      parsedStoredTelecomCheckingBalancesActiveProvider =
+        JSON.parse(storedTelecomCheckingBalancesActiveProvider) || "";
+    } catch (e) {}
+
+    telecomProviderField.update("value", parsedStoredTelecomCheckingBalancesActiveProvider);
+  }
+
+  const storedTelecomCheckingBalancesActiveDate = localStorage.getItem(
+    "telecom_checking_balances_active_date",
+  );
+  if (storedTelecomCheckingBalancesActiveDate) {
+    let parsedStoredTelecomCheckingBalancesActiveDate: any[] = [];
+    try {
+      parsedStoredTelecomCheckingBalancesActiveDate = JSON.parse(
+        storedTelecomCheckingBalancesActiveDate,
+      );
+    } catch (e) {}
+
+    if (
+      parsedStoredTelecomCheckingBalancesActiveDate?.length &&
+      parsedStoredTelecomCheckingBalancesActiveDate.length === 2 &&
+      isValidDate(parsedStoredTelecomCheckingBalancesActiveDate?.[0]) &&
+      isValidDate(parsedStoredTelecomCheckingBalancesActiveDate?.[1])
+    ) {
+      telecomDateField.update("value", [
+        new Date(parsedStoredTelecomCheckingBalancesActiveDate[0]),
+        new Date(parsedStoredTelecomCheckingBalancesActiveDate[1]),
+      ]);
+
+      if (isTriggeredUpdatingTelecomBalances.value) {
+        handleSearchIncorrectDataSubmit({
+          telecom_provider: telecomProviderField.value.value.value,
+          telecom_date: telecomDateField.value.value.value,
+        });
+        localStorage.setItem("is_triggered_updating_telecom_balances", "false");
+      }
+    }
+  }
+});
 
 function sortData(v: Telecom[], sorts: any) {
   return dynamicMultiSort(v, [
@@ -93,12 +149,17 @@ function mutateData(v: Telecom[]) {
       ? index + 1 + (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
       : index + 1,
     can_delete_row: true,
+    readable_amount: formatNumber(value.amount || 0),
     readable_request_date: dayjs(value.request_date).format(dateStr.dateTime),
   }));
 }
 
 const data = ref<Telecom[]>([]);
 const originalData = ref<Telecom[]>([]);
+
+const selectedData = computed(() => {
+  return data.value.filter((_, index) => rowSelection.value.includes(index));
+});
 
 function globalFilter(data: Telecom[], inputValue: string) {
   return data.filter((v) => {
@@ -108,6 +169,7 @@ function globalFilter(data: Telecom[], inputValue: string) {
       v.types.includes(inputValue) ||
       v.phone_no.includes(inputValue) ||
       v.amount.toString().includes(inputValue) ||
+      v.readable_amount?.toString().includes(inputValue) ||
       v.mistake.includes(inputValue)
     );
   });
@@ -142,13 +204,16 @@ const selectColumn = columnHelper.accessor("select", {
 });
 
 const mainColumns: ColumnDef<Telecom, any>[] = [
-  columnHelper.accessor((r, i) => i + 1, {
-    enableResizing: false,
-    id: "no",
-    cell: (info) => info.getValue(),
-    header: () => "No",
-    footer: (props) => props.column.id,
-  }),
+  columnHelper.accessor(
+    (r, i) => getSerialNumber(i, dataTableFilters.value.current_page, dataTableFilters.value.limit),
+    {
+      enableResizing: false,
+      id: "no",
+      cell: (info) => info.getValue(),
+      header: () => "ລຳດັບ",
+      footer: (props) => props.column.id,
+    },
+  ),
   columnHelper.accessor((row) => row.transaction_id, {
     id: "transaction_id",
     cell: (info) => info.getValue(),
@@ -342,6 +407,13 @@ function handleResetFilters() {
   handleResetSortFields();
   resetDataTableFilters();
   data.value = fullOptionFilter(originalData.value);
+  dataLength.value = originalData.value.length;
+
+  if (data.value.length > 0) {
+    rowStatus.value = "found";
+  } else {
+    rowStatus.value = "not found";
+  }
 }
 
 function handlePageSelectionChange(e: any) {
@@ -426,9 +498,9 @@ async function handleDeleteOneForever(index: number) {}
 
 async function handleDeleteAllForever(indexes: number[]) {}
 
-function handleExportXlsxTableData() {
+function handleExportXlsxTableData(inputData: any) {
   const result = _.map(
-    data.value.map((v, i) => ({
+    inputData.map((v, i) => ({
       i: i + 1,
       ...v,
     })),
@@ -443,7 +515,22 @@ function handleExportXlsxTableData() {
         "mistake",
       ]),
   );
-  exportTableToExcelFromJson(result, undefined, [
+
+  const firstDate = inputData[0].request_date;
+  const isSameDate = inputData.every(
+    (row) => dayjs(firstDate).format("DD/MM/YYYY") === dayjs(row.request_date).format("DD/MM/YYYY"),
+  );
+
+  const sortedDates = inputData.sort(
+    (a, b) => new Date(a.request_date).getTime() - new Date(b.request_date).getTime(),
+  );
+
+  const startDate = dayjs(sortedDates[0].request_date).format("YYYYMMDD");
+  const endDate = dayjs(sortedDates[sortedDates.length - 1].request_date).format("YYYYMMDD");
+
+  let excelName = `${telecomProviderField.value.value.value.name.toUpperCase()}_${isSameDate ? dayjs(firstDate).format("YYYYMMDD") : `${startDate}-${endDate}`}`;
+
+  exportTableToExcelFromJson(result, excelName, [
     [
       "ລຳດັບ",
       "ລະຫັດລາຍການ",
@@ -457,11 +544,22 @@ function handleExportXlsxTableData() {
 }
 
 async function handleSearchIncorrectDataSubmit(e: any) {
+  dataTableRef.value?.table?.resetRowSelection();
+  localStorage.setItem(
+    "telecom_checking_balances_active_provider",
+    JSON.stringify(e.telecom_provider),
+  );
+
+  localStorage.setItem("telecom_checking_balances_active_date", JSON.stringify(e.telecom_date));
   try {
     function handleResponse(res: any) {
       if (res.status === 200) {
         incorrectTelecomData.value = res.data.data;
         incorrectTelecomRecordData.value = res.data.total;
+        /* if (res.data.data.length <= 1000) {
+          localStorage.setItem("incorrect_telecom_data", JSON.stringify(res.data.data));
+          localStorage.setItem("incorrect_telecom_record_data", JSON.stringify(res.data.total));
+        } */
       } else {
         addToast(JSON.stringify(res.errors), "error");
         rowStatus.value = "not found";
@@ -495,11 +593,125 @@ async function handleSearchIncorrectDataSubmit(e: any) {
   }
 }
 
+async function handleMarkingAsSuccess(successData: any) {
+  loadingStoreRefs.processMarkingAsSuccessOnCheckingPending.value = true;
+  loadingStoreRefs.processMarkingAsSuccessOnCheckingBalances.value = true;
+  try {
+    isMarkingAsSuccess.value = true;
+    const baseBody = successData.map((value) => value.trxno.toString());
+    const body = originalData.value
+      .filter((value) => baseBody.includes(value.transaction_id))
+      .map((value) => {
+        let pvdid = telecomProviderField.value.value.value.name.toUpperCase();
+        if (pvdid == "BEELINE") pvdid = "TPLUS";
+        if (pvdid == "LTC") pvdid = "LAOTEL";
+        return { name: pvdid, value: value.transaction_id };
+      });
+
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableRef.value?.table?.resetRowSelection();
+        handleSearchIncorrectDataSubmit({
+          telecom_provider: telecomProviderField.value.value.value,
+          telecom_date: telecomDateField.value.value.value,
+        });
+        addToast(`ຢືນຢັນ ${body.length} ລາຍການ ສຳເລັດ`, "success");
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+
+    const res = await $ppFetch<Response<PendingTelecom>>(apiPath.reconcile.markAsSuccess, {
+      method: "POST",
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      body,
+    });
+
+    handleResponse(res);
+  } finally {
+    loadingStoreRefs.processMarkingAsSuccessOnCheckingPending.value = false;
+    loadingStoreRefs.processMarkingAsSuccessOnCheckingBalances.value = false;
+    isMarkingAsSuccess.value = false;
+  }
+}
+
+async function handleMarkingAsRefunded(refundedData: any) {
+  loadingStoreRefs.processMarkingAsRefundedOnCheckingPending.value = true;
+  loadingStoreRefs.processMarkingAsRefundedOnCheckingBalances.value = true;
+  try {
+    isMarkingAsFailed.value = true;
+    const baseBody = refundedData.map((value) => value.trxno.toString());
+    const body = originalData.value
+      .filter((value) => baseBody.includes(value.transaction_id))
+      .map((value) => {
+        let pvdid = telecomProviderField.value.value.value.name.toUpperCase();
+        if (pvdid == "BEELINE") pvdid = "TPLUS";
+        if (pvdid == "LTC") pvdid = "LAOTEL";
+        return { name: pvdid, value: value.transaction_id };
+      });
+
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        updateDataTableFilters("offset", undefined);
+        updateDataTableFilters("current_page", 1);
+        dataTableRef.value?.table?.resetRowSelection();
+        handleSearchIncorrectDataSubmit({
+          telecom_provider: telecomProviderField.value.value.value,
+          telecom_date: telecomDateField.value.value.value,
+        });
+        addToast(`ຢືນຢັນ ${body.length} ລາຍການ refunded`, "success");
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+
+    const res = await $ppFetch<Response<PendingTelecom>>(apiPath.reconcile.markAsRefund, {
+      method: "POST",
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      body,
+    });
+
+    handleResponse(res);
+  } finally {
+    loadingStoreRefs.processMarkingAsRefundedOnCheckingPending.value = false;
+    loadingStoreRefs.processMarkingAsRefundedOnCheckingBalances.value = false;
+    isMarkingAsFailed.value = false;
+  }
+}
+
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
     { name: "ກວດສອບລາຍການດຸ່ນດ່ຽງ", url: "/telecom-checking-balances" },
   ]),
+);
+
+watch(
+  [
+    () => telecomProviderField.value.value.value,
+    () => featureStore.triggerCount,
+    () => telecomDateField.value.value.value,
+  ],
+  ([v1, v2, v3], [ov1, ov2]) => {
+    if (v1 && v3 && v2 > ov2) {
+      handleSearchIncorrectDataSubmit({
+        telecom_provider: v1,
+        telecom_date: v3,
+      });
+    }
+  },
 );
 </script>
 <template>
@@ -543,10 +755,11 @@ const breadcrumbList = ref(
         </div>
         <div class="overflow-auto grid">
           <DataTable
+            ref="dataTableRef"
             sort-mode="attached"
             id="menu-management"
-            create-form-title="Create menu"
-            update-form-title="Update menu"
+            create-form-title="ເພີ່ມຂໍ້ມູນ"
+            update-form-title="ອັບເດດຂໍ້ມູນ"
             :rows="data"
             :rowStatus
             :columns="telecomColumns"
@@ -570,7 +783,7 @@ const breadcrumbList = ref(
             :updatedFormFields="[]"
             :createdFormSchema="createdMenuSchema"
             :updatedFormSchema="updatedMenuSchema"
-            @exportXlsxTableData="handleExportXlsxTableData"
+            @exportXlsxTableData="handleExportXlsxTableData(data)"
             @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
             @createdFormFieldsChange=""
             @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
@@ -597,7 +810,73 @@ const breadcrumbList = ref(
             disabled-action
             :is-creating
             :is-updating
+            enable-drawer-selection
+            enabled-orig-exporting
+            @exportXlsxOrigTableData="handleExportXlsxTableData(originalData)"
           >
+            <template #drawer-selection-content>
+              <div class="flex flex-col gap-y-2">
+                <table class="drawer-selection-table">
+                  <tbody>
+                    <tr>
+                      <td>ຈຳນວນລາຍການທັງໝົດ</td>
+                      <td class="text-right">{{ originalData.length }}</td>
+                    </tr>
+                    <tr>
+                      <td class="font-bold">ຈຳນວນລາຍການທີ່ເລືອກ</td>
+                      <td class="text-right font-bold">{{ selectedData.length }}</td>
+                    </tr>
+                    <tr>
+                      <td>ຫັກລົບ</td>
+                      <td class="text-right">{{ originalData.length - selectedData.length }}</td>
+                    </tr>
+                    <tr>
+                      <td colspan="2"><Divider /></td>
+                    </tr>
+                    <tr>
+                      <td>ຈຳນວນເງິນທັງໝົດ</td>
+                      <td class="text-right">
+                        {{
+                          formatNumber(
+                            originalData.reduce((sum, v) => sum + Number(v.amount) || 0, 0),
+                          )
+                        }}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="font-bold">ຈຳນວນເງິນຈາກລາຍການທີ່ເລືອກ</td>
+                      <td class="text-right font-bold">
+                        {{
+                          formatNumber(
+                            selectedData.reduce((sum, v) => sum + Number(v.amount) || 0, 0),
+                          )
+                        }}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>ຫັກລົບ</td>
+                      <td class="text-right">
+                        {{
+                          formatNumber(
+                            originalData.reduce((sum, v) => sum + Number(v.amount) || 0, 0) -
+                              selectedData.reduce((sum, v) => sum + Number(v.amount) || 0, 0),
+                          )
+                        }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <button
+                  @click="handleExportXlsxTableData(selectedData)"
+                  class="h-[35px] px-2 bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c]"
+                >
+                  <div class="flex justify-center items-center gap-x-1">
+                    <Icon icon="ri:file-excel-2-fill"></Icon>
+                    <span>ດາວໂຫລດຂໍ້ມູນທີ່ເລືອກ</span>
+                  </div>
+                </button>
+              </div>
+            </template>
             <template #panel-under-global-search v-if="incorrectTelecomRecordData.length > 0">
               <div class="mt-3">
                 <div class="text-xl underline text-[#4c5c79]">
@@ -619,17 +898,151 @@ const breadcrumbList = ref(
                   :rows="incorrectTelecomRecordData"
                   :row-status="incorrectTelecomRecordData.length > 0 ? 'found' : 'not found'"
                 />
+                <div
+                  class="flex items-center h-[35px] text-xl text-[#4c5c79] mt-2"
+                  v-if="originalData.length > 0"
+                >
+                  ລາຍກາຍຜິດດ່ຽງຈຳນວນ
+                  <span class="font-bold mx-1">{{ originalData.length.toLocaleString() }}</span>
+                  ລາຍການ, ລວມເປັນເງິນ
+                  <span class="font-bold mx-1">{{
+                    formatNumber(originalData.reduce((sum, v) => sum + Number(v.amount) || 0, 0))
+                  }}</span>
+                  ກີບ
+                </div>
               </div>
             </template>
-            <template #panel-left-header v-if="originalData.length > 0">
-              <div class="flex items-center h-[35px] ml-3 text-xl text-[#4c5c79]">
-                ລາຍກາຍຜິດດ່ຽງຈຳນວນ
-                <span class="font-bold mx-1">{{ originalData.length.toLocaleString() }}</span>
-                ລາຍການ, ລວມເປັນເງິນ
-                <span class="font-bold mx-1">{{
-                  formatNumber(originalData.reduce((sum, v) => sum + v.amount || 0, 0))
-                }}</span>
-                ກີບ
+            <template
+              #panel-tools-3
+              v-if="
+                rowSelection.length > 0 &&
+                originalData.filter((v, index) => rowSelection.includes(index)).length > 0
+              "
+            >
+              <div class="flex">
+                <ConfirmPopper
+                  :action="
+                    () =>
+                      (() =>
+                        handleMarkingAsSuccess(
+                          data
+                            .filter((_, index) => rowSelection.includes(index))
+                            .map((v) => ({ trxno: v.transaction_id })),
+                        ))()
+                  "
+                >
+                  <template #default="{ onConfirm }">
+                    <Button
+                      class="h-[35px]"
+                      variant="outlined"
+                      severity="success"
+                      :badge="rowSelection.length.toString()"
+                      v-bind="{
+                        onClick: (e) => {
+                          if (
+                            !isMarkingAsSuccess &&
+                            !loadingStore.processMarkingAsSuccessOnCheckingPending
+                          ) {
+                            onConfirm(e);
+                          }
+                        },
+                      }"
+                    >
+                      <span
+                        v-if="
+                          !isMarkingAsFailed &&
+                          !loadingStore.processMarkingAsRefundedOnCheckingPending &&
+                          !isMarkingAsSuccess &&
+                          !loadingStore.processMarkingAsSuccessOnCheckingPending
+                        "
+                        >ຢືນຢັນເປັນລາຍການ success</span
+                      >
+                      <Spinner01
+                        v-if="
+                          isMarkingAsSuccess ||
+                          loadingStore.processMarkingAsSuccessOnCheckingBalances
+                        "
+                        :loader-attributes="{ class: `!w-[25px] !h-[25px]` }"
+                      />
+                      <Badge :value="rowSelection.length" severity="success"></Badge>
+                    </Button>
+                  </template>
+                </ConfirmPopper>
+                <div class="flex items-center mx-2 separator">
+                  <Icon
+                    icon="tabler:separator"
+                    height="none"
+                    :style="{ width: '20px', height: '20px' }"
+                  />
+                  <Icon
+                    icon="tabler:separator"
+                    height="none"
+                    :style="{ width: '20px', height: '20px' }"
+                  />
+                  <Icon
+                    icon="lucide:separator-vertical"
+                    height="none"
+                    :style="{ width: '20px', height: '20px' }"
+                  />
+                  <Icon
+                    icon="tabler:separator"
+                    height="none"
+                    :style="{ width: '20px', height: '20px' }"
+                  />
+                  <Icon
+                    icon="tabler:separator"
+                    height="none"
+                    :style="{ width: '20px', height: '20px' }"
+                  />
+                </div>
+                <ConfirmPopper
+                  :action="
+                    () =>
+                      (() =>
+                        handleMarkingAsRefunded(
+                          data
+                            .filter((_, index) => rowSelection.includes(index))
+                            .map((v) => ({ trxno: v.transaction_id })),
+                        ))()
+                  "
+                >
+                  <template #default="{ onConfirm }">
+                    <Button
+                      class="h-[35px]"
+                      variant="outlined"
+                      severity="danger"
+                      :badge="rowSelection.length.toString()"
+                      v-bind="{
+                        onClick: (e) => {
+                          if (
+                            !isMarkingAsFailed &&
+                            !loadingStore.processMarkingAsRefundedOnCheckingPending &&
+                            !isMarkingAsSuccess &&
+                            !loadingStore.processMarkingAsSuccessOnCheckingPending
+                          ) {
+                            onConfirm(e);
+                          }
+                        },
+                      }"
+                    >
+                      <span
+                        v-if="
+                          !isMarkingAsFailed &&
+                          !loadingStore.processMarkingAsRefundedOnCheckingBalances
+                        "
+                        >ຢືນຢັນເປັນລາຍການ refund</span
+                      >
+                      <Spinner01
+                        v-if="
+                          isMarkingAsFailed ||
+                          loadingStore.processMarkingAsRefundedOnCheckingBalances
+                        "
+                        :loader-attributes="{ class: `!w-[25px] !h-[25px]` }"
+                      />
+                      <Badge :value="rowSelection.length" severity="danger"></Badge>
+                    </Button>
+                  </template>
+                </ConfirmPopper>
               </div>
             </template>
           </DataTable>

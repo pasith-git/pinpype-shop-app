@@ -9,10 +9,14 @@ type MenuListSideBarProps = {
 
 defineProps<MenuListSideBarProps>();
 
-const emis = defineEmits(["toggleMenuItem"]);
+const emis = defineEmits(["toggleMenuItem", "navigateMenuItem"]);
 
 function handleToggleMenuItem(id: number) {
   emis("toggleMenuItem", id);
+}
+
+function handleNavigateMenuItem(params) {
+  emis("navigateMenuItem", params);
 }
 </script>
 
@@ -22,7 +26,11 @@ function handleToggleMenuItem(id: number) {
     :class="{ 'flex flex-col items-center': isLeftSideBarExpanded }"
   >
     <li v-for="menu in menuList" :key="menu.id" class="flex mx-[5px]">
-      <MenuItemSideBar v-bind="menu" @toggle-menu-item="handleToggleMenuItem" />
+      <MenuItemSideBar
+        v-bind="menu"
+        @toggle-menu-item="handleToggleMenuItem"
+        @navigate-menu-item="handleNavigateMenuItem"
+      />
     </li>
   </ul>
 </template>

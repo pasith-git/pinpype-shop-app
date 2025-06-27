@@ -3,6 +3,7 @@ import type { DynamicField } from "@/types/field";
 import { Icon } from "@iconify/vue";
 import { createPopper } from "@popperjs/core";
 import DatePicker from "primevue/datepicker";
+import Editor from "primevue/editor";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 import InputNumber from "primevue/inputnumber";
@@ -11,10 +12,10 @@ import Password from "primevue/password";
 import Textarea from "primevue/textarea";
 import { useField } from "vee-validate";
 import { ref, toRef } from "vue";
+import { getFileName } from "~/utils/file";
 import CheckBoxRemoval from "../checkbox/CheckBoxRemoval.vue";
 import FileInput from "./FileInput.vue";
 import ImageInput from "./ImageInput.vue";
-import { getFileName } from "~/utils/file";
 
 const emit = defineEmits(["inputChange", "onInput", "onSearch"]);
 
@@ -40,15 +41,20 @@ const options = toRef(allProps, "options");
 const {
   value: inputValue,
   errorMessage: fieldErrorMessage,
+  resetField,
   handleBlur,
   meta,
   setValue,
+  setErrors,
 } = useField(name, rule, {
   initialValue: propValue.value,
 });
 
 watch(propValue, (newValue) => {
   inputValue.value = newValue;
+  if (!newValue) {
+    fieldErrorMessage.value = "";
+  }
 });
 
 const isFocus = ref(false);
@@ -203,6 +209,39 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
             />
           </IconField>
         </template>
+        <template v-if="type === 'editor'">
+          <Editor
+            v-bind="{ ...restProps, ...inputAttributes }"
+            :id="name"
+            fluid
+            :placeholder="inputAttributes.placeholder"
+            :model-value="inputValue"
+            @update:model-value="handleInputChange"
+            @blur="handleBlur"
+            :invalid="!!errorMessage"
+            :class="{ 'p-success': !errorMessage && inputValue, 'cursor-not-allowed': disabled }"
+          >
+            <template v-slot:toolbar>
+              <span class="ql-formats">
+                <select class="ql-header"></select>
+                <button v-tooltip.bottom="'Bold'" class="ql-bold"></button>
+                <button v-tooltip.bottom="'Italic'" class="ql-italic"></button>
+                <button v-tooltip.bottom="'Underline'" class="ql-underline"></button>
+                <button v-tooltip.bottom="'Strike'" class="ql-strike"></button>
+                <select class="ql-color"></select>
+                <select class="ql-background"></select>
+                <button class="ql-list" value="ordered"></button>
+                <button class="ql-list" value="bullet"></button>
+                <button class="ql-indent" value="-1"></button>
+                <button class="ql-indent" value="+1"></button>
+                <button class="ql-direction" value="rtl"></button>
+                <select class="ql-align"></select>
+                <button class="ql-link"></button>
+                <button class="ql-clean"></button>
+              </span>
+            </template>
+          </Editor>
+        </template>
         <template v-if="type === 'textarea'">
           <Textarea
             v-bind="{ ...restProps, ...inputAttributes }"
@@ -244,6 +283,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
               :invalid="!!errorMessage"
               :input-class="{ 'p-success': !errorMessage && inputValue }"
               :class="{ 'p-success': !errorMessage && inputValue }"
+              :inputProps="{ autocomplete: 'off' }"
             />
           </IconField>
         </template>
@@ -360,6 +400,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
           <div>
             <FileInput
               :error-message="errorMessage"
+              :input-value="inputValue"
               v-on:on-select="handleInputChange"
               :file-path="defaultValue"
               :original-file-name="getFileName(defaultValue)"
@@ -371,7 +412,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         </template>
         <template v-if="type === 'file2'">
           <div
-            class="file2 border border-solid border-[#cbd5e1] rounded-[4px]"
+            class="file2 border border-solid border-[#cbd5e1] rounded-[4px] h-full"
             :class="{
               'p-success': !errorMessage && inputValue,
               'p-invalid': errorMessage,
@@ -381,6 +422,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
           >
             <FileInput
               :input-type="'file2'"
+              :input-value="inputValue"
               :error-message="errorMessage"
               v-on:on-select="handleInputChange"
               :file-path="defaultValue"
@@ -416,6 +458,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         <CheckBoxRemoval @on-change="handleSetNullChange" />
       </div>
     </div>
+
     <div
       class="error-message text-sm font-400 text-[var(--default-failed)] mt-1"
       v-if="!disableErrorMessage && (fieldErrorMessage || allProps.errorMessage)"

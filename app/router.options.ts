@@ -7,9 +7,9 @@ import Signup from "./pages/auth/signup.vue";
 import ContactUs from "./pages/contactUs.vue";
 import Guide from "./pages/guide.vue";
 import Home from "./pages/home.vue";
-import ContractDocument from "./pages/management/contractDocument.vue";
+import ManagementGuide from "./pages/management/guide.vue";
+import MapFile from "./pages/management/mapFile.vue";
 import Menu from "./pages/management/menu.vue";
-import ModificationDocument from "./pages/management/modificationDocument.vue";
 import Role from "./pages/management/role.vue";
 import Session from "./pages/management/session.vue";
 import User from "./pages/management/user.vue";
@@ -20,6 +20,8 @@ import TelecomComparingFiles from "./pages/telecom/telecomComparingFiles.vue";
 import TelecomSearchDetails from "./pages/telecom/telecomSearchDetails.vue";
 import TelecomSummary from "./pages/telecom/telecomSummary.vue";
 import TelecomUploadedFiles from "./pages/telecom/telecomUploadedFiles.vue";
+import TelecomSearchRefunded from "./pages/telecom/TelecomSearchRefunded.vue";
+import TelecomSearchPaid from "./pages/telecom/TelecomSearchPaid.vue";
 
 export default {
   routes: (_routes) => [
@@ -76,6 +78,14 @@ export default {
               },
             },
             {
+              name: "management-map-files",
+              path: "/management/map-files",
+              components: {
+                default: MapFile,
+                pageLoad: PageLoad,
+              },
+            },
+            {
               name: "management-sessions",
               path: "/management/sessions",
               components: {
@@ -94,14 +104,14 @@ export default {
           ],
         },
 
-        {
+        /* {
           name: "upload-modification-documents",
           path: "/upload-modification-documents",
           components: {
             default: ModificationDocument,
             pageLoad: PageLoad,
           },
-        },
+        }, */
         {
           name: "telecom-summary",
           path: "/telecom-summary",
@@ -115,6 +125,14 @@ export default {
           path: "/telecom-comparing-files",
           components: {
             default: TelecomComparingFiles,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "guides",
+          path: "/management/guides",
+          components: {
+            default: ManagementGuide,
             pageLoad: PageLoad,
           },
         },
@@ -151,13 +169,29 @@ export default {
           },
         },
         {
+          name: "telecom-summary-refunded",
+          path: "/telecom-summary-refunded",
+          components: {
+            default: TelecomSearchRefunded,
+            pageLoad: PageLoad,
+          },
+        },
+        {
+          name: "telecom-summary-paid",
+          path: "/telecom-summary-paid",
+          components: {
+            default: TelecomSearchPaid,
+            pageLoad: PageLoad,
+          },
+        },
+        /* {
           name: "upload-contract-documents",
           path: "/upload-contract-documents",
           components: {
             default: ContractDocument,
             pageLoad: PageLoad,
           },
-        },
+        }, */
         {
           name: "my-profile",
           path: "/my-profile",

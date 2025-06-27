@@ -124,6 +124,53 @@ const {
   },
 });
 
+onMounted(() => {
+  const tsProvider = localStorage.getItem("ts_provider");
+  if (tsProvider) {
+    let parsedTsProvider = "";
+    try {
+      parsedTsProvider = JSON.parse(tsProvider) || "";
+    } catch (e) {}
+
+    updateTelecomProviderField("value", parsedTsProvider);
+  }
+
+  const tsDate = localStorage.getItem("ts_date");
+  if (tsDate) {
+    let parsedTsDate: any[] = [];
+    try {
+      parsedTsDate = JSON.parse(tsDate) || [];
+    } catch (e) {}
+    if (
+      parsedTsDate?.length &&
+      parsedTsDate.length === 2 &&
+      !isValidDate(parsedTsDate?.[0]) &&
+      !isValidDate(parsedTsDate?.[1])
+    ) {
+    }
+    updateTelecomDateField("value", [new Date(parsedTsDate[0]), new Date(parsedTsDate[1])]);
+  }
+
+  const tsType = localStorage.getItem("ts_type");
+  if (tsType) {
+    let parsedTsType = "";
+    try {
+      parsedTsType = JSON.parse(tsType) || "";
+    } catch (e) {}
+
+    updateTelecomTypeField("value", parsedTsType);
+  }
+
+  const tsStatus = localStorage.getItem("ts_status");
+  if (tsStatus) {
+    let parsedTsStatus = "";
+    try {
+      parsedTsStatus = JSON.parse(tsStatus) || "";
+    } catch (e) {}
+
+    updateTelecomStatusField("value", parsedTsStatus);
+  }
+});
 function handleFormFieldsChange(e: any) {
   updateTelecomProviderField("value", e.value, e.name);
   updateTelecomDateField("value", e.value, e.name);
@@ -132,12 +179,17 @@ function handleFormFieldsChange(e: any) {
 }
 
 async function handleFormDownloadSubmit(e: any) {
+  localStorage.setItem("ts_provider", JSON.stringify(e.telecom_provider));
+  localStorage.setItem("ts_date", JSON.stringify(e.telecom_date));
+  localStorage.setItem("ts_type", JSON.stringify(e.telecom_type));
+  localStorage.setItem("ts_status", JSON.stringify(e.telecom_status));
+
   try {
     function handleResponse(res: any) {
       if (res.status === 200) {
         const filename = `${providerCode}_${e.telecom_status}_${telecomDate[0]}_${telecomDate[1]}`;
         downloadFile(res._data, { type: res._data.type, filename });
-        addToast(JSON.stringify(`Downloaded file ${filename} successfully`), "success");
+        addToast(`ດາວໂຫລດໄຟລ໌ ${filename} ສຳເລັດ`, "success");
       } else {
         addToast(JSON.stringify(res.errors), "error");
       }

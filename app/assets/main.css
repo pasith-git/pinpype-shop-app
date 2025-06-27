@@ -24,3 +24,16 @@ body {
 .p-dialog-mask.p-overlay-mask {
   z-index: 10000 !important;
 }
+
+/* .p-dialog-content {
+  overflow: unset !important;
+} */
+
+.unmatched {
+  padding: 4px;
+  font-weight: bold;
+  text-align: center;
+  width: fit-content;
+  color: white;
+  background-color: #f83346;
+}

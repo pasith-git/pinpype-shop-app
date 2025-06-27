@@ -1,38 +1,18 @@
 <script setup lang="ts">
-import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
+import { type RowStatus } from "@/components/table/DataTable.vue";
 import { apiPath } from "@/constants/api.constant";
-import { dateStr } from "@/constants/feature.constant";
-import message from "@/constants/message.constant";
-import dayjs from "@/helpers/dayjs.helper";
-import type Menu from "@/interfaces/models/menu.model";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
-import { createdMenuSchema, updatedMenuSchema } from "@/schemas/menu.schema";
-import type { DynamicField } from "@/types/field";
-import { removeObjectKeysWithFalsyValues } from "@/utils/object";
 import { Icon } from "@iconify/vue";
-import { createColumnHelper } from "@tanstack/vue-table";
 import { storeToRefs } from "pinia";
-import Checkbox from "primevue/checkbox";
-import qs from "qs";
-import { h } from "vue";
-import Breadcrumb from "~/components/Breadcrumb.vue";
 import DataNotFound from "~/components/DataNotFound.vue";
-import Null from "~/components/feature/Null.vue";
-import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
-import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
-import type Role from "~/interfaces/models/role.model";
 import { RoleSystem } from "~/interfaces/models/role.model";
 import type User from "~/interfaces/models/user.model";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 import { useSideBarStore } from "~/store/sidebar";
-import { dynamicMultiSort, filterArrayObjectByKey } from "~/utils/array";
-import { generateBreadcrumb } from "~/utils/feature";
 import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
-import { exportTableToExcelFromJson } from "~/utils/xlsx";
-import MenuParentDataTable from "~/views/data-table/MenuParentDataTable.vue";
 
 const sideBarStore = useSideBarStore();
 

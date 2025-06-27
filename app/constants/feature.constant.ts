@@ -12,8 +12,10 @@ export const dateStr = {
 
 export const acceptedMimeTypes = ["image/jpeg", "image/png", "image/jpg"];
 
-export const acceptFileTypes = [".xlxs", ".pdf", ".txt", ".docx"];
+export const acceptFileTypes = [".xlxs", ".xls", ".pdf", ".txt", ".docx", ".csv", ".rar", ".zip"];
 
 export const maxImageSize = 2 * 1024 * 1024;
 
-export const maxFileSize = 10 * 1024 * 1024;
+export const maxExelSize = 5 * 1024 * 1024;
+
+export const maxFileSize = 10000000 * 1024 * 1024;

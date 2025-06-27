@@ -4,10 +4,9 @@ import { useToast } from "@/lib/toast/useToast";
 import { Icon } from "@iconify/vue";
 import Button from "primevue/button";
 import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { resetPasswordUserSchema } from "~/schemas/user.schema";
 import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
-import { resetPasswordUserSchema } from "~/schemas/user.schema";
-import message from "~/constants/message.constant";
 import Spinner01 from "../loaders/Spinner01.vue";
 
 const { addToast } = useToast();
@@ -55,7 +54,7 @@ function handleResetPasswordChange(e: any) {
 }
 
 async function handleResetPassword(e: any) {
-  const res = await $fetch<Response<any>>(apiBaseUrl + apiPath.auth.resetPassword, {
+  const res = await $ppFetch<Response<any>>(apiBaseUrl + apiPath.auth.resetPassword, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",

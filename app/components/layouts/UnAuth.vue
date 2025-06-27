@@ -2,6 +2,7 @@
 import { usePreAuthStore } from "~/store/preAuth";
 import Forbidden from "../features/Forbidden.vue";
 import ResetPassword from "../features/ResetPassword.vue";
+import Maintenance from "../features/Maintenance.vue";
 const preAuthStore = usePreAuthStore();
 </script>
 
@@ -10,12 +11,11 @@ const preAuthStore = usePreAuthStore();
     <template v-if="preAuthStore.loading">
       <router-view name="pageLoad" />
     </template>
-    <template
+    <router-view
       v-if="!preAuthStore.loading && !preAuthStore.isAuthenticated && !preAuthStore.isForbidden"
-    >
-      <router-view />
-    </template>
+    />
     <template v-if="!preAuthStore.loading && preAuthStore.isForbidden">
+      <Maintenance v-if="preAuthStore.status === 'maintenance'" />
       <ResetPassword v-if="preAuthStore.status === 'resetPassword'" />
       <Forbidden v-if="preAuthStore.status === 'unactivated'" />
     </template>

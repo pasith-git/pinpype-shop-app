@@ -8,7 +8,6 @@ import {
 import jwtDecode from "jwt-decode";
 import { Headers, ofetch } from "ofetch";
 import { useRouter } from "vue-router";
-import { useToast } from "~/lib/toast/useToast";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 
@@ -36,6 +35,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter();
   const preAuthStore = usePreAuthStore();
   const featureStore = useFeatureStore();
+
   const instance = (url: string) =>
     ofetch.create({
       baseURL: url,
@@ -49,15 +49,24 @@ export default defineNuxtPlugin((nuxtApp) => {
       },
     });
 
-  const refreshSessionCookie = async (): Promise<boolean> => {
+  const refreshSessionCookie = async (): Promise<any> => {
     const response = await ofetch(apiPath.auth.refreshToken, {
       ignoreResponseError: true,
       baseURL: apiBaseUrl,
       method: "POST",
       credentials: "include",
+      headers: {
+        ...(localStorage.getItem("refresh_token") && {
+          Authorization: `Bearer ${localStorage.getItem("refresh_token")}`,
+        }),
+      },
     });
 
-    return response && response.status === 200;
+    if (response && response.status === 200) {
+      localStorage.setItem("auth_token", response.data.auth_token);
+    }
+
+    return response;
   };
 
   const bpFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
@@ -65,13 +74,24 @@ export default defineNuxtPlugin((nuxtApp) => {
       return instance(apiBpFileUploadUrl)(url, {
         credentials: "omit",
         ...options,
+        headers: {
+          ...(localStorage.getItem("auth_token") && {
+            Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
+          }),
+          ...options.headers,
+        },
         onRequestError({ error }) {
           console.error("Request error:", error);
           options.onRequestError?.();
         },
         onRequest({ request, options: requestOptions }) {
           requestOptions.headers = new Headers(requestOptions.headers);
-          requestOptions.headers.set("Authorization", `Bearer ${authToken}`);
+          if (localStorage.getItem("auth_token")) {
+            requestOptions.headers.set(
+              "Authorization",
+              `Bearer ${localStorage.getItem("auth_token")}`,
+            );
+          }
           options.onRequest?.(request);
         },
         onResponse(context: any) {
@@ -102,6 +122,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       return instance(apiReconcileUrl)(url, {
         credentials: "omit",
         ...options,
+        headers: {
+          ...(localStorage.getItem("auth_token") && {
+            Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
+          }),
+          ...options.headers,
+        },
         onRequestError({ error }) {
           console.error("Request error:", error);
           options.onRequestError?.();
@@ -141,6 +167,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       return instance(apiTelecomUrl)(url, {
         credentials: "omit",
         ...options,
+        headers: {
+          ...(localStorage.getItem("auth_token") && {
+            Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
+          }),
+          ...options.headers,
+        },
         onRequestError({ error, ...context }) {
           console.error("Request error:", error);
           options.onRequestError?.();
@@ -179,7 +211,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     const fetchWithRetry = async (): Promise<T> => {
       return instance(apiBaseUrl)(url, {
         ...options,
-        onRequestError({ error }) {
+        headers: {
+          ...(localStorage.getItem("auth_token") && {
+            Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
+          }),
+          ...options.headers,
+        },
+        onRequestError(context) {
           options.onRequestError?.();
         },
         onRequest(req) {
@@ -200,22 +238,26 @@ export default defineNuxtPlugin((nuxtApp) => {
             const xStatus = error.response.headers.get("X-status");
             if (xStatus) {
               preAuthStore.status = xStatus;
+              preAuthStore.appStatus = error.response._data?.message || "";
               preAuthStore.isForbidden = true;
             }
 
             if (error.response.status === 401) {
               console.error("Session cookie expired. Refreshing...");
 
-              const refreshSuccess = await refreshSessionCookie();
+              const refreshTokenResponse = await refreshSessionCookie();
 
-              if (refreshSuccess) {
+              if (refreshTokenResponse && refreshTokenResponse.status === 200) {
                 console.log("Session cookie refreshed. Retrying original request...");
                 preAuthStore.isForbidden = false;
-                const response = await ppFetch(url, options);
+                const response = await ppFetch(url, {
+                  ...options,
+                });
                 options.onRefresh?.(response);
               } else {
+                localStorage.clear();
                 console.error("Session cookie has expired");
-                options.onExpired?.();
+                options.onExpired?.(refreshTokenResponse);
                 preAuthStore.isAuthenticated = false;
                 if (preAuthStore.checkpointIsCalled) {
                   router.replace("/sign-in");

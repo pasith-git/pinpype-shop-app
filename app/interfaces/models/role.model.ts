@@ -13,5 +13,7 @@ export default interface Role extends DataTable {
 export enum RoleSystem {
   GOD = "GOD",
   SUPERADMIN = "SUPERADMIN",
+  CORPORATOR = "CORPORATOR",
   COORDINATOR = "COORDINATOR",
+  TELLER = "TELLER",
 }

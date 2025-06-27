@@ -1,6 +1,22 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   app: {
+    head: {
+      title: "BCEL Bill Payment",
+      link: [
+        {
+          rel: "icon",
+          type: "image/png",
+          href: "/bcel.png",
+        },
+      ],
+      meta: [
+        {
+          name: "description",
+          content: "This website handles the management of our billing and payment processes.",
+        },
+      ],
+    },
     layoutTransition: { name: "layout", mode: "out-in" },
     rootAttrs: {
       id: "app",

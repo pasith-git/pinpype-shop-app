@@ -25,7 +25,7 @@ const typedSchema = computed(() => {
   return schema.value ? toTypedSchema(schema.value) : undefined;
 });
 
-const { handleSubmit, errors, resetForm } = useForm({
+const { handleSubmit, resetForm, ...forms } = useForm({
   validationSchema: typedSchema,
   initialValues: {},
   initialErrors: {},
@@ -75,7 +75,10 @@ function handleOnSearch(e: any) {
   emit("onSearch", e);
 }
 
-watch(errors, (v) => {});
+const resetError = (index: number) => {};
+
+// Expose both methods
+defineExpose({ resetError });
 </script>
 <template>
   <div class="dynamic-form-layout mt-[1.5rem]">

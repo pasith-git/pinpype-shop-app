@@ -14,10 +14,14 @@ const { isLeftSideBarExpanded } = inject("left-side-bar") as {
   isLeftSideBarExpanded: boolean;
 };
 
-const emits = defineEmits(["toggleMenuItem"]);
+const emits = defineEmits(["toggleMenuItem", "navigateMenuItem"]);
 
 function handleToggleMenuItem(id: number) {
   emits("toggleMenuItem", id);
+}
+
+function handleNavigateMenuItem(id: number, navigate: any) {
+  emits("navigateMenuItem", { id, navigate });
 }
 
 const prefixIcon = computed(() => {
@@ -70,7 +74,9 @@ const listExists = props.list && props.list.length > 0;
               pointerEvents: 'none',
             }),
         }"
-        @click="() => (listExists ? handleToggleMenuItem(id) : navigate())"
+        @click="
+          () => (listExists ? handleToggleMenuItem(id) : handleNavigateMenuItem(id, navigate))
+        "
       >
         <div
           class="menu-item-sidebar-icon"
@@ -116,7 +122,7 @@ const listExists = props.list && props.list.length > 0;
             v-for="menu in list"
             :key="menu.id"
             v-bind="menu"
-            @toggle-menu-item="handleToggleMenuItem"
+            @navigate-menu-item="handleNavigateMenuItem(menu.id, navigateTo)"
           />
         </ul>
       </div>

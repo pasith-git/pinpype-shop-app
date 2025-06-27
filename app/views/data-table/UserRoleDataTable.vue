@@ -47,21 +47,21 @@ const mainColumns = [
     enableResizing: false,
     id: "no",
     cell: (info) => h("div", { class: "align-center" }, info.getValue()),
-    header: () => "No",
+    header: () => "ລຳດັບ",
     footer: (props) => props.column.id,
   }),
 
   columnHelper.accessor((row) => row.name, {
     id: "name",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Name",
+    header: () => "ຊື່",
     footer: (props) => props.column.id,
   }),
 
   columnHelper.accessor((row) => row.description, {
     id: "description",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Description",
+    header: () => "ລາຍລະອຽດ",
     footer: (props) => props.column.id,
   }),
 ];

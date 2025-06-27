@@ -20,14 +20,14 @@ const featureStore = useFeatureStore();
 const usernameSignupField = ref<DynamicField>({
   name: "username",
   type: "string",
-  label: "Username",
+  label: "ຊື່ຜູ້ໃຊ້",
   value: "",
   suffixIcon: "fa-solid:user",
   fieldControllerAttributes: {
     class: "col-span-full",
   },
   inputAttributes: {
-    placeholder: "Username",
+    placeholder: "ຊື່ຜູ້ໃຊ້",
     class: "h-[40px]",
   },
 });
@@ -35,14 +35,14 @@ const usernameSignupField = ref<DynamicField>({
 const emailSignupField = ref<DynamicField>({
   name: "email",
   type: "string",
-  label: "Email",
+  label: "ອີເມວ",
   value: "",
   suffixIcon: "mdi:email",
   fieldControllerAttributes: {
     class: "col-span-full",
   },
   inputAttributes: {
-    placeholder: "Email",
+    placeholder: "ອີເມວ",
     class: "h-[40px]",
   },
 });
@@ -50,10 +50,10 @@ const emailSignupField = ref<DynamicField>({
 const passwordSignupField = ref<DynamicField>({
   name: "password",
   type: "password",
-  label: "Password",
+  label: "ລະຫັດຜ່ານ",
   value: "",
   inputAttributes: {
-    placeholder: "Password",
+    placeholder: "ລະຫັດຜ່ານ",
     class: "h-[40px]",
   },
 });
@@ -61,10 +61,10 @@ const passwordSignupField = ref<DynamicField>({
 const rePasswordSignupField = ref<DynamicField>({
   name: "re-password",
   type: "password",
-  label: "Re-password",
+  label: "ລະຫັດຜ່ານອີກຄັ້ງ",
   value: "",
   inputAttributes: {
-    placeholder: "Re-password",
+    placeholder: "ລະຫັດຜ່ານອີກຄັ້ງ",
     class: "h-[40px]",
   },
 });

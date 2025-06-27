@@ -16,7 +16,7 @@ async function handleLogout() {
   });
 
   if (!resLogout.errors) {
-    addToast("Quit successfully" + "...", "error");
+    addToast("ກຳລັງອອກຈາກລະບົບ" + "...", "error");
     emits("hide");
     setTimeout(() => {
       window.location.href = "/sign-in";

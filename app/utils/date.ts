@@ -6,11 +6,16 @@ export function generateYears(centerYear: number): number[] {
 }
 
 export function generateMonths(year: number = dayjs().year(), format: string = "MMMM"): string[] {
-  const months = [];
+  const months: string[] = [];
   for (let month = 0; month < 12; month++) {
     months.push(dayjs(new Date(year, month)).format(format));
   }
   return months;
+}
+
+export function isValidDate(value: any): boolean {
+  const date = new Date(value);
+  return !isNaN(date.getTime());
 }
 
 interface CalendarDay {

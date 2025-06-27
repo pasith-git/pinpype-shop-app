@@ -1,7 +1,7 @@
 const apiBaseUrl =
   process.env.NODE_ENV === "production"
-    ? "http://10.1.20.25:8080/billweb/v1"
-    : "http://localhost:8088/v1";
+    ? "http://10.1.18.149:8080/billweb/v1"
+    : "http://localhost:8099/v1";
 
 const apiBpFileUploadUrl = "http://10.0.2.184:8080";
 const apiReconcileUrl = "http://10.0.2.187:8080";
@@ -23,6 +23,30 @@ const apiPath = {
     updateOne: "/roles",
     selector: "/roles/selectors",
     delete: "/roles",
+  },
+  guide: {
+    getAll: "/guides",
+    createOne: "/guides",
+    updateOne: "/guides",
+    delete: "/guides",
+    manageImage: "/guides/manage-images",
+  },
+  telecomReconcile: {
+    getAll: "/telecom-reconciles",
+  },
+  tokenReconcile: {
+    getAll: "/token-reconciles",
+    createOne: "/token-reconciles",
+    updateOne: "/token-reconciles",
+    selector: "/token-reconciles/selectors",
+    delete: "/token-reconciles",
+  },
+  partnerMappedColumn: {
+    getAll: "/partner-mapped-columns",
+    createOne: "/partner-mapped-columns",
+    updateOne: "/partner-mapped-columns",
+    selector: "/partner-mapped-columns/selectors",
+    delete: "/partner-mapped-columns",
   },
 
   session: {
@@ -49,6 +73,9 @@ const apiPath = {
   },
   telecom: {
     provider: "/api/Options/providers",
+    getProviders: "/telecom/providers",
+    getRefunded: "/telecom/refunded",
+    getPaid: "/telecom/paid",
     download: "/telecom/download-zip",
   },
   country: {
@@ -69,13 +96,21 @@ const apiPath = {
     getIncorrectData: "/reconciles/incorrect-data",
     getUploadedFileData: "/reconciles/uploaded-files",
     importFiles: "/reconciles/import-files",
+    importComparedFiles: "/reconciles/import-compared-files",
+    operateReconcile: "/reconciles/operate",
+    compareCurrentReconcile: "/reconciles/compare-current",
+    confirmReconcile: "/reconciles/confirm",
+    compare: "/reconciles/compare",
+    compareTwoFile: "/reconciles/compare-two-files",
+    check: "/reconciles/check",
     getTelecomData: "/reconciles/telecom-data",
     getTelecomPendingData: "/reconciles/telecom-pending-data",
     markAsSuccess: "/reconciles/mark-as-success",
     markAsRefund: "/reconciles/mark-as-refund",
+    deleteReconcile: "/reconciles",
   },
   image: {
-    read: "/images",
+    read: "/files/read-images",
     upload: "/images/upload",
     delete: "/images",
   },

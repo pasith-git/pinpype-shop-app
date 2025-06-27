@@ -16,9 +16,12 @@ export const useAuthStore = defineStore("auth", () => {
         onRequest() {
           options.onRequest?.();
         },
-        onExpired() {
+        onFailed() {
+          options.onFailed?.();
+        },
+        onExpired(res) {
           preAuthStore.isAuthenticated = false;
-          options.onExpired?.();
+          options.onExpired?.(res);
         },
         onRequestError() {
           preAuthStore.isAuthenticated = false;
@@ -28,6 +31,7 @@ export const useAuthStore = defineStore("auth", () => {
         onRefresh(response: any) {
           preAuthStore.isAuthenticated = true;
           preAuthStore.activeUser = response.data;
+          localStorage.setItem("active_user", JSON.stringify(response.data));
         },
         onSuccess() {
           preAuthStore.isAuthenticated = true;
@@ -38,13 +42,10 @@ export const useAuthStore = defineStore("auth", () => {
         },
       });
 
-      return resAuth
-        .then((res) => {
-          preAuthStore.activeUser = res.data;
-        })
-        .finally(() => {
-          preAuthStore.loading = false;
-        });
+      return resAuth.then((res) => {
+        preAuthStore.activeUser = res.data;
+        localStorage.setItem("active_user", JSON.stringify(res.data));
+      });
     }
   }
 

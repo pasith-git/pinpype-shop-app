@@ -16,9 +16,15 @@ async function handleLogout() {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",
+    ...(localStorage.getItem("auth_token") && {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
+      },
+    }),
   });
 
   if (!resLogout.errors) {
+    localStorage.clear();
     addToast(message.loggedOut + "...", "error");
     emits("hide");
     setTimeout(() => {

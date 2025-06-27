@@ -294,7 +294,7 @@ const providerGroupFieldSort = ref<DynamicField>({
   id: "provider_group",
   name: "sort_by_provider_group",
   type: "sort",
-  label: "Title",
+  label: "ຊື່",
   value: "",
 });
 

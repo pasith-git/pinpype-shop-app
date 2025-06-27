@@ -47,21 +47,21 @@ const mainColumns = [
     enableResizing: false,
     id: "no",
     cell: (info) => h("div", { class: "align-center" }, info.getValue()),
-    header: () => "No",
+    header: () => "ລຳດັບ",
     footer: (props) => props.column.id,
   }),
 
   columnHelper.accessor((row) => row.title, {
     id: "title",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Title",
+    header: () => "ຊື່",
     footer: (props) => props.column.id,
   }),
 
   columnHelper.accessor((row) => row.url, {
     id: "url",
     cell: (info) => info.getValue() || h(Null),
-    header: () => "Url",
+    header: () => "Path",
     footer: (props) => props.column.id,
   }),
 ];

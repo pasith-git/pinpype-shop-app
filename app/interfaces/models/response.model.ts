@@ -4,6 +4,7 @@ export default interface Response<T> {
   timestamp: string;
   message?: string;
   data: T;
+  app_code?: string;
   errors?: any;
   status: number;
   responseCode?: string;

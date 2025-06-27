@@ -15,12 +15,12 @@ import { createColumnHelper, type ColumnDef } from "@tanstack/vue-table";
 import _ from "lodash";
 import { storeToRefs } from "pinia";
 import Checkbox from "primevue/checkbox";
+import Divider from "primevue/divider";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
 import DynamicForm from "~/components/form/DynamicForm.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
-import { RoleSystem } from "~/interfaces/models/role.model";
 import {
   telecomProviders,
   telecomStatus,
@@ -34,7 +34,6 @@ import { usePreAuthStore } from "~/store/preAuth";
 import { useSideBarStore } from "~/store/sidebar";
 import { dynamicFilter, dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
-import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 
 const sideBarStore = useSideBarStore();
@@ -45,20 +44,9 @@ const featureStore = useFeatureStore();
 
 const preAuth = storeToRefs(preAuthStore);
 
-const isRoleAllowed = ref(false);
+const isRoleAllowed = ref(true);
 
 let worker: Worker | null = null;
-
-watch(
-  preAuth.activeUser,
-  (v) => {
-    isRoleAllowed.value = hasAtLeastOnePermissionOrRole(
-      [RoleSystem.SUPERADMIN],
-      v?.role_names || [],
-    );
-  },
-  { immediate: true },
-);
 
 const { addToast } = useToast();
 
@@ -82,7 +70,77 @@ const {
 
 const rowStatus = ref<RowStatus>("idle");
 
+const dataTableRef = ref<any>(null);
+
+const rowSelection = computed(() =>
+  Object.keys(dataTableRef.value?.rowSelection || {}).map((v) => parseInt(v)),
+);
+
 const telecomData = ref<Telecom[]>([]);
+
+const selectedData = computed(() => {
+  return data.value.filter((_, index) => rowSelection.value.includes(index));
+});
+
+onMounted(() => {
+  const storedTelecomData = localStorage.getItem("telecom_data");
+
+  if (storedTelecomData) {
+    let parsedTelecomData = [];
+    try {
+      parsedTelecomData = JSON.parse(storedTelecomData);
+    } catch (e) {}
+    telecomData.value = Array.isArray(parsedTelecomData) ? parsedTelecomData : [];
+  }
+});
+
+onMounted(() => {
+  const tsdProvider = localStorage.getItem("tsd_provider");
+  if (tsdProvider) {
+    let parsedTsdProvider = "";
+    try {
+      parsedTsdProvider = JSON.parse(tsdProvider) || "";
+    } catch (e) {}
+
+    telecomProviderField.update("value", parsedTsdProvider);
+  }
+
+  const tsdDate = localStorage.getItem("tsd_date");
+  if (tsdDate) {
+    let parsedTsdDate: any[] = [];
+    try {
+      parsedTsdDate = JSON.parse(tsdDate) || [];
+    } catch (e) {}
+    if (
+      parsedTsdDate?.length &&
+      parsedTsdDate.length === 2 &&
+      !isValidDate(parsedTsdDate?.[0]) &&
+      !isValidDate(parsedTsdDate?.[1])
+    ) {
+    }
+    telecomDateField.update("value", [new Date(parsedTsdDate[0]), new Date(parsedTsdDate[1])]);
+  }
+
+  const tsdType = localStorage.getItem("tsd_type");
+  if (tsdType) {
+    let parsedTsdType = "";
+    try {
+      parsedTsdType = JSON.parse(tsdType) || "";
+    } catch (e) {}
+
+    telecomTypeField.update("value", parsedTsdType);
+  }
+
+  const tsdStatus = localStorage.getItem("tsd_status");
+  if (tsdStatus) {
+    let parsedTsdStatus = "";
+    try {
+      parsedTsdStatus = JSON.parse(tsdStatus) || "";
+    } catch (e) {}
+
+    telecomStatusField.update("value", parsedTsdStatus);
+  }
+});
 
 function sortData(v: Telecom[], sorts: any) {
   return dynamicMultiSort(v, [
@@ -105,6 +163,7 @@ function mutateData(v: Telecom[]) {
       ? index + 1 + (dataTableFilters.value.current_page - 1) * dataTableFilters.value.limit
       : index + 1,
     readable_date_log: dayjs(value.date_log).format(dateStr.dateTime),
+    readable_amount: formatNumber(value.amount || 0),
     readable_status: message[value.status],
     readable_remark: message[value.remark],
   }));
@@ -123,8 +182,11 @@ function globalFilter(data: Telecom[], inputValue: string) {
       v.phone_type?.includes(inputValue) ||
       v.phone_no?.includes(inputValue) ||
       v.amount?.toString()?.includes(inputValue) ||
+      v.readable_amount?.toString()?.includes(inputValue) ||
       v.statement_bill_no?.includes(inputValue) ||
       v.status.toString()?.includes(inputValue) ||
+      v.readable_remark?.includes(inputValue) ||
+      v.readable_status?.includes(inputValue) ||
       v.remark.toString()?.includes(inputValue)
     );
   });
@@ -150,7 +212,7 @@ function filter(data: Telecom[]) {
     {
       name: "amount",
       value: amountFilter.value.value.value,
-      type: "number",
+      type: "string",
     },
     {
       name: "statement_bill_no",
@@ -205,40 +267,43 @@ const selectColumn = columnHelper.accessor("select", {
 });
 
 const mainColumns: ColumnDef<Telecom, any>[] = [
-  columnHelper.accessor((r, i) => i + 1, {
-    enableResizing: false,
-    id: "no",
-    cell: (info) => info.getValue(),
-    header: () => "No",
-    footer: (props) => props.column.id,
-  }),
+  columnHelper.accessor(
+    (r, i) => getSerialNumber(i, dataTableFilters.value.current_page, dataTableFilters.value.limit),
+    {
+      enableResizing: false,
+      id: "no",
+      cell: (info) => info.getValue() || h(Null),
+      header: () => "ລຳດັບ",
+      footer: (props) => props.column.id,
+    },
+  ),
   columnHelper.accessor((row) => row.readable_date_log, {
     id: "date_log",
-    cell: (info) => info.getValue(),
+    cell: (info) => info.getValue() || h(Null),
     header: () => "ວັນທີບັນທຶກ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.transaction_id, {
     id: "transaction_id",
-    cell: (info) => info.getValue(),
+    cell: (info) => info.getValue() || h(Null),
     header: () => "ເລກລາຍການ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.phone_type, {
     id: "phone_type",
-    cell: (info) => info.getValue(),
+    cell: (info) => info.getValue() || h(Null),
     header: () => "ປະເພດເບີໂທ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => row.phone_no, {
     id: "phone_no",
-    cell: (info) => info.getValue(),
+    cell: (info) => info.getValue() || h(Null),
     header: () => "ເບີໂທ / ເລກສັນຍາ",
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor((row) => formatNumber(row.amount), {
     id: "amount",
-    cell: (info) => info.getValue(),
+    cell: (info) => info.getValue() || h(Null),
     header: () => "ຈຳນວນເງິນ",
     footer: (props) => props.column.id,
   }),
@@ -270,7 +335,7 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
 
   columnHelper.accessor((row) => message[row.remark], {
     id: "remark",
-    cell: (info) => info.getValue(),
+    cell: (info) => info.getValue() || h(Null),
     header: () => "ໝາຍເຫດ",
     footer: (props) => props.column.id,
   }),
@@ -590,6 +655,13 @@ function handleResetFilters() {
   handleResetSortFields();
   resetDataTableFilters();
   data.value = fullOptionFilter(originalData.value);
+  dataLength.value = originalData.value.length;
+
+  if (data.value.length > 0) {
+    rowStatus.value = "found";
+  } else {
+    rowStatus.value = "not found";
+  }
 }
 
 function handlePageSelectionChange(e: any) {
@@ -686,46 +758,7 @@ function handleFormSearchingTelecomDataFieldsChange(e: any) {
 
 function handleFormFieldsChange(e: any) {}
 
-async function handleCreatedFormFieldsSubmit(e: any) {
-  try {
-    function handleResponse(res: any) {
-      if (res.status === 200) {
-        addToast(message.created, "success");
-        isCreatedDialogOpen.value = false;
-        updateDataTableFilters("offset", undefined);
-        updateDataTableFilters("current_page", 1);
-        dataTableFilters.value = {
-          ...dataTableFilters.value,
-        };
-        sideBarStore.fetchSideBar();
-      } else {
-        addToast(JSON.stringify(res.errors), "error");
-      }
-    }
-    isCreating.value = true;
-    const res = await $ppFetch<Response<any>>(apiPath.menu.createOne, {
-      onRefresh(res: any) {
-        handleResponse(res);
-      },
-      onFailed(res: any) {
-        addToast(JSON.stringify(res._data?.errors), "error");
-      },
-      method: "POST",
-      body: {
-        title: e.title || undefined,
-        url: e.url || undefined,
-        icon: e.icon || undefined,
-        order_number: e.order_number || undefined,
-        parent_id: e.parent_menu?.id || undefined,
-        role_id: e.role?.id || undefined,
-        is_active: e.is_active,
-      },
-    });
-    handleResponse(res);
-  } finally {
-    isCreating.value = false;
-  }
-}
+async function handleCreatedFormFieldsSubmit(e: any) {}
 
 function handleCreatedFormOnUpdatingData() {}
 
@@ -747,9 +780,9 @@ async function handleDeleteOneForever(index: number) {}
 
 async function handleDeleteAllForever(indexes: number[]) {}
 
-function handleExportXlsxTableData() {
+function handleExportXlsxTableData(inputData: any) {
   const result = _.map(
-    data.value.map((v, i) => ({
+    inputData.map((v, i) => ({
       i: i + 1,
       ...v,
     })),
@@ -766,7 +799,22 @@ function handleExportXlsxTableData() {
         "remark",
       ]),
   );
-  exportTableToExcelFromJson(result, undefined, [
+
+  const firstDate = inputData[0].date_log;
+  const isSameDate = inputData.every(
+    (row) => dayjs(firstDate).format("DD/MM/YYYY") === dayjs(row.date_log).format("DD/MM/YYYY"),
+  );
+
+  const sortedDates = inputData.sort(
+    (a, b) => new Date(a.date_log).getTime() - new Date(b.date_log).getTime(),
+  );
+
+  const startDate = dayjs(sortedDates[0].date_log).format("YYYYMMDD");
+  const endDate = dayjs(sortedDates[sortedDates.length - 1].date_log).format("YYYYMMDD");
+
+  let excelName = `${telecomProviderField.value.value.value.name.toUpperCase()}_${isSameDate ? dayjs(firstDate).format("YYYYMMDD") : `${startDate}-${endDate}`}`;
+
+  exportTableToExcelFromJson(result, excelName, [
     [
       "ລຳດັບ",
       "ວັນທີບັນທຶກ",
@@ -782,8 +830,16 @@ function handleExportXlsxTableData() {
 }
 
 async function handleSearchTelecomDataSubmit(e: any) {
+  localStorage.setItem("tsd_provider", JSON.stringify(e.telecom_provider));
+  localStorage.setItem("tsd_date", JSON.stringify(e.telecom_date));
+  localStorage.setItem("tsd_type", JSON.stringify(e.telecom_type));
+  localStorage.setItem("tsd_status", JSON.stringify(e.telecom_status));
+
   rowStatus.value = "loading";
   dataLength.value = 0;
+  updateDataTableFilters("offset", undefined);
+  updateDataTableFilters("current_page", 1);
+  dataTableRef.value?.table?.resetRowSelection();
   const telecomDate =
     e.telecom_date && e.telecom_date.length === 2
       ? [
@@ -809,6 +865,9 @@ async function handleSearchTelecomDataSubmit(e: any) {
 
     if (res.status === 200) {
       telecomData.value = res.data.body;
+      if (res.data.body.length <= 1000) {
+        localStorage.setItem("telecom_data", JSON.stringify(res.data.body));
+      }
     } else {
       addToast(JSON.stringify(res.errors), "error");
       rowStatus.value = "not found";
@@ -907,10 +966,11 @@ const groupedDataCount = computed(() => {
         </div>
         <div class="overflow-auto grid">
           <DataTable
+            ref="dataTableRef"
             sort-mode="attached"
             id="tsd-management"
-            create-form-title="Create menu"
-            update-form-title="Update menu"
+            create-form-title="ເພີ່ມຂໍ້ມູນ"
+            update-form-title="ອັບເດດຂໍ້ມູນ"
             :rows="data"
             :rowStatus
             :columns="telecomColumns"
@@ -953,7 +1013,7 @@ const groupedDataCount = computed(() => {
             :updatedFormFields="[]"
             :createdFormSchema="createdMenuSchema"
             :updatedFormSchema="updatedMenuSchema"
-            @exportXlsxTableData="handleExportXlsxTableData"
+            @exportXlsxTableData="handleExportXlsxTableData(data)"
             @createdFormOnUpdatingData="handleCreatedFormOnUpdatingData"
             @createdFormFieldsChange="handleFormFieldsChange"
             @createdFormFieldsSubmit="handleCreatedFormFieldsSubmit"
@@ -979,7 +1039,73 @@ const groupedDataCount = computed(() => {
             disabled-creating
             :is-creating
             :is-updating
+            enable-drawer-selection
+            enabled-orig-exporting
+            @exportXlsxOrigTableData="handleExportXlsxTableData(originalData)"
           >
+            <template #drawer-selection-content>
+              <div class="flex flex-col gap-y-2">
+                <table class="drawer-selection-table">
+                  <tbody>
+                    <tr>
+                      <td>ຈຳນວນລາຍການທັງໝົດ</td>
+                      <td class="text-right">{{ originalData.length }}</td>
+                    </tr>
+                    <tr>
+                      <td class="font-bold">ຈຳນວນລາຍການທີ່ເລືອກ</td>
+                      <td class="text-right font-bold">{{ selectedData.length }}</td>
+                    </tr>
+                    <tr>
+                      <td>ຫັກລົບ</td>
+                      <td class="text-right">{{ originalData.length - selectedData.length }}</td>
+                    </tr>
+                    <tr>
+                      <td colspan="2"><Divider /></td>
+                    </tr>
+                    <tr>
+                      <td>ຈຳນວນເງິນທັງໝົດ</td>
+                      <td class="text-right">
+                        {{
+                          formatNumber(
+                            originalData.reduce((sum, v) => sum + Number(v.amount) || 0, 0),
+                          )
+                        }}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="font-bold">ຈຳນວນເງິນຈາກລາຍການທີ່ເລືອກ</td>
+                      <td class="text-right font-bold">
+                        {{
+                          formatNumber(
+                            selectedData.reduce((sum, v) => sum + Number(v.amount) || 0, 0),
+                          )
+                        }}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>ຫັກລົບ</td>
+                      <td class="text-right">
+                        {{
+                          formatNumber(
+                            originalData.reduce((sum, v) => sum + Number(v.amount) || 0, 0) -
+                              selectedData.reduce((sum, v) => sum + Number(v.amount) || 0, 0),
+                          )
+                        }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <button
+                  @click="handleExportXlsxTableData(selectedData)"
+                  class="h-[35px] px-2 bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c]"
+                >
+                  <div class="flex justify-center items-center gap-x-1">
+                    <Icon icon="ri:file-excel-2-fill"></Icon>
+                    <span>ດາວໂຫລດຂໍ້ມູນທີ່ເລືອກ</span>
+                  </div>
+                </button>
+              </div>
+            </template>
             <template
               #panel-under-global-search
               v-if="rowStatus !== 'loading' && originalData.length > 0"
@@ -1004,7 +1130,9 @@ const groupedDataCount = computed(() => {
                   <span class="font-bold mx-1">{{ originalData.length.toLocaleString() }}</span>
                   ລາຍການ, ລວມເປັນເງິນ
                   <span class="font-bold mx-1">{{
-                    formatNumber(originalData.reduce((sum, v) => sum + v.amount || 0, 0))
+                    formatNumber(
+                      originalData.reduce((sum, v) => sum + Number(v.amount || 0) || 0, 0),
+                    )
                   }}</span>
                   ກີບ
                 </div>

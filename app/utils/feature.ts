@@ -1,10 +1,15 @@
 import _ from "lodash";
+import Null from "~/components/feature/Null.vue";
 
 export interface BreadcrumbList {
   name: string;
   url: string | null;
   seperator?: boolean | null;
   onlyIcon?: string;
+}
+
+export function checkUnmatchedCell(value: any) {
+  return value != "Unmatched" ? value || h(Null) : h("div", { class: `unmatched` }, "Unmatched");
 }
 
 export function generateBreadcrumb(breadcrumbs: BreadcrumbList[]): BreadcrumbList[] {

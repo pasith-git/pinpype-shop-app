@@ -1,7 +1,11 @@
 import { defineStore } from "pinia";
+import type Menu from "~/interfaces/models/menu.model";
 
 export const useFeatureStore = defineStore("feature", () => {
   const block = ref<boolean | undefined>(undefined);
+  const activeTabs = ref<Menu[]>([]);
   const globalLoading = ref<boolean>(false);
-  return { block, globalLoading };
+  const telecomCheckPendingUpdateTriggered = ref<boolean>(false);
+  const triggerCount = ref<number>(0);
+  return { block, globalLoading, activeTabs, telecomCheckPendingUpdateTriggered, triggerCount };
 });

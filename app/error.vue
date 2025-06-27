@@ -1,24 +1,9 @@
 <script lang="ts" setup>
-import { Icon } from "@iconify/vue";
+import PageNotFound from "./components/PageNotFound.vue";
+import SomeThingWentWrong from "./components/SomeThingWentWrong.vue";
+const error = useError();
 </script>
 <template>
-  <div class="no-permissions-allowed flex flex-col justify-center items-center h-full pb-10">
-    <span class="font-bold text-[2rem] text-center">Page not found!!!</span>
-    <span class="mt-3 px-3 text-[1.5rem] py-2 rounded-[50px] amazon-shadow">
-      <Icon
-        icon="lucide:search-x"
-        class="page-not-found-icon"
-        height="none"
-        :style="{ width: '50px', height: '50px' }"
-      />
-    </span>
-    <NuxtLink to="/" class="underline mt-2 font-bold text-lg">Go back home (safe place)</NuxtLink>
-  </div>
+  <PageNotFound v-if="error?.message && error.message.toLowerCase().includes('page not found')" />
+  <SomeThingWentWrong v-else />
 </template>
-<style>
-.page-not-found-icon {
-  color: #d11919;
-  width: 2.5em;
-  height: 2.5em;
-}
-</style>

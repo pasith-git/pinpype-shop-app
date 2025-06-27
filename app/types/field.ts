@@ -18,6 +18,7 @@ export type DynamicFieldType =
   | "sort"
   | "radio"
   | "file2"
+  | "editor"
   | "file";
 
 export interface DynamicField {

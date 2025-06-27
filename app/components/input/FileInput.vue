@@ -16,6 +16,7 @@ type FileInputProps = {
   errorMessage?: string | boolean;
   fileLabel?: string;
   disableInput?: boolean;
+  inputValue?: any;
 };
 
 const props = defineProps<FileInputProps>();
@@ -28,13 +29,16 @@ const emit = defineEmits(["onSelect"]);
 
 const onFileSelect = (e: any) => {
   const file = e?.files?.[0];
-  if (isAllowedFileType(file?.name)) {
+  fileUploaded.value = file;
+  emit("onSelect", file || "");
+  error.value = null;
+  /* if (isAllowedFileType(file?.name)) {
     fileUploaded.value = file;
     emit("onSelect", file || "");
     error.value = null;
   } else {
     error.value = "Your given file is not allowed";
-  }
+  } */
 };
 
 const onFileClear = () => {
@@ -42,6 +46,15 @@ const onFileClear = () => {
   fileUploaded.value = null;
   emit("onSelect", "");
 };
+
+watch(
+  () => props.inputValue,
+  (v) => {
+    if (!v) {
+      onFileClear();
+    }
+  },
+);
 
 onUpdated(() => {
   document.querySelector(".pp-file-input-pc-message")?.remove();
@@ -59,13 +72,15 @@ onUpdated(() => {
           }"
         >
           <FileUpload
-            v-if="!disableInput"
+            :disabled="disableInput"
             mode="basic"
             ref="fileUpload"
-            :accept="acceptFileTypes.join(', ')"
             :maxFileSize="maxFileSize"
             @select="onFileSelect"
-            :chooseButtonProps="{ severity: 'secondary', class: 'text-sm w-[100px] min-w-[100px]' }"
+            :chooseButtonProps="{
+              severity: 'secondary',
+              class: 'text-sm w-[100px] min-w-[100px] file-upload-btn',
+            }"
             :pt="{
               pcMessage: { root: { class: `pp-file-input-pc-message` } },
               root: { class: 'text-sm' },
@@ -76,14 +91,14 @@ onUpdated(() => {
                 class="truncate relative font-bold"
                 :class="{ 'text-red-500': !fileUploaded?.name }"
                 v-ptooltip="{
-                  content: fileUploaded?.name || fileLabel || '*No file chosen',
+                  content: fileUploaded?.name || fileLabel || '*ບໍ່ໄດ້ເລືອກໄຟລ໌',
                   distance: 11,
                   popperTriggers: ['hover'],
                   flip: true,
                   shift: true,
                 }"
               >
-                {{ fileUploaded?.name || fileLabel || "*No file chosen" }}
+                {{ fileUploaded?.name || fileLabel || "*ບໍ່ໄດ້ເລືອກໄຟລ໌" }}
               </div>
               <button
                 class="flex p-[7px] items-center ml-3 mr-1 rounded-[50px] bg-[#EDEDED] text-[var(--default-failed)]"
@@ -119,7 +134,7 @@ onUpdated(() => {
 
 <style>
 .p-fileupload-basic {
-  flex-wrap: nowrap;
+  flex-wrap: nowrap !important;
   height: 100%;
   overflow: auto;
 }
