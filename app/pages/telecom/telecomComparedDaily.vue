@@ -27,6 +27,8 @@ import { dynamicMultiSort } from "~/utils/array";
 import { checkUnmatchedCell, generateBreadcrumb } from "~/utils/feature";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 
+const screenWidth = window.innerWidth;
+
 const sideBarStore = useSideBarStore();
 
 const preAuthStore = usePreAuthStore();
@@ -157,42 +159,50 @@ const selectColumn = columnHelper.accessor("select", {
 });
 
 const mainColumns: ColumnDef<Telecom, any>[] = [
-  columnHelper.accessor((r, i) => getSerialNumber(i, dataTableFilters.value.current_page, dataTableFilters.value.limit), {
-    enableResizing: false,
-    id: "no",
-    cell: (info) => checkUnmatchedCell(info.getValue()),
-    header: () => "ລຳດັບ",
-    footer: (props) => props.column.id,
-  }),
+  columnHelper.accessor(
+    (r, i) => getSerialNumber(i, dataTableFilters.value.current_page, dataTableFilters.value.limit),
+    {
+      enableResizing: false,
+      id: "no",
+      cell: (info) => checkUnmatchedCell(info.getValue()),
+      header: () => "ລຳດັບ",
+      footer: (props) => props.column.id,
+    },
+  ),
   columnHelper.accessor((row) => row.trxno, {
     id: "trxno",
     cell: (info) => checkUnmatchedCell(info.getValue()),
     header: () => "ລະຫັດລາຍການ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.15,
   }),
   columnHelper.accessor((row) => row.txtime, {
     id: "txtime",
     cell: (info) => checkUnmatchedCell(info.getValue()),
     header: () => "ວັນທີ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.15,
   }),
   columnHelper.accessor((row) => row.txtime_number || "", {
     id: "txtime_number",
     cell: (info) => checkUnmatchedCell(info.getValue()),
     header: () => "ເລກວັນທີ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.15,
   }),
   columnHelper.accessor((row) => row.cusid, {
     id: "cusid",
     cell: (info) => checkUnmatchedCell(info.getValue()),
     header: () => "ເບີໂທ/ລະຫັດລູກຄ້າ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.15,
   }),
   columnHelper.accessor((row) => row.custype, {
     id: "custype",
     cell: (info) => checkUnmatchedCell(info.getValue()),
     header: () => "ປະເພດເບີ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.15,
   }),
   columnHelper.accessor(
     (row) => (row.txamt?.toString() != "Unmatched" ? row.readable_amount : "Unmatched"),
@@ -201,6 +211,7 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
       cell: (info) => checkUnmatchedCell(info.getValue()),
       header: () => "ຈຳນວນເງິນ",
       footer: (props) => props.column.id,
+      size: screenWidth * 0.15,
     },
   ),
 ];

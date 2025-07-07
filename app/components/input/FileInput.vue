@@ -53,8 +53,6 @@ watch(
       onFileSelect({
         files: [v],
       });
-    } else {
-      onFileClear();
     }
   },
   {

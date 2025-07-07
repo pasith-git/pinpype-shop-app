@@ -1,1 +1,0 @@
-import{u as t}from"./DUWKkEJb.js";import{aX as r,u as n}from"./FSihBpE7.js";const c=r(async(s,a)=>{const e=t(),o=n();e.fetchUnAuth({onResponse(){window.location.replace("/")},onResponseError(){o.loading=!1}}).then()});export{c as default};
