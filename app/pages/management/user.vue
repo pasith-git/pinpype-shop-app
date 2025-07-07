@@ -42,6 +42,8 @@ const { $ppFetch } = useNuxtApp();
 
 const isRoleAllowed = ref(false);
 
+const screenWidth = window.innerWidth;
+
 watch(
   preAuth.activeUser,
   (v) => {

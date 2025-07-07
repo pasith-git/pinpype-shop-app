@@ -32,6 +32,8 @@ import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 import MenuParentDataTable from "~/views/data-table/MenuParentDataTable.vue";
 
+const screenWidth = window.innerWidth;
+
 const sideBarStore = useSideBarStore();
 
 const preAuthStore = usePreAuthStore();
@@ -234,18 +236,21 @@ const mainColumns = [
     cell: (info) => info.getValue(),
     header: () => "ຊື່",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.12,
   }),
   columnHelper.accessor("url", {
     id: "url",
     cell: (info) => info.getValue() || h(Null),
     header: () => "Path",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.12,
   }),
   columnHelper.accessor("icon", {
     id: "icon",
     cell: (info) => info.getValue() || h(Null),
     header: () => "Icon",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.12,
   }),
   columnHelper.accessor("order_number", {
     id: "order_number",
@@ -264,12 +269,14 @@ const mainColumns = [
     cell: (info) => info.getValue(),
     header: () => "ສ້າງເມື່ອ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.12,
   }),
   columnHelper.accessor((row) => row.readable_updated_at, {
     id: "updated_at",
     cell: (info) => info.getValue(),
     header: () => "ແກ້ໄຂເມື່ອ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.12,
   }),
 ];
 

@@ -255,7 +255,6 @@ export default defineNuxtPlugin((nuxtApp) => {
                 });
                 options.onRefresh?.(response);
               } else {
-                localStorage.clear();
                 console.error("Session cookie has expired");
                 options.onExpired?.(refreshTokenResponse);
                 preAuthStore.isAuthenticated = false;

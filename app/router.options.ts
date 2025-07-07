@@ -22,6 +22,8 @@ import TelecomSummary from "./pages/telecom/telecomSummary.vue";
 import TelecomUploadedFiles from "./pages/telecom/telecomUploadedFiles.vue";
 import TelecomSearchRefunded from "./pages/telecom/TelecomSearchRefunded.vue";
 import TelecomSearchPaid from "./pages/telecom/TelecomSearchPaid.vue";
+import Support from "./pages/support.vue";
+import ContractDocument from "./pages/management/contractDocument.vue";
 
 export default {
   routes: (_routes) => [
@@ -41,6 +43,14 @@ export default {
             pageLoad: PageLoad,
           },
         },
+        /* {
+          name: "supports",
+          path: "/supports",
+          components: {
+            default: Support,
+            pageLoad: PageLoad,
+          },
+        }, */
         {
           name: "guide",
           path: "/guide",
@@ -184,7 +194,7 @@ export default {
             pageLoad: PageLoad,
           },
         },
-        /* {
+        /*  {
           name: "upload-contract-documents",
           path: "/upload-contract-documents",
           components: {

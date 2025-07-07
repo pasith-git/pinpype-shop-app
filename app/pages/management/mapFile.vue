@@ -31,6 +31,8 @@ import { hasAtLeastOnePermissionOrRole } from "~/utils/permission";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 import NoPermissionAllowed from "../../components/NoPermissionAllowed.vue";
 
+const screenWidth = window.innerWidth;
+
 const preAuthStore = usePreAuthStore();
 
 const featureStore = useFeatureStore();
@@ -168,30 +170,35 @@ const mainColumns = [
     cell: (info) => info.getValue(),
     header: "ຊື່ບໍລິສັດ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
   columnHelper.accessor("column_name", {
     id: "column_name",
     cell: (info) => info.getValue() || h(Null),
     header: "ຊື່ຄໍລັມທີ່ແມັບ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
   columnHelper.accessor("mapped_column_name", {
     id: "mapped_column_name",
     cell: (info) => info.getValue() || h(Null),
     header: "ຊື່ຄໍລັມທີ່ແມັບຫາໃນຖານຂໍ້ມູນ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
   columnHelper.accessor("column_format_type", {
     id: "column_format_type",
     cell: (info) => info.getValue() || h(Null),
     header: "ປະເພດການແມັບ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
   columnHelper.accessor("column_format_value", {
     id: "column_format_value",
     cell: (info) => info.getValue() || h(Null),
     header: "ຮູບແບບການແມັບ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
 ];
 

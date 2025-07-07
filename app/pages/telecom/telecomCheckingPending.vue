@@ -43,6 +43,8 @@ import { generateBreadcrumb } from "~/utils/feature";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 import TelecomComparedDaily from "./telecomComparedDaily.vue";
 
+const screenWidth = window.innerWidth;
+
 const sideBarStore = useSideBarStore();
 
 const preAuthStore = usePreAuthStore();
@@ -185,6 +187,34 @@ const selectColumn = columnHelper.accessor("select", {
   footer: (props) => props.column.id,
 });
 
+const isViewRawDataEnabled = ref(false);
+const activeViewRawData = ref<Telecom | null>(null);
+
+const viewRawDataColumn = columnHelper.accessor("view_raw_data", {
+  enableResizing: false,
+  header: () => "ຂໍ້ມູນດິບ",
+  cell: ({ row }) => {
+    return h(
+      "button",
+      {
+        onClick: () => {
+          isViewRawDataEnabled.value = true;
+          activeViewRawData.value = telecomPendingData.value[row.index] || null;
+        },
+        style: { display: "flex" },
+      },
+      [
+        h(Icon, {
+          icon: "pajamas:eye",
+          height: "none",
+          style: { width: "20px", height: "20px" },
+        }),
+      ],
+    );
+  },
+  footer: (props) => props.column.id,
+});
+
 const mainColumns: ColumnDef<Telecom, any>[] = [
   columnHelper.accessor(
     (r, i) => getSerialNumber(i, dataTableFilters.value.current_page, dataTableFilters.value.limit),
@@ -201,48 +231,56 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
     cell: (info) => info.getValue(),
     header: () => "ລະຫັດລາຍການ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.txtime, {
     id: "txtime",
     cell: (info) => info.getValue(),
     header: () => "ວັນທີ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.cusid, {
     id: "cusid",
     cell: (info) => info.getValue(),
     header: () => "ເບີໂທ/ລະຫັດລູກຄ້າ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.custype, {
     id: "custype",
     cell: (info) => info.getValue(),
     header: () => "ປະເພດເບີ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => formatNumber(row.txamt), {
     id: "txamt",
     cell: (info) => info.getValue(),
     header: () => "ຈຳນວນເງິນ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.res_code, {
     id: "res_code",
     cell: (info) => info.getValue(),
     header: () => "ລະຫັດຕອບກັບ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.readable_des, {
     id: "res_des",
     cell: (info) => info.getValue(),
     header: () => "ຄຳອະທິບາຍ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.pvdid, {
     id: "pvdid",
     cell: (info) => info.getValue(),
     header: () => "ຜູ້ໃຫ້ບໍລິການ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
 ];
 
@@ -396,7 +434,36 @@ watch(
     }
     data.value = fullOptionFilter(result);
     originalData.value = mutateData(v || []);
-    /* localStorage.setItem("telecom_pending_data", JSON.stringify(mutateData(v || []))); */
+    {
+      const stored = localStorage.getItem("telecom_checking_pending_active_file");
+      if (stored) {
+        let parsedStored: any = {};
+        try {
+          parsedStored = JSON.parse(stored);
+
+          comparedFileField.update("disabled", searchResult.value.toLowerCase() === "all");
+        } catch (e) {}
+
+        if (telecomProviderField.value.value.value.id?.toLowerCase() !== "all") {
+          let file: File | null = null;
+          try {
+            const blob = new Blob([parsedStored?.file_data], {
+              type: parsedStored?.file_details?.type,
+            });
+
+            file = new File([blob], parsedStored?.file_details?.name, {
+              type: parsedStored?.file_details?.type,
+              lastModified: new Date().getTime(),
+            });
+          } catch (e) {}
+
+          if (file) {
+            comparedFileField.update("value", file);
+            handleComparingPendingDataSubmit({ compared_file: file }, true);
+          }
+        }
+      }
+    }
   },
 );
 
@@ -666,15 +733,37 @@ async function handleSearchPendingDataSubmit(e: any) {
   }
 }
 
-async function handleComparingPendingDataSubmit(e: any) {
+async function handleComparingPendingDataSubmit(e: any, disabledToast: boolean = false) {
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const fileText = reader.result;
+    localStorage.setItem(
+      "telecom_checking_pending_active_file",
+      JSON.stringify({
+        file_details: {
+          name: e.compared_file.name,
+          size: e.compared_file.size,
+          type: e.compared_file.type,
+        },
+        file_data: fileText,
+      }),
+    );
+  };
+
+  reader.readAsText(e.compared_file);
+
   if (isComparing.value) {
     return;
   }
+
   isComparing.value = true;
   try {
     function handleResponse(res: any) {
       if (res.status === 200) {
-        addToast("ສົມທຽບສຳເລັດ", "success");
+        if (!disabledToast) {
+          addToast("ສົມທຽບສຳເລັດ", "success");
+        }
         if (res.data.matched_items && res.data.matched_items.length > 0) {
           canMarkAsSuccess.value = true;
         }
@@ -887,27 +976,25 @@ function sortGroupedDataCount(data: any) {
 }
 
 onMounted(() => {
-  const storedTelecomCheckingPendingActiveProvider = localStorage.getItem(
-    "telecom_checking_pending_active_provider",
-  );
-  if (storedTelecomCheckingPendingActiveProvider) {
-    let parsedStoredTelecomCheckingPendingActiveProvider: any = {};
-    try {
-      parsedStoredTelecomCheckingPendingActiveProvider = JSON.parse(
-        storedTelecomCheckingPendingActiveProvider,
-      );
-      if (parsedStoredTelecomCheckingPendingActiveProvider?.id?.toLowerCase() === "all") {
-        searchResult.value = "ALL";
+  {
+    const stored = localStorage.getItem("telecom_checking_pending_active_provider");
+    if (stored) {
+      let parsedStored: any = {};
+      try {
+        parsedStored = JSON.parse(stored);
+        if (parsedStored?.id?.toLowerCase() === "all") {
+          searchResult.value = "ALL";
+        }
+
+        comparedFileField.update("disabled", searchResult.value.toLowerCase() === "all");
+      } catch (e) {}
+
+      telecomProviderField.update("value", parsedStored);
+      if (telecomProviderField.value.value.value?.id) {
+        handleSearchPendingDataSubmit({
+          telecom_provider: telecomProviderField.value.value.value,
+        });
       }
-
-      comparedFileField.update("disabled", searchResult.value.toLowerCase() === "all");
-    } catch (e) {}
-
-    telecomProviderField.update("value", parsedStoredTelecomCheckingPendingActiveProvider);
-    if (telecomProviderField.value.value.value?.id) {
-      handleSearchPendingDataSubmit({
-        telecom_provider: telecomProviderField.value.value.value,
-      });
     }
   }
 });
@@ -954,6 +1041,45 @@ const groupedDataCount = computed(() => {
   <PreLoad>
     <NoPermissionAllowed v-if="!isRoleAllowed && !featureStore.globalLoading" />
     <template v-else>
+      <Dialog
+        @hide="
+          () => {
+            isViewRawDataEnabled = false;
+            activeViewRawData = null;
+          }
+        "
+        v-model:visible="isViewRawDataEnabled"
+        :style="{ width: `550px` }"
+        :modal="true"
+        class="headless-ui-shadow border border-solid border-[#c3c3c3]"
+        :pt="{ pcCloseButton: { class: `bg-gray-400` } }"
+        :closeButtonProps="{
+          class: `!bg-gray-300 !border-gray-300 !w-[2rem] !h-[2rem] !hover:bg-gray-400 !hover:border-gray-400`,
+        }"
+      >
+        <template #closeicon>
+          <Icon icon="fa-solid:times" :autofocus="false" />
+        </template>
+        <template #header>
+          <div class="title font-bold text-lg">ສະແດງຂໍ້ມູນດິບ</div>
+          <div class="icon absolute top-0 left-[50%] translate-x-[-50%] translate-y-[-50%]">
+            <div class="wrapper p-3 rounded-full bg-[#7A8191] flex st-shadow">
+              <Icon
+                icon="pajamas:eye"
+                height="none"
+                :style="{ width: '24px', height: '24px', color: `white` }"
+              />
+            </div>
+          </div>
+        </template>
+        <template #default>
+          <div class="raw-content p-3">
+            <pre>
+              {{ JSON.stringify(activeViewRawData, null, 2) }}
+            </pre>
+          </div>
+        </template>
+      </Dialog>
       <div class="management-breadcrumb mb-4">
         <Breadcrumb :breadcrumbList />
       </div>

@@ -24,7 +24,23 @@ async function handleLogout() {
   });
 
   if (!resLogout.errors) {
+    const keysToKeep = ["left_side_menu_list", "is_left_side_bar_expanded", "active_tabs"];
+
+    const preserved: Record<string, string> = {};
+
+    keysToKeep.forEach((key) => {
+      const value = localStorage.getItem(key);
+      if (value !== null) {
+        preserved[key] = value;
+      }
+    });
+
     localStorage.clear();
+
+    Object.entries(preserved).forEach(([key, value]) => {
+      localStorage.setItem(key, value);
+    });
+
     addToast(message.loggedOut + "...", "error");
     emits("hide");
     setTimeout(() => {

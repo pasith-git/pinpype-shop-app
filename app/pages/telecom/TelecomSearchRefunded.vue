@@ -40,6 +40,8 @@ import { dynamicFilter, dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 
+const screenWidth = window.innerWidth;
+
 const sideBarStore = useSideBarStore();
 
 const preAuthStore = usePreAuthStore();
@@ -295,60 +297,70 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເລກລາຍການ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.payment_date, {
     id: "payment_date",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ວັນທີບັນທຶກ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.payment_type, {
     id: "payment_type",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ປະເພດເບີໂທ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.phone_no, {
     id: "phone_no",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເບີໂທ / ເລກສັນຍາ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.readable_amount, {
     id: "amount",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ຈຳນວນເງິນ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.account_no, {
     id: "account_no",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເລກບັນຊີ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.statement_no, {
     id: "statement_no",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເລກບິນ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.refund_no, {
     id: "refund_no",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເລກລີເວີດ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.description, {
     id: "description",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ລາຍລະອຽດ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.provider, {
     id: "provider",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ຜູ້ໃຫ້ບໍລິການ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
 ];
 

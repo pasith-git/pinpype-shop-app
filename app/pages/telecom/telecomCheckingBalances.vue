@@ -34,6 +34,8 @@ import { generateBreadcrumb } from "~/utils/feature";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 import IncorrectTelecomDataTable from "~/views/data-table/IncorrectTelecomDataTable.vue";
 
+const screenWidth = window.innerWidth;
+
 const preAuthStore = usePreAuthStore();
 
 const featureStore = useFeatureStore();
@@ -219,36 +221,42 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
     cell: (info) => info.getValue(),
     header: () => "ລະຫັດລາຍການ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
   columnHelper.accessor((row) => row.readable_request_date, {
     id: "request_date",
     cell: (info) => info.getValue(),
     header: () => "ວັນທີ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
   columnHelper.accessor((row) => row.types, {
     id: "types",
     cell: (info) => info.getValue(),
     header: () => "ປະເພດເບີ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
   columnHelper.accessor((row) => row.phone_no, {
     id: "phone_no",
     cell: (info) => info.getValue(),
     header: () => "ເບີໂທ/ລະຫັດລູກຄ້າ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
   columnHelper.accessor((row) => formatNumber(row.amount), {
     id: "amount",
     cell: (info) => info.getValue(),
     header: () => "ຈຳນວນເງິນ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
   columnHelper.accessor((row) => row.mistake, {
     id: "mistake",
     cell: (info) => info.getValue(),
     header: () => "ຜິດດ່ຽງເບື້ອງ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.13,
   }),
 ];
 

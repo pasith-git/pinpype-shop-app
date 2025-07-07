@@ -28,6 +28,8 @@ import { exportTableToExcelFromJson } from "~/utils/xlsx";
 import NoPermissionAllowed from "../../components/NoPermissionAllowed.vue";
 import { storeToRefs } from "pinia";
 
+const screenWidth = window.innerWidth;
+
 const preAuthStore = usePreAuthStore();
 
 const featureStore = useFeatureStore();
@@ -167,24 +169,28 @@ const mainColumns = [
     cell: (info) => info.getValue(),
     header: "ຊື່",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.17,
   }),
   columnHelper.accessor("description", {
     id: "description",
     cell: (info) => info.getValue() || h(Null),
     header: "ລາຍລະອຽດ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.17,
   }),
   columnHelper.accessor((row) => row.readable_created_at, {
     id: "created_at",
     cell: (info) => info.getValue(),
     header: "ສ້າງເມື່ອ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.17,
   }),
   columnHelper.accessor((row) => row.readable_updated_at, {
     id: "updated_at",
     cell: (info) => info.getValue(),
     header: "ແກ້ໄຂເມື່ອ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.17,
   }),
 ];
 

@@ -37,12 +37,12 @@ function handleCheckBoxChange(e: any) {
 
 <style>
 .pp-checkbox .p-checkbox-checked.p-variant-filled .p-checkbox-box {
-  border-color: var(--default-failed);
-  background-color: var(--default-failed);
+  border-color: var(--default-failed) !important;
+  background-color: var(--default-failed) !important;
 }
 
 .pp-checkbox .p-checkbox-checked.p-variant-filled:hover .p-checkbox-box {
-  border-color: var(--default-failed);
+  border-color: var(--default-failed) !important;
   background-color: var(--default-failed) !important;
 }
 

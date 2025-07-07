@@ -36,6 +36,8 @@ import { dynamicFilter, dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 
+const screenWidth = window.innerWidth;
+
 const sideBarStore = useSideBarStore();
 
 const preAuthStore = usePreAuthStore();
@@ -282,36 +284,42 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
     cell: (info) => info.getValue() || h(Null),
     header: () => "ວັນທີບັນທຶກ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.transaction_id, {
     id: "transaction_id",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເລກລາຍການ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.phone_type, {
     id: "phone_type",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ປະເພດເບີໂທ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.phone_no, {
     id: "phone_no",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເບີໂທ / ເລກສັນຍາ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => formatNumber(row.amount), {
     id: "amount",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ຈຳນວນເງິນ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.statement_bill_no, {
     id: "statement_bill_no",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເລກບິນ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => message[row.status], {
     id: "status",
@@ -331,6 +339,7 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
       ),
     header: () => "ສະຖານະ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
 
   columnHelper.accessor((row) => message[row.remark], {
@@ -338,6 +347,7 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
     cell: (info) => info.getValue() || h(Null),
     header: () => "ໝາຍເຫດ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
 ];
 

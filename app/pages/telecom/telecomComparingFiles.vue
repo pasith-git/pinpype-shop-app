@@ -13,8 +13,6 @@ import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
 import type Response from "~/interfaces/models/response.model";
 import {
-  telecomComparedProviders,
-  telecomProviders,
   telecomUploadedProviders,
   type TelecomComparedFile,
   type TelecomComparedFileFile,

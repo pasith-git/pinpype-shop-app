@@ -1,6 +1,6 @@
 const apiBaseUrl =
   process.env.NODE_ENV === "production"
-    ? "http://10.1.18.149:8080/billweb/v1"
+    ? "http://10.1.18.148:8080/billweb/v1"
     : "http://localhost:8099/v1";
 
 const apiBpFileUploadUrl = "http://10.0.2.184:8080";

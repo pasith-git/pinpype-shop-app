@@ -208,6 +208,22 @@ const tableOptions = ref<TableOptionsWithReactiveData<any>>({
 
 const table = useVueTable(tableOptions.value);
 
+const boxWidth = ref(0);
+
+const calculateWidth = () => {
+  const screenWidth = window.innerWidth;
+  boxWidth.value = Math.floor(screenWidth / 100);
+};
+
+onMounted(() => {
+  calculateWidth();
+  window.addEventListener("resize", calculateWidth);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", calculateWidth);
+});
+
 watch(
   () => props.columns,
   (newColumns) => {
@@ -490,6 +506,16 @@ function handleSort(inputSortValue: string) {
 
 const fullScreenRef = ref<HTMLElement | null>(null);
 const { isFullscreen, enter, exit, toggle: fullScreenToggle } = useFullscreen(fullScreenRef);
+const isNotAtTop = ref(false);
+
+function onScroll() {
+  const scrollTop = fullScreenRef.value?.scrollTop ?? 0;
+  isNotAtTop.value = scrollTop > 0;
+}
+
+onMounted(() => {
+  fullScreenRef.value?.addEventListener("scroll", onScroll);
+});
 
 const rows = computed(() => table.getRowModel().rows);
 
@@ -505,7 +531,7 @@ const rowVirtualizer = useVirtualizer(rowVirtualizerOptions);
 const virtualRows = computed(() => rowVirtualizer.value.getVirtualItems());
 const totalSize = computed(() => rowVirtualizer.value.getTotalSize());
 
-function measureElement(el?: Element) {
+const measureElement: any = (el?: Element) => {
   if (!el) {
     return;
   }
@@ -513,7 +539,7 @@ function measureElement(el?: Element) {
   rowVirtualizer.value.measureElement(el);
 
   return undefined;
-}
+};
 
 const drawerSelectionVisible = ref(false);
 
@@ -530,6 +556,10 @@ defineExpose({
   rowSelection,
   table,
 });
+
+const scrollToFirst = () => {
+  rowVirtualizer.value.scrollToIndex(0);
+};
 </script>
 
 <template>
@@ -687,295 +717,366 @@ defineExpose({
       </div>
     </template>
   </ConfirmDialog>
-  <div
-    class="table-management-wrapper rounded-t-md border border-solid border-[#d8d8d8] overflow-auto grid bg-white border-b-0 customized-scrollbar"
-    :id="id"
-  >
-    <div class="p-2 pb-0 bg-white">
-      <slot name="panel-under-global-search"></slot>
-      <div
-        class="table-tools flex justify-between min-h-[40px] bg-transparent"
-        :class="{ 'mt-4': !props.disabledSearchGlobal }"
-      >
-        <div class="panel-left-header flex gap-x-1">
-          <Button
-            class="h-[35px] !whitespace-nowrap"
-            @click="handleCreatedDialogOpen"
-            v-if="!disabledCreating"
-          >
-            <Icon icon="fa-solid:plus"></Icon>
-            <span>ເພີ່ມຂໍ້ມູນ</span>
-          </Button>
-          <button
-            v-if="props.enabledOrigExporting"
-            class="mb-2 h-[35px] px-2 bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c] whitespace-nowrap"
-            v-bind="{
-              ...((rowStatus === 'loading' || rows.length === 0) && {
-                style: {
-                  cursor: 'not-allowed',
-                  opacity: 0.4,
-                },
-              }),
-              ...(rows.length > 0 && {
-                onClick: () => handleExportOrigXlsxTableData(),
-              }),
-            }"
-          >
-            <div class="flex justify-center items-center gap-x-1">
-              <Icon icon="ri:file-excel-2-fill"></Icon>
-              <span>ດາວໂຫລດຂໍ້ມູນທັງໝົດ</span>
-            </div>
-          </button>
-          <button
-            v-if="!props.disabledExporting"
-            class="h-[35px] px-2 bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c] whitespace-nowrap mr-2"
-            v-bind="{
-              ...((rowStatus === 'loading' || rows.length === 0) && {
-                style: {
-                  cursor: 'not-allowed',
-                  opacity: 0.4,
-                },
-              }),
-              ...(rows.length > 0 && {
-                onClick: () => handleExportXlsxTableData(),
-              }),
-            }"
-          >
-            <div class="flex justify-center items-center gap-x-1">
-              <Icon icon="ri:file-excel-2-fill"></Icon>
-              <span>ດາວໂຫລດຂໍ້ມູນຕາມທີ່ສະແດງ</span>
-            </div>
-          </button>
-          <Button
-            class="h-[35px]"
-            size="small"
-            severity="danger"
-            v-if="canDeleteMultiple && !disabledDeleting"
-            @click="requireDeleteAllConfirmation"
-          >
-            <Icon icon="fa-solid:trash"></Icon>
-            <span>Delete</span>
-          </Button>
-          <Button
-            class="h-[35px]"
-            size="small"
-            severity="danger"
-            v-if="canDeleteMultiple && !disabledDeleting && !disabledDeletingForever"
-            @click="requireDeleteAllForeverConfirmation"
-          >
-            <Icon icon="fa-solid:trash"></Icon>
-            <span>Delete forever</span>
-          </Button>
-          <slot name="panel-left-header"></slot>
-        </div>
-        <div class="panel-right flex items-end gap-x-1 mb-2">
-          <InputGroup class="max-h-[35px] !w-[400px]" v-if="!disabledSearchGlobal">
-            <InputText
-              placeholder="ຄົ້ນຫາ"
-              v-model:model-value="globalSearch"
-              @keyup.enter="handleGlobalSearchSubmit"
-              @input="handleGlobalSearchOnInput"
-              :disabled="props.rowStatus === 'idle'"
-            />
-            <InputGroupAddon
-              class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all overflow-hidden"
-            >
-              <button
-                class="flex w-full h-full items-center justify-center text-white bg-[#EEF2F6]"
-                @click="handleGlobalSearchSubmit"
-                :class="{ 'cursor-not-allowed': props.rowStatus === 'idle' }"
-              >
-                <Icon icon="fa-solid:search" class="text-black" />
-              </button>
-            </InputGroupAddon>
-          </InputGroup>
-          <VDropdown
-            :disabled="props.rowStatus === 'idle'"
-            v-if="!disabledFilter"
-            popperClass="filter-popper"
-            strategy="fixed"
-            placement="bottom-end"
-            :flip="true"
-            :shift="true"
-            auto-boundary-max-size
-          >
+  <div class="overflow-auto grid relative">
+    <button
+      v-if="isNotAtTop"
+      @click="scrollToFirst"
+      class="absolute right-7 bottom-1/5 p-1 z-2 bg-white rounded-full flex justify-center items-center st-shadow border-gray-600 hover:scale-125 transition-all"
+      :style="{ width: '40px', height: '40px' }"
+    >
+      <Icon icon="gg:push-up" />
+    </button>
+    <div
+      class="table-management-wrapper rounded-t-md border border-solid border-[#d8d8d8] overflow-auto grid bg-white border-b-0 customized-scrollbar relative"
+      :id="id"
+    >
+      <div class="p-2 pb-0 bg-white">
+        <slot name="panel-under-global-search"></slot>
+        <div
+          class="table-tools flex justify-between min-h-[40px] bg-transparent"
+          :class="{ 'mt-4': !props.disabledSearchGlobal }"
+        >
+          <div class="panel-left-header flex gap-x-1">
             <Button
-              size="small"
-              severity="info"
-              class="h-[35px] !text-[16px] shrink-0 !whitespace-nowrap"
+              class="h-[35px] !whitespace-nowrap"
+              @click="handleCreatedDialogOpen"
+              v-if="!disabledCreating"
+            >
+              <Icon icon="fa-solid:plus"></Icon>
+              <span>ເພີ່ມຂໍ້ມູນ</span>
+            </Button>
+            <button
+              v-if="props.enabledOrigExporting"
+              class="mb-2 h-[35px] px-2 bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c] whitespace-nowrap"
               v-bind="{
-                ...(props.rowStatus === 'idle' && {
+                ...((rowStatus === 'loading' || rows.length === 0) && {
                   style: {
                     cursor: 'not-allowed',
                     opacity: 0.4,
                   },
                 }),
+                ...(rows.length > 0 && {
+                  onClick: () => handleExportOrigXlsxTableData(),
+                }),
               }"
             >
-              <Icon icon="fa-solid:filter"></Icon>
-              <span>ຄົ້ນຫາຂໍ້ມູນ</span>
+              <div class="flex justify-center items-center gap-x-1">
+                <Icon icon="ri:file-excel-2-fill"></Icon>
+                <span>ດາວໂຫລດຂໍ້ມູນທັງໝົດ</span>
+              </div>
+            </button>
+            <button
+              v-if="!props.disabledExporting"
+              class="h-[35px] px-2 bg-[#23794D] rounded-[6px] text-white transition-all hover:bg-[#1b5f3c] whitespace-nowrap mr-2"
+              v-bind="{
+                ...((rowStatus === 'loading' || rows.length === 0) && {
+                  style: {
+                    cursor: 'not-allowed',
+                    opacity: 0.4,
+                  },
+                }),
+                ...(rows.length > 0 && {
+                  onClick: () => handleExportXlsxTableData(),
+                }),
+              }"
+            >
+              <div class="flex justify-center items-center gap-x-1">
+                <Icon icon="ri:file-excel-2-fill"></Icon>
+                <span>ດາວໂຫລດຂໍ້ມູນຕາມທີ່ສະແດງ</span>
+              </div>
+            </button>
+            <Button
+              class="h-[35px]"
+              size="small"
+              severity="danger"
+              v-if="canDeleteMultiple && !disabledDeleting"
+              @click="requireDeleteAllConfirmation"
+            >
+              <Icon icon="fa-solid:trash"></Icon>
+              <span>Delete</span>
             </Button>
-            <template #popper>
-              <div
-                class="w-[25rem] p-5 relative amazon-shadow bg-white rounded-md"
-                v-bind="props.filterDialog?.attributes"
+            <Button
+              class="h-[35px]"
+              size="small"
+              severity="danger"
+              v-if="canDeleteMultiple && !disabledDeleting && !disabledDeletingForever"
+              @click="requireDeleteAllForeverConfirmation"
+            >
+              <Icon icon="fa-solid:trash"></Icon>
+              <span>Delete forever</span>
+            </Button>
+            <slot name="panel-left-header"></slot>
+          </div>
+          <div class="panel-right flex items-end gap-x-1 mb-2">
+            <InputGroup class="max-h-[35px] !w-[400px]" v-if="!disabledSearchGlobal">
+              <InputText
+                placeholder="ຄົ້ນຫາ"
+                v-model:model-value="globalSearch"
+                @keyup.enter="handleGlobalSearchSubmit"
+                @input="handleGlobalSearchOnInput"
+                :disabled="props.rowStatus === 'idle'"
+              />
+              <InputGroupAddon
+                class="!p-0 !bg-[#f7a10e] !min-w-[3.5rem] hover:!bg-[#e9970b] transition-all overflow-hidden"
               >
                 <button
-                  v-close-popper
-                  class="close flex p-1 rounded-full absolute right-0 top-0 mx-3 my-2 text-[var(--default-failed)]"
+                  class="flex w-full h-full items-center justify-center text-white bg-[#EEF2F6]"
+                  @click="handleGlobalSearchSubmit"
+                  :class="{ 'cursor-not-allowed': props.rowStatus === 'idle' }"
                 >
-                  <Icon icon="fa-solid:times" />
+                  <Icon icon="fa-solid:search" class="text-black" />
                 </button>
-                <span class="font-medium block mb-2">ຄົ້ນຫາຂໍ້ມູນ</span>
-                <DynamicForm
-                  :fieldList="fieldsFilter"
-                  @input-change="handleFieldFilterChange"
-                  @submit="handleFilterSubmit"
-                  :dynamicFormLayoutAttrs="{
-                    class: `grid grid-cols-2 gap-y-2 md-grid-cols-2 md:gap-2`,
-                    ...(props.filterDialog?.dynamicFormLayoutAttrs || {}),
-                  }"
+              </InputGroupAddon>
+            </InputGroup>
+            <VDropdown
+              :disabled="props.rowStatus === 'idle'"
+              v-if="!disabledFilter"
+              popperClass="filter-popper"
+              strategy="fixed"
+              placement="bottom-end"
+              :flip="true"
+              :shift="true"
+              auto-boundary-max-size
+            >
+              <Button
+                size="small"
+                severity="info"
+                class="h-[35px] !text-[16px] shrink-0 !whitespace-nowrap"
+                v-bind="{
+                  ...(props.rowStatus === 'idle' && {
+                    style: {
+                      cursor: 'not-allowed',
+                      opacity: 0.4,
+                    },
+                  }),
+                }"
+              >
+                <Icon icon="fa-solid:filter"></Icon>
+                <span>ຄົ້ນຫາຂໍ້ມູນ</span>
+              </Button>
+              <template #popper>
+                <div
+                  class="w-[25rem] p-5 relative amazon-shadow bg-white rounded-md"
+                  v-bind="props.filterDialog?.attributes"
                 >
-                  <template #btn-submit>
-                    <Button
-                      label="Submit"
-                      type="submit"
-                      size="small"
-                      class="mt-2 w-full !p-[0.5rem]"
-                      >ຄົ້ນຫາ</Button
-                    >
-                  </template>
-                </DynamicForm>
-              </div>
-            </template>
-          </VDropdown>
-          <VDropdown
-            v-if="!disabledSort"
-            popperClass="sort-popper"
-            strategy="fixed"
-            placement="bottom-end"
-            :flip="true"
-            :shift="true"
-            auto-boundary-max-size
-          >
-            <Button size="small" severity="info" class="h-[35px]" v-if="sortMode === 'splitted'">
-              <Icon icon="fa-solid:sort"></Icon>
-              <span>ລຽງຂໍ້ມູນ</span>
+                  <button
+                    v-close-popper
+                    class="close flex p-1 rounded-full absolute right-0 top-0 mx-3 my-2 text-[var(--default-failed)]"
+                  >
+                    <Icon icon="fa-solid:times" />
+                  </button>
+                  <span class="font-medium block mb-2">ຄົ້ນຫາຂໍ້ມູນ</span>
+                  <DynamicForm
+                    :fieldList="fieldsFilter"
+                    @input-change="handleFieldFilterChange"
+                    @submit="handleFilterSubmit"
+                    :dynamicFormLayoutAttrs="{
+                      class: `grid grid-cols-2 gap-y-2 md-grid-cols-2 md:gap-2`,
+                      ...(props.filterDialog?.dynamicFormLayoutAttrs || {}),
+                    }"
+                  >
+                    <template #btn-submit>
+                      <Button
+                        label="Submit"
+                        type="submit"
+                        size="small"
+                        class="mt-2 w-full !p-[0.5rem]"
+                        >ຄົ້ນຫາ</Button
+                      >
+                    </template>
+                  </DynamicForm>
+                </div>
+              </template>
+            </VDropdown>
+            <VDropdown
+              v-if="!disabledSort"
+              popperClass="sort-popper"
+              strategy="fixed"
+              placement="bottom-end"
+              :flip="true"
+              :shift="true"
+              auto-boundary-max-size
+            >
+              <Button size="small" severity="info" class="h-[35px]" v-if="sortMode === 'splitted'">
+                <Icon icon="fa-solid:sort"></Icon>
+                <span>ລຽງຂໍ້ມູນ</span>
+              </Button>
+              <template #popper v-if="sortMode === 'splitted'">
+                <div class="w-[20rem] p-5 max-h-[500px] overflow-auto relative">
+                  <button
+                    v-close-popper
+                    class="close amazon-shadow flex p-1 rounded-full absolute right-0 top-0 mx-3 my-2 text-[var(--default-failed)]"
+                  >
+                    <Icon icon="fa-solid:times" />
+                  </button>
+                  <span class="font-medium block mb-2">ລຽງລຳດັບຂໍ້ມູນ</span>
+                  <DynamicForm
+                    :fieldList="fieldsSort"
+                    @input-change="handleFieldSortChange"
+                    @submit="handleSortSubmit"
+                    :dynamicFormLayoutAttrs="{
+                      class: `grid grid-cols-1 gap-y-1 md-grid-cols-1 md:gap-1`,
+                    }"
+                  >
+                    <template #btn-submit>
+                      <Button
+                        label="Submit"
+                        type="submit"
+                        size="small"
+                        class="mt-2 w-full !p-[0.5rem]"
+                        >ລຽງຂໍ້ມູນ</Button
+                      >
+                    </template>
+                  </DynamicForm>
+                </div>
+              </template>
+            </VDropdown>
+
+            <Button
+              class="h-[35px] !text-[16px] shrink-0"
+              size="small"
+              severity="danger"
+              @click="resetPopperToggle"
+            >
+              <Icon icon="fa:refresh"></Icon>
+              <span>refresh</span>
             </Button>
-            <template #popper v-if="sortMode === 'splitted'">
-              <div class="w-[20rem] p-5 max-h-[500px] overflow-auto relative">
-                <button
-                  v-close-popper
-                  class="close amazon-shadow flex p-1 rounded-full absolute right-0 top-0 mx-3 my-2 text-[var(--default-failed)]"
-                >
-                  <Icon icon="fa-solid:times" />
-                </button>
-                <span class="font-medium block mb-2">ລຽງລຳດັບຂໍ້ມູນ</span>
-                <DynamicForm
-                  :fieldList="fieldsSort"
-                  @input-change="handleFieldSortChange"
-                  @submit="handleSortSubmit"
-                  :dynamicFormLayoutAttrs="{
-                    class: `grid grid-cols-1 gap-y-1 md-grid-cols-1 md:gap-1`,
-                  }"
-                >
-                  <template #btn-submit>
-                    <Button
-                      label="Submit"
-                      type="submit"
-                      size="small"
-                      class="mt-2 w-full !p-[0.5rem]"
-                      >ລຽງຂໍ້ມູນ</Button
-                    >
-                  </template>
-                </DynamicForm>
-              </div>
-            </template>
-          </VDropdown>
+            <Button
+              v-if="!disabledFullScreenDataTable"
+              class="h-[35px] !text-[16px] shrink-0"
+              size="small"
+              severity="secondary"
+              @click="fullScreenToggle"
+            >
+              <Icon icon="icons8:resize-four-directions"></Icon>
+              <span>ຂະຫຍາຍຕາຕະລາງ (full screen)</span>
+            </Button>
+          </div>
+        </div>
 
+        <div class="table-tools-2 flex gap-x-2">
           <Button
-            class="h-[35px] !text-[16px] shrink-0"
+            v-if="props.enableDrawerSelection && rowSelectionKeys.length > 0"
             size="small"
-            severity="danger"
-            @click="resetPopperToggle"
+            severity="info"
+            @click="drawerSelectionVisible = !drawerSelectionVisible"
+            class="mb-2 !h-[35px] !text-[16px]"
           >
-            <Icon icon="fa:refresh"></Icon>
-            <span>refresh</span>
-          </Button>
-          <Button
-            v-if="!disabledFullScreenDataTable"
-            class="h-[35px] !text-[16px] shrink-0"
-            size="small"
-            severity="secondary"
-            @click="fullScreenToggle"
-          >
-            <Icon icon="icons8:resize-four-directions"></Icon>
-            <span>ຂະຫຍາຍຕາຕະລາງ (full screen)</span>
+            <Icon icon="pajamas:marquee-selection"></Icon>
+            <span>ສະແດງລາຍການທີ່ເລືອກ</span>
+            <Badge :value="rowSelectionKeys.length" severity="danger"></Badge>
           </Button>
         </div>
+        <template v-if="$slots['panel-tools-3']">
+          <Divider />
+          <div class="mb-2 flex">
+            <slot name="panel-tools-3"></slot>
+          </div>
+        </template>
       </div>
-
-      <div class="table-tools-2 flex gap-x-2">
-        <Button
-          v-if="props.enableDrawerSelection && rowSelectionKeys.length > 0"
-          size="small"
-          severity="info"
-          @click="drawerSelectionVisible = !drawerSelectionVisible"
-          class="mb-2 !h-[35px] !text-[16px]"
-        >
-          <Icon icon="pajamas:marquee-selection"></Icon>
-          <span>ສະແດງລາຍການທີ່ເລືອກ</span>
-          <Badge :value="rowSelectionKeys.length" severity="danger"></Badge>
-        </Button>
-      </div>
-      <template v-if="$slots['panel-tools-3']">
-        <Divider />
-        <div class="mb-2 flex">
-          <slot name="panel-tools-3"></slot>
-        </div>
-      </template>
-    </div>
-    <div
-      ref="fullScreenRef"
-      :style="{
-        width: '100%',
-        overflow: 'auto',
-        position: 'relative',
-        backgroundColor: 'white',
-        height: '500px',
-      }"
-    >
       <div
-        class="dynamic-table-thead bg-[#F2F4F7] bg-white"
+        class="table-layout"
+        ref="fullScreenRef"
         :style="{
-          display: 'grid',
-          position: 'sticky',
-          top: 0,
-          zIndex: 1,
+          width: `fit-content`,
+          overflow: 'auto',
+          position: 'relative',
+          backgroundColor: 'white',
+          height: '500px',
         }"
       >
         <div
-          v-for="headerGroup in table.getHeaderGroups()"
-          :key="headerGroup.id"
-          class="parent-tr thead st-shadow"
+          class="dynamic-table-thead bg-[#F2F4F7] bg-white"
           :style="{
-            display: 'flex',
-            height: '60px',
+            display: 'grid',
+            position: 'sticky',
+            top: 0,
+            zIndex: 1,
           }"
         >
-          <div class="actions td-cell" v-if="!disabledAction && !isFullscreen">ຈັດການ</div>
-          <template v-for="(header, index) in headerGroup.headers" :key="header.id">
-            <div
-              :class="[header.id, `td-cell`]"
-              class="flex items-center justify-between truncate w-full"
-              v-if="
-                sortMode === 'attached' &&
-                header.column.getCanSort() &&
-                transformedFieldsSort[header.column.id]?.name
-              "
-              :style="{ width: `calc(100% + ${header.column.getSize()}px)` }"
-            >
-              <span class="truncate">
+          <div
+            v-for="headerGroup in table.getHeaderGroups()"
+            :key="headerGroup.id"
+            class="parent-tr thead st-shadow"
+            :style="{
+              display: 'flex',
+              height: '60px',
+            }"
+          >
+            <div class="actions td-cell" v-if="!disabledAction && !isFullscreen">ຈັດການ</div>
+            <template v-for="(header, index) in headerGroup.headers" :key="header.id">
+              <div
+                :class="[header.id, `td-cell`]"
+                class="flex items-center justify-between truncate w-full"
+                v-if="
+                  sortMode === 'attached' &&
+                  header.column.getCanSort() &&
+                  transformedFieldsSort[header.column.id]?.name
+                "
+                :style="{ width: `${header.column.getSize()}px` }"
+              >
+                <span class="truncate">
+                  <FlexRender
+                    v-if="!header.isPlaceholder"
+                    :render="
+                      typeof header.column.columnDef.header === 'string'
+                        ? header.column.columnDef.header
+                        : header.column.columnDef.header
+                    "
+                    :props="header.getContext()"
+                  />
+                </span>
+
+                <button
+                  v-if="!disabledSort"
+                  @click="
+                    () => {
+                      const finalizedFieldsSort: any = {};
+                      Object.keys(transformedFieldsSort).forEach((key) => {
+                        finalizedFieldsSort[transformedFieldsSort[key].name] =
+                          transformedFieldsSort[key]?.value;
+                      });
+                      handleFieldSortChange({
+                        name: transformedFieldsSort[header.column.id]?.name,
+                        value: handleSort(transformedFieldsSort[header.column.id]?.value),
+                      });
+                      handleSortSubmit({
+                        ...finalizedFieldsSort,
+                        [transformedFieldsSort[header.column.id].name]:
+                          transformedFieldsSort[header.column.id]?.value,
+                      });
+                    }
+                  "
+                  class="flex p-1.5 rounded-full transition-all hover:bg-[#dee1e5]"
+                >
+                  <template v-if="transformedFieldsSort[header.column.id]?.value === 'desc'">
+                    <Icon icon="fa-solid:sort-alpha-up" />
+                  </template>
+                  <template v-if="transformedFieldsSort[header.column.id]?.value === 'asc'">
+                    <Icon icon="fa-solid:sort-alpha-down" />
+                  </template>
+                  <template v-if="transformedFieldsSort[header.column.id]?.value === ''">
+                    <Icon icon="fa-solid:sort-alpha-up" class="opacity-30" />
+                  </template>
+                </button>
+                <div
+                  v-if="header.column.getCanResize()"
+                  :class="{
+                    resizer: true,
+                    ltr: true,
+                    isResizing: header.column.getIsResizing(),
+                  }"
+                  @dblclick="header.column.resetSize"
+                  @mousedown="header.getResizeHandler()?.($event)"
+                  @touchstart="header.getResizeHandler()?.($event)"
+                ></div>
+              </div>
+              <div
+                class="truncate w-full"
+                v-else
+                :class="[header.id, `td-cell`]"
+                :style="{ width: `${header.column.getSize()}px` }"
+              >
                 <FlexRender
                   v-if="!header.isPlaceholder"
                   :render="
@@ -985,296 +1086,271 @@ defineExpose({
                   "
                   :props="header.getContext()"
                 />
-              </span>
+                <div
+                  v-if="header.column.getCanResize()"
+                  :class="{
+                    resizer: true,
+                    ltr: true,
+                    isResizing: header.column.getIsResizing(),
+                  }"
+                  @dblclick="header.column.resetSize"
+                  @mousedown="header.getResizeHandler()?.($event)"
+                  @touchstart="header.getResizeHandler()?.($event)"
+                ></div>
+              </div>
 
-              <button
-                v-if="!disabledSort"
-                @click="
-                  () => {
-                    const finalizedFieldsSort: any = {};
-                    Object.keys(transformedFieldsSort).forEach((key) => {
-                      finalizedFieldsSort[transformedFieldsSort[key].name] =
-                        transformedFieldsSort[key]?.value;
-                    });
-                    handleFieldSortChange({
-                      name: transformedFieldsSort[header.column.id]?.name,
-                      value: handleSort(transformedFieldsSort[header.column.id]?.value),
-                    });
-                    handleSortSubmit({
-                      ...finalizedFieldsSort,
-                      [transformedFieldsSort[header.column.id].name]:
-                        transformedFieldsSort[header.column.id]?.value,
-                    });
-                  }
-                "
-                class="flex p-1.5 rounded-full transition-all hover:bg-[#dee1e5]"
-              >
-                <template v-if="transformedFieldsSort[header.column.id]?.value === 'desc'">
-                  <Icon icon="fa-solid:sort-alpha-up" />
-                </template>
-                <template v-if="transformedFieldsSort[header.column.id]?.value === 'asc'">
-                  <Icon icon="fa-solid:sort-alpha-down" />
-                </template>
-                <template v-if="transformedFieldsSort[header.column.id]?.value === ''">
-                  <Icon icon="fa-solid:sort-alpha-up" class="opacity-30" />
-                </template>
-              </button>
-              <div
-                v-if="header.column.getCanResize()"
-                :class="{
-                  resizer: true,
-                  ltr: true,
-                  isResizing: header.column.getIsResizing(),
-                }"
-                @dblclick="header.column.resetSize"
-                @mousedown="header.getResizeHandler()?.($event)"
-                @touchstart="header.getResizeHandler()?.($event)"
-              ></div>
+              <!-- <pre>{{ typeof header.column.columnDef.header }}</pre> -->
+            </template>
+            <div class="right-actions td-cell w-auto" v-if="!disabledAction && !isFullscreen">
+              ຈັດການ
             </div>
-            <div
-              class="truncate w-full"
-              v-else
-              :class="[header.id, `td-cell`]"
-              :style="{ width: `calc(100% + ${header.column.getSize()}px)` }"
-            >
-              <FlexRender
-                v-if="!header.isPlaceholder"
-                :render="
-                  typeof header.column.columnDef.header === 'string'
-                    ? header.column.columnDef.header
-                    : header.column.columnDef.header
-                "
-                :props="header.getContext()"
-              />
-              <div
-                v-if="header.column.getCanResize()"
-                :class="{
-                  resizer: true,
-                  ltr: true,
-                  isResizing: header.column.getIsResizing(),
-                }"
-                @dblclick="header.column.resetSize"
-                @mousedown="header.getResizeHandler()?.($event)"
-                @touchstart="header.getResizeHandler()?.($event)"
-              ></div>
-            </div>
-
-            <!-- <pre>{{ typeof header.column.columnDef.header }}</pre> -->
-          </template>
-          <div class="right-actions td-cell w-auto" v-if="!disabledAction && !isFullscreen">
-            ຈັດການ
           </div>
         </div>
-      </div>
-      <div
-        class="customized-scrollbar table data-table border-collapse whitespace-nowrap table-fixed relative"
-        :class="{ 'mb-[60px]': isFullscreen }"
-      >
-        <div class="parent-tbody dynamic-table-tbody">
-          <template v-if="rowStatus === 'loading' || featureStore.globalLoading">
-            <div colspan="100" class="h-[200px] mt-7">
-              <Spinner01 />
-            </div>
-          </template>
-          <template v-if="rowStatus === 'found' && !featureStore.globalLoading">
-            <TransitionGroup name="tbody-fade">
-              <div
-                :data-index="vr.index"
-                v-for="vr in virtualRows"
-                :ref="measureElement"
-                :key="rows[vr.index]?.id"
-                :style="{
-                  position: 'absolute',
-                  transform: `translateY(${vr.start}px)`,
-                  width: '100%',
-                }"
-                :class="{
-                  'bg-[rgba(0,35,171,0.07)]':
-                    rows[vr.index]?.getIsSelected() || menuIndexFocused === vr.index,
-                  'bg-[#ff8888] inner-border-red': !!rows[vr.index]?.original?.is_unactive,
-                  'parent-tr': true,
-                }"
-              >
-                <div class="flex w-full items-center">
-                  <div class="actions td-cell" v-if="!disabledAction && !isFullscreen">
-                    <div class="card flex justify-center relative">
-                      <button
-                        type="button"
-                        @click="toggle($event, vr.index)"
-                        aria-haspopup="true"
-                        aria-controls="overlay_menu"
-                        class="flex rounded !text-gray-500 text-white p-1.5 transition-[color] hover:!text-gray-700"
-                      >
-                        <Icon icon="fa-solid:ellipsis-v" />
-                      </button>
-                      <Menu
-                        ref="menu"
-                        :id="`overlay_1_menu_${vr.index}`"
-                        @hide="onHidingMenu(vr.index)"
-                        :model="
-                          items.map((v) => {
-                            return {
-                              label: v.label,
-                              items: v.items.filter((v) =>
-                                v.action === 'delete'
-                                  ? rows[vr.index]?.original?.['can_delete_row']
-                                  : true,
-                              ),
-                            };
-                          })
-                        "
-                        :popup="true"
-                        :pt="{
-                          submenuLabel: { class: `!p-0` },
-                          list: { class: `!p-[12px]` },
-                        }"
-                      >
-                        <template #submenuitem="{ item }">
-                          <span class="font-medium block">{{ item.label }}</span>
-                        </template>
-                        <template #item="{ item, props }">
-                          <button
-                            class="flex items-center w-full hover:bg-gray-400 hover:text-white rounded"
-                            v-bind="props.action"
-                            @click="handleAction(item.action)"
-                          >
-                            <Icon :icon="item.icon || ''" />
-                            <span>{{ item.label }}</span>
-                          </button>
-                        </template>
-                      </Menu>
-                    </div>
-                  </div>
-                  <div
-                    v-for="(cell, index) in rows[vr.index]?.getVisibleCells()"
-                    :key="cell.id"
-                    class="td-cell row"
-                    :class="[cell.column.id]"
-                    :style="{ width: `calc(100% + ${cell.column.getSize()}px)` }"
-                  >
-                    <div class="relative cell">
-                      <template
-                        v-if="
-                          cell.getContext().getValue() &&
-                          cell.getContext().getValue() !== 'UN404' &&
-                          !cell.id.includes('image') &&
-                          !cell.id.includes('is_')
-                        "
-                      >
-                        <div
-                          id="data-table-cell"
-                          class="grid cell-wrapper relative w-fit"
-                          v-ptooltip="{
-                            ariaId: 'cell',
-                            computeTransformOrigin: true,
-                            popperTriggers: ['hover'],
-                            content: cell.getValue(),
-                            placement: 'top',
+        <div
+          class="customized-scrollbar table data-table border-collapse whitespace-nowrap table-fixed relative"
+          :class="{ 'mb-[60px]': isFullscreen }"
+        >
+          <div class="parent-tbody dynamic-table-tbody">
+            <template v-if="rowStatus === 'loading' || featureStore.globalLoading">
+              <div colspan="100" class="h-[200px] mt-7">
+                <Spinner01 />
+              </div>
+            </template>
+            <template v-if="rowStatus === 'found' && !featureStore.globalLoading">
+              <TransitionGroup name="tbody-fade">
+                <div
+                  :data-index="vr.index"
+                  v-for="vr in virtualRows"
+                  :ref="measureElement"
+                  :key="rows[vr.index]?.id"
+                  :style="{
+                    position: 'absolute',
+                    transform: `translateY(${vr.start}px)`,
+                    width: '100%',
+                  }"
+                  :class="{
+                    'bg-[rgba(0,35,171,0.07)]':
+                      rows[vr.index]?.getIsSelected() || menuIndexFocused === vr.index,
+                    'bg-[#ff8888] inner-border-red': !!rows[vr.index]?.original?.is_unactive,
+                    'parent-tr': true,
+                  }"
+                >
+                  <div class="flex w-full items-center">
+                    <div class="actions td-cell" v-if="!disabledAction && !isFullscreen">
+                      <div class="card flex justify-center relative">
+                        <button
+                          type="button"
+                          @click="toggle($event, vr.index)"
+                          aria-haspopup="true"
+                          aria-controls="overlay_menu"
+                          class="flex rounded !text-gray-500 text-white p-1.5 transition-[color] hover:!text-gray-700"
+                        >
+                          <Icon icon="fa-solid:ellipsis-v" />
+                        </button>
+                        <Menu
+                          ref="menu"
+                          :id="`overlay_1_menu_${vr.index}`"
+                          @hide="onHidingMenu(vr.index)"
+                          :model="
+                            items.map((v) => {
+                              return {
+                                label: v.label,
+                                items: v.items.filter((v) =>
+                                  v.action === 'delete'
+                                    ? rows[vr.index]?.original?.['can_delete_row']
+                                    : true,
+                                ),
+                              };
+                            })
+                          "
+                          :popup="true"
+                          :pt="{
+                            submenuLabel: { class: `!p-0` },
+                            list: { class: `!p-[12px]` },
                           }"
                         >
-                          <span class="overflow-hidden text-ellipsis">
+                          <template #submenuitem="{ item }">
+                            <span class="font-medium block">{{ item.label }}</span>
+                          </template>
+                          <template #item="{ item, props }">
+                            <button
+                              class="flex items-center w-full hover:bg-gray-400 hover:text-white rounded"
+                              v-bind="props.action"
+                              @click="handleAction(item.action)"
+                            >
+                              <Icon :icon="item.icon || ''" />
+                              <span>{{ item.label }}</span>
+                            </button>
+                          </template>
+                        </Menu>
+                      </div>
+                    </div>
+                    <div
+                      v-for="(cell, index) in rows[vr.index]?.getVisibleCells()"
+                      :key="cell.id"
+                      class="td-cell row"
+                      :class="[cell.column.id]"
+                      :style="{ width: `${cell.column.getSize()}px` }"
+                    >
+                      <div class="relative cell">
+                        <template
+                          v-if="
+                            cell.getContext().getValue() &&
+                            cell.getContext().getValue() !== 'UN404' &&
+                            !cell.id.includes('image') &&
+                            !cell.id.includes('is_')
+                          "
+                        >
+                          <div
+                            id="data-table-cell"
+                            class="grid cell-wrapper relative w-fit"
+                            v-ptooltip="{
+                              ariaId: 'cell',
+                              computeTransformOrigin: true,
+                              popperTriggers: ['hover'],
+                              content: cell.getValue(),
+                              placement: 'top',
+                            }"
+                          >
+                            <span class="overflow-hidden text-ellipsis content">
+                              <FlexRender
+                                :render="cell.column.columnDef.cell"
+                                :props="cell.getContext()"
+                              />
+                            </span>
+                          </div>
+                        </template>
+                        <template v-else>
+                          <span class="overflow-hidden text-ellipsis content">
                             <FlexRender
                               :render="cell.column.columnDef.cell"
                               :props="cell.getContext()"
                             />
                           </span>
-                        </div>
-                      </template>
-                      <template v-else>
-                        <span class="overflow-hidden text-ellipsis">
-                          <FlexRender
-                            :render="cell.column.columnDef.cell"
-                            :props="cell.getContext()"
-                          />
-                        </span>
-                      </template>
-                    </div>
-                  </div>
-                  <div class="right-actions td-cell" v-if="!disabledAction && !isFullscreen">
-                    <div class="card flex justify-center relative">
-                      <button
-                        type="button"
-                        @click="toggle2($event, vr.index)"
-                        aria-haspopup="true"
-                        aria-controls="overlay_menu"
-                        class="flex rounded !text-gray-500 text-white p-1.5 transition-[color] hover:!text-gray-700"
-                      >
-                        <Icon icon="fa-solid:ellipsis-v" />
-                      </button>
-                      <Menu
-                        ref="menu2"
-                        :id="`overlay_2_menu_${vr.index}`"
-                        @hide="onHidingMenu(vr.index)"
-                        :model="
-                          items.map((v) => {
-                            return {
-                              label: v.label,
-                              items: v.items.filter((v) =>
-                                v.action === 'delete'
-                                  ? rows[vr.index]?.original?.['can_delete_row']
-                                  : true,
-                              ),
-                            };
-                          })
-                        "
-                        :popup="true"
-                        :pt="{
-                          submenuLabel: { class: `!p-0` },
-                          list: { class: `!p-[12px]` },
-                        }"
-                      >
-                        <template #submenuitem="{ item }">
-                          <span class="font-medium block">{{ item.label }}</span>
                         </template>
-                        <template #item="{ item, props }">
-                          <button
-                            class="flex items-center w-full hover:bg-gray-400 hover:text-white rounded"
-                            v-bind="props.action"
-                            @click="handleAction(item.action)"
-                          >
-                            <Icon :icon="item.icon || ''" />
-                            <span>{{ item.label }}</span>
-                          </button>
-                        </template>
-                      </Menu>
-                    </div>
-                  </div>
-                </div>
-                <div v-if="$slots['childTable']">
-                  <div>
-                    <Transition name="child-table">
-                      <div v-if="rows[vr.index]?.getIsExpanded()">
-                        <div class="p-5 flex gap-5">
-                          <slot name="childTable" :index="vr.index"></slot>
-                        </div>
                       </div>
-                    </Transition>
+                    </div>
+                    <div class="right-actions td-cell" v-if="!disabledAction && !isFullscreen">
+                      <div class="card flex justify-center relative">
+                        <button
+                          type="button"
+                          @click="toggle2($event, vr.index)"
+                          aria-haspopup="true"
+                          aria-controls="overlay_menu"
+                          class="flex rounded !text-gray-500 text-white p-1.5 transition-[color] hover:!text-gray-700"
+                        >
+                          <Icon icon="fa-solid:ellipsis-v" />
+                        </button>
+                        <Menu
+                          ref="menu2"
+                          :id="`overlay_2_menu_${vr.index}`"
+                          @hide="onHidingMenu(vr.index)"
+                          :model="
+                            items.map((v) => {
+                              return {
+                                label: v.label,
+                                items: v.items.filter((v) =>
+                                  v.action === 'delete'
+                                    ? rows[vr.index]?.original?.['can_delete_row']
+                                    : true,
+                                ),
+                              };
+                            })
+                          "
+                          :popup="true"
+                          :pt="{
+                            submenuLabel: { class: `!p-0` },
+                            list: { class: `!p-[12px]` },
+                          }"
+                        >
+                          <template #submenuitem="{ item }">
+                            <span class="font-medium block">{{ item.label }}</span>
+                          </template>
+                          <template #item="{ item, props }">
+                            <button
+                              class="flex items-center w-full hover:bg-gray-400 hover:text-white rounded"
+                              v-bind="props.action"
+                              @click="handleAction(item.action)"
+                            >
+                              <Icon :icon="item.icon || ''" />
+                              <span>{{ item.label }}</span>
+                            </button>
+                          </template>
+                        </Menu>
+                      </div>
+                    </div>
+                  </div>
+                  <div v-if="$slots['childTable']">
+                    <div>
+                      <Transition name="child-table">
+                        <div v-if="rows[vr.index]?.getIsExpanded()">
+                          <div class="p-5 flex gap-5">
+                            <slot name="childTable" :index="vr.index"></slot>
+                          </div>
+                        </div>
+                      </Transition>
+                    </div>
                   </div>
                 </div>
+              </TransitionGroup>
+            </template>
+            <template v-if="rowStatus === 'idle'">
+              <div colspan="100" class="h-[200px] mt-7">
+                <Idle />
               </div>
-            </TransitionGroup>
-          </template>
-          <template v-if="rowStatus === 'idle'">
-            <div colspan="100" class="h-[200px] mt-7">
-              <Idle />
-            </div>
-          </template>
-          <template v-if="rowStatus === 'not found'">
-            <div colspan="100" class="h-[200px] mt-7">
-              <DataNotFound />
-            </div>
-          </template>
-        </div>
-      </div>
-      <div
-        class="border-solid border-t border-[#d8d8d8] flex justify-between items-center fixed w-full px-2 bg-white bottom-0"
-        v-if="rowStatus === 'found' && isFullscreen"
-      >
-        <div>
-          <div class="flex items-center font-bold">
-            ສະແດງ 1-{{ selectedPageNumber }} ຈາກທັງໝົດ {{ totalCount }} ແຖວ
+            </template>
+            <template v-if="rowStatus === 'not found'">
+              <div colspan="100" class="h-[200px] mt-7">
+                <DataNotFound />
+              </div>
+            </template>
           </div>
         </div>
+        <div
+          class="border-solid border-t border-[#d8d8d8] flex justify-between items-center fixed w-full px-2 bg-white bottom-0"
+          v-if="rowStatus === 'found' && isFullscreen"
+        >
+          <div>
+            <div class="flex items-center font-bold">
+              {{
+                selectedPageNumber === 1000
+                  ? `ສະແດງທັງໝົດ ${Number(totalCount)} ແຖວ`
+                  : `ສະແດງ 1-${selectedPageNumber} ຈາກທັງໝົດ ${Number(totalCount)} ແຖວ`
+              }}
+            </div>
+          </div>
+          <EllipsisPagination
+            :currentPage
+            @on-page-change="handlePaginationChange"
+            :totalPages="
+              Math.ceil((totalCount ? parseInt(totalCount) : 0) / props.numberOfRowPerPage)
+            "
+          />
+          <Select
+            v-model="selectedPageNumber"
+            @update:model-value="handlePageSelectionChange"
+            :options="pageNumbers"
+            style="width: 80px"
+            optionLabel="name"
+            optionValue="code"
+            placehoder="page"
+            :labelStyle="{ overflow: 'unset' }"
+            :append-to="'self'"
+          />
+        </div>
+      </div>
+    </div>
+    <div
+      class="card min-h-[65px] h-[65px] flex p-2 bg-white border border-solid border-[#d8d8d8] rounded-b-md overflow-auto whitespace-nowrap items-center"
+    >
+      <div class="flex items-center font-bold">
+        {{
+          selectedPageNumber === 1000
+            ? `ສະແດງທັງໝົດ ${totalCount} ແຖວ`
+            : `ສະແດງ 1-${selectedPageNumber} ຈາກທັງໝົດ ${totalCount} ແຖວ`
+        }}
+      </div>
+      <div class="flex justify-end grow" v-if="totalCount">
         <EllipsisPagination
           :currentPage
           @on-page-change="handlePaginationChange"
@@ -1282,6 +1358,8 @@ defineExpose({
             Math.ceil((totalCount ? parseInt(totalCount) : 0) / props.numberOfRowPerPage)
           "
         />
+      </div>
+      <div class="flex justify-end grow">
         <Select
           v-model="selectedPageNumber"
           @update:model-value="handlePageSelectionChange"
@@ -1291,35 +1369,8 @@ defineExpose({
           optionValue="code"
           placehoder="page"
           :labelStyle="{ overflow: 'unset' }"
-          :append-to="'self'"
         />
       </div>
-    </div>
-  </div>
-  <div
-    class="card min-h-[65px] h-[65px] flex p-2 bg-white border border-solid border-[#d8d8d8] rounded-b-md overflow-auto whitespace-nowrap items-center"
-  >
-    <div class="flex items-center font-bold">
-      ສະແດງ 1-{{ selectedPageNumber }} ຈາກທັງໝົດ {{ totalCount }} ແຖວ
-    </div>
-    <div class="flex justify-end grow" v-if="totalCount">
-      <EllipsisPagination
-        :currentPage
-        @on-page-change="handlePaginationChange"
-        :totalPages="Math.ceil((totalCount ? parseInt(totalCount) : 0) / props.numberOfRowPerPage)"
-      />
-    </div>
-    <div class="flex justify-end grow">
-      <Select
-        v-model="selectedPageNumber"
-        @update:model-value="handlePageSelectionChange"
-        :options="pageNumbers"
-        style="width: 80px"
-        optionLabel="name"
-        optionValue="code"
-        placehoder="page"
-        :labelStyle="{ overflow: 'unset' }"
-      />
     </div>
   </div>
 </template>
@@ -1377,10 +1428,20 @@ defineExpose({
 .td-cell.is_active,
 .td-cell.actions,
 .td-cell.right-actions,
+.td-cell.view_raw_data,
 .td-cell.select,
 .td-cell.expand {
   width: 80px !important;
   min-width: 80px !important;
+}
+
+.td-cell.view_raw_data {
+  justify-content: center;
+  align-items: center;
+}
+
+.td-cell.view_raw_data .content {
+  display: flex;
 }
 
 .td-cell {

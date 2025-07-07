@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { Icon } from "@iconify/vue";
 import { File } from "buffer";
-import { ref } from "vue";
-import { acceptFileTypes, maxFileSize } from "~/constants/feature.constant";
-import FileIcon from "../FileIcon.vue";
 import FileUpload from "primevue/fileupload";
-import { isAllowedFileType } from "~/utils/file";
+import { ref } from "vue";
+import { maxFileSize } from "~/constants/feature.constant";
 import type { DynamicFieldType } from "~/types/field";
+import FileIcon from "../FileIcon.vue";
 
 type FileInputProps = {
   inputType?: DynamicFieldType;
@@ -42,7 +41,7 @@ const onFileSelect = (e: any) => {
 };
 
 const onFileClear = () => {
-  fileUpload.value.clear();
+  fileUpload.value?.clear();
   fileUploaded.value = null;
   emit("onSelect", "");
 };
@@ -50,9 +49,17 @@ const onFileClear = () => {
 watch(
   () => props.inputValue,
   (v) => {
-    if (!v) {
+    if (v) {
+      onFileSelect({
+        files: [v],
+      });
+    } else {
       onFileClear();
     }
+  },
+  {
+    deep: true,
+    immediate: true,
   },
 );
 

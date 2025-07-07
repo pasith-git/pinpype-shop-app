@@ -39,6 +39,8 @@ const { $ppFetch } = useNuxtApp();
 const isCreating = ref(false);
 const isUpdating = ref(false);
 
+const screenWidth = window.innerWidth;
+
 const {
   value: dataTableFilters,
   update: updateDataTableFilters,
@@ -178,24 +180,28 @@ const mainColumns: ColumnDef<TelecomUploadedFile, any>[] = [
     cell: (info) => info.getValue(),
     header: () => "ຜູ້ໃຫ້ບໍລິການ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.2,
   }),
   columnHelper.accessor((row) => dayjs(row.ymd, "YYYYMMDD").format(dateStr.date), {
     id: "ymd",
     cell: (info) => info.getValue(),
     header: () => "ວັນທີ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.2,
   }),
   columnHelper.accessor((row) => row.file_name, {
     id: "file_name",
     cell: (info) => info.getValue(),
     header: () => "ຊື່ໄຟລ໌",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.2,
   }),
   columnHelper.accessor((row) => row.status, {
     id: "status",
     cell: (info) => info.getValue(),
     header: () => "ສະຖານະ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.2,
   }),
 ];
 

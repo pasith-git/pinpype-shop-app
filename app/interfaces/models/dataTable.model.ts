@@ -7,4 +7,5 @@ export default interface DataTable {
   delete?: string;
   is_unactive?: boolean;
   can_delete_row?: boolean;
+  view_raw_data?: string;
 }

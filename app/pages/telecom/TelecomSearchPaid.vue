@@ -34,6 +34,8 @@ import { dynamicFilter, dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 
+const screenWidth = window.innerWidth;
+
 const sideBarStore = useSideBarStore();
 
 const preAuthStore = usePreAuthStore();
@@ -289,36 +291,42 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເລກລາຍການ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.readable_txtime, {
     id: "txtime",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ວັນທີບັນທຶກ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.cusid, {
     id: "cusid",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເບີໂທ / ເລກສັນຍາ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.custype, {
     id: "account_no",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເລກບັນຊີ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.readable_amount, {
     id: "readable_amount",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ຈຳນວນເງິນ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.fccref, {
     id: "fccref",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ເລກບິນ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.readable_status, {
     id: "status",
@@ -338,6 +346,7 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
       ),
     header: () => "ສະຖານະ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
 
   columnHelper.accessor((row) => row.readable_remark, {
@@ -345,12 +354,14 @@ const mainColumns: ColumnDef<Telecom, any>[] = [
     cell: (info) => info.getValue() || h(Null),
     header: () => "ໝາຍເຫດ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
   columnHelper.accessor((row) => row.readable_fee, {
     id: "fee",
     cell: (info) => info.getValue() || h(Null),
     header: () => "ຄ່າທຳນຽມ",
     footer: (props) => props.column.id,
+    size: screenWidth * 0.1,
   }),
 ];
 
