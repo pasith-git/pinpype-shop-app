@@ -19,6 +19,8 @@ export type DynamicFieldType =
   | "radio"
   | "file2"
   | "editor"
+  | "edit-order"
+  | "pick-wallet"
   | "file";
 
 export interface DynamicField {

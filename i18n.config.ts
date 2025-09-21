@@ -90,7 +90,7 @@ export default defineI18nConfig(() => ({
       aboutUs: "ກ່ຽວກັບພວກເຮົາ",
       displayRowTableDetails: "ສະແດງ {range} ແຖວ ຈາກທັງຫມົດ {total} ແຖວ",
       "Approval lists": "ລາຍການອະນຸມັດຂອງຂ້ອຍ",
-      Home: "ຫນ້າຫຼັກ",
+      Home: "Home",
       Reports: "ລາຍງານ",
       Users: "ຜູ້ໃຊ້",
       Roles: "ບົດບາດ",

@@ -41,7 +41,7 @@ const props = defineProps<MenuCardProps>();
         class="p-2 text-center w-full rounded-md bg-[#F4F5F9] border border-[#E0E1E9] border-solid hover:text-green-700 hover:border-green-500 transition-all"
         :class="{ 'text-green-700 border-green-700 font-bold': route.path === url }"
       >
-        {{ route.path === url ? "ຫນ້າປັດຈຸບັນ" : "ໄປຫນ້ານີ້" }}
+        {{ route.path === url ? "Your current page" : "Go to this page" }}
       </button>
     </div>
   </div>

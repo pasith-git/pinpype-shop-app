@@ -4,26 +4,27 @@ import UnAuth from "./components/layouts/UnAuth.vue";
 import PageLoad from "./components/loaders/PageLoad.vue";
 import Login from "./pages/auth/signin.vue";
 import Signup from "./pages/auth/signup.vue";
+import Center from "./pages/center.vue";
 import ContactUs from "./pages/contactUs.vue";
-import Guide from "./pages/guide.vue";
+import Dashboard from "./pages/dashboard.vue";
 import Home from "./pages/home.vue";
-import ManagementGuide from "./pages/management/guide.vue";
-import MapFile from "./pages/management/mapFile.vue";
-import Menu from "./pages/management/menu.vue";
-import Role from "./pages/management/role.vue";
-import Session from "./pages/management/session.vue";
+import Brand from "./pages/management/brand.vue";
+import Category from "./pages/management/category.vue";
+import Product from "./pages/management/product.vue";
+import ProductGallery from "./pages/management/productGallery.vue";
+import ProductStock from "./pages/management/productStock.vue";
+import ProductType from "./pages/management/productType.vue";
+import Shop from "./pages/management/shop.vue";
+import Size from "./pages/management/size.vue";
+import Table from "./pages/management/table.vue";
 import User from "./pages/management/user.vue";
+import Order from "./pages/order.vue";
+import OrderReport from "./pages/orderReport.vue";
+import Pricing from "./pages/pricing.vue";
+import ViewTable from "./pages/viewTable.vue";
+import ProductExtraOption from "./pages/management/productExtraOption.vue";
 import MyProfile from "./pages/myProfile.vue";
-import TelecomCheckingBalances from "./pages/telecom/telecomCheckingBalances.vue";
-import TelecomCheckingPending from "./pages/telecom/telecomCheckingPending.vue";
-import TelecomComparingFiles from "./pages/telecom/telecomComparingFiles.vue";
-import TelecomSearchDetails from "./pages/telecom/telecomSearchDetails.vue";
-import TelecomSummary from "./pages/telecom/telecomSummary.vue";
-import TelecomUploadedFiles from "./pages/telecom/telecomUploadedFiles.vue";
-import TelecomSearchRefunded from "./pages/telecom/TelecomSearchRefunded.vue";
-import TelecomSearchPaid from "./pages/telecom/TelecomSearchPaid.vue";
-import Support from "./pages/support.vue";
-import ContractDocument from "./pages/management/contractDocument.vue";
+import Preview from "./pages/preview.vue";
 
 export default {
   routes: (_routes) => [
@@ -43,27 +44,19 @@ export default {
             pageLoad: PageLoad,
           },
         },
-        /* {
-          name: "supports",
-          path: "/supports",
-          components: {
-            default: Support,
-            pageLoad: PageLoad,
-          },
-        }, */
         {
-          name: "guide",
-          path: "/guide",
+          name: "home2",
+          path: "/:pid",
           components: {
-            default: Guide,
+            default: Home,
             pageLoad: PageLoad,
           },
         },
         {
-          name: "contact-us",
-          path: "/contact-us",
+          name: "view-tables",
+          path: "/view-tables/:pid/:sid",
           components: {
-            default: ContactUs,
+            default: ViewTable,
             pageLoad: PageLoad,
           },
         },
@@ -72,145 +65,187 @@ export default {
           path: "",
           children: [
             {
+              name: "center",
+              path: "/center/:pid",
+              components: {
+                default: Center,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "dashboard",
+              path: "/dashboard/:pid",
+              components: {
+                default: Dashboard,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "management-orders",
+              path: "/management/orders/:pid/:sid",
+              components: {
+                default: OrderReport,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "management-tables",
+              path: "/management/tables/:pid/:sid",
+              components: {
+                default: Table,
+                pageLoad: PageLoad,
+              },
+            },
+            {
               name: "management-users",
-              path: "/management/users",
+              path: "/management/users/:pid",
               components: {
                 default: User,
                 pageLoad: PageLoad,
               },
             },
             {
-              name: "management-role",
-              path: "/management/roles",
+              name: "management-brands",
+              path: "/management/brands/:pid",
               components: {
-                default: Role,
+                default: Brand,
                 pageLoad: PageLoad,
               },
             },
             {
-              name: "management-map-files",
-              path: "/management/map-files",
+              name: "management-categories",
+              path: "/management/categories/:pid",
               components: {
-                default: MapFile,
+                default: Category,
                 pageLoad: PageLoad,
               },
             },
             {
-              name: "management-sessions",
-              path: "/management/sessions",
+              name: "management-types",
+              path: "/management/types/:pid",
               components: {
-                default: Session,
+                default: ProductType,
                 pageLoad: PageLoad,
               },
             },
             {
-              name: "management-menus",
-              path: "/management/menus",
+              name: "management-sizes",
+              path: "/management/sizes/:pid",
               components: {
-                default: Menu,
+                default: Size,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "management-products",
+              path: "/management/products/:pid",
+              components: {
+                default: Product,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "management-product-stocks",
+              path: "/management/product-stocks/:pid/:sid",
+              components: {
+                default: ProductStock,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "management-product-galleries",
+              path: "/management/product-galleries/:pid",
+              components: {
+                default: ProductGallery,
+                pageLoad: PageLoad,
+              },
+            },
+
+            {
+              name: "management-extra-options",
+              path: "/management/extra-options/:pid",
+              components: {
+                default: ProductExtraOption,
+                pageLoad: PageLoad,
+              },
+            },
+
+            {
+              name: "management-shops",
+              path: "/management/shops/:pid",
+              components: {
+                default: Shop,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "orders",
+              path: "/orders/:pid/:sid",
+              components: {
+                default: Order,
+                pageLoad: PageLoad,
+              },
+            },
+
+            {
+              name: "my-profile",
+              path: "/my-profile",
+              components: {
+                default: MyProfile,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "pricing",
+              path: "/pricing",
+              components: {
+                default: Pricing,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "contact",
+              path: "/contact",
+              components: {
+                default: ContactUs,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "my-profile2",
+              path: "/my-profile/:pid",
+              components: {
+                default: MyProfile,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "pricing2",
+              path: "/pricing/:pid",
+              components: {
+                default: Pricing,
+                pageLoad: PageLoad,
+              },
+            },
+            {
+              name: "contact2",
+              path: "/contact/:pid",
+              components: {
+                default: ContactUs,
                 pageLoad: PageLoad,
               },
             },
           ],
         },
-
-        /* {
-          name: "upload-modification-documents",
-          path: "/upload-modification-documents",
-          components: {
-            default: ModificationDocument,
-            pageLoad: PageLoad,
-          },
-        }, */
-        {
-          name: "telecom-summary",
-          path: "/telecom-summary",
-          components: {
-            default: TelecomSummary,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "telecom-comparing-files",
-          path: "/telecom-comparing-files",
-          components: {
-            default: TelecomComparingFiles,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "guides",
-          path: "/management/guides",
-          components: {
-            default: ManagementGuide,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "telecom-checking-balances",
-          path: "/telecom-checking-balances",
-          components: {
-            default: TelecomCheckingBalances,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "telecom-uploaded-files",
-          path: "/telecom-uploaded-files",
-          components: {
-            default: TelecomUploadedFiles,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "telecom-searching-details",
-          path: "/telecom-searching-details",
-          components: {
-            default: TelecomSearchDetails,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "telecom-checking-pending",
-          path: "/telecom-checking-pending",
-          components: {
-            default: TelecomCheckingPending,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "telecom-summary-refunded",
-          path: "/telecom-summary-refunded",
-          components: {
-            default: TelecomSearchRefunded,
-            pageLoad: PageLoad,
-          },
-        },
-        {
-          name: "telecom-summary-paid",
-          path: "/telecom-summary-paid",
-          components: {
-            default: TelecomSearchPaid,
-            pageLoad: PageLoad,
-          },
-        },
-        /*  {
-          name: "upload-contract-documents",
-          path: "/upload-contract-documents",
-          components: {
-            default: ContractDocument,
-            pageLoad: PageLoad,
-          },
-        }, */
-        {
-          name: "my-profile",
-          path: "/my-profile",
-          components: {
-            default: MyProfile,
-            pageLoad: PageLoad,
-          },
-        },
       ],
+    },
+
+    {
+      name: "preview",
+      path: "/preview",
+      components: {
+        default: Preview,
+      },
     },
 
     {

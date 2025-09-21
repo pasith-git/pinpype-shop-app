@@ -1,6 +1,7 @@
 import { useAuthStore } from "@/store/auth";
 import { usePreAuthStore } from "~/store/preAuth";
 import { useToast } from "@/lib/toast/useToast";
+import { apiPath } from "~/constants/api.constant";
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
   const authStore = useAuthStore();

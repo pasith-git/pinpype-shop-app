@@ -4,7 +4,9 @@ import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import message from "@/constants/message.constant";
 import { usePreAuthStore } from "~/store/preAuth";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { apiBaseUrl, apiCoreUrl, apiPath } from "~/constants/api.constant";
+
+const route = useRoute();
 
 const { addToast } = useToast();
 const preAuthStore = usePreAuthStore();
@@ -12,7 +14,7 @@ const { activeUser } = storeToRefs(preAuthStore);
 const emits = defineEmits(["hide"]);
 
 async function handleLogout() {
-  const resLogout: Response<any> = await $fetch(apiBaseUrl + apiPath.auth.logout, {
+  const resLogout: Response<any> = await $fetch(apiCoreUrl + apiPath.auth.logout, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",
@@ -24,7 +26,9 @@ async function handleLogout() {
   });
 
   if (!resLogout.errors) {
-    const keysToKeep = ["left_side_menu_list", "is_left_side_bar_expanded", "active_tabs"];
+    const keysToKeep = [
+      /* "left_side_menu_list",  */ "is_left_side_bar_expanded" /* , "active_tabs" */,
+    ];
 
     const preserved: Record<string, string> = {};
 
@@ -71,7 +75,7 @@ const router = useRouter();
         <ul class="menu flex flex-col items-start">
           <li class="w-full">
             <button
-              @click="() => router.push('/my-profile')"
+              @click="() => router.push(`/my-profile/${route.params.pid || ''}`)"
               class="w-full px-4 py-2 text-left hover:bg-[#3B82F6] hover:text-white transition-all flex items-center"
               :style="{ transitionDuration: '100ms' }"
             >

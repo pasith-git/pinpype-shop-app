@@ -1,41 +1,47 @@
 import dayjs from "@/helpers/dayjs.helper";
 import zod from "zod";
 
-export const zodString = zod.string().trim().min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" });
+export const zodNumber = () => zod.number().min(1).max(99999999999);
+
+export const zodString = zod.string().trim().min(1, { message: "*required" });
 
 export const zodPasswordSchema = zod
   .string()
-  .min(8, "*ລະຫັດຜ່ານຕ້ອງບໍ່ຕ່ຳກວ່າ 8 ຕົວອັກສອນ")
+  .min(8, "*Password must be at least 8 characters long")
   .refine((value) => /.*[A-Z].*/.test(value), {
-    message: "*ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນໃຫຍ່ ຢ່າງໜ້ອຍ 1 ຕົວ",
+    message: "*Password must contain at least 1 uppercase letter",
   })
   .refine((value) => /.*[a-z].*/.test(value), {
-    message: "*ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນນ້ອຍ ຢ່າງໜ້ອຍ 1 ຕົວ",
+    message: "*Password must contain at least 1 lowercase letter",
   })
   .refine((value) => /.*\d.*/.test(value), {
-    message: "*ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວເລກ ຢ່າງໜ້ອຍ 1 ຕົວ",
+    message: "*Password must contain at least 1 number",
   })
   .refine((value) => /.*[!@#$%^&*(),.?":{}|<>].*/.test(value), {
-    message: `*ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນພິເສດ *[!@#$%^&*(),.?":{}|<> ຢ່າງໜ້ອຍ 1 ຕົວ`,
+    message: `*Password must contain at least 1 special character [!@#$%^&*(),.?":{}|<>]`,
   });
 
 export const passwordRules = [
-  { name: "minEight", rule: /^.{8,}$/, message: "ລະຫັດຜ່ານຕ້ອງບໍ່ຕ່ຳກວ່າ 8 ຕົວອັກສອນ" },
+  { name: "minEight", rule: /^.{8,}$/, message: "Password must be at least 8 characters long" },
   {
-    name: "minSmallCharacterOne",
+    name: "minUppercaseOne",
     rule: /.*[A-Z].*/,
-    message: "ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນໃຫຍ່ ຢ່າງໜ້ອຍ 1 ຕົວ",
+    message: "Password must contain at least 1 uppercase letter",
   },
   {
-    name: "minCaptitalCharacterOne",
+    name: "minLowercaseOne",
     rule: /.*[a-z].*/,
-    message: "ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນນ້ອຍ ຢ່າງໜ້ອຍ 1 ຕົວ",
+    message: "Password must contain at least 1 lowercase letter",
   },
-  { name: "minNumberOne", rule: /.*\d.*/, message: "ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວເລກ ຢ່າງໜ້ອຍ 1 ຕົວ" },
+  {
+    name: "minNumberOne",
+    rule: /.*\d.*/,
+    message: "Password must contain at least 1 number",
+  },
   {
     name: "minSymbolOne",
     rule: /.*[!@#$%^&*(),.?":{}|<>].*/,
-    message: `ລະຫັດຜ່ານຕ້ອງປະກອບດ້ວຍຕົວອັກສອນພິເສດ *[!@#$%^&*(),.?":{}|<> ຢ່າງໜ້ອຍ 1 ຕົວ`,
+    message: 'Password must contain at least 1 special character [!@#$%^&*(),.?":{}|<>]',
   },
 ];
 
@@ -49,10 +55,8 @@ export const zodPathSchema = zod.string().regex(/^\/[a-zA-Z0-9/_-]+(\?[a-zA-Z0-9
   message: "Path is invalid",
 });
 
-export const decimalSchemaNumber = zod.number({ message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).refine(
-  (val) => {
-    return /^\d{1,13}(\.\d{1,2})?$/.test(val.toFixed(2));
-  },
+export const decimalSchemaNumber = zodNumber().refine(
+  (val) => /^\d{1,13}(\.\d{1,2})?$/.test(val.toFixed(2)),
   {
     message: "Invalid decimal format. Must have up to 15 total digits with 2 decimal places.",
   },
@@ -68,24 +72,55 @@ export const dateFormatSchema = (format: string) =>
     },
   );
 
-export const nonFalsySchema = zod.custom(
+export const nonFalsySchema = zod.custom<unknown>(
   (val) => {
-    return !!val;
+    if (!val) return false;
+
+    if (Array.isArray(val) && val.length === 0) return false;
+
+    if (
+      typeof val === "object" &&
+      val !== null &&
+      !Array.isArray(val) &&
+      Object.keys(val).length === 0
+    ) {
+      return false;
+    }
+
+    return true;
   },
   {
-    message: "*ຕ້ອງປ້ອນຂໍ້ມູນ",
+    message: "*required",
   },
 );
 
-export const allowedEmptySchema = zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" });
+export const allowedEmptySchema = zod.union([zod.literal(""), zod.null(), zod.undefined()], {
+  message: "*required",
+});
 
 export const noSpacesSchema = zod.string().refine((val) => val.trim() !== "", {
-  message: "*ຕ້ອງປ້ອນຂໍ້ມູນ",
+  message: "*required",
 });
 
 export const arraySchema = zod
-  .array(zod.any().and(nonFalsySchema), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
-  .min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
-  .refine((val) => Array.isArray(val), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" });
+  .array(zod.any().and(nonFalsySchema), { message: "*required" })
+  .min(1, { message: "*required" })
+  .refine((val) => Array.isArray(val), { message: "*required" });
 
-export const objectSchema = zod.record(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" });
+export const objectSchema = zod.record(zod.any({ message: "*required" }), { message: "*required" });
+
+export const nonFalsySchemaCheck = (val: any) => {
+  if (!val) return false;
+  if (Array.isArray(val)) return val.length > 0;
+  if (typeof val === "object" && !(val instanceof Date) && !(val instanceof File)) {
+    return Object.keys(val).length > 0;
+  }
+  return true;
+};
+
+export const zodNonFalsyString = () =>
+  zod
+    .string()
+    .trim()
+    .min(1, { message: "*required" })
+    .refine(nonFalsySchemaCheck, { message: "*required" });

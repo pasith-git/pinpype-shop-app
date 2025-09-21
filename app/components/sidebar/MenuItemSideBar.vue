@@ -6,7 +6,6 @@ import { inject } from "vue";
 import DetectLink from "../link/DetectLink.vue";
 
 const props = defineProps<MenuItemSideBarProps>();
-
 const route = useRoute();
 
 const { isLeftSideBarExpanded } = inject("left-side-bar") as {
@@ -141,8 +140,13 @@ const listExists = props.list && props.list.length > 0;
 
 .menu-item-sidebar.active {
   position: relative;
-  background: linear-gradient(118deg, #f31010, rgba(243, 16, 16, 0.7));
-  box-shadow: 0 0 10px 1px rgba(243, 16, 16, 0.7);
+  background: linear-gradient(
+    118deg,
+    #2e8b57 0%,
+    /* dark green */ #43c23e 50%,
+    /* vibrant green */ rgba(67, 194, 62, 0.7) 100% /* soft transparent green */
+  );
+  box-shadow: 0 0 12px 2px rgba(50, 205, 50, 0.5);
 }
 
 .v-enter-active,

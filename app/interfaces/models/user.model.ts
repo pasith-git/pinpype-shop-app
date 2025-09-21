@@ -1,5 +1,6 @@
 import type DataTable from "./dataTable.model";
 import type Role from "./role.model";
+import type ShopPackagePayment from "./shopPackagePayment.model";
 
 export default interface User extends DataTable {
   id: number;
@@ -8,9 +9,7 @@ export default interface User extends DataTable {
   email?: string;
   eid?: string;
   department: string;
-  created_at: Date;
-  updated_at: Date;
-  last_login?: Date;
+  last_login?: string;
   user_id?: string;
   user_level?: string;
   department_no?: string;
@@ -24,6 +23,13 @@ export default interface User extends DataTable {
   is_from_bp_team: number;
   is_deleted: number;
   is_active: number;
-
+  shop_package_payment?: ShopPackagePayment;
   is_superadmin?: boolean;
 }
+
+export const roleSelectors = [
+  { id: "OWNER", name: "OWNER" },
+  { id: "SUPERADMIN", name: "SUPERADMIN" },
+  { id: "CASHIER", name: "CASHIER" },
+  { id: "HR", name: "HR" },
+];

@@ -18,7 +18,7 @@ export const isNotPendingAccountSchema = zod
     fccref: zod.string().and(noSpacesSchema).and(nonFalsySchema),
     refund_date: zod.any(),
     fccref_refund: zod.string().and(noSpacesSchema).and(nonFalsySchema),
-    avis_file: zod.instanceof(File, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).and(nonFalsySchema),
+    avis_file: zod.instanceof(File, { message: "*required" }).and(nonFalsySchema),
     adjust_remark: zod.string().or(zod.literal("")),
   })
   .strict();

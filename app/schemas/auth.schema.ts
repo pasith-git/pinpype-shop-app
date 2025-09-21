@@ -3,20 +3,20 @@ import { zodPasswordSchema } from "../utils/zodSchema";
 
 export const signInSchema = zod
   .object({
-    username: zod.string().min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).trim(),
-    password: zod.string().min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).trim(),
+    username: zodNonFalsyString(),
+    password: zodNonFalsyString(),
   })
   .strict();
 
 export const signUpSchema = zod
   .object({
-    email: zod.string().email().min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).trim(),
-    username: zod.string().min(1, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).trim(),
+    email: zod.string().email().min(1, { message: "*required" }).trim(),
+    username: zodNonFalsyString(),
     password: zodPasswordSchema,
     "re-password": zod.string(),
   })
   .strict()
   .refine((data) => data.password === data["re-password"], {
-    message: "ລະຫັດຜ່ານບໍ່ຕົງກັນ",
+    message: "unmatched",
     path: ["re-password"],
   });

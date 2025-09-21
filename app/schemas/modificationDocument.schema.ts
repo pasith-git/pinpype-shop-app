@@ -22,7 +22,7 @@ export const createdMenuSchema = zod
     is_cost_fee: zod.boolean(),
     adjust_options: objectSchema.and(nonFalsySchema),
     remark: zod.string().and(noSpacesSchema).or(zod.literal("")),
-    document_file: zod.instanceof(File, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).and(nonFalsySchema),
+    document_file: zod.instanceof(File, { message: "*required" }).and(nonFalsySchema),
   })
   .strict();
 
@@ -42,6 +42,6 @@ export const updatedMenuSchema = zod
     is_cost_fee: zod.boolean(),
     adjust_options: objectSchema.and(nonFalsySchema),
     remark: zod.string().and(noSpacesSchema).or(zod.literal("")),
-    document_file: zod.instanceof(File, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" }).and(nonFalsySchema),
+    document_file: zod.instanceof(File, { message: "*required" }).and(nonFalsySchema),
   })
   .strict();

@@ -13,7 +13,7 @@ import { bgHexColor, textHexColor } from "~/utils/randomColor";
 
 const { addToast } = useToast();
 
-const { $ppFetch } = useNuxtApp();
+const { $shopFetch } = useNuxtApp();
 
 const preAuthStore = usePreAuthStore();
 
@@ -69,7 +69,7 @@ function setDefaultImage(event: Event) {
             }}</span>
           </div>
         </div>
-        <div class="profile-details amazon-shadow p-4 rounded">
+        <!--   <div class="profile-details amazon-shadow p-4 rounded">
           <div class="font-bold">ບົດບາດ</div>
           <div
             class="text-sm font-bold color-[var(--default-semi-text)] grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-2 2xl-grid-cols-2 md:gap-x-3"
@@ -85,7 +85,7 @@ function setDefaultImage(event: Event) {
               </div>
             </div>
           </div>
-        </div>
+        </div> -->
         <div class="profile-details amazon-shadow p-4 rounded">
           <div class="flex flex-col">
             <span class="font-bold">Last login</span>

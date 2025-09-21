@@ -1,4 +1,5 @@
 export interface Report {
-  user_total: number;
-  menu_total: number;
+  name: string;
+  value: number;
+  suffix?: string;
 }

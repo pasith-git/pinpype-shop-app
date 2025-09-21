@@ -11,7 +11,7 @@ import Spinner01 from "../loaders/Spinner01.vue";
 
 const { addToast } = useToast();
 const emits = defineEmits(["hide"]);
-const { $ppFetch } = useNuxtApp();
+const { $shopFetch } = useNuxtApp();
 const resetPasswordLoading = ref(false);
 
 const {
@@ -54,7 +54,7 @@ function handleResetPasswordChange(e: any) {
 }
 
 async function handleResetPassword(e: any) {
-  const res = await $ppFetch<Response<any>>(apiBaseUrl + apiPath.auth.resetPassword, {
+  const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.auth.resetPassword, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",

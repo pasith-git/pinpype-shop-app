@@ -10,6 +10,7 @@ export function fetchPaginatedData<T>(
   items: T[],
   currentPage: number,
   itemsPerPage: number,
+  skipSlice?: boolean,
 ): Pagination<T> {
   const totalItems = items.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
@@ -22,6 +23,6 @@ export function fetchPaginatedData<T>(
     totalPages,
     itemsPerPage,
     totalItems,
-    data: items.slice(start, end),
+    data: !skipSlice ? items.slice(start, end) : items,
   };
 }

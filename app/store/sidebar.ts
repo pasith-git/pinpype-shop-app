@@ -17,18 +17,45 @@ function applyToggles(currentMenus: Menu[], toggledMenus: Menu[]) {
   });
 }
 
+function applyToggledIds(menuList: Menu[], toggledIds: number[]) {
+  menuList.forEach((item) => {
+    item.isToggle = toggledIds.includes(item.id);
+    if (item.list) {
+      applyToggledIds(item.list, toggledIds);
+    }
+  });
+  return menuList;
+}
+
+function detectRouteMenus(menuList: Menu[], pid?: any) {
+  menuList.forEach((item) => {
+    item.url = item.url
+      ? item.group_name && item.group_name.toLowerCase() === "home"
+        ? `${item.url}${pid ? `/${pid}` : ""}`
+        : `${item.url}${pid ? `/${pid}` : ""}`
+      : "";
+    if (item.list) {
+      detectRouteMenus(item.list, pid);
+    }
+  });
+  return menuList;
+}
+
 export const useSideBarStore = defineStore("sidebar", () => {
-  const { $ppFetch } = useNuxtApp();
+  const { $shopFetch } = useNuxtApp();
 
   const loading = ref(false);
+  const isLeftSideBarExpanded = ref(false);
   const menus = ref<Menu[]>([]);
+  const route = useRoute();
 
-  async function fetchSideBar() {
+  async function fetchSideBar(pid?: string) {
     loading.value = true;
     try {
-      $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
+      await $shopFetch<Response<Menu[]>>(apiPath.menu.getAll, {
         query: {
           filter_equal_by_is_active: true,
+          filter_equal_by_shop_package_payment_id: pid,
         },
         credentials: "include",
         ignoreResponseError: true,
@@ -39,7 +66,19 @@ export const useSideBarStore = defineStore("sidebar", () => {
             storedMenuList = JSON.parse(localStorage.getItem("left_side_menu_list") || "[]");
           } catch (e) {}
 
-          menus.value = generateMenu(data.response._data.data);
+          const storedToggledIds = (() => {
+            try {
+              const parsed = JSON.parse(localStorage.getItem("left_side_menu_toggled_ids") || "[]");
+              return Array.isArray(parsed) ? parsed : [];
+            } catch {
+              return [];
+            }
+          })();
+
+          menus.value = applyToggledIds(
+            generateMenu(detectRouteMenus(data.response._data.data, route.params?.pid)),
+            storedToggledIds,
+          );
 
           if (Array.isArray(storedMenuList) && storedMenuList.length > 0) {
             localStorage.setItem(
@@ -58,5 +97,5 @@ export const useSideBarStore = defineStore("sidebar", () => {
     }
   }
 
-  return { fetchSideBar, loading, menus };
+  return { fetchSideBar, loading, menus, isLeftSideBarExpanded };
 });

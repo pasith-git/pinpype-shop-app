@@ -1,5 +1,17 @@
 import dayjs from "@/helpers/dayjs.helper";
 
+export function describeDays(days: number): string {
+  if (days >= 365) {
+    const years = Math.floor(days / 365);
+    return `${years} year${years > 1 ? "s" : ""}`;
+  } else if (days >= 30) {
+    const months = Math.floor(days / 30);
+    return `${months} month${months > 1 ? "s" : ""}`;
+  } else {
+    return `${days} day${days > 1 ? "s" : ""}`;
+  }
+}
+
 export function generateYears(centerYear: number): number[] {
   const startYear = centerYear - 5;
   return Array.from({ length: 9 }, (_, index) => startYear + index);

@@ -9,32 +9,32 @@ import {
 
 export const createdSessionSchema = zod
   .object({
-    fullname: zodString.and(nonFalsySchema).or(allowedEmptySchema),
+    fullname: zodNonFalsyString().or(allowedEmptySchema),
     email: zodString.email().or(allowedEmptySchema),
     username: zodString,
     password: zodPasswordSchema,
     "re-password": zodString,
-    roles: zod.array(zod.record(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })).or(allowedEmptySchema),
+    roles: zod.array(zod.record(zod.any(), { message: "*required" })).or(allowedEmptySchema),
     is_active: zod.any(),
   })
   .strict()
   .refine((data) => data.password === data["re-password"], {
-    message: "ລະຫັດຜ່ານບໍ່ຕົງກັນ",
+    message: "character limit exceeded",
     path: ["re-password"],
   });
 
 export const updatedSessionSchema = zod
   .object({
-    fullname: zodString.and(nonFalsySchema).or(allowedEmptySchema),
+    fullname: zodNonFalsyString().or(allowedEmptySchema),
     email: zodString.email().or(allowedEmptySchema),
     username: zodString,
     password: zodPasswordSchema.or(allowedEmptySchema),
     "re-password": zodString.or(allowedEmptySchema),
-    roles: zod.array(zod.record(zod.any(), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })).or(allowedEmptySchema),
+    roles: zod.array(zod.record(zod.any(), { message: "*required" })).or(allowedEmptySchema),
     is_active: zod.any(),
   })
   .strict()
   .refine((data) => data.password === data["re-password"], {
-    message: "ລະຫັດຜ່ານບໍ່ຕົງກັນ",
+    message: "character limit exceeded",
     path: ["re-password"],
   });

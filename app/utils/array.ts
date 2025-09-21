@@ -16,7 +16,16 @@ export function filterArrayObjectByKey(
   }
 }
 
-type SortCriteria<T> = { key: keyof T; order: "asc" | "desc" | "" };
+type SortOrder = "asc" | "desc" | undefined;
+
+interface SortCriteria<T> {
+  key: string;
+  order: SortOrder;
+}
+
+function getNestedValue<T>(obj: T, path: string): any {
+  return path.split(".").reduce((acc, key) => acc?.[key], obj);
+}
 
 export function dynamicMultiSort<T>(array: T[], criteria: SortCriteria<T>[]): T[] {
   if (criteria.length === 0) return [...array];
@@ -25,8 +34,12 @@ export function dynamicMultiSort<T>(array: T[], criteria: SortCriteria<T>[]): T[
     for (const { key, order } of criteria) {
       if (!order) continue;
 
-      const valueA = a[key];
-      const valueB = b[key];
+      const valueA = getNestedValue(a, key);
+      const valueB = getNestedValue(b, key);
+
+      if (valueA == null && valueB == null) continue;
+      if (valueA == null) return order === "asc" ? -1 : 1;
+      if (valueB == null) return order === "asc" ? 1 : -1;
 
       if (valueA < valueB) return order === "asc" ? -1 : 1;
       if (valueA > valueB) return order === "asc" ? 1 : -1;
@@ -47,17 +60,24 @@ export function dynamicFilter<T extends { [key: string]: any }>(
   return data.filter((v) => {
     return filters.every((filter) => {
       if (filter.value) {
-        const mutatedV: { [key: string]: any } = v;
+        const fieldValue = getNestedValue(v, filter.name);
+
         if (filter.type === "string") {
-          return mutatedV[filter.name].includes(filter.value);
+          return toSafeString(fieldValue)
+            .toLowerCase()
+            .includes(toSafeString(filter.value).toLowerCase());
         }
+
         if (filter.type === "number") {
-          return mutatedV[filter.name]?.toString()?.includes(filter.value);
+          return toSafeString(fieldValue)
+            .toLowerCase()
+            .includes(toSafeString(filter.value).toLowerCase());
         }
+
         if (filter.type === "date") {
           const arrValue = filter.value as any[];
           if (arrValue.length === 2) {
-            return dayjs(mutatedV[filter.name] as any, filter.format).isBetween(
+            return dayjs(fieldValue as any, filter.format).isBetween(
               dayjs(arrValue[0]),
               dayjs(arrValue[1]),
             );

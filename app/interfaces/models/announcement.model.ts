@@ -7,6 +7,4 @@ export default interface Announcement extends DataTable {
   status: string;
   start_at: Date;
   end_at: Date;
-  created_at: Date;
-  updated_at: Date;
 }

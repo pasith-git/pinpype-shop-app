@@ -7,7 +7,7 @@ type MenuListSideBarProps = {
   isLeftSideBarExpanded: boolean;
 };
 
-defineProps<MenuListSideBarProps>();
+const props = defineProps<MenuListSideBarProps>();
 
 const emis = defineEmits(["toggleMenuItem", "navigateMenuItem"]);
 

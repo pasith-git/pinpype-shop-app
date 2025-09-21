@@ -1,5 +1,5 @@
 import process from 'node:process';globalThis._importMeta_=globalThis._importMeta_||{url:"file:///_entry.js",env:process.env};import { getRequestDependencies, getPreloadLinks, getPrefetchLinks, createRenderer } from 'vue-bundle-renderer/runtime';
-import { c as defineRenderHandler, e as buildAssetsURL, p as publicAssetsURL, g as getQuery, f as createError, h as getRouteRules, u as useRuntimeConfig, b as useNitroApp, i as getResponseStatusText, j as getResponseStatus } from '../_/nitro.mjs';
+import { d as defineRenderHandler, b as buildAssetsURL, p as publicAssetsURL, g as getQuery, c as createError, a as getRouteRules, u as useRuntimeConfig, e as useNitroApp, f as getResponseStatusText, h as getResponseStatus } from '../nitro/nitro.mjs';
 import { stringify, uneval } from 'devalue';
 import { propsToString, renderSSRHead } from '@unhead/ssr';
 import { createServerHead as createServerHead$1, CapoPlugin } from 'unhead';
@@ -7,14 +7,13 @@ import { unref, version } from 'vue';
 import { defineHeadPlugin } from '@unhead/shared';
 import 'node:http';
 import 'node:https';
+import 'node:fs';
+import 'node:path';
 import '@primevue/core/base/style';
-import '@primeuix/utils/object';
 import '@primeuix/styled';
 import '@primevue/themes';
 import '@primevue/themes/aura';
-import 'node:fs';
 import 'node:url';
-import 'node:path';
 
 const Vue3 = version[0] === "3";
 
@@ -79,7 +78,7 @@ const unheadPlugins = true ? [CapoPlugin({ track: true })] : [];
 
 const renderSSRHeadOptions = {"omitLineBreaks":true};
 
-const appHead = {"meta":[{"name":"viewport","content":"width=device-width, initial-scale=1"},{"charset":"utf-8"},{"name":"description","content":"This website handles the management of our billing and payment processes."}],"link":[{"rel":"icon","type":"image/png","href":"/bcel.png"}],"style":[],"script":[],"noscript":[],"title":"BCEL Bill Payment"};
+const appHead = {"meta":[{"name":"viewport","content":"width=device-width, initial-scale=1"},{"charset":"utf-8"},{"name":"description","content":"The Pinpype Shop."}],"link":[],"style":[],"script":[],"noscript":[],"title":"Pinpype Shop"};
 
 const appRootAttrs = {"id":"app"};
 

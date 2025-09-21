@@ -21,7 +21,7 @@ type PopoverReconcileProps = {
 };
 
 const props = defineProps<PopoverReconcileProps>();
-const { $ppFetch } = useNuxtApp();
+const { $shopFetch } = useNuxtApp();
 const operationType = ref();
 const activeComparingData = ref<{
   imported_item_length: number;
@@ -89,7 +89,7 @@ async function handleFormReconcileSubmit(e: any) {
       const formData = new FormData();
       formData.append("token_id", props.data.token_id || "");
       formData.append("file", e.compared_file || "");
-      const res = await $ppFetch<Response<any>>(apiPath.reconcile.compareCurrentReconcile, {
+      const res = await $shopFetch<Response<any>>(apiPath.reconcile.compareCurrentReconcile, {
         onRefresh(res: any) {
           handleResponse(res);
         },
@@ -120,7 +120,7 @@ async function handleFormReconcileSubmit(e: any) {
             trx_no: value.trxno,
           }));
 
-          const res = await $ppFetch<Response<PendingTelecom>>(eventName, {
+          const res = await $shopFetch<Response<PendingTelecom>>(eventName, {
             method: "POST",
             onRefresh(res: any) {},
             onFailed(res: any) {},
@@ -140,7 +140,7 @@ async function handleFormReconcileSubmit(e: any) {
             trx_no: value.trxno,
           }));
 
-          const res = await $ppFetch<Response<PendingTelecom>>(eventName, {
+          const res = await $shopFetch<Response<PendingTelecom>>(eventName, {
             method: "POST",
             onRefresh(res: any) {},
             onFailed(res: any) {},
@@ -160,7 +160,7 @@ async function handleFormReconcileSubmit(e: any) {
       isOperating.value = true;
       const formData = new FormData();
       formData.append("token_id", props.data.token_id || "");
-      const res = await $ppFetch<Response<any>>(apiPath.reconcile.confirmReconcile, {
+      const res = await $shopFetch<Response<any>>(apiPath.reconcile.confirmReconcile, {
         onRefresh(res: any) {
           handleResponse(res);
         },

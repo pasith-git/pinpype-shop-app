@@ -16,6 +16,9 @@ import { getFileName } from "~/utils/file";
 import CheckBoxRemoval from "../checkbox/CheckBoxRemoval.vue";
 import FileInput from "./FileInput.vue";
 import ImageInput from "./ImageInput.vue";
+import EditOrderInput from "./EditOrderInput.vue";
+import WalletInput from "./WalletInput.vue";
+import Select from "primevue/select";
 
 const emit = defineEmits(["inputChange", "onInput", "onSearch"]);
 
@@ -132,7 +135,11 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
 </script>
 
 <template>
-  <div class="field flex flex-col h-full" :class="{ [name]: true }" v-if="!allProps.invisible">
+  <div
+    class="field flex flex-col h-full w-full"
+    :class="{ [name]: true }"
+    v-if="!allProps.invisible"
+  >
     <template v-if="!disableLabel">
       <label
         :for="name"
@@ -354,6 +361,7 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
         <template v-if="type === 'selector'">
           <v-select
             v-bind="{ ...restProps, ...inputAttributes }"
+            :append-to-body="true"
             :deselectFromDropdown="true"
             :model-value="inputValue"
             :filterable="true"
@@ -451,6 +459,32 @@ const errorMessage = computed(() => !!fieldErrorMessage.value || allProps.errorM
                 <Icon icon="fa-solid:minus" />
               </template>
             </button>
+          </div>
+        </template>
+        <template v-if="type === 'edit-order'">
+          <div
+            class="flex items-end border border-solid border-white p-2 rounded"
+            :class="{
+              'p-invalid': errorMessage,
+            }"
+          >
+            <EditOrderInput
+              v-model:active-order-details="inputValue"
+              @update:active-order-details="handleInputChange"
+            />
+          </div>
+        </template>
+        <template v-if="type === 'pick-wallet'">
+          <div
+            class="flex items-end border border-solid border-white p-2 rounded"
+            :class="{
+              'p-invalid': errorMessage,
+            }"
+          >
+            <WalletInput
+              v-model:active-wallet="inputValue"
+              @update:active-wallet="handleInputChange"
+            />
           </div>
         </template>
       </div>

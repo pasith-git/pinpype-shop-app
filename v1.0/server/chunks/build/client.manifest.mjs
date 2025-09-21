@@ -1,12 +1,45 @@
 const client_manifest = {
-  "../i18n.config.ts?hash=bffaebcb&config=1": {
+  "../i18n.config.ts?hash=99279338&config=1": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "wOOsRkvZ.js",
+    "file": "DQaaDGlg.js",
     "name": "i18n.config",
-    "src": "../i18n.config.ts?hash=bffaebcb&config=1",
+    "src": "../i18n.config.ts?hash=99279338&config=1",
+    "isDynamicEntry": true
+  },
+  "../node_modules/canvg/lib/index.es.js": {
+    "resourceType": "script",
+    "module": true,
+    "prefetch": true,
+    "preload": true,
+    "file": "1h6dWKM6.js",
+    "name": "index.es",
+    "src": "../node_modules/canvg/lib/index.es.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "../node_modules/nuxt/dist/app/entry.js"
+    ]
+  },
+  "../node_modules/chart.js/auto/auto.js": {
+    "resourceType": "script",
+    "module": true,
+    "prefetch": true,
+    "preload": true,
+    "file": "CCsQm7u3.js",
+    "name": "auto",
+    "src": "../node_modules/chart.js/auto/auto.js",
+    "isDynamicEntry": true
+  },
+  "../node_modules/dompurify/dist/purify.es.mjs": {
+    "resourceType": "script",
+    "module": true,
+    "prefetch": true,
+    "preload": true,
+    "file": "SQuBl5wZ.js",
+    "name": "purify.es",
+    "src": "../node_modules/dompurify/dist/purify.es.mjs",
     "isDynamicEntry": true
   },
   "../node_modules/nuxt/dist/app/entry.js": {
@@ -14,18 +47,21 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "_EHzdxXI.js",
+    "file": "Dd7qHGaw.js",
     "name": "entry",
     "src": "../node_modules/nuxt/dist/app/entry.js",
     "isEntry": true,
     "dynamicImports": [
       "../node_modules/quill/quill.js",
+      "../node_modules/chart.js/auto/auto.js",
+      "../node_modules/dompurify/dist/purify.es.mjs",
+      "../node_modules/canvg/lib/index.es.js",
       "middleware/auth.ts",
       "middleware/unauth.ts",
-      "../i18n.config.ts?hash=bffaebcb&config=1"
+      "../i18n.config.ts?hash=99279338&config=1"
     ],
     "css": [
-      "entry.CeZyKDL4.css"
+      "entry.B3gYRlzU.css"
     ],
     "assets": [
       "NotoSans-Thin.BurFKkN-.ttf",
@@ -48,8 +84,8 @@ const client_manifest = {
       "NotoSansLao-Black.BAGqDYU_.ttf"
     ]
   },
-  "entry.CeZyKDL4.css": {
-    "file": "entry.CeZyKDL4.css",
+  "entry.B3gYRlzU.css": {
+    "file": "entry.B3gYRlzU.css",
     "resourceType": "style",
     "prefetch": true,
     "preload": true
@@ -149,70 +185,10 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "CUPZ1ns1.js",
+    "file": "BGZGQU85.js",
     "name": "quill",
     "src": "../node_modules/quill/quill.js",
     "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ]
-  },
-  "_BOvpepFb.js": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "BOvpepFb.js",
-    "name": "telecomImportedDaily.vue",
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ]
-  },
-  "_DT3dezJH.js": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "DT3dezJH.js",
-    "name": "auth",
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ]
-  },
-  "_ModificationApprovalDialog.a08C6tIU.css": {
-    "resourceType": "style",
-    "prefetch": true,
-    "preload": true,
-    "file": "ModificationApprovalDialog.a08C6tIU.css",
-    "src": "_ModificationApprovalDialog.a08C6tIU.css"
-  },
-  "_gqyks18m.js": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "gqyks18m.js",
-    "name": "ModificationApprovalDialog.vue",
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ],
-    "css": [
-      "ModificationApprovalDialog.a08C6tIU.css"
-    ]
-  },
-  "ModificationApprovalDialog.a08C6tIU.css": {
-    "file": "ModificationApprovalDialog.a08C6tIU.css",
-    "resourceType": "style",
-    "prefetch": true,
-    "preload": true
-  },
-  "_uP6VYLkO.js": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "uP6VYLkO.js",
-    "name": "telecomComparingMatchingDaily.vue",
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
     ]
@@ -330,12 +306,11 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "CL_rqiGT.js",
+    "file": "CuW_tYuH.js",
     "name": "auth",
     "src": "middleware/auth.ts",
     "isDynamicEntry": true,
     "imports": [
-      "_DT3dezJH.js",
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
@@ -344,12 +319,11 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "CQn2nuRH.js",
+    "file": "nzwdSEvW.js",
     "name": "unauth",
     "src": "middleware/unauth.ts",
     "isDynamicEntry": true,
     "imports": [
-      "_DT3dezJH.js",
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
@@ -358,9 +332,31 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "BDwE8SVH.js",
+    "file": "DMLSoNoJ.js",
     "name": "GuideStep",
     "src": "pages/GuideStep.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../node_modules/nuxt/dist/app/entry.js"
+    ],
+    "css": [
+      "GuideStep.DHUCElXZ.css"
+    ]
+  },
+  "GuideStep.DHUCElXZ.css": {
+    "file": "GuideStep.DHUCElXZ.css",
+    "resourceType": "style",
+    "prefetch": true,
+    "preload": true
+  },
+  "pages/center.vue": {
+    "resourceType": "script",
+    "module": true,
+    "prefetch": true,
+    "preload": true,
+    "file": "CWaFqrZY.js",
+    "name": "center",
+    "src": "pages/center.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
@@ -371,7 +367,7 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "DUc34w-x.js",
+    "file": "CynFHDD2.js",
     "name": "contactUs",
     "src": "pages/contactUs.vue",
     "isDynamicEntry": true,
@@ -379,14 +375,14 @@ const client_manifest = {
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
-  "pages/guide.vue": {
+  "pages/dashboard.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "vbVvEx0G.js",
-    "name": "guide",
-    "src": "pages/guide.vue",
+    "file": "CunEEKpb.js",
+    "name": "dashboard",
+    "src": "pages/dashboard.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
@@ -397,7 +393,7 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "BGQINP4L.js",
+    "file": "CTL6kdz5.js",
     "name": "home",
     "src": "pages/home.vue",
     "isDynamicEntry": true,
@@ -410,7 +406,7 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "CZK44lwh.js",
+    "file": "DY7eOvh0.js",
     "name": "index",
     "src": "pages/index.vue",
     "isDynamicEntry": true,
@@ -418,135 +414,131 @@ const client_manifest = {
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
-  "pages/management/compareFile.vue": {
+  "pages/management/brand.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "htMQtnpi.js",
-    "name": "compareFile",
-    "src": "pages/management/compareFile.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js",
-      "_uP6VYLkO.js",
-      "_BOvpepFb.js"
-    ],
-    "css": [
-      "compareFile.WPD9p79A.css"
-    ]
-  },
-  "compareFile.WPD9p79A.css": {
-    "file": "compareFile.WPD9p79A.css",
-    "resourceType": "style",
-    "prefetch": true,
-    "preload": true
-  },
-  "pages/management/contractDocument.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "BS4WKXVe.js",
-    "name": "contractDocument",
-    "src": "pages/management/contractDocument.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ],
-    "css": [
-      "contractDocument.BEUuHsLA.css"
-    ]
-  },
-  "contractDocument.BEUuHsLA.css": {
-    "file": "contractDocument.BEUuHsLA.css",
-    "resourceType": "style",
-    "prefetch": true,
-    "preload": true
-  },
-  "pages/management/guide.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "DJumcrsh.js",
-    "name": "guide",
-    "src": "pages/management/guide.vue",
+    "file": "CRa0pPwe.js",
+    "name": "brand",
+    "src": "pages/management/brand.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
-  "pages/management/mapFile.vue": {
+  "pages/management/category.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "C0RkuMlb.js",
-    "name": "mapFile",
-    "src": "pages/management/mapFile.vue",
+    "file": "DudbCF2J.js",
+    "name": "category",
+    "src": "pages/management/category.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
-  "pages/management/menu.vue": {
+  "pages/management/product.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "k3raCmmI.js",
-    "name": "menu",
-    "src": "pages/management/menu.vue",
+    "file": "yZ8SWYlJ.js",
+    "name": "product",
+    "src": "pages/management/product.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
-  "pages/management/modificationDocument.vue": {
+  "pages/management/productExtraOption.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "GsxIR2D7.js",
-    "name": "modificationDocument",
-    "src": "pages/management/modificationDocument.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js",
-      "_gqyks18m.js"
-    ],
-    "css": [
-      "modificationDocument.BE5m4eZJ.css"
-    ]
-  },
-  "modificationDocument.BE5m4eZJ.css": {
-    "file": "modificationDocument.BE5m4eZJ.css",
-    "resourceType": "style",
-    "prefetch": true,
-    "preload": true
-  },
-  "pages/management/role.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "CHglmlMk.js",
-    "name": "role",
-    "src": "pages/management/role.vue",
+    "file": "MQS7nNSb.js",
+    "name": "productExtraOption",
+    "src": "pages/management/productExtraOption.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
-  "pages/management/session.vue": {
+  "pages/management/productGallery.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "DWdLawgR.js",
-    "name": "session",
-    "src": "pages/management/session.vue",
+    "file": "JKPpETCW.js",
+    "name": "productGallery",
+    "src": "pages/management/productGallery.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../node_modules/nuxt/dist/app/entry.js"
+    ]
+  },
+  "pages/management/productStock.vue": {
+    "resourceType": "script",
+    "module": true,
+    "prefetch": true,
+    "preload": true,
+    "file": "CheKLaun.js",
+    "name": "productStock",
+    "src": "pages/management/productStock.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../node_modules/nuxt/dist/app/entry.js"
+    ]
+  },
+  "pages/management/productType.vue": {
+    "resourceType": "script",
+    "module": true,
+    "prefetch": true,
+    "preload": true,
+    "file": "MBLXa0O3.js",
+    "name": "productType",
+    "src": "pages/management/productType.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../node_modules/nuxt/dist/app/entry.js"
+    ]
+  },
+  "pages/management/shop.vue": {
+    "resourceType": "script",
+    "module": true,
+    "prefetch": true,
+    "preload": true,
+    "file": "Bim12zWr.js",
+    "name": "shop",
+    "src": "pages/management/shop.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../node_modules/nuxt/dist/app/entry.js"
+    ]
+  },
+  "pages/management/size.vue": {
+    "resourceType": "script",
+    "module": true,
+    "prefetch": true,
+    "preload": true,
+    "file": "CsUdi5oW.js",
+    "name": "size",
+    "src": "pages/management/size.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "../node_modules/nuxt/dist/app/entry.js"
+    ]
+  },
+  "pages/management/table.vue": {
+    "resourceType": "script",
+    "module": true,
+    "prefetch": true,
+    "preload": true,
+    "file": "8v0afktx.js",
+    "name": "table",
+    "src": "pages/management/table.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
@@ -557,7 +549,7 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "BCHkWnXs.js",
+    "file": "DOYJdNZ5.js",
     "name": "user",
     "src": "pages/management/user.vue",
     "isDynamicEntry": true,
@@ -570,7 +562,7 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "DW_glTo-.js",
+    "file": "Ddey2pOV.js",
     "name": "myProfile",
     "src": "pages/myProfile.vue",
     "isDynamicEntry": true,
@@ -583,7 +575,7 @@ const client_manifest = {
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "DrXm4rfX.js",
+    "file": "BsGq8DXj.js",
     "name": "notFound",
     "src": "pages/notFound.vue",
     "isDynamicEntry": true,
@@ -600,198 +592,66 @@ const client_manifest = {
     "prefetch": true,
     "preload": true
   },
-  "pages/support.vue": {
+  "pages/order.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "D9h0jH1g.js",
-    "name": "support",
-    "src": "pages/support.vue",
+    "file": "Cy1RM0fO.js",
+    "name": "order",
+    "src": "pages/order.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
-  "pages/telecom/TelecomSearchPaid.vue": {
+  "pages/orderReport.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "DAP99FQr.js",
-    "name": "TelecomSearchPaid",
-    "src": "pages/telecom/TelecomSearchPaid.vue",
+    "file": "CfJMhRxo.js",
+    "name": "orderReport",
+    "src": "pages/orderReport.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
-  "pages/telecom/TelecomSearchRefunded.vue": {
+  "pages/preview.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "Df_lKsWr.js",
-    "name": "TelecomSearchRefunded",
-    "src": "pages/telecom/TelecomSearchRefunded.vue",
+    "file": "DP2Xw80f.js",
+    "name": "preview",
+    "src": "pages/preview.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
-  "pages/telecom/reconcile.vue": {
+  "pages/pricing.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "CU804qRI.js",
-    "name": "reconcile",
-    "src": "pages/telecom/reconcile.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ],
-    "css": [
-      "reconcile.CR7BzJky.css"
-    ]
-  },
-  "reconcile.CR7BzJky.css": {
-    "file": "reconcile.CR7BzJky.css",
-    "resourceType": "style",
-    "prefetch": true,
-    "preload": true
-  },
-  "pages/telecom/telecomCheckingBalances.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "VtrU42RV.js",
-    "name": "telecomCheckingBalances",
-    "src": "pages/telecom/telecomCheckingBalances.vue",
+    "file": "CwvBtW_n.js",
+    "name": "pricing",
+    "src": "pages/pricing.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"
     ]
   },
-  "pages/telecom/telecomCheckingPending.vue": {
+  "pages/viewTable.vue": {
     "resourceType": "script",
     "module": true,
     "prefetch": true,
     "preload": true,
-    "file": "B6OIPELH.js",
-    "name": "telecomCheckingPending",
-    "src": "pages/telecom/telecomCheckingPending.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ]
-  },
-  "pages/telecom/telecomComparedDaily.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "aKtHfLVx.js",
-    "name": "telecomComparedDaily",
-    "src": "pages/telecom/telecomComparedDaily.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ]
-  },
-  "pages/telecom/telecomComparingFiles.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "DygiSbC0.js",
-    "name": "telecomComparingFiles",
-    "src": "pages/telecom/telecomComparingFiles.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ]
-  },
-  "pages/telecom/telecomComparingMatchingDaily.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "-UUisntk.js",
-    "name": "telecomComparingMatchingDaily",
-    "src": "pages/telecom/telecomComparingMatchingDaily.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "_uP6VYLkO.js",
-      "../node_modules/nuxt/dist/app/entry.js"
-    ]
-  },
-  "pages/telecom/telecomImportedDaily.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "BQYwqt6q.js",
-    "name": "telecomImportedDaily",
-    "src": "pages/telecom/telecomImportedDaily.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "_BOvpepFb.js",
-      "../node_modules/nuxt/dist/app/entry.js"
-    ]
-  },
-  "pages/telecom/telecomSearch.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "BWZbBI-O.js",
-    "name": "telecomSearch",
-    "src": "pages/telecom/telecomSearch.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js",
-      "_gqyks18m.js"
-    ],
-    "css": [
-      "modificationDocument.BE5m4eZJ.css"
-    ]
-  },
-  "pages/telecom/telecomSearchDetails.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "_-ZWqLQh.js",
-    "name": "telecomSearchDetails",
-    "src": "pages/telecom/telecomSearchDetails.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ]
-  },
-  "pages/telecom/telecomSummary.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "BIcrse-w.js",
-    "name": "telecomSummary",
-    "src": "pages/telecom/telecomSummary.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "../node_modules/nuxt/dist/app/entry.js"
-    ]
-  },
-  "pages/telecom/telecomUploadedFiles.vue": {
-    "resourceType": "script",
-    "module": true,
-    "prefetch": true,
-    "preload": true,
-    "file": "CbD3l_b0.js",
-    "name": "telecomUploadedFiles",
-    "src": "pages/telecom/telecomUploadedFiles.vue",
+    "file": "Oa6eGYpi.js",
+    "name": "viewTable",
+    "src": "pages/viewTable.vue",
     "isDynamicEntry": true,
     "imports": [
       "../node_modules/nuxt/dist/app/entry.js"

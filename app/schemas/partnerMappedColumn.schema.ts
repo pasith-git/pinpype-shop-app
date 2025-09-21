@@ -5,8 +5,8 @@ export const createPartnerMappedColumnSchema = zod
     partner_name: zodString,
     column_name: zodString,
     mapped_column_name: zodString,
-    column_format_value: zodString.or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
-    column_format_type: zodString.or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
+    column_format_value: zodString.or(zod.literal("", { message: "*required" })),
+    column_format_type: zodString.or(zod.literal("", { message: "*required" })),
   })
   .strict();
 
@@ -15,7 +15,7 @@ export const updatePartnerMappedColumnSchema = zod
     partner_name: zodString,
     column_name: zodString,
     mapped_column_name: zodString,
-    column_format_value: zodString.or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
-    column_format_type: zodString.or(zod.literal("", { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })),
+    column_format_value: zodString.or(zod.literal("", { message: "*required" })),
+    column_format_type: zodString.or(zod.literal("", { message: "*required" })),
   })
   .strict();

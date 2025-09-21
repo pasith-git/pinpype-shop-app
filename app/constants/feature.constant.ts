@@ -7,6 +7,7 @@ export const dateStr = {
   dbDatetime: "DD/MM/YYYY HH:mm:ss",
   dbDatetimeWithoutSecond: "DD/MM/YYYY HH:mm",
   dbDatetimeWithoutSecondSlash: "DD/MM/YYYY HH:mm",
+  mariadbDateTime: "YYYY-MM-DD HH:mm:ss",
   dbDate: "DD/MM/YYYY",
 };
 

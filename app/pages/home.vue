@@ -7,14 +7,17 @@ import { apiPath } from "~/constants/api.constant";
 import type Menu from "~/interfaces/models/menu.model";
 import type { Report } from "~/interfaces/models/report.model";
 import type Response from "~/interfaces/models/response.model";
+import type ShopTrackingUser from "~/interfaces/models/shopTrackingUser.model";
 import type DataTableFilter from "~/types/dataTableFilter";
 import { generateBreadcrumb } from "~/utils/feature";
 import MenuCard from "~/views/cards/MenuCard.vue";
+import MyPackageCard from "~/views/cards/MyPackageCard.vue";
+import ShopTrackingUserCard from "~/views/cards/ShopCard.vue";
 import TotalCard from "~/views/cards/TotalCard.vue";
 
 const { addToast } = useToast();
 
-const { $ppFetch } = useNuxtApp();
+const { $shopFetch } = useNuxtApp();
 
 const dataTableFilters = ref<DataTableFilter>();
 
@@ -23,22 +26,9 @@ const rowStatus = ref<RowStatus>("idle");
 const breadcrumbList = ref(
   generateBreadcrumb([
     { name: "home", url: "/", onlyIcon: "ic:baseline-home" },
-    { name: "ຫນ້າຫຼັກ", url: "/" },
+    { name: "Home", url: "/" },
   ]),
 );
-
-const goToCards = ref([
-  { title: "ການຈັດການຂອງຂ້ອຍ", url: "/management" },
-  { title: "test", url: "/management", bgColor: "var(--default-failed)" },
-  { title: "test", url: "/management" },
-  { title: "test", url: "/management" },
-  { title: "test", url: "/management", bgColor: "#4796ff" },
-  { title: "test", url: "/management" },
-  { title: "test", url: "/management" },
-  { title: "test", url: "/management" },
-  { title: "test", url: "/management" },
-  { title: "test", url: "/management" },
-]);
 
 const {
   value: reportDataTableFilters,
@@ -49,27 +39,6 @@ const {
   name: "data_filters",
 });
 
-const {
-  data: reportData,
-  status,
-  refresh: productStockRefresh,
-} = useAsyncData(`reports:${nonUndefinedDataTableFilters.value}`, () =>
-  $ppFetch<Response<Report>>(apiPath.report.getAll, {
-    onRequest() {
-      rowStatus.value = "loading";
-    },
-    onResponse(context: any) {
-      rowStatus.value = "found";
-    },
-    onResponseError() {
-      rowStatus.value = "not found";
-    },
-    onRefresh() {
-      productStockRefresh();
-    },
-  }),
-);
-
 const menus = ref<Menu[]>([]);
 
 const {
@@ -77,7 +46,7 @@ const {
   status: menuDataStatus,
   refresh: menuRefresh,
 } = useAsyncData(`menuDataDashboard:${dataTableFilters.value}`, () =>
-  $ppFetch<Response<Menu[]>>(apiPath.menu.getAll, {
+  $shopFetch<Response<Menu[]>>(apiPath.menu.getAll, {
     query: {
       filter_equal_by_is_active: true,
     },
@@ -86,6 +55,32 @@ const {
     method: "get",
     onResponse(data: any) {
       menus.value = generateFlattenMenu(data.response._data.data);
+    },
+    onRefresh() {
+      menuRefresh();
+    },
+  }),
+);
+
+const myPackages = ref<ShopTrackingUser[]>([]);
+
+const {
+  data: myShopData,
+  status: myShopDataStatus,
+  refresh: myShopRefresh,
+} = useAsyncData(`myPackages:${dataTableFilters.value}`, () =>
+  $shopFetch<Response<ShopTrackingUser[]>>(apiPath.features.myPackages, {
+    query: {
+      filter_equal_by_is_active: true,
+    },
+    credentials: "include",
+    ignoreResponseError: true,
+    method: "get",
+    onResponse(data: any) {
+      myPackages.value = data.response._data.data;
+    },
+    onRefresh() {
+      myShopRefresh();
     },
   }),
 );
@@ -96,29 +91,17 @@ const {
       <Breadcrumb :breadcrumbList />
     </div>
     <div class="home overflow-auto p-1 h-full">
-      <div
-        class="total-cards col-span-full grid sm:gap-y-4 gap-2 grid-cols-1 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-3 2xl-grid-cols-5 2xl-grid-cols-5 md:gap-x-4"
-      >
-        <TotalCard
-          title="ຜູ້ໃຊ້ (active)"
-          :total-count="reportData?.data.user_total || 0"
-          link="/management/users"
-        />
-        <TotalCard
-          :barProps="{
-            class: 'bg-green-500',
-          }"
-          title="ເມນູ (active)"
-          :total-count="reportData?.data.menu_total || 0"
-          link="/management/products"
-        />
-      </div>
-      <div class="go-to-cards mt-4">
-        <div class="menus mt-5 mb-3 font-bold text-lg">ເມນູທັງໝົດ</div>
+      <div class="go-to-cards">
+        <div class="menus mb-3 font-bold text-lg">Your packages</div>
         <div
-          class="grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-4 2xl-grid-cols-6 md:gap-x-3"
+          class="grid gap-3 grid-cols-1 xs-grid-cols-1 sm-grid-cols-2 md-grid-cols-3 lg-grid-cols-4 xl-grid-cols-6 2xl-grid-cols-6"
         >
-          <MenuCard v-bind="menu" v-for="(menu, index) in menus" :key="index" :no="index + 1" />
+          <MyPackageCard
+            v-bind="myPackage"
+            v-for="(myPackage, index) in myPackages"
+            :key="index"
+            :no="index + 1"
+          />
         </div>
       </div>
     </div>

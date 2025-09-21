@@ -6,7 +6,7 @@ import { getFileExtension, openNewTab } from "~/utils/file";
 
 const { addToast } = useToast();
 
-const { $ppFetch } = useNuxtApp();
+const { $shopFetch } = useNuxtApp();
 
 const props = defineProps<{
   filePath: string;
@@ -33,7 +33,6 @@ const iconName = computed(() => {
 });
 
 async function download() {
-  
   openNewTab(props.filePath);
 }
 

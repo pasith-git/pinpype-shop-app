@@ -25,6 +25,10 @@ body {
   z-index: 10000 !important;
 }
 
+.p-image-mask {
+  z-index: 15000 !important;
+}
+
 /* .p-dialog-content {
   overflow: unset !important;
 } */

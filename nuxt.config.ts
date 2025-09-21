@@ -1,19 +1,14 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   app: {
+    baseURL: "/",
     head: {
-      title: "BCEL Bill Payment",
-      link: [
-        {
-          rel: "icon",
-          type: "image/png",
-          href: "/bcel.png",
-        },
-      ],
+      title: "Pinpype Shop",
+
       meta: [
         {
           name: "description",
-          content: "This website handles the management of our billing and payment processes.",
+          content: "The Pinpype Shop.",
         },
       ],
     },
@@ -24,6 +19,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    publicAssets: [{ dir: "public" }],
     output: {
       dir: "v1.0",
     },
@@ -31,6 +27,10 @@ export default defineNuxtConfig({
   ssr: false,
   future: {
     compatibilityVersion: 4,
+  },
+
+  devServer: {
+    port: 5173,
   },
 
   devtools: { enabled: true },
@@ -48,7 +48,19 @@ export default defineNuxtConfig({
     "@pinia/nuxt",
     "@vee-validate/nuxt",
     "@nuxtjs/i18n",
+    "nuxt-viewport",
   ],
+
+  viewport: {
+    breakpoints: {
+      xs: 480,
+      sm: 640,
+      md: 768,
+      lg: 1024,
+      xl: 1280,
+      "2xl": 1536,
+    },
+  },
 
   i18n: {
     vueI18n: "./i18n.config.ts",

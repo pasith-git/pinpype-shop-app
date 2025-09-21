@@ -3,7 +3,7 @@ import { useToast } from "@/lib/toast/useToast";
 import { Icon } from "@iconify/vue";
 import { Transition } from "vue";
 import { useRoute } from "vue-router";
-import { apiPath } from "~/constants/api.constant";
+import { apiCoreUrl, apiPath } from "~/constants/api.constant";
 import type Announcement from "~/interfaces/models/announcement.model";
 import type Menu from "~/interfaces/models/menu.model";
 import type Response from "~/interfaces/models/response.model";
@@ -20,6 +20,11 @@ import Error from "../PageNotFound.vue";
 import { useLoadingStore } from "~/store/loading";
 import Spinner01 from "../loaders/Spinner01.vue";
 import type { PendingTelecom } from "~/interfaces/models/telecom.model";
+import type Wallet from "~/interfaces/models/wallet.model";
+import type ShopTrackingUser from "~/interfaces/models/shopTrackingUser.model";
+import Dialog from "primevue/dialog";
+import message from "~/constants/message.constant";
+import Button from "primevue/button";
 
 type percentageList = {
   name: string;
@@ -28,7 +33,7 @@ type percentageList = {
 
 const route = useRoute();
 
-const { $ppFetch } = useNuxtApp();
+const { $shopFetch, $coreFetch } = useNuxtApp();
 
 const { addToast } = useToast();
 
@@ -46,23 +51,13 @@ const percentageList = ref<percentageList[]>([]);
 
 const { $nuxtSocket } = useNuxtApp();
 
-const isBlockedPage = ref();
+const isBlockedPage = ref(false);
 
-$nuxtSocket.notification.onmessage = async (event) => {
-  if (event.data) {
-    if (event.data === "reconcile-completed") {
-      localStorage.setItem("is_triggered_updating_telecom_pending", "true");
-      localStorage.setItem("is_triggered_updating_telecom_balances", "true");
-      featureStoreRefs.triggerCount.value++;
-      loadingStoreRefs.processMarkingAsSuccessOnCheckingPending.value = false;
-      loadingStoreRefs.processMarkingAsRefundedOnCheckingPending.value = false;
-      loadingStoreRefs.processMarkingAsSuccessOnCheckingBalances.value = false;
-      loadingStoreRefs.processMarkingAsRefundedOnCheckingBalances.value = false;
-    } else {
-      addToast(event.data, "error");
-    }
+onMounted(() => {
+  if (preAuthStore.activeUser?.user_id) {
+    $nuxtSocket.notification.send(JSON.stringify({ user_id: preAuthStore.activeUser.user_id }));
   }
-};
+});
 
 $nuxtSocket.data.onmessage = (event) => {
   const { count, ...data } = JSON.parse(event.data);
@@ -136,7 +131,24 @@ watch(
   },
 );
 
-watch(
+const {
+  data: myWalletData,
+  status,
+  refresh: myWalletRefresh,
+} = useAsyncData(`mywallets`, () =>
+  $shopFetch<Response<Wallet[]>>(apiPath.wallet.me, {
+    onRequest() {},
+    onResponse(context: any) {
+      preAuthStore.myWallets = context.response._data?.data || [];
+    },
+    onResponseError(context: any) {},
+    onRefresh() {
+      myWalletRefresh();
+    },
+  }),
+);
+
+/* watch(
   () => route.path,
   async (newPath) => {
     preAuthStore.loading = true;
@@ -152,7 +164,7 @@ watch(
       }
     }
 
-    const res = await $ppFetch<Response<Menu>>(apiPath.menu.getAll, {
+    const res = await $shopFetch<Response<Menu>>(apiPath.menu.getAll, {
       query: {
         filter_equal_by_url: newPath,
       },
@@ -171,7 +183,7 @@ watch(
   {
     immediate: true,
   },
-);
+); */
 
 onMounted(() => {
   const activeTabs = localStorage.getItem("active_tabs");
@@ -201,26 +213,142 @@ function handleTriggerSameRoute(item: Menu) {
   activeTab.value = item.url || "";
 }
 
-/* onMounted(() => {
-  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
-
-  const keysToKeep = [
-    "refresh_token",
-    "auth_token",
-    "active_tabs",
-    "left_side_menu_list",
-    "__VUE_DEVTOOLS_NEXT_PLUGIN_SETTINGS__dev.esm.pinia__",
-  ];
-
-  Object.keys(localStorage).forEach((key) => {
-    if (!keysToKeep.includes(key)) {
-      localStorage.removeItem(key);
-    }
+async function handleLogout() {
+  const resLogout: Response<any> = await $fetch(apiCoreUrl + apiPath.auth.logout, {
+    ignoreResponseError: true,
+    method: "post",
+    credentials: "include",
+    ...(localStorage.getItem("auth_token") && {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
+      },
+    }),
   });
-}); */
+
+  if (!resLogout.errors) {
+    const keysToKeep = [
+      /* "left_side_menu_list",  */ "is_left_side_bar_expanded" /* , "active_tabs" */,
+    ];
+
+    const preserved: Record<string, string> = {};
+
+    keysToKeep.forEach((key) => {
+      const value = localStorage.getItem(key);
+      if (value !== null) {
+        preserved[key] = value;
+      }
+    });
+
+    localStorage.clear();
+
+    Object.entries(preserved).forEach(([key, value]) => {
+      localStorage.setItem(key, value);
+    });
+
+    addToast(message.loggedOut + "...", "error");
+    setTimeout(() => {
+      window.location.href = "/";
+    }, 1000);
+  } else {
+    addToast(JSON.stringify(resLogout.errors), "error");
+  }
+}
+
+const isRenewingOnProcess = ref(false);
+
+const isNeededBuyingPackageDialogOpen = computed(
+  () =>
+    (preAuthStore.featureStatus === "UNPAID" ||
+      preAuthStore.featureStatus === "INSUFFICIENT_BALANCE" ||
+      preAuthStore.featureStatus === "PACKAGE_EXPIRED") &&
+    route.path !== "/pricing" &&
+    route.path !== "/sign-in" &&
+    route.path !== "/sign-up",
+);
 </script>
 
 <template>
+  <Dialog
+    v-model:visible="isNeededBuyingPackageDialogOpen"
+    modal
+    header="Edit Profile"
+    :style="{ width: '25rem' }"
+  >
+    <template #container="{ closeCallback }">
+      <template v-if="preAuthStore.featureStatus === 'UNPAID'">
+        <div class="flex justify-center">
+          <div
+            class="max-w-sm w-full rounded-2xl bg-white p-6 text-center shadow-xl dark:bg-neutral-900 dark:text-neutral-100"
+          >
+            <h2 class="text-xl font-semibold">Buy a Package</h2>
+            <p class="mt-3 text-neutral-600 dark:text-neutral-400">
+              To continue, please go to
+              <NuxtLink to="/pricing" class="text-indigo-600 underline"> link </NuxtLink>
+            </p>
+            <div class="flex items-center justify-center w-full">
+              <button
+                class="px-4 py-3 flex items-center text-[var(--default-failed)]"
+                @click="handleLogout"
+              >
+                <span>logout</span
+                ><span class="flex ml-2">
+                  <Icon icon="fa:sign-out"></Icon>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+      <template v-if="preAuthStore.featureStatus === 'INSUFFICIENT_BALANCE'">
+        <div class="flex justify-center">
+          <div
+            class="max-w-sm w-full rounded-2xl bg-white p-6 text-center shadow-xl dark:bg-neutral-900 dark:text-neutral-100"
+          >
+            <h2 class="text-xl font-semibold">Auto Subscription</h2>
+            <p class="mt-3 text-neutral-600 dark:text-neutral-400">
+              We cannot renew your subscription package. Please contact the administrator
+            </p>
+            <div class="flex items-center justify-center w-full">
+              <button
+                class="px-4 py-3 flex items-center text-[var(--default-failed)]"
+                @click="handleLogout"
+              >
+                <span>logout</span
+                ><span class="flex ml-2">
+                  <Icon icon="fa:sign-out"></Icon>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+      <template v-if="preAuthStore.featureStatus === 'PACKAGE_EXPIRED'">
+        <div class="flex justify-center">
+          <div
+            class="max-w-sm w-full rounded-2xl bg-white p-6 text-center shadow-xl dark:bg-neutral-900 dark:text-neutral-100"
+          >
+            <h2 class="text-xl font-semibold">Expired Package</h2>
+            <p class="mt-3 text-neutral-600 dark:text-neutral-400">
+              To continue, please go to
+              <NuxtLink to="/pricing" class="text-indigo-600 underline"> link </NuxtLink>
+            </p>
+            <div class="flex items-center justify-center w-full">
+              <button
+                class="px-4 py-3 flex items-center text-[var(--default-failed)]"
+                @click="handleLogout"
+              >
+                <span>logout</span
+                ><span class="flex ml-2">
+                  <Icon icon="fa:sign-out"></Icon>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </template>
+  </Dialog>
+
   <div class="bp-admin-layout-base h-full flex w-full relative">
     <div class="w-[250px] absolute bottom-7 right-2 m-2 z-999" v-if="percentageList.length > 0">
       <div v-for="(percentageItem, index) in percentageList" :key="index">

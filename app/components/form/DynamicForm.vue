@@ -75,10 +75,12 @@ function handleOnSearch(e: any) {
   emit("onSearch", e);
 }
 
-const resetError = (index: number) => {};
+const resetError = (index: number) => {
+  resetForm();
+};
 
 // Expose both methods
-defineExpose({ resetError });
+defineExpose({ resetError, resetForm });
 </script>
 <template>
   <div class="dynamic-form-layout mt-[1.5rem]">

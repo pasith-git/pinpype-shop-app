@@ -48,8 +48,8 @@ export const telecomComparedFileFileDailySchema = zod.object({
 export const telecomCheckingIncorrectDataSchema = zod.object({
   telecom_provider: objectSchema.and(nonFalsySchema),
   telecom_date: zod
-    .array(zod.any().and(nonFalsySchema), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
-    .min(2, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
+    .array(zod.any().and(nonFalsySchema), { message: "*required" })
+    .min(2, { message: "*required" })
     .and(nonFalsySchema),
 });
 
@@ -76,8 +76,8 @@ export const telecomComparedFileFileDailyStandAloneSchema = zod.object({
 export const telecomSearchingDataSchema = zod.object({
   telecom_provider: objectSchema.and(nonFalsySchema),
   telecom_date: zod
-    .array(zod.any().and(nonFalsySchema), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
-    .min(2, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
+    .array(zod.any().and(nonFalsySchema), { message: "*required" })
+    .min(2, { message: "*required" })
     .and(nonFalsySchema),
   telecom_type: zod.string().and(nonFalsySchema),
   telecom_status: zod.string().and(nonFalsySchema),
@@ -86,8 +86,8 @@ export const telecomSearchingDataSchema = zod.object({
 export const telecomSearchingRefundedDataSchema = zod.object({
   telecom_provider: objectSchema.and(nonFalsySchema),
   telecom_date: zod
-    .array(zod.any().and(nonFalsySchema), { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
-    .min(2, { message: "*ຕ້ອງປ້ອນຂໍ້ມູນ" })
+    .array(zod.any().and(nonFalsySchema), { message: "*required" })
+    .min(2, { message: "*required" })
     .and(nonFalsySchema),
   telecom_type: zod.string().and(nonFalsySchema),
 });

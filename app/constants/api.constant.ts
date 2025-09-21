@@ -1,7 +1,12 @@
 const apiBaseUrl =
   process.env.NODE_ENV === "production"
-    ? "http://10.1.18.148:8080/billweb/v1"
-    : "http://localhost:8099/v1";
+    ? "http://128.199.225.101:8080/shop/v1"
+    : "http://localhost:8091/v1";
+
+const apiCoreUrl =
+  process.env.NODE_ENV === "production"
+    ? "http://128.199.225.101:8080/shop/v1"
+    : "http://localhost:8091/v1";
 
 const apiBpFileUploadUrl = "http://10.0.2.184:8080";
 const apiReconcileUrl = "http://10.0.2.187:8080";
@@ -9,13 +14,15 @@ const apiTelecomUrl = "http://10.0.2.251:8080";
 
 const apiPath = {
   user: {
+    main: "/users",
     getAll: "/users",
     getBpTeam: "/users/bp-team",
     createOne: "/users",
     updateOne: "/users",
     selector: "/users/selectors",
-    bcelHrmSelector: "/users/bcel-hrm/selectors",
     delete: "/users",
+    create: "/users",
+    update: "/users",
   },
   role: {
     getAll: "/roles",
@@ -92,6 +99,9 @@ const apiPath = {
     selector: "/menus/selectors",
     delete: "/menus",
   },
+  wallet: {
+    me: "/my-wallets",
+  },
   reconcile: {
     getIncorrectData: "/reconciles/incorrect-data",
     getUploadedFileData: "/reconciles/uploaded-files",
@@ -110,9 +120,16 @@ const apiPath = {
     deleteReconcile: "/reconciles",
   },
   image: {
-    read: "/files/read-images",
+    read: "/images",
     upload: "/images/upload",
     delete: "/images",
+  },
+  table: {
+    getAll: "/tables",
+    createOne: "/tables",
+    updateOne: "/tables",
+    selector: "/tables/selectors",
+    delete: "/tables",
   },
   file: {
     read: "/files",
@@ -141,15 +158,53 @@ const apiPath = {
   branch: {
     getAll: "FileUploadApi/branchList",
   },
+  brand: {
+    main: "/product-brands",
+  },
+  category: {
+    main: "/product-categories",
+  },
+  productType: {
+    main: "/product-types",
+  },
+  baseProduct: {
+    main: "/base-products",
+  },
+  productExtraOption: {
+    main: "/product-extra-options",
+  },
+  productStock: {
+    main: "/products",
+  },
+  size: {
+    main: "/product-sizes",
+  },
+  productGallery: {
+    main: "/product-galleries",
+  },
+  order: {
+    main: "/orders",
+  },
+  shop: {
+    main: "/shops",
+    create: "/shops/add",
+  },
+  myShop: {
+    main: "/my-shops",
+  },
+  pricing: {
+    main: "/packages",
+    buy: "/packages/buy",
+    renew: "/packages/renew",
+  },
   auth: {
     resetPassword: "/auth/reset-password",
-    checkpoint: "/auth/checkpoint",
-    bcelHrmLogin: "/auth/bcel-hrm/login",
-    login: "/auth/login",
+    checkpoint: "/checkpoint",
+    login: "/login",
     loginIbs: "/auth/login/ibs",
-    logout: "/auth/logout",
-    register: "/auth/register",
-    refreshToken: "/auth/refresh",
+    logout: "/logout",
+    register: "/register",
+    refreshToken: "/refresh",
   },
   currency: {
     getAll: "/currencies",
@@ -195,15 +250,25 @@ const apiPath = {
     getAllMyTasks: "/loan-approvals/me",
   },
   report: {
+    dashboard: "/dashboard",
     getAll: "/reports",
     overall: "/reports/overall",
     userLoan: "/reports/user-loans",
     userCount: "/reports/user-count",
   },
   features: {
+    owShop: "/ow/shops",
+    owProduct: "/ow/products",
+    myShops: "/my-shops",
+    myPackages: "/my-packages",
     approved: "/features/approve-loan",
     send: "/features/send-loan",
+    sellProducts: "/sell-products",
+    order: "/orders",
+    invitingUsers: "/shops/users/add",
+    removingUsers: "/shops/users/remove",
+    acceptUsers: "/shops/users/accept",
   },
 };
 
-export { apiBaseUrl, apiBpFileUploadUrl, apiPath, apiReconcileUrl, apiTelecomUrl };
+export { apiBaseUrl, apiBpFileUploadUrl, apiPath, apiReconcileUrl, apiTelecomUrl, apiCoreUrl };

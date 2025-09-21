@@ -15,13 +15,19 @@ const emits = defineEmits(["triggerSameRoute"]);
 
 const route = useRoute();
 
-const { menus: menuList, loading } = storeToRefs(sideBarStore);
+const {
+  menus: menuList,
+  loading,
+  isLeftSideBarExpanded: storeIsLeftSideBarExpanded,
+} = storeToRefs(sideBarStore);
 
-onMounted(() => {
-  if (menuList.value.length === 0) {
-    sideBarStore.fetchSideBar();
-  }
-});
+watch(
+  () => route.params.pid,
+  (v) => {
+    sideBarStore.fetchSideBar(typeof v === "string" ? v : undefined);
+  },
+  { immediate: true },
+);
 
 const isLeftSideBarExpanded = ref<boolean>(false);
 
@@ -32,7 +38,8 @@ onMounted(() => {
   isMounted.value = true;
 });
 
-watch(isLeftSideBarExpanded, (_, __) => {
+watch(isLeftSideBarExpanded, (v, __) => {
+  storeIsLeftSideBarExpanded.value = v;
   if (isMounted.value) {
     shouldAnimate.value = true;
   }
@@ -46,6 +53,24 @@ provide("left-side-bar", {
   isLeftSideBarExpanded,
 });
 
+function storedToggledIds(menuList: Menu[]) {
+  const toggledIds: number[] = [];
+
+  function collectToggledItems(list: Menu[]) {
+    list.forEach((item) => {
+      if (item.isToggle) {
+        toggledIds.push(item.id);
+      }
+      if (item.list) {
+        collectToggledItems(item.list);
+      }
+    });
+  }
+
+  collectToggledItems(menuList);
+  localStorage.setItem("left_side_menu_toggled_ids", JSON.stringify(toggledIds));
+}
+
 function handleToggleMenuItem(menuList: Menu[], id: number) {
   menuList.forEach((item) => {
     if (item.id === id) {
@@ -56,6 +81,7 @@ function handleToggleMenuItem(menuList: Menu[], id: number) {
       }
     }
   });
+  storedToggledIds(menuList);
   localStorage.setItem("left_side_menu_list", JSON.stringify(menuList));
 }
 
@@ -64,7 +90,9 @@ function handleNavigateMenuItem(menuList: Menu[], params: any) {
     if (menu.id === params.id) {
       const activeTab = featureStore.activeTabs.find((tab) => tab.id === menu.id);
       if (!activeTab) {
-        featureStore.activeTabs.push(menu);
+        featureStore.activeTabs.push({
+          ...menu,
+        });
         if (menu.url === route.path) {
           emits("triggerSameRoute", menu);
         }
@@ -105,10 +133,11 @@ function handleToggleAllMenuItems(menuList: Menu[], isToggle: boolean) {
       handleToggleAllMenuItems(item.list, !isToggle);
     }
   });
+  storedToggledIds(menuList);
   localStorage.setItem("left_side_menu_list", JSON.stringify(menuList));
 }
 
-watch(
+/* watch(
   [() => menuList.value],
   ([p]) => {
     const stored = localStorage.getItem("left_side_menu_list");
@@ -127,7 +156,7 @@ watch(
     handleAutoToggleMenuItem(menuList.value, route.path);
   },
   { immediate: true, deep: true },
-);
+); */
 
 function toggleLeftSideBarExpanded() {
   isLeftSideBarExpanded.value = !isLeftSideBarExpanded.value;
@@ -178,30 +207,25 @@ onMounted(() => {
     </div>
     <div
       class="left-side-bar w-full h-full transition-all relative flex flex-col amazon-shadow z-50"
-      :class="[isLeftSideBarExpanded ? 'w-[55px] min-w-[55px]' : 'w-[270px] min-w-[270px]']"
+      :class="[isLeftSideBarExpanded ? 'w-[55px] min-w-[55px]' : 'w-[240px] min-w-[240px]']"
     >
       <div
         class="left-side-bar-header h-[52.5px] flex text-white items-center justify-center font-bold whitespace-nowrap sticky bg-[var(--default-bp-main-color)]"
         :class="{ 'text-lg': isLeftSideBarExpanded }"
       >
-        <div class="bcel-logo flex">
-          <button class="flex" @click="navigateTo('/')">
-            <img
-              src="http://10.0.2.187:8080/assets/dist/img/logobcel.png"
-              class="h-[35px] w-[35px]"
-            />
-          </button>
-        </div>
-        <!-- <Tooltip
-          :content="`BCEL Bill Payment`"
-          theme="customized"
+    
+        <span
           v-if="isLeftSideBarExpanded"
-          :placement="`right`"
-          :distance="25"
+          v-ptooltip="{
+            ariaId: 'cell',
+            computeTransformOrigin: true,
+            popperTriggers: ['hover'],
+            content: `Pinpype Shop (beta v1.0)`,
+            placement: 'top',
+          }"
+          >P S</span
         >
-          <span>B</span>
-        </Tooltip> -->
-        <span v-if="!isLeftSideBarExpanded" class="ml-2">BCEL Bill Payment</span>
+        <span v-if="!isLeftSideBarExpanded" class="ml-2">Pinpype Shop (beta v1.0)</span>
       </div>
       <div class="left-side-bar-menu flex-1 overflow-y-auto relative">
         <div

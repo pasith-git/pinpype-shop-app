@@ -11,16 +11,16 @@ import type { DynamicField } from "@/types/field";
 
 const { addToast } = useToast();
 
-const { $ppFetch, $bpFetch } = useNuxtApp();
+const { $shopFetch, $bpFetch } = useNuxtApp();
 
 const usernameSignInField = ref<DynamicField>({
   name: "username",
   type: "string",
-  label: "ຊື່ຜູ້ໃຊ້",
+  label: "username",
   value: "",
-  suffixIcon: "fa-solid:user",
+  suffixIcon: "mingcute:user-4-fill",
   inputAttributes: {
-    placeholder: "ຊື່ຜູ້ໃຊ້",
+    placeholder: "username",
     class: "h-[40px]",
   },
 });
@@ -28,10 +28,10 @@ const usernameSignInField = ref<DynamicField>({
 const passwordSignInField = ref<DynamicField>({
   name: "password",
   type: "password",
-  label: "ລະຫັດຜ່ານ",
+  label: "password",
   value: "",
   inputAttributes: {
-    placeholder: "ລະຫັດຜ່ານ",
+    placeholder: "password",
     class: "h-[40px]",
   },
 });
@@ -54,7 +54,7 @@ function handleSignInChange(e: any) {
 const signInLoading = ref(false);
 
 async function handleSignInSubmit(e: any) {
-  const resLogin: Response<any> = await $ppFetch(apiBaseUrl + apiPath.auth.loginIbs, {
+  const resLogin: Response<any> = await $shopFetch(apiPath.auth.login, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",
@@ -94,13 +94,7 @@ async function handleSignInSubmit(e: any) {
       <div class="sign-in-paper px-5 py-6 rounded m-auto w-[400px]">
         <div class="header">
           <div class="title flex items-center mb-2">
-            <div class="bcel-logo flex">
-              <img
-                src="http://10.0.2.187:8080/assets/dist/img/logobcel.png"
-                class="h-[40px] w-[40px]"
-              />
-            </div>
-            <div class="title text-[2rem] font-500 ml-2">BCEL Bill Payment</div>
+            <div class="title text-[2rem] font-500">Pinpype Shop</div>
           </div>
           <span class="text-xs font-light">Sign in !</span>
         </div>
@@ -115,28 +109,27 @@ async function handleSignInSubmit(e: any) {
           >
             <template #under-form>
               <div class="mt-2">
-                <div class="text-xs"><span class="font-bold">Your Core IBS account.</span></div>
                 <div class="text-xs mt-1 text-gray-500 flex items-center">
-                  <Icon
-                    icon="si:warning-fill"
-                    class="transition mr-1 text-yellow-400"
-                    height="none"
-                    style="width: 20px; height: 20px"
-                  >
-                  </Icon>
-                  <span class="font-bold">Please contact 602 to request a new password.</span>
+                  <span class="font-bold">Welcome.</span>
                 </div>
               </div>
             </template>
             <template #btn-submit>
-              <Button label="Submit" type="submit" class="mt-3 w-full flex">
+              <button
+                label="Submit"
+                type="submit"
+                class="mt-3 w-full transition-all bg-sky-600 hover:bg-sky-700 p-2 rounded text-white"
+              >
                 <template v-if="signInLoading">
                   <Spinner01 :loader-attributes="{ class: `!w-[20px] !h-[20px] !bg-white` }" />
                 </template>
                 <template v-else>Sign in</template>
-              </Button>
+              </button>
             </template>
           </DynamicForm>
+          <div class="w-full mt-1 text-center">
+            <a href="/sign-up" label="Sign-up" class="underline text-xs font-bold"> Sign up </a>
+          </div>
         </div>
         <div class="footer"></div>
       </div>

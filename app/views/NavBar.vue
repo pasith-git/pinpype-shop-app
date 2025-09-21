@@ -5,6 +5,8 @@ import UserDropdown from "~/components/dropdown/UserDropdown.vue";
 
 const vDropdownRef = ref<any>(null);
 
+const route = useRoute();
+
 onMounted(() => {
   const arrowElement = vDropdownRef.value?.$refs?.popperContent?.$refs?.arrow;
   arrowElement.remove();
@@ -19,7 +21,7 @@ onMounted(() => {
       <div class="nav-bar-left-panel grow">
         <ul class="nav-bar-menu flex gap-1 font-bold items-center gap-x-6 text-white">
           <li class="nav-bar-item">
-            <NuxtLink to="/"
+            <NuxtLink :to="`/${route.params.pid || ''}`"
               ><div class="flex items-end gap-x-1">
                 <Icon
                   icon="fa:home"
@@ -30,24 +32,13 @@ onMounted(() => {
             >
           </li>
           <li class="nav-bar-item">
-            <NuxtLink to="/guide">
-              <div class="flex items-end gap-x-1">
-                <Icon
-                  icon="ep:warning-filled"
-                  height="none"
-                  :style="{ width: '20px', height: `24px` }"
-                /><span>ຊ່ວຍເຫລືອ/ຄູ່ມື</span>
-              </div>
-            </NuxtLink>
-          </li>
-          <li class="nav-bar-item">
-            <NuxtLink to="/contact-us"
+            <NuxtLink :to="`/pricing/${route.params.pid || ''}`"
               ><div class="flex items-end gap-x-1">
                 <Icon
-                  icon="fluent:call-24-filled"
+                  icon="ix:package-filled"
                   height="none"
                   :style="{ width: '20px', height: `24px` }"
-                /><span>Bill Payment Support Team</span>
+                /><span>Pricing</span>
               </div></NuxtLink
             >
           </li>

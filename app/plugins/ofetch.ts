@@ -1,6 +1,7 @@
 import {
   apiBaseUrl,
   apiBpFileUploadUrl,
+  apiCoreUrl,
   apiPath,
   apiReconcileUrl,
   apiTelecomUrl,
@@ -11,12 +12,6 @@ import { useRouter } from "vue-router";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 
-export const authToken =
-  "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCQ0VMMjQ2MiIsImV4cCI6MTczNzUyNjc5NiwiaWF0IjoxNzM3NTA4Nzk2fQ.op0-o2BuWlXNEg492bYDxY_19t0u1ZWoOUQE2T5AbJbba2aRdgfP4a3lZcUcZWijValv2rZbUob8eBafIiZ4RA";
-
-export const authTokenReconcile =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6IkJDRUwyNDYyIiwicm9sZSI6IlVzZXJzIiwidXNlckJyYW5jaCI6Ijg4ODAxMCIsInVzZXJCcmFuY2hObSI6IkJDRUwgUFVCTElDLUhFQUQgT0ZGSUNFIiwidXNlckRlcHQiOiJJVCIsInVzZXJSZXF1ZXN0IjoiQkNFTDI0NjIiLCJzdGFmZk5vIjoiMDI1NDEiLCJ1c2VyTm1FIjoiUEFTSVRIIFZPTkdOT1JLRU8iLCJ1c2VyTGV2ZWwiOiIxIiwidXNlckF1dGhMZXZlbCI6IjAiLCJ1c2VyU3RhdHVzIjoiTiIsInVzZXJMaW1pdHMiOlt7IkNDWSI6IkxBSyIsIkNBU0hfV0RfTUFYIjoiMjAwMDAwMDAuMDAiLCJUUkZfTUFYIjoiMjAwMDAwMDAuMDAifSx7IkNDWSI6IlVTRCIsIkNBU0hfV0RfTUFYIjoiMjAwMC4wMCIsIlRSRl9NQVgiOiIyMDAwLjAwIn0seyJDQ1kiOiJUSEIiLCJDQVNIX1dEX01BWCI6IjgwMDAwLjAwIiwiVFJGX01BWCI6IjgwMDAwLjAwIn1dLCJzcE1lbnUiOnRydWUsImlzQ29wIjpmYWxzZSwiaXNJdEhxIjp0cnVlLCJpc1ZpcERlcCI6ZmFsc2UsInNwTWVudTEiOnRydWUsInVzZXJSb2xlcyI6eyJleFNvdXJjZSI6IkNPVU5URVIiLCJ4UmVmIjoiQ1VTUklOUTI1MDEyMTEzMDQyNzIxMDMiLCJ1c2VyUmVxdWVzdCI6IjAyNTQxIiwidXNlckJyYW5jaCI6Ijg4ODAxMCIsInVzZXJSb2xlIjp7InJvbGVOYW1lIjoiVEVMTEVSMSIsImxpc3RSdWxlIjpbeyJydWxlTmFtZSI6IlJVTEVfVEVMRUNPTSJ9LHsicnVsZU5hbWUiOiJSVUxFX0VMRUNUUklDIn0seyJydWxlTmFtZSI6IlJVTEVfV0FURVIifSx7InJ1bGVOYW1lIjoiUlVMRV9MRUFTSU5HIn0seyJydWxlTmFtZSI6IlJVTEVfSU5TVVJBTkNFIn1dfSwicmVzcENvZGUiOiIwMCIsInJlc3BERVNDIjoiT3BlcmF0aW9uIFN1Y2Nlc3MifSwiYnJvd3NlcklkIjoiWkdXQ0pVckRDZURSNXVlUHhYRWMiLCJuYmYiOjE3Mzc0Mzk0NjcsImV4cCI6MTczNzQ1Mzg2NywiaWF0IjoxNzM3NDM5NDY3fQ.jthp8S6oR8UugTzyrK6LJCqBES7Sy8kRJWyIM18QGOo";
-
 export function fetchJwtToken(token: string) {
   return jwtDecode(token) as { [key: string]: any };
 }
@@ -24,10 +19,9 @@ export function fetchJwtToken(token: string) {
 type PPFetch = <T>(url: string, options?: any) => Promise<T>;
 declare module "#app" {
   interface NuxtApp {
-    $ppFetch: PPFetch;
+    $shopFetch: PPFetch;
     $bpFetch: PPFetch;
-    $bprcFetch: PPFetch;
-    $bptlcFetch: PPFetch;
+    $coreFetch: PPFetch;
   }
 }
 
@@ -52,7 +46,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const refreshSessionCookie = async (): Promise<any> => {
     const response = await ofetch(apiPath.auth.refreshToken, {
       ignoreResponseError: true,
-      baseURL: apiBaseUrl,
+      baseURL: apiCoreUrl,
       method: "POST",
       credentials: "include",
       headers: {
@@ -117,99 +111,9 @@ export default defineNuxtPlugin((nuxtApp) => {
     return fetchWithRetry();
   };
 
-  const bprcFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
+  const coreFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
     const fetchWithRetry = async (): Promise<T> => {
-      return instance(apiReconcileUrl)(url, {
-        credentials: "omit",
-        ...options,
-        headers: {
-          ...(localStorage.getItem("auth_token") && {
-            Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
-          }),
-          ...options.headers,
-        },
-        onRequestError({ error }) {
-          console.error("Request error:", error);
-          options.onRequestError?.();
-        },
-        onRequest({ request, options: requestOptions }) {
-          requestOptions.headers = new Headers(requestOptions.headers);
-          requestOptions.headers.set("Authorization", `Bearer ${authTokenReconcile}`);
-          requestOptions.headers.set("Content-type", `application/json`);
-          options.onRequest?.(request);
-        },
-        onResponse(context: any) {
-          if (context.response.ok) {
-            preAuthStore.isForbidden = false;
-            options.onSuccess?.();
-            options.onResponse?.(context);
-          }
-        },
-        onResponseError: async (error) => {
-          try {
-            console.error("Error response received:", error);
-            options.onResponseError?.(error);
-            featureStore.globalLoading = true;
-          } catch (e) {
-            console.error(e);
-          } finally {
-            featureStore.globalLoading = false;
-          }
-        },
-      });
-    };
-
-    return fetchWithRetry();
-  };
-
-  const bptlcFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
-    const fetchWithRetry = async (): Promise<T> => {
-      return instance(apiTelecomUrl)(url, {
-        credentials: "omit",
-        ...options,
-        headers: {
-          ...(localStorage.getItem("auth_token") && {
-            Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
-          }),
-          ...options.headers,
-        },
-        onRequestError({ error, ...context }) {
-          console.error("Request error:", error);
-          options.onRequestError?.();
-        },
-        onRequest({ request, options: requestOptions }) {
-          requestOptions.headers = new Headers(requestOptions.headers);
-          requestOptions.headers.set("Authorization", `Bearer ${authTokenReconcile}`);
-          requestOptions.headers.set("Content-type", `application/json`);
-          options.onRequest?.(request);
-        },
-        onResponse(context: any) {
-          if (context.response.ok) {
-            preAuthStore.isForbidden = false;
-            options.onSuccess?.();
-            options.onResponse?.(context);
-          }
-        },
-        onResponseError: async (error) => {
-          try {
-            console.error("Error response received:", error);
-            options.onResponseError?.(error);
-            featureStore.globalLoading = true;
-          } catch (e) {
-            console.error(e);
-          } finally {
-            featureStore.globalLoading = false;
-          }
-        },
-      });
-    };
-
-    return fetchWithRetry();
-  };
-
-  const ppFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
-    const fetchWithRetry = async (): Promise<T> => {
-      return instance(apiBaseUrl)(url, {
+      return instance(apiCoreUrl)(url, {
         ...options,
         headers: {
           ...(localStorage.getItem("auth_token") && {
@@ -250,7 +154,81 @@ export default defineNuxtPlugin((nuxtApp) => {
               if (refreshTokenResponse && refreshTokenResponse.status === 200) {
                 console.log("Session cookie refreshed. Retrying original request...");
                 preAuthStore.isForbidden = false;
-                const response = await ppFetch(url, {
+                const response = await shopFetch(url, {
+                  ...options,
+                });
+                options.onRefresh?.(response);
+              } else {
+                console.error("Session cookie has expired");
+                options.onExpired?.(refreshTokenResponse);
+                preAuthStore.isAuthenticated = false;
+                router.replace("/sign-in");
+              }
+            } else {
+              options.onFailed?.(error.response);
+            }
+          } catch (e) {
+          } finally {
+            featureStore.globalLoading = false;
+            preAuthStore.loading = false;
+          }
+        },
+      });
+    };
+
+    return fetchWithRetry();
+  };
+
+  const shopFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
+    const fetchWithRetry = async (): Promise<T> => {
+      return instance(apiBaseUrl)(url, {
+        ...options,
+        headers: {
+          ...(localStorage.getItem("auth_token") && {
+            Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
+          }),
+          ...options.headers,
+        },
+        onRequestError(context) {
+          options.onRequestError?.();
+        },
+        onRequest(req) {
+          options.onRequest?.(req.request);
+        },
+        onResponse(context: any) {
+          if (context.request.includes("checkpoint")) {
+            const featureStatus =
+              `${context.response.headers.get("event-message") || ""}`.toUpperCase();
+            preAuthStore.featureStatus = featureStatus;
+          }
+
+          if (context.response.ok) {
+            preAuthStore.isForbidden = false;
+            options.onSuccess?.();
+            options.onResponse?.(context);
+          }
+        },
+        onResponseError: async (error: any) => {
+          try {
+            console.error("Error response received:", error);
+            options.onResponseError?.(error);
+            featureStore.globalLoading = true;
+            const xStatus = error.response.headers.get("X-status");
+            if (xStatus) {
+              preAuthStore.status = xStatus;
+              preAuthStore.appStatus = error.response._data?.message || "";
+              preAuthStore.isForbidden = true;
+            }
+
+            if (error.response.status === 401) {
+              console.error("Session cookie expired. Refreshing...");
+
+              const refreshTokenResponse = await refreshSessionCookie();
+
+              if (refreshTokenResponse && refreshTokenResponse.status === 200) {
+                console.log("Session cookie refreshed. Retrying original request...");
+                preAuthStore.isForbidden = false;
+                const response = await shopFetch(url, {
                   ...options,
                 });
                 options.onRefresh?.(response);
@@ -281,9 +259,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     provide: {
       ofetch: instance,
       bpFetch,
-      ppFetch,
-      bprcFetch,
-      bptlcFetch,
+      shopFetch,
+      coreFetch,
     },
   };
 });
