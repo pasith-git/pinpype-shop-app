@@ -213,19 +213,18 @@ onMounted(() => {
         class="left-side-bar-header h-[52.5px] flex text-white items-center justify-center font-bold whitespace-nowrap sticky bg-[var(--default-bp-main-color)]"
         :class="{ 'text-lg': isLeftSideBarExpanded }"
       >
-    
         <span
           v-if="isLeftSideBarExpanded"
           v-ptooltip="{
             ariaId: 'cell',
             computeTransformOrigin: true,
             popperTriggers: ['hover'],
-            content: `Pinpype Shop (beta v1.0)`,
+            content: `Pinpype (beta v1.0)`,
             placement: 'top',
           }"
-          >P S</span
+          >PP</span
         >
-        <span v-if="!isLeftSideBarExpanded" class="ml-2">Pinpype Shop (beta v1.0)</span>
+        <span v-if="!isLeftSideBarExpanded" class="ml-2">Pinpype (beta v1.0)</span>
       </div>
       <div class="left-side-bar-menu flex-1 overflow-y-auto relative">
         <div

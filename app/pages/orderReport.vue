@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import { fetchPaginatedData } from "#imports";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { apiPath } from "@/constants/api.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
@@ -32,6 +32,7 @@ import { useSideBarStore } from "~/store/sidebar";
 import { dynamicFilter, dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
+import { Icon } from "@iconify/vue";
 
 const windowSize = useWindowSize();
 
@@ -57,7 +58,7 @@ let worker: Worker | null = null;
 
 const { addToast } = useToast();
 
-const { $shopFetch, $nuxtSocket } = useNuxtApp();
+const { $shopFetch, $nuxtSocket, $config } = useNuxtApp();
 
 const isCreating = ref(false);
 const isUpdating = ref(false);
@@ -201,7 +202,100 @@ const selectColumn = columnHelper.accessor("select", {
   footer: (props) => props.column.id,
 });
 
+const printBillColumn = columnHelper.accessor("print_bill", {
+  enableResizing: false,
+  header: ({ table }: { table: any }) => "Bill",
+  cell: ({ row, table }) => {
+    return h(
+      "button",
+      {
+        style: { display: "flex" },
+        onClick: async (e: MouseEvent) => {
+          e.stopPropagation();
+          try {
+            function handleResponse(res: any) {
+              if (res.status === 200) {
+                const contentDisposition = res.headers.get("Content-Disposition") || "";
+                const match = contentDisposition.match(/filename="?(.+)"?/);
+                const filename = match ? match[1] : "receipt.pdf";
+
+                const url = URL.createObjectURL(res._data);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+              } else {
+                addToast(JSON.stringify(res.errors), "error");
+              }
+            }
+
+            /*        context.setVariable("currentTime", inputDto.get("currentTime"));
+        context.setVariable("orderRef", inputDto.get("orderRef"));
+        context.setVariable("paidAmount", inputDto.get("paidAmount"));
+        context.setVariable("totalItems", inputDto.get("totalItems"));
+        context.setVariable("totalPrice", inputDto.get("totalPrice")); */
+            console.log(JSON.stringify(row.original.order_items));
+            const res = await $shopFetch<Response<any>>(
+              apiPath.bill.prevPrint,
+              {
+                onRefresh(res: any) {
+                  handleResponse(res);
+                },
+                onFailed(res: any) {
+                  addToast(JSON.stringify(res._data?.errors), "error");
+                },
+                method: "POST",
+                body: {
+                  currentTime: dayjs(row.original.created_at, dateStr.mariadbDateTime).format(
+                    "MM/DD/YYYY hh:mm A",
+                  ),
+                  orderRef: row.original.order_id,
+                  paidAmount: row.original.received_amount || 0,
+                  totalItems: row.original.order_items.reduce(
+                    (sum, item) => sum + item.quantity,
+                    0,
+                  ),
+                  totalPrice: row.original.order_items.reduce((sum, item) => {
+                    const extrasTotal = item.order_item_extra_options
+                      ? item.order_item_extra_options.reduce(
+                          (eSum, extra) => eSum + extra.price * extra.quantity,
+                          0,
+                        )
+                      : 0;
+
+                    return sum + item.price * item.quantity + extrasTotal;
+                  }, 0),
+                  data: row.original.order_items,
+                },
+              },
+              true,
+            );
+
+            handleResponse(res);
+          } catch (e) {
+            console.log(e);
+          } finally {
+          }
+        },
+      },
+      [
+        h(Icon, {
+          icon: "teenyicons:pdf-solid",
+          height: "none",
+          style: { width: "24px", height: "24px" },
+        }),
+      ],
+    );
+  },
+
+  footer: (props) => props.column.id,
+});
+
 const mainColumns = computed(() => [
+  printBillColumn,
   selectColumn,
   columnHelper.accessor("no", {
     enableResizing: false,
@@ -276,7 +370,7 @@ const nameFilter = useRefRef<DynamicField>({
   label: "Name",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -287,7 +381,7 @@ const descriptionFilter = useRefRef<DynamicField>({
   label: "Description",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -300,7 +394,7 @@ const createdAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -313,7 +407,7 @@ const updatedAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -665,7 +759,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 
     isCreating.value = true;
 
-    const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.features.sellProducts, {
+    const res = await $shopFetch<Response<any>>(apiPath.features.sellProducts, {
       onRefresh(res: any) {
         handleResponse(res);
       },
@@ -732,7 +826,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     }
     isUpdating.value = true;
     const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.order.main + "/" + encodeURIComponent(e.order_id),
+      apiPath.order.main + "/" + encodeURIComponent(e.order_id),
       {
         onRefresh(res: any) {
           handleResponse(res);
@@ -829,22 +923,19 @@ async function handleDeleteOne(index: number) {
       }
     }
 
-    const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.order.main + "/" + data.value[index]?.id,
-      {
-        method: "PUT",
-        body: {
-          shop_package_payment_id: route.params.pid,
-          is_deleted: true,
-        },
-        onRefresh(res: any) {
-          handleResponse(res);
-        },
-        onFailed(res: any) {
-          addToast(JSON.stringify(res._data?.errors), "error");
-        },
+    const res = await $shopFetch<Response<any>>(apiPath.order.main + "/" + data.value[index]?.id, {
+      method: "PUT",
+      body: {
+        shop_package_payment_id: route.params.pid,
+        is_deleted: true,
       },
-    );
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+    });
     handleResponse(res);
   } finally {
   }
@@ -861,7 +952,7 @@ async function handleDeleteAll(indexes: number[]) {
         addToast(JSON.stringify(res.errors), "error");
       }
     }
-    const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.order.main + "/multiple", {
+    const res = await $shopFetch<Response<any>>(apiPath.order.main + "/multiple", {
       body: {
         shop_package_payment_id: route.params.pid,
         items: data.value
@@ -1060,8 +1151,8 @@ const columnCount = computed(() => {
               ref="dataTableRef"
               sort-mode="attached"
               id="tsd-management"
-              create-form-title="ເພີ່ມຂໍ້ມູນ"
-              update-form-title="ອັບເດດຂໍ້ມູນ"
+              create-form-title="Add"
+              update-form-title="Update"
               :rows="data"
               :rowStatus
               :columns="mainColumns"

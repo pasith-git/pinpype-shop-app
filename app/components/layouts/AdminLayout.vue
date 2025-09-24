@@ -3,7 +3,7 @@ import { useToast } from "@/lib/toast/useToast";
 import { Icon } from "@iconify/vue";
 import { Transition } from "vue";
 import { useRoute } from "vue-router";
-import { apiCoreUrl, apiPath } from "~/constants/api.constant";
+import { apiPath } from "~/constants/api.constant";
 import type Announcement from "~/interfaces/models/announcement.model";
 import type Menu from "~/interfaces/models/menu.model";
 import type Response from "~/interfaces/models/response.model";
@@ -33,7 +33,7 @@ type percentageList = {
 
 const route = useRoute();
 
-const { $shopFetch, $coreFetch } = useNuxtApp();
+const { $shopFetch, $config } = useNuxtApp();
 
 const { addToast } = useToast();
 
@@ -148,43 +148,6 @@ const {
   }),
 );
 
-/* watch(
-  () => route.path,
-  async (newPath) => {
-    preAuthStore.loading = true;
-    function handleResponse(res: any) {
-      if (res.status === 200) {
-        if (res.data.length > 0) {
-          isBlockedPage.value = !res.data?.[0].is_active;
-        } else {
-          isBlockedPage.value = false;
-        }
-      } else {
-        isBlockedPage.value = true;
-      }
-    }
-
-    const res = await $shopFetch<Response<Menu>>(apiPath.menu.getAll, {
-      query: {
-        filter_equal_by_url: newPath,
-      },
-      method: "GET",
-      onRefresh(res: any) {
-        handleResponse(res);
-      },
-      onFailed(res: any) {
-        addToast(JSON.stringify(res._data?.errors), "error");
-      },
-    });
-
-    handleResponse(res);
-    preAuthStore.loading = false;
-  },
-  {
-    immediate: true,
-  },
-); */
-
 onMounted(() => {
   const activeTabs = localStorage.getItem("active_tabs");
 
@@ -214,7 +177,7 @@ function handleTriggerSameRoute(item: Menu) {
 }
 
 async function handleLogout() {
-  const resLogout: Response<any> = await $fetch(apiCoreUrl + apiPath.auth.logout, {
+  const resLogout: Response<any> = await $fetch($config.app.baseApiUri + apiPath.auth.logout, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",

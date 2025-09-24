@@ -45,6 +45,7 @@ export interface Order extends DataTable {
   product_count?: number;
   readable_changes?: number;
   readable_vat_rate?: string;
+  print_bill?: string;
 }
 
 export interface OrderItem extends DataTable {

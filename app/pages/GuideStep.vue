@@ -1,5 +1,5 @@
 <script setup lang="tsx">
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { apiPath } from "~/constants/api.constant";
 import type Guide from "~/interfaces/models/guide.model";
 import { Icon } from "@iconify/vue";
 import Image from "primevue/image";
@@ -30,7 +30,7 @@ const props = defineProps<GuideStep>();
               :preview="true"
               width="100%"
               height="225px"
-              :src="`${apiBaseUrl}${apiPath.image.read}?q=guides/original_${data.image_path}`"
+              :src="`${$config.app.baseApiUri}${apiPath.image.read}?q=guides/original_${data.image_path}`"
               class="p-2 w-full trello-shadow rounded-md"
             />
           </div>

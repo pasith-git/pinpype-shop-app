@@ -3,7 +3,7 @@ import type Menu from "~/interfaces/models/menu.model";
 
 export const useFeatureStore = defineStore("feature", () => {
   const currencySymbol = ref("₭");
-  const laoVat = ref(0.1);
+  const laoVat = ref(0.0);
   const block = ref<boolean | undefined>(undefined);
   const activeTabs = ref<Menu[]>([]);
   const globalLoading = ref<boolean>(false);

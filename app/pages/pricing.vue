@@ -15,9 +15,7 @@ import type { RowStatus } from "~/components/table/DataTable.vue";
 import TriDot from "~/components/TriDot.vue";
 import { apiPath } from "~/constants/api.constant";
 import type Category from "~/interfaces/models/category.model";
-import {
-  type Order
-} from "~/interfaces/models/order.model";
+import { type Order } from "~/interfaces/models/order.model";
 import type Pricing from "~/interfaces/models/pricing.model";
 import type ProductExtraOption from "~/interfaces/models/productExtraOption.model";
 import type ProductStock from "~/interfaces/models/productStock.model";
@@ -204,7 +202,7 @@ const categoryNameFilter = useRefRef<DynamicField>({
   label: "Category name",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -541,7 +539,7 @@ function handleOnClickPricingCard(e: any, inputAction: string) {
           <div>
             Sub total: {{ activePricing?.readable_price }} {{ featureStore.currencySymbol }}
           </div>
-          <div>Vat: {{ featureStore.laoVat * 100 }} %</div>
+          <!-- <div>Vat: {{ featureStore.laoVat * 100 }} %</div> -->
           <div>
             Total:
             {{

@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import { fetchPaginatedData } from "#imports";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { apiPath } from "@/constants/api.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
@@ -14,6 +14,7 @@ import Image from "primevue/image";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import DataNotFound from "~/components/DataNotFound.vue";
 import Null from "~/components/feature/Null.vue";
+import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
 import { dateStr } from "~/constants/feature.constant";
@@ -51,7 +52,7 @@ let worker: Worker | null = null;
 
 const { addToast } = useToast();
 
-const { $shopFetch, $nuxtSocket } = useNuxtApp();
+const { $shopFetch, $nuxtSocket, $config } = useNuxtApp();
 
 const isCreating = ref(false);
 const isUpdating = ref(false);
@@ -212,6 +213,13 @@ const mainColumns = computed(() => [
     footer: (props) => props.column.id,
     size: screenWidth * 0.15,
   }),
+  columnHelper.accessor((row) => !!row.is_active, {
+    id: "is_active",
+    cell: (info) => h(TrueOrFalse, { trueOrFalse: info.getValue() }),
+    header: () => "Is active",
+    footer: (props) => props.column.id,
+    size: screenWidth * 0.15,
+  }),
   columnHelper.accessor((row) => row.product_image_path, {
     id: "product_image_path",
     cell: (info) =>
@@ -220,7 +228,7 @@ const mainColumns = computed(() => [
             preview: true,
             width: "30px",
             height: "30px",
-            src: `${apiBaseUrl}${apiPath.image.read}/products?q=${info.row.original.id}/compressed_${info.getValue()}`,
+            src: `${$config.app.baseApiUri}${apiPath.image.read}/products?q=${info.row.original.id}/compressed_${info.getValue()}`,
           })
         : h(Null),
     header: "image path",
@@ -283,7 +291,7 @@ const nameFilter = useRefRef<DynamicField>({
   label: "Name",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -294,7 +302,7 @@ const descriptionFilter = useRefRef<DynamicField>({
   label: "Description",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -307,7 +315,7 @@ const createdAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -320,7 +328,7 @@ const updatedAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -659,7 +667,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 
     isCreating.value = true;
 
-    const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.productStock.main, {
+    const res = await $shopFetch<Response<any>>(apiPath.productStock.main, {
       onRefresh(res: any) {
         handleResponse(res);
       },
@@ -669,6 +677,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
       method: "POST",
       body: {
         shop_tracking_id: parseInt(`${route.params.sid || 0}`) || undefined,
+        is_active: !!e.is_active,
         name: e.name || undefined,
         description: e.description || undefined,
         price: e.price || undefined,
@@ -746,7 +755,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     }
     isUpdating.value = true;
     const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.productStock.main + "/" + idActiveUpdated.value,
+      apiPath.productStock.main + "/" + idActiveUpdated.value,
       {
         onRefresh(res: any) {
           handleResponse(res);
@@ -765,6 +774,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
           clear_description: descriptionField.value.value.isNull,
           clear_product_size_id: productSizeField.value.value.isNull,
           shop_package_payment_id: route.params.pid,
+          is_active: !!e.is_active,
         },
       },
     );
@@ -772,7 +782,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     if (productImageField.value.value.isNull) {
       if (productImageField.value.value.defaultValue) {
         const resDeletedImage = await $shopFetch<Response<any>>(
-          apiBaseUrl + apiPath.productStock.main + "/" + idActiveUpdated.value,
+          apiPath.productStock.main + "/" + idActiveUpdated.value,
           {
             ignoreResponseError: true,
             method: "PUT",
@@ -788,7 +798,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         const formData = new FormData();
         formData.append("image", e["product-image"]);
         const resUploaded = await $shopFetch<Response<any>>(
-          apiBaseUrl + apiPath.productStock.main + "/" + idActiveUpdated.value + "/image",
+          apiPath.productStock.main + "/" + idActiveUpdated.value + "/image",
           {
             ignoreResponseError: true,
             method: "POST",
@@ -826,7 +836,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   productImageField.update(
     "defaultValue",
     updatedData?.product_image_path
-      ? `${apiBaseUrl}${apiPath.image.read}/products?q=${updatedData?.id}/original_${updatedData?.product_image_path}`
+      ? `${$config.app.baseApiUri}${apiPath.image.read}/products?q=${updatedData?.id}/original_${updatedData?.product_image_path}`
       : "",
   );
   productSizeField.update("options", sizeSelectors.value);
@@ -852,7 +862,7 @@ async function handleDeleteOne(index: number) {
     }
 
     const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.productStock.main + "/" + data.value[index]?.id,
+      apiPath.productStock.main + "/" + data.value[index]?.id,
       {
         method: "PUT",
         body: {
@@ -884,28 +894,25 @@ async function handleDeleteAll(indexes: number[]) {
         addToast(JSON.stringify(res.errors), "error");
       }
     }
-    const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.productStock.main + "/multiple",
-      {
-        body: {
-          shop_package_payment_id: route.params.pid,
-          items: data.value
-            .filter((_, index) => indexes.includes(index))
-            .map((value) => ({
-              id: value.id,
-              is_deleted: true,
-              clear_logo_image_path: true,
-            })),
-        },
-        onRefresh(res: any) {
-          handleResponse(res);
-        },
-        onFailed(res: any) {
-          addToast(JSON.stringify(res._data?.errors), "error");
-        },
-        method: "PUT",
+    const res = await $shopFetch<Response<any>>(apiPath.productStock.main + "/multiple", {
+      body: {
+        shop_package_payment_id: route.params.pid,
+        items: data.value
+          .filter((_, index) => indexes.includes(index))
+          .map((value) => ({
+            id: value.id,
+            is_deleted: true,
+            clear_logo_image_path: true,
+          })),
       },
-    );
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "PUT",
+    });
     handleResponse(res);
   } finally {
   }
@@ -1083,8 +1090,8 @@ const columnCount = computed(() => {
               ref="dataTableRef"
               sort-mode="attached"
               id="tsd-management"
-              create-form-title="ເພີ່ມຂໍ້ມູນ"
-              update-form-title="ອັບເດດຂໍ້ມູນ"
+              create-form-title="Add"
+              update-form-title="Update"
               :rows="data"
               :rowStatus
               :columns="mainColumns"

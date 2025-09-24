@@ -4,17 +4,17 @@ import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import message from "@/constants/message.constant";
 import { usePreAuthStore } from "~/store/preAuth";
-import { apiBaseUrl, apiCoreUrl, apiPath } from "~/constants/api.constant";
+import { apiPath } from "~/constants/api.constant";
 
 const route = useRoute();
-
+const { $config } = useNuxtApp();
 const { addToast } = useToast();
 const preAuthStore = usePreAuthStore();
 const { activeUser } = storeToRefs(preAuthStore);
 const emits = defineEmits(["hide"]);
 
 async function handleLogout() {
-  const resLogout: Response<any> = await $fetch(apiCoreUrl + apiPath.auth.logout, {
+  const resLogout: Response<any> = await $fetch($config.app.baseApiUri + apiPath.auth.logout, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",

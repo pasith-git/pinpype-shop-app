@@ -1,18 +1,12 @@
-const apiBaseUrl =
-  process.env.NODE_ENV === "production"
-    ? "http://128.199.225.101:8080/shop/v1"
-    : "http://localhost:8091/v1";
-
-const apiCoreUrl =
-  process.env.NODE_ENV === "production"
-    ? "http://128.199.225.101:8080/shop/v1"
-    : "http://localhost:8091/v1";
-
 const apiBpFileUploadUrl = "http://10.0.2.184:8080";
 const apiReconcileUrl = "http://10.0.2.187:8080";
 const apiTelecomUrl = "http://10.0.2.251:8080";
 
 const apiPath = {
+  bill: {
+    print: "/bills/print",
+    prevPrint: "/bills/prev/print",
+  },
   user: {
     main: "/users",
     getAll: "/users",
@@ -271,4 +265,4 @@ const apiPath = {
   },
 };
 
-export { apiBaseUrl, apiBpFileUploadUrl, apiPath, apiReconcileUrl, apiTelecomUrl, apiCoreUrl };
+export { apiBpFileUploadUrl, apiPath, apiReconcileUrl, apiTelecomUrl };

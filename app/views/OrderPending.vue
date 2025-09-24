@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiPath } from "@/constants/api.constant";
+${$config.app.baseApiUri}
 import dayjs, { filterBetweenDates } from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";

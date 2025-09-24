@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { apiPath } from "@/constants/api.constant";
 import type Response from "@/interfaces/models/response.model";
 import type User from "@/interfaces/models/user.model";
 import { usePreAuthStore } from "./preAuth";

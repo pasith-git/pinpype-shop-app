@@ -7,7 +7,7 @@ import InputText from "primevue/inputtext";
 import DataNotFound from "~/components/DataNotFound.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import type { RowStatus } from "~/components/table/DataTable.vue";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { apiPath } from "~/constants/api.constant";
 import type ProductStock from "~/interfaces/models/productStock.model";
 import type Response from "~/interfaces/models/response.model";
 import type ShopTracking from "~/interfaces/models/ShopTracking.model";
@@ -372,7 +372,7 @@ onMounted(() => {
                 image-class="w-full rounded overflow-hidden"
                 :preview="true"
                 height="200"
-                :src="`${apiBaseUrl}${apiPath.image.read}/product-galleries?q=${pg.id}/compressed_${pg.image_path}`"
+                :src="`${$config.app.baseApiUri}${apiPath.image.read}/product-galleries?q=${pg.id}/compressed_${pg.image_path}`"
               />
             </div>
           </div>
@@ -398,11 +398,9 @@ onMounted(() => {
           </div>
           <span class="font-semibold text-lg">Pinpype (beta v1.0)</span>
         </div>
-        <NuxtLink
-          :to="{ path: '/', query: { shop_code: route.query.shop_code } }"
-          class="px-4 py-2 bg-blue-500 text-white rounded-md"
-          >Home</NuxtLink
-        >
+        <div class="px-4 py-2 bg-blue-500 text-white rounded-md font-bold" v-if="shop">
+          {{ _.capitalize(shop.name) }}
+        </div>
       </nav>
     </header>
 
@@ -412,7 +410,6 @@ onMounted(() => {
         <div class="max-w-7xl mx-auto px-6">
           <div class="flex items-center justify-between">
             <div class="flex gap-x-3">
-              <h2 class="text-2xl font-bold">{{ _.capitalize(shop.name) }}</h2>
               <button
                 @click="toggleShopDetailsOP"
                 class="btn-view-details text-white px-2 bg-red-500 trello-shadow flex rounded-md items-center border-white border-solid border-2 transition-all hover:scale-125"
@@ -506,11 +503,11 @@ onMounted(() => {
                 <img
                   :src="
                     p.product_image_path
-                      ? `${apiBaseUrl}${apiPath.image.read}/products?q=${p.id}/compressed_${p.product_image_path}`
+                      ? `${$config.app.baseApiUri}${apiPath.image.read}/products?q=${p.id}/compressed_${p.product_image_path}`
                       : '/no image.png'
                   "
                   alt="Product image"
-                  class="w-full h-35 object-fit"
+                  class="w-full sm-h-35 md-h-38 lg-h-39 object-fit"
                 />
                 <div class="p-4">
                   <h3 class="font-medium text-sm truncate">

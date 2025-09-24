@@ -20,7 +20,7 @@ const handleAction = () => {
 <template>
   <Popover ref="isPopperOpen">
     <div class="w-[7rem] text-sm font-bold">
-      <div class="title">ແນ່ໃຈບໍ່?</div>
+      <div class="title">Are you sure?</div>
       <Button
         size="small"
         class="mt-2 !p-[4px] w-auto !color-[var(--default-failed)]"

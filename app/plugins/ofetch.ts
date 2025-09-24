@@ -1,7 +1,5 @@
 import {
-  apiBaseUrl,
   apiBpFileUploadUrl,
-  apiCoreUrl,
   apiPath,
   apiReconcileUrl,
   apiTelecomUrl,
@@ -16,7 +14,7 @@ export function fetchJwtToken(token: string) {
   return jwtDecode(token) as { [key: string]: any };
 }
 
-type PPFetch = <T>(url: string, options?: any) => Promise<T>;
+type PPFetch = <T>(url: string, options?: any, raw?: boolean) => Promise<T>;
 declare module "#app" {
   interface NuxtApp {
     $shopFetch: PPFetch;
@@ -26,6 +24,7 @@ declare module "#app" {
 }
 
 export default defineNuxtPlugin((nuxtApp) => {
+  const config = useRuntimeConfig();
   const router = useRouter();
   const preAuthStore = usePreAuthStore();
   const featureStore = useFeatureStore();
@@ -46,7 +45,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const refreshSessionCookie = async (): Promise<any> => {
     const response = await ofetch(apiPath.auth.refreshToken, {
       ignoreResponseError: true,
-      baseURL: apiCoreUrl,
+      baseURL: config.app.baseApiUri,
       method: "POST",
       credentials: "include",
       headers: {
@@ -113,7 +112,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const coreFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
     const fetchWithRetry = async (): Promise<T> => {
-      return instance(apiCoreUrl)(url, {
+      return instance(config.app.baseApiUri)(url, {
         ...options,
         headers: {
           ...(localStorage.getItem("auth_token") && {
@@ -179,9 +178,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     return fetchWithRetry();
   };
 
-  const shopFetch: PPFetch = async <T>(url: string, options: any = {}): Promise<T> => {
+  const shopFetch: PPFetch = async <T>(
+    url: string,
+    options: any = {},
+    raw?: boolean,
+  ): Promise<T> => {
     const fetchWithRetry = async (): Promise<T> => {
-      return instance(apiBaseUrl)(url, {
+      const finalOptions = {
         ...options,
         headers: {
           ...(localStorage.getItem("auth_token") && {
@@ -249,7 +252,13 @@ export default defineNuxtPlugin((nuxtApp) => {
             preAuthStore.loading = false;
           }
         },
-      });
+      };
+
+      if (raw) {
+        return instance(config.app.baseApiUri).raw(url, finalOptions) as unknown as T;
+      }
+
+      return instance(config.app.baseApiUri)(url, finalOptions);
     };
 
     return fetchWithRetry();

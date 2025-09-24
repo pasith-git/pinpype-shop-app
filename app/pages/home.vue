@@ -5,15 +5,11 @@ import PreLoad from "~/components/PreLoad.vue";
 import type { RowStatus } from "~/components/table/DataTable.vue";
 import { apiPath } from "~/constants/api.constant";
 import type Menu from "~/interfaces/models/menu.model";
-import type { Report } from "~/interfaces/models/report.model";
 import type Response from "~/interfaces/models/response.model";
 import type ShopTrackingUser from "~/interfaces/models/shopTrackingUser.model";
 import type DataTableFilter from "~/types/dataTableFilter";
 import { generateBreadcrumb } from "~/utils/feature";
-import MenuCard from "~/views/cards/MenuCard.vue";
 import MyPackageCard from "~/views/cards/MyPackageCard.vue";
-import ShopTrackingUserCard from "~/views/cards/ShopCard.vue";
-import TotalCard from "~/views/cards/TotalCard.vue";
 
 const { addToast } = useToast();
 

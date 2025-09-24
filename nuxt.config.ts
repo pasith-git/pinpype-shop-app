@@ -1,14 +1,20 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  runtimeConfig: {
+    app: {
+      baseApiUri: process.env.BASE_API_URI,
+      webSocketUri: process.env.WEB_SOCKET_URI,
+    },
+  },
   app: {
     baseURL: "/",
     head: {
-      title: "Pinpype Shop",
+      title: "Pinpype",
 
       meta: [
         {
           name: "description",
-          content: "The Pinpype Shop.",
+          content: "The Pinpype.",
         },
       ],
     },
@@ -53,12 +59,12 @@ export default defineNuxtConfig({
 
   viewport: {
     breakpoints: {
-      xs: 480,
-      sm: 640,
-      md: 768,
-      lg: 1024,
-      xl: 1280,
-      "2xl": 1536,
+      xs: 500,
+      sm: 720,
+      md: 900,
+      lg: 1200,
+      xl: 1440,
+      "2xl": 1680,
     },
   },
 

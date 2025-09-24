@@ -1,9 +1,11 @@
 <script setup lang="tsx">
-import dayjs from "dayjs";
-import Divider from "primevue/divider";
-import { useCartStore, type CartItem } from "~/store/cart";
-import { useFeatureStore } from "~/store/feature";
+import { useToast } from "@/lib/toast/useToast";
 import { Icon } from "@iconify/vue";
+import dayjs from "dayjs";
+import { apiPath } from "~/constants/api.constant";
+import type Response from "~/interfaces/models/response.model";
+import { type CartItem } from "~/store/cart";
+import { useFeatureStore } from "~/store/feature";
 
 type BillPaperProps = {
   orderRef: string;
@@ -12,6 +14,10 @@ type BillPaperProps = {
   totalPrice: number;
   paidAmount: number;
 };
+
+const { $shopFetch } = useNuxtApp();
+
+const { addToast } = useToast();
 
 const props = defineProps<BillPaperProps>();
 
@@ -38,12 +44,58 @@ onBeforeUnmount(() => {
 const totalPriceWithVat = computed(() => {
   return props.totalPrice + props.totalPrice * feature.laoVat.value;
 });
+
+async function printBill() {
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        const contentDisposition = res.headers.get("Content-Disposition") || "";
+        const match = contentDisposition.match(/filename="?(.+)"?/);
+        const filename = match ? match[1] : "receipt.pdf";
+
+        const url = URL.createObjectURL(res._data);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+
+    const res = await $shopFetch<Response<any>>(
+      apiPath.bill.print,
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+        method: "POST",
+        body: {
+          currentTime: currentTime.value,
+          ...props,
+        },
+      },
+      true,
+    );
+
+    handleResponse(res);
+  } catch (e) {
+    console.log(e);
+  } finally {
+  }
+}
 </script>
 <template>
   <div class="w-full flex justify-center">
     <div class="bill-paper px-4 py-3 trello-shadow w-fit relative" id="bill-paper">
       <button
-        @click="pdfGenerator.generatePdf('bill-content', 'bill-paper')"
+        @click="printBill"
         class="hover:scale-150 transition-all bg-red-500 p-2 flex trello-shadow border border-solid border-white rounded-full items-center justify-center text-white absolute left-[50%] bottom-15 -translate-x-1/2 -translate-y-1/2"
       >
         <Icon
@@ -154,13 +206,13 @@ const totalPriceWithVat = computed(() => {
                 </td>
               </tr>
 
-              <tr>
+              <!--   <tr>
                 <td class="text-left" colspan="3">Vat ({{ feature.laoVat.value * 100 }} %)</td>
                 <td class="text-right">
                   {{ feature.currencySymbol.value }}
                   {{ (props.totalPrice * feature.laoVat.value).toLocaleString() }}
                 </td>
-              </tr>
+              </tr> -->
 
               <tr>
                 <td class="text-left font-bold" colspan="3">Total</td>
@@ -171,7 +223,7 @@ const totalPriceWithVat = computed(() => {
 
               <tr>
                 <td class="text-left" colspan="3">Paid amount</td>
-                <td class="text-right">{{ props.paidAmount }}</td>
+                <td class="text-right">{{ props.paidAmount.toLocaleString() }}</td>
               </tr>
               <tr>
                 <td class="text-left" colspan="3">Change</td>

@@ -1,5 +1,5 @@
 <script setup lang="tsx">
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { apiPath } from "~/constants/api.constant";
 import { useCartStore, type CartItem } from "~/store/cart";
 import { Icon } from "@iconify/vue";
 import { useFeatureStore } from "~/store/feature";
@@ -40,7 +40,7 @@ const getExtraOptionTotal = computed(() => {
       <template v-if="data.base.product_image_path">
         <img
           class="md-shadow w-full h-full"
-          :src="`${apiBaseUrl}${apiPath.image.read}/products?q=${data.id}/compressed_${data.base.product_image_path}`"
+          :src="`${$config.app.baseApiUri}${apiPath.image.read}/products?q=${data.id}/compressed_${data.base.product_image_path}`"
         />
       </template>
       <template v-else>

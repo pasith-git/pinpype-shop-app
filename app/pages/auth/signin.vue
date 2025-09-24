@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import DynamicForm from "@/components/form/DynamicForm.vue";
 import Spinner01 from "@/components/loaders/Spinner01.vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 import { Icon } from "@iconify/vue";
 import message from "@/constants/message.constant";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import { signInSchema } from "@/schemas/auth.schema";
 import type { DynamicField } from "@/types/field";
+import { apiPath } from "~/constants/api.constant";
 
 const { addToast } = useToast();
 
-const { $shopFetch, $bpFetch } = useNuxtApp();
+const { $shopFetch, $bpFetch, $config } = useNuxtApp();
 
 const usernameSignInField = ref<DynamicField>({
   name: "username",
@@ -94,7 +94,7 @@ async function handleSignInSubmit(e: any) {
       <div class="sign-in-paper px-5 py-6 rounded m-auto w-[400px]">
         <div class="header">
           <div class="title flex items-center mb-2">
-            <div class="title text-[2rem] font-500">Pinpype Shop</div>
+            <div class="title text-[2rem] font-500">Pinpype</div>
           </div>
           <span class="text-xs font-light">Sign in !</span>
         </div>

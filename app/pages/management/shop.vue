@@ -1,25 +1,30 @@
 <script setup lang="tsx">
 import { fetchPaginatedData } from "#imports";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { apiPath } from "@/constants/api.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import type { DynamicField } from "@/types/field";
-import { createColumnHelper, type ColumnDef } from "@tanstack/vue-table";
+import { Icon } from "@iconify/vue";
+import { createColumnHelper } from "@tanstack/vue-table";
 import _ from "lodash";
 import { storeToRefs } from "pinia";
 import Checkbox from "primevue/checkbox";
-import Image from "primevue/image";
+import Dialog from "primevue/dialog";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
+import DynamicForm from "~/components/form/DynamicForm.vue";
+import Spinner01 from "~/components/loaders/Spinner01.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
 import { dateStr } from "~/constants/feature.constant";
 import message from "~/constants/message.constant";
 import { statusSelectors } from "~/interfaces/models/other.model";
-import type ShopTrackingUser from "~/interfaces/models/shopTrackingUser.model";
 import { shopTypeSelectors } from "~/interfaces/models/shop.model";
+import type ShopTrackingUser from "~/interfaces/models/shopTrackingUser.model";
+import { roleSelectors } from "~/interfaces/models/user.model";
+import { invitingUserSchema, removingUserSchema } from "~/schemas/feature.schema";
 import { createShopSchema, updateShopSchema } from "~/schemas/shop.schema";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
@@ -27,13 +32,6 @@ import { useSideBarStore } from "~/store/sidebar";
 import { dynamicFilter, dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
-import { Icon } from "@iconify/vue";
-import Dialog from "primevue/dialog";
-import { invitingUserSchema, removingUserSchema } from "~/schemas/feature.schema";
-import DynamicForm from "~/components/form/DynamicForm.vue";
-import Spinner01 from "~/components/loaders/Spinner01.vue";
-import { roleSelectors } from "~/interfaces/models/user.model";
-import { useClipboard } from "@vueuse/core";
 
 const windowSize = useWindowSize();
 
@@ -53,7 +51,7 @@ const isRoleAllowed = ref(true);
 
 const { addToast } = useToast();
 
-const { $shopFetch, $nuxtSocket } = useNuxtApp();
+const { $shopFetch, $nuxtSocket, $config } = useNuxtApp();
 
 const isCreating = ref(false);
 const isUpdating = ref(false);
@@ -255,6 +253,7 @@ const getShopLinkColumn = columnHelper.accessor("get_shop_link", {
         style: { display: "flex", width: "full", justifyContent: "center" },
         onClick: (e: MouseEvent) => {
           e.stopPropagation();
+          addToast(`Shop link copied to clipboard`, "success");
           const text = `http://128.199.225.101:3000/preview?shop_code=${row.original.shop_tracking.shop_code}`;
           if (navigator.clipboard && window.isSecureContext) {
             return navigator.clipboard.writeText(text);
@@ -269,7 +268,6 @@ const getShopLinkColumn = columnHelper.accessor("get_shop_link", {
             document.execCommand("copy");
             document.body.removeChild(textarea);
           }
-          addToast(`Shop link copied to clipboard`, "success");
         },
       },
       [
@@ -347,7 +345,7 @@ const nameFilter = useRefRef<DynamicField>({
   label: "Name",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -358,7 +356,7 @@ const descriptionFilter = useRefRef<DynamicField>({
   label: "Description",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -371,7 +369,7 @@ const createdAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -384,7 +382,7 @@ const updatedAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -593,7 +591,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 
     isCreating.value = true;
 
-    const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.shop.create, {
+    const res = await $shopFetch<Response<any>>(apiPath.shop.create, {
       onRefresh(res: any) {
         handleResponse(res);
       },
@@ -640,24 +638,21 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       }
     }
     isUpdating.value = true;
-    const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.shop.main + "/" + idActiveUpdated.value,
-      {
-        onRefresh(res: any) {
-          handleResponse(res);
-        },
-        onFailed(res: any) {
-          addToast(JSON.stringify(res._data?.errors), "error");
-        },
-        method: "PUT",
-        body: {
-          shop_package_payment_id: route.params.pid,
-          name: safeGet(() => e.name, undefined),
-          type: safeGet(() => e.type.id, undefined),
-          status: safeGet(() => e.status.id, undefined),
-        },
+    const res = await $shopFetch<Response<any>>(apiPath.shop.main + "/" + idActiveUpdated.value, {
+      onRefresh(res: any) {
+        handleResponse(res);
       },
-    );
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "PUT",
+      body: {
+        shop_package_payment_id: route.params.pid,
+        name: safeGet(() => e.name, undefined),
+        type: safeGet(() => e.type.id, undefined),
+        status: safeGet(() => e.status.id, undefined),
+      },
+    });
 
     handleResponse(res);
   } finally {
@@ -706,22 +701,19 @@ async function handleDeleteOne(index: number) {
       }
     }
 
-    const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.shop.main + "/" + data.value[index]?.id,
-      {
-        method: "PUT",
-        body: {
-          shop_package_payment_id: route.params.pid,
-          status: "inactive",
-        },
-        onRefresh(res: any) {
-          handleResponse(res);
-        },
-        onFailed(res: any) {
-          addToast(JSON.stringify(res._data?.errors), "error");
-        },
+    const res = await $shopFetch<Response<any>>(apiPath.shop.main + "/" + data.value[index]?.id, {
+      method: "PUT",
+      body: {
+        shop_package_payment_id: route.params.pid,
+        status: "inactive",
       },
-    );
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+    });
     handleResponse(res);
   } finally {
   }
@@ -738,7 +730,7 @@ async function handleDeleteAll(indexes: number[]) {
         addToast(JSON.stringify(res.errors), "error");
       }
     }
-    const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.shop.main + "/multiple", {
+    const res = await $shopFetch<Response<any>>(apiPath.shop.main + "/multiple", {
       body: {
         shop_package_payment_id: route.params.pid,
         items: data.value
@@ -1004,7 +996,7 @@ async function handleInvitingUserSubmit(e: any) {
     const roleNames = (e.roles as typeof roleSelectors).map((v) => v.name).join(", ");
 
     const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + invitingUserDialogvisible.value
+      invitingUserDialogvisible.value
         ? apiPath.features.invitingUsers
         : apiPath.features.removingUsers,
       {

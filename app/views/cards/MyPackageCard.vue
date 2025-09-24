@@ -103,7 +103,7 @@ watch(
         @click="router.push({ path: `/center/${props.shop_package_payment?.id}` })"
         class="p-2 text-center w-full rounded-md bg-[#F4F5F9] border border-[#E0E1E9] border-solid hover:text-green-700 hover:border-green-500 transition-all"
       >
-        {{ "ຈັດການ" }}
+        {{ "Manage" }}
       </button>
     </div>
   </div>

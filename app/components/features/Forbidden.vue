@@ -3,13 +3,13 @@ import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import { Icon } from "@iconify/vue";
 import Button from "primevue/button";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { apiPath } from "~/constants/api.constant";
 
 const { addToast } = useToast();
 const emits = defineEmits(["hide"]);
 
 async function handleLogout() {
-  const resLogout = await $fetch<Response<any>>(apiBaseUrl + apiPath.auth.logout, {
+  const resLogout = await $fetch<Response<any>>(apiPath.auth.logout, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",

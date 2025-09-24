@@ -1,7 +1,6 @@
 <script setup lang="tsx">
 import { fetchPaginatedData } from "#imports";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
@@ -15,6 +14,7 @@ import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
+import { apiPath } from "~/constants/api.constant";
 import { dateStr } from "~/constants/feature.constant";
 import message from "~/constants/message.constant";
 import type Brand from "~/interfaces/models/brand.model";
@@ -46,7 +46,7 @@ let worker: Worker | null = null;
 
 const { addToast } = useToast();
 
-const { $shopFetch, $nuxtSocket } = useNuxtApp();
+const { $shopFetch, $nuxtSocket, $config } = useNuxtApp();
 
 const isCreating = ref(false);
 const isUpdating = ref(false);
@@ -301,7 +301,7 @@ const mainColumns = computed(() => [
             preview: true,
             width: "30px",
             height: "30px",
-            src: `${apiBaseUrl}${apiPath.image.read}/product-brands?q=${info.row.original.id}/compressed_${info.getValue()}`,
+            src: `${$config.app.baseApiUri}${apiPath.image.read}/product-brands?q=${info.row.original.id}/compressed_${info.getValue()}`,
           })
         : h(Null),
     header: "Logo image path",
@@ -330,7 +330,7 @@ const nameFilter = useRefRef<DynamicField>({
   label: "Name",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -341,7 +341,7 @@ const descriptionFilter = useRefRef<DynamicField>({
   label: "Description",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -354,7 +354,7 @@ const createdAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -367,7 +367,7 @@ const updatedAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -550,7 +550,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 
     isCreating.value = true;
 
-    const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.brand.main, {
+    const res = await $shopFetch<Response<any>>(apiPath.brand.main, {
       onRefresh(res: any) {
         handleResponse(res);
       },
@@ -621,29 +621,26 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       }
     }
     isUpdating.value = true;
-    const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.brand.main + "/" + idActiveUpdated.value,
-      {
-        onRefresh(res: any) {
-          handleResponse(res);
-        },
-        onFailed(res: any) {
-          addToast(JSON.stringify(res._data?.errors), "error");
-        },
-        method: "PUT",
-        body: {
-          name: e.name || undefined,
-          description: e.description || undefined,
-          clear_description: descriptionField.value.value.isNull,
-          shop_package_payment_id: route.params.pid,
-        },
+    const res = await $shopFetch<Response<any>>(apiPath.brand.main + "/" + idActiveUpdated.value, {
+      onRefresh(res: any) {
+        handleResponse(res);
       },
-    );
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "PUT",
+      body: {
+        name: e.name || undefined,
+        description: e.description || undefined,
+        clear_description: descriptionField.value.value.isNull,
+        shop_package_payment_id: route.params.pid,
+      },
+    });
 
     if (logoImageField.value.value.isNull) {
       if (logoImageField.value.value.defaultValue) {
         const resDeletedImage = await $shopFetch<Response<any>>(
-          apiBaseUrl + apiPath.brand.main + "/" + idActiveUpdated.value,
+          apiPath.brand.main + "/" + idActiveUpdated.value,
           {
             ignoreResponseError: true,
             method: "PUT",
@@ -659,7 +656,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
         const formData = new FormData();
         formData.append("image", e["logo-image"]);
         const resUploaded = await $shopFetch<Response<any>>(
-          apiBaseUrl + apiPath.brand.main + "/" + idActiveUpdated.value + "/image",
+          apiPath.brand.main + "/" + idActiveUpdated.value + "/image",
           {
             ignoreResponseError: true,
             method: "POST",
@@ -685,7 +682,7 @@ function handleUpdatedFormOnUpdatingData(e: any) {
   logoImageField.update(
     "defaultValue",
     updatedData?.logo_image_path
-      ? `${apiBaseUrl}${apiPath.image.read}/product-brands?q=${updatedData?.id}/original_${updatedData?.logo_image_path}`
+      ? `${$config.app.baseApiUri}${apiPath.image.read}/product-brands?q=${updatedData?.id}/original_${updatedData?.logo_image_path}`
       : "",
   );
   logoImageField.update("canBeNull", true);
@@ -705,23 +702,20 @@ async function handleDeleteOne(index: number) {
       }
     }
 
-    const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.brand.main + "/" + data.value[index]?.id,
-      {
-        method: "PUT",
-        body: {
-          shop_package_payment_id: route.params.pid,
-          is_deleted: true,
-          clear_logo_image_path: true,
-        },
-        onRefresh(res: any) {
-          handleResponse(res);
-        },
-        onFailed(res: any) {
-          addToast(JSON.stringify(res._data?.errors), "error");
-        },
+    const res = await $shopFetch<Response<any>>(apiPath.brand.main + "/" + data.value[index]?.id, {
+      method: "PUT",
+      body: {
+        shop_package_payment_id: route.params.pid,
+        is_deleted: true,
+        clear_logo_image_path: true,
       },
-    );
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+    });
     handleResponse(res);
   } finally {
   }
@@ -739,7 +733,7 @@ async function handleDeleteAll(indexes: number[]) {
         addToast(JSON.stringify(res.errors), "error");
       }
     }
-    const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.brand.main + "/multiple", {
+    const res = await $shopFetch<Response<any>>(apiPath.brand.main + "/multiple", {
       body: {
         shop_package_payment_id: route.params.pid,
         items: data.value
@@ -840,8 +834,8 @@ const columnCount = computed(() => {
             ref="dataTableRef"
             sort-mode="attached"
             id="tsd-management"
-            create-form-title="ເພີ່ມຂໍ້ມູນ"
-            update-form-title="ອັບເດດຂໍ້ມູນ"
+            create-form-title="Add"
+            update-form-title="Update"
             :rows="data"
             :rowStatus
             :columns="mainColumns"

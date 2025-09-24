@@ -1,6 +1,6 @@
-import { apiPath } from "@/constants/api.constant";
 import type Response from "@/interfaces/models/response.model";
 import { defineStore } from "pinia";
+import { apiPath } from "~/constants/api.constant";
 import type Menu from "~/interfaces/models/menu.model";
 import { generateMenu } from "~/utils/menu";
 

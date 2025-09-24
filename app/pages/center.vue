@@ -70,7 +70,7 @@ const {
   }),
 );
 
-const myShops = ref<ShopTrackingUser[]>([]);
+const myShops = ref<ShopTrackingUser[]>();
 
 const {
   data: myShopData,
@@ -131,18 +131,18 @@ async function onAcceptingShop(inputData: Shop) {
       <div class="go-to-cards mt-4">
         <div class="menus mb-3 font-bold text-lg">My shops</div>
         <div
-          class="grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-4 2xl-grid-cols-6 md:gap-x-3"
+          class="grid gap-3 xs-grid-cols-1 sm-grid-cols-2 md-grid-cols-3 lg-grid-cols-5 2xl-grid-cols-6 gap-x-3"
         >
           <ShopCard
             @onAcceptingShop="onAcceptingShop"
             v-bind="myShop"
-            v-for="(myShop, index) in myShops"
+            v-for="(myShop, index) in myShops || []"
             :key="index"
             :no="index + 1"
           />
         </div>
         <NuxtLink
-          v-if="myShops.length === 0"
+          v-if="myShops !== undefined && myShops.length === 0"
           :to="`/management/shops/${route.params.pid}`"
           class="rounded-lg bg-blue-500 px-4 py-2 text-white font-medium shadow-md hover:bg-blue-600 hover:shadow-lg transition mt-3"
         >
@@ -152,7 +152,7 @@ async function onAcceptingShop(inputData: Shop) {
       <div class="go-to-cards">
         <div class="menus mb-3 font-bold text-lg mt-5">Menus</div>
         <div
-          class="grid gap-3 sm-grid-cols-1 md-grid-cols-2 lg-grid-cols-4 2xl-grid-cols-6 md:gap-x-3"
+          class="grid gap-3 xs-grid-cols-1 sm-grid-cols-2 md-grid-cols-3 lg-grid-cols-5 2xl-grid-cols-6 gap-x-3"
         >
           <MenuCard v-bind="menu" v-for="(menu, index) in menus" :key="index" :no="index + 1" />
         </div>

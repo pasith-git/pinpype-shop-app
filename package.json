@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "nuxt build --no-deprecation",
-    "dev": "nuxt dev",
+    "clean": "rm -rf .nuxt v1.0 || true",
+    "build": "npm run clean && nuxt build --no-deprecation",
+    "dev": "npm run clean && nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"

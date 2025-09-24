@@ -48,7 +48,7 @@ onMounted(() => {
         <!-- <div class="lang-dropdown mr-3">
           <LangDropdown />
         </div> -->
-        <div class="mr-3 font-bold text-white">LA</div>
+        <!-- <div class="mr-3 font-bold text-white">LA</div> -->
         <VDropdown :distance="5" :skidding="-65" ref="vDropdownRef" auto-hide>
           <button class="user-options flex items-center text-white">
             <span class="i-fa6-regular:circle-user text-2xl" />

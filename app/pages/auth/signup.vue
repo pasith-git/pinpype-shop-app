@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import DynamicForm from "@/components/form/DynamicForm.vue";
-import { apiPath } from "@/constants/api.constant";
 import message from "@/constants/message.constant";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
@@ -8,6 +7,7 @@ import { signUpSchema } from "@/schemas/auth.schema";
 import type { DynamicField } from "@/types/field";
 import Spinner01 from "~/components/loaders/Spinner01.vue";
 import NoPermissionAllowed from "~/components/NoPermissionAllowed.vue";
+import { apiPath } from "~/constants/api.constant";
 import { useFeatureStore } from "~/store/feature";
 import { usePreAuthStore } from "~/store/preAuth";
 

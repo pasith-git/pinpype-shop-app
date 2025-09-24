@@ -1,7 +1,6 @@
 <script setup lang="tsx">
 import { fetchPaginatedData } from "#imports";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
@@ -13,8 +12,10 @@ import Checkbox from "primevue/checkbox";
 import Image from "primevue/image";
 import Breadcrumb from "~/components/Breadcrumb.vue";
 import Null from "~/components/feature/Null.vue";
+import TrueOrFalse from "~/components/features/TrueOrFalse.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import { useRefRef } from "~/composables/useRefRef";
+import { apiPath } from "~/constants/api.constant";
 import { dateStr } from "~/constants/feature.constant";
 import message from "~/constants/message.constant";
 import type Brand from "~/interfaces/models/brand.model";
@@ -49,7 +50,7 @@ let worker: Worker | null = null;
 
 const { addToast } = useToast();
 
-const { $shopFetch, $nuxtSocket } = useNuxtApp();
+const { $shopFetch, $nuxtSocket, $config } = useNuxtApp();
 
 const isCreating = ref(false);
 const isUpdating = ref(false);
@@ -206,6 +207,7 @@ const mainColumns = computed(() => [
     footer: (props) => props.column.id,
     size: screenWidth * 0.15,
   }),
+
   columnHelper.accessor((row) => row.readable_created_at, {
     id: "created_at",
     cell: (info) => info.getValue() || h(Null),
@@ -278,7 +280,7 @@ const nameFilter = useRefRef<DynamicField>({
   label: "Name",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -289,7 +291,7 @@ const descriptionFilter = useRefRef<DynamicField>({
   label: "Description",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -302,7 +304,7 @@ const createdAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -315,7 +317,7 @@ const updatedAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -610,7 +612,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 
     isCreating.value = true;
 
-    const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.baseProduct.main, {
+    const res = await $shopFetch<Response<any>>(apiPath.baseProduct.main, {
       onRefresh(res: any) {
         handleResponse(res);
       },
@@ -666,7 +668,7 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
     }
     isUpdating.value = true;
     const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.baseProduct.main + "/" + idActiveUpdated.value,
+      apiPath.baseProduct.main + "/" + idActiveUpdated.value,
       {
         onRefresh(res: any) {
           handleResponse(res);
@@ -742,7 +744,7 @@ async function handleDeleteOne(index: number) {
     }
 
     const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.baseProduct.main + "/" + data.value[index]?.id,
+      apiPath.baseProduct.main + "/" + data.value[index]?.id,
       {
         method: "PUT",
         body: {
@@ -773,27 +775,24 @@ async function handleDeleteAll(indexes: number[]) {
         addToast(JSON.stringify(res.errors), "error");
       }
     }
-    const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.baseProduct.main + "/multiple",
-      {
-        body: {
-          shop_package_payment_id: route.params.pid,
-          items: data.value
-            .filter((_, index) => indexes.includes(index))
-            .map((value) => ({
-              id: value.id,
-              is_deleted: true,
-            })),
-        },
-        onRefresh(res: any) {
-          handleResponse(res);
-        },
-        onFailed(res: any) {
-          addToast(JSON.stringify(res._data?.errors), "error");
-        },
-        method: "PUT",
+    const res = await $shopFetch<Response<any>>(apiPath.baseProduct.main + "/multiple", {
+      body: {
+        shop_package_payment_id: route.params.pid,
+        items: data.value
+          .filter((_, index) => indexes.includes(index))
+          .map((value) => ({
+            id: value.id,
+            is_deleted: true,
+          })),
       },
-    );
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "PUT",
+    });
     handleResponse(res);
   } finally {
   }
@@ -942,8 +941,8 @@ const columnCount = computed(() => {
             ref="dataTableRef"
             sort-mode="attached"
             id="tsd-management"
-            create-form-title="ເພີ່ມຂໍ້ມູນ"
-            update-form-title="ອັບເດດຂໍ້ມູນ"
+            create-form-title="Add"
+            update-form-title="Update"
             :rows="data"
             :rowStatus
             :columns="mainColumns"

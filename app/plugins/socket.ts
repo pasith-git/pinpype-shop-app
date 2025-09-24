@@ -2,6 +2,7 @@ import { defineNuxtPlugin } from "#app";
 import { useTemp } from "~/store/temp";
 
 export default defineNuxtPlugin((nuxtApp) => {
+  const config = useRuntimeConfig();
   const webSocketUrl = process.env.NODE_ENV === "production" ? "128.199.225.101" : "localhost";
   const webSocketPort = process.env.NODE_ENV === "production" ? "8080/shop" : "8080";
   const temp = useTemp();

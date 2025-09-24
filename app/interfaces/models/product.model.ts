@@ -15,4 +15,5 @@ export default interface Product extends DataTable {
   product_brand?: Brand;
   product_category?: Category;
   product_type?: ProductType;
+  is_active: boolean | string;
 }

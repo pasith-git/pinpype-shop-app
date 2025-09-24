@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import { Icon } from "@iconify/vue";
 import SpeedDial from "primevue/speeddial";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { apiPath } from "~/constants/api.constant";
 import type ProductStock from "~/interfaces/models/productStock.model";
 import { useCartStore } from "~/store/cart";
 import { useCartEditOrderStore } from "~/store/cartEditOrder";
@@ -24,7 +24,7 @@ type OrderCardProps = {
 const props = defineProps<OrderCardProps>();
 
 const { addToast } = useToast();
-const { $shopFetch, $nuxtSocket } = useNuxtApp();
+const { $shopFetch, $nuxtSocket, $config } = useNuxtApp();
 
 const featureStore = useFeatureStore();
 const cart = storeToRefs(props.cartStore);
@@ -163,7 +163,7 @@ function handleOnClearOrderCard(data: any) {
               image-class="w-full rounded overflow-hidden"
               :preview="true"
               height="200"
-              :src="`${apiBaseUrl}${apiPath.image.read}/product-galleries?q=${pg.id}/compressed_${pg.image_path}`"
+              :src="`${$config.app.baseApiUri}${apiPath.image.read}/product-galleries?q=${pg.id}/compressed_${pg.image_path}`"
             />
           </div>
         </div>
@@ -278,7 +278,7 @@ function handleOnClearOrderCard(data: any) {
       <template v-if="data.product_image_path">
         <img
           class="h-full w-full object-fit rounded-md md-shadow"
-          :src="`${apiBaseUrl}${apiPath.image.read}/products?q=${data.id}/compressed_${data.product_image_path}`"
+          :src="`${$config.app.baseApiUri}${apiPath.image.read}/products?q=${data.id}/compressed_${data.product_image_path}`"
         />
       </template>
       <template v-else>
@@ -314,12 +314,7 @@ function handleOnClearOrderCard(data: any) {
         {{ `${feature.currencySymbol.value} ${data.price.toLocaleString()}` }}</span
       >
     </div>
-    <template
-      v-if="
-        cart.status.value !== 'pending' &&
-        props.data.quantity > cartStore.getActiveQuantity(props.data)
-      "
-    >
+    <template v-if="cart.status.value !== 'pending'">
       <button
         type="button"
         v-if="!isAdded"
@@ -392,13 +387,6 @@ function handleOnClearOrderCard(data: any) {
       <div class="h-[35px] btn-active w-full text-center transition-all mt-2">
         <div class="flex h-full items-center bg-[#F7CB18] justify-center font-bold">
           Clearing order...
-        </div>
-      </div>
-    </template>
-    <template v-if="!(props.data.quantity > cartStore.getActiveQuantity(props.data))">
-      <div class="h-[35px] btn-active w-full text-center transition-all mt-2">
-        <div class="flex h-full items-center bg-green-500 text-white justify-center font-bold">
-          Full
         </div>
       </div>
     </template>

@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import { fetchPaginatedData } from "#imports";
 import DataTable, { type RowStatus } from "@/components/table/DataTable.vue";
-import { apiBaseUrl, apiPath } from "@/constants/api.constant";
+import { apiPath } from "@/constants/api.constant";
 import dayjs from "@/helpers/dayjs.helper";
 import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
@@ -53,7 +53,7 @@ const isRoleAllowed = ref(true);
 
 const { addToast } = useToast();
 
-const { $shopFetch, $nuxtSocket } = useNuxtApp();
+const { $shopFetch, $nuxtSocket, $config } = useNuxtApp();
 
 const isCreating = ref(false);
 const isUpdating = ref(false);
@@ -293,7 +293,7 @@ const nameFilter = useRefRef<DynamicField>({
   label: "Name",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -304,7 +304,7 @@ const descriptionFilter = useRefRef<DynamicField>({
   label: "Description",
   value: "",
   inputAttributes: {
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -317,7 +317,7 @@ const createdAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -330,7 +330,7 @@ const updatedAtFilter = useRefRef<DynamicField>({
   inputAttributes: {
     showTime: true,
     selectionMode: "range",
-    placeholder: "ປ້ອນຂໍ້ມູນ",
+    placeholder: "Fill in a field",
     class: "h-[40px]",
   },
 });
@@ -509,7 +509,7 @@ async function handleCreatedFormFieldsSubmit(e: any) {
 
     isCreating.value = true;
 
-    const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.user.create, {
+    const res = await $shopFetch<Response<any>>(apiPath.user.create, {
       onRefresh(res: any) {
         handleResponse(res);
       },
@@ -556,24 +556,21 @@ async function handleUpdatedFormFieldsSubmit(e: any) {
       }
     }
     isUpdating.value = true;
-    const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.user.main + "/" + idActiveUpdated.value,
-      {
-        onRefresh(res: any) {
-          handleResponse(res);
-        },
-        onFailed(res: any) {
-          addToast(JSON.stringify(res._data?.errors), "error");
-        },
-        method: "PUT",
-        body: {
-          shop_package_payment_id: route.params.pid,
-          name: safeGet(() => e.name, undefined),
-          type: safeGet(() => e.type.id, undefined),
-          status: safeGet(() => e.status.id, undefined),
-        },
+    const res = await $shopFetch<Response<any>>(apiPath.user.main + "/" + idActiveUpdated.value, {
+      onRefresh(res: any) {
+        handleResponse(res);
       },
-    );
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+      method: "PUT",
+      body: {
+        shop_package_payment_id: route.params.pid,
+        name: safeGet(() => e.name, undefined),
+        type: safeGet(() => e.type.id, undefined),
+        status: safeGet(() => e.status.id, undefined),
+      },
+    });
 
     handleResponse(res);
   } finally {
@@ -622,22 +619,19 @@ async function handleDeleteOne(index: number) {
       }
     }
 
-    const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + apiPath.user.main + "/" + data.value[index]?.id,
-      {
-        method: "PUT",
-        body: {
-          shop_package_payment_id: route.params.pid,
-          status: "inactive",
-        },
-        onRefresh(res: any) {
-          handleResponse(res);
-        },
-        onFailed(res: any) {
-          addToast(JSON.stringify(res._data?.errors), "error");
-        },
+    const res = await $shopFetch<Response<any>>(apiPath.user.main + "/" + data.value[index]?.id, {
+      method: "PUT",
+      body: {
+        shop_package_payment_id: route.params.pid,
+        status: "inactive",
       },
-    );
+      onRefresh(res: any) {
+        handleResponse(res);
+      },
+      onFailed(res: any) {
+        addToast(JSON.stringify(res._data?.errors), "error");
+      },
+    });
     handleResponse(res);
   } finally {
   }
@@ -654,7 +648,7 @@ async function handleDeleteAll(indexes: number[]) {
         addToast(JSON.stringify(res.errors), "error");
       }
     }
-    const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.user.main + "/multiple", {
+    const res = await $shopFetch<Response<any>>(apiPath.user.main + "/multiple", {
       body: {
         shop_package_payment_id: route.params.pid,
         items: data.value
@@ -893,7 +887,7 @@ async function handleInvitingUserSubmit(e: any) {
     const roleNames = (e.roles as typeof roleSelectors).map((v) => v.name).join(", ");
 
     const res = await $shopFetch<Response<any>>(
-      apiBaseUrl + invitingUserDialogvisible.value
+      invitingUserDialogvisible.value
         ? apiPath.features.invitingUsers
         : apiPath.features.removingUsers,
       {

@@ -3,7 +3,7 @@ import type Response from "@/interfaces/models/response.model";
 import { useToast } from "@/lib/toast/useToast";
 import { Icon } from "@iconify/vue";
 import Button from "primevue/button";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { apiPath } from "~/constants/api.constant";
 import { resetPasswordUserSchema } from "~/schemas/user.schema";
 import type { DynamicField } from "~/types/field";
 import DynamicForm from "../form/DynamicForm.vue";
@@ -54,7 +54,7 @@ function handleResetPasswordChange(e: any) {
 }
 
 async function handleResetPassword(e: any) {
-  const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.auth.resetPassword, {
+  const res = await $shopFetch<Response<any>>(apiPath.auth.resetPassword, {
     ignoreResponseError: true,
     method: "post",
     credentials: "include",

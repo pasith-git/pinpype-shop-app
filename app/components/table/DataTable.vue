@@ -25,7 +25,7 @@ import Popover from "primevue/popover";
 import Select from "primevue/select";
 import { useConfirm } from "primevue/useconfirm";
 import { computed, ref, TransitionGroup } from "vue";
-import createWorker from "~/assets/workers/worker?worker";
+import createWorker from "~/workers/worker?worker";
 import message from "~/constants/message.constant";
 import { useFeatureStore } from "~/store/feature";
 import type { DynamicField } from "~/types/field";
@@ -293,7 +293,7 @@ const deleteAllForverConfirm = useConfirm();
 const requireDeleteOneConfirmation = () => {
   deleteOneConfirm.require({
     group: "headless",
-    header: "ແນ່ໃຈບໍ່?",
+    header: "Are you sure?",
     message: "ຢືນຢັນດຳເນີນການ.",
     accept: () => {
       emits("deleteOne", activeRowIndex.value);
@@ -307,7 +307,7 @@ const requireDeleteOneConfirmation = () => {
 const requireDeleteAllConfirmation = () => {
   deleteAllConfirm.require({
     group: "headless",
-    header: "ແນ່ໃຈບໍ່?",
+    header: "Are you sure?",
     message: "ຢືນຢັນດຳເນີນການ.",
     accept: () => {
       emits(
@@ -324,7 +324,7 @@ const requireDeleteAllConfirmation = () => {
 const requireDeleteOneForeverConfirmation = () => {
   deleteOneForeverConfirm.require({
     group: "headless",
-    header: "ແນ່ໃຈບໍ່? (The item will be deleted forever)",
+    header: "Are you sure? (The item will be deleted forever)",
     message: "ຢືນຢັນດຳເນີນການ.",
     accept: () => {
       emits("deleteOneForever", activeRowIndex.value);
@@ -338,7 +338,7 @@ const requireDeleteOneForeverConfirmation = () => {
 const requireDeleteAllForeverConfirmation = () => {
   deleteAllForverConfirm.require({
     group: "headless",
-    header: "ແນ່ໃຈບໍ່? (The item will be deleted forever)",
+    header: "Are you sure? (The item will be deleted forever)",
     message: "ຢືນຢັນດຳເນີນການ.",
     accept: () => {
       emits(
@@ -627,7 +627,7 @@ async function handleCopy(text: string) {
   <!-- reset phrase -->
   <Popover ref="isResetPopperOpen">
     <div class="w-[7rem] text-sm font-bold">
-      <div class="title">ແນ່ໃຈບໍ່?</div>
+      <div class="title">Are you sure?</div>
       <Button
         size="small"
         class="mt-2 !p-[4px] w-auto !color-[var(--default-failed)]"
@@ -755,7 +755,6 @@ async function handleCopy(text: string) {
     <template #container="{ message, acceptCallback, rejectCallback }">
       <div class="flex flex-col items-center p-8 bg-surface-0 dark:bg-surface-900 rounded">
         <span class="font-bold text-2xl block mb-2 mt-6">{{ message.header }}</span>
-        <div class="mb-0">{{ message.message }}</div>
         <div class="flex items-center gap-2 mt-6">
           <Button label="Delete" @click="acceptCallback" severity="danger"></Button>
           <Button label="Cancel" outlined @click="rejectCallback" severity="warn"></Button>
@@ -950,7 +949,7 @@ async function handleCopy(text: string) {
               }"
             >
               <Icon icon="fa-solid:filter"></Icon>
-              <span>ຄົ້ນຫາຂໍ້ມູນ</span>
+              <span>Search</span>
             </Button>
             <template #popper>
               <div
@@ -963,7 +962,7 @@ async function handleCopy(text: string) {
                 >
                   <Icon icon="fa-solid:times" />
                 </button>
-                <span class="font-medium block mb-2">ຄົ້ນຫາຂໍ້ມູນ</span>
+                <span class="font-medium block mb-2">Search</span>
                 <DynamicForm
                   :fieldList="fieldsFilter"
                   @input-change="handleFieldFilterChange"
@@ -1138,7 +1137,7 @@ async function handleCopy(text: string) {
                 height: '60px',
               }"
             >
-              <div class="actions td-cell" v-if="!disabledAction && !isFullscreen">ຈັດການ</div>
+              <div class="actions td-cell" v-if="!disabledAction && !isFullscreen">Actions</div>
               <template v-for="(header, index) in headerGroup.headers" :key="header.id">
                 <div
                   :class="[header.id, `td-cell`]"
@@ -1241,7 +1240,7 @@ async function handleCopy(text: string) {
                 <!-- <pre>{{ typeof header.column.columnDef.header }}</pre> -->
               </template>
               <div class="right-actions td-cell w-auto" v-if="!disabledAction && !isFullscreen">
-                Edit
+                Actions
               </div>
             </div>
           </div>
@@ -1488,6 +1487,10 @@ async function handleCopy(text: string) {
   min-width: 120px !important;
 }
 
+.td-cell.is_active {
+  justify-content: center;
+}
+
 .td-cell.is_active,
 .td-cell.actions,
 .td-cell.right-actions,
@@ -1495,6 +1498,7 @@ async function handleCopy(text: string) {
 .td-cell.select,
 .td-cell.invite_user,
 .td-cell.remove_user,
+.td-cell.print_bill,
 .td-cell.expand {
   width: 80px !important;
   min-width: 80px !important;

@@ -23,7 +23,7 @@ import EllipsisPagination from "~/components/pagination/EllipsisPagination.vue";
 import PreLoad from "~/components/PreLoad.vue";
 import type { RowStatus } from "~/components/table/DataTable.vue";
 import TriDot from "~/components/TriDot.vue";
-import { apiBaseUrl, apiPath } from "~/constants/api.constant";
+import { apiPath } from "~/constants/api.constant";
 import { dateStr } from "~/constants/feature.constant";
 import message from "~/constants/message.constant";
 import {
@@ -298,6 +298,7 @@ async function handleSearchDataSubmit() {
       query: {
         filter_equal_by_shop_package_payment_id: route.params.pid,
         filter_equal_by_shop_tracking_id: route.params.sid,
+        filter_equal_by_is_active: true,
       },
       onRefresh(res: any) {
         handleResponse(res);
@@ -521,7 +522,7 @@ const requirePayConfirmation = (event: any, isCancelled?: boolean) => {
       payLoading.value = true;
       try {
         if (!cart.orderRef.value) {
-          const res = await $shopFetch<Response<any>>(apiBaseUrl + apiPath.features.sellProducts, {
+          const res = await $shopFetch<Response<any>>(apiPath.features.sellProducts, {
             ignoreResponseError: true,
             method: "POST",
             body: {
@@ -560,7 +561,7 @@ const requirePayConfirmation = (event: any, isCancelled?: boolean) => {
           }
         } else {
           const res = await $shopFetch<Response<any>>(
-            apiBaseUrl + apiPath.features.order + "/" + encodeURIComponent(cart.orderRef.value),
+            apiPath.features.order + "/" + encodeURIComponent(cart.orderRef.value),
             {
               ignoreResponseError: true,
               method: "PUT",
@@ -735,7 +736,7 @@ const toggleHelpOP = (event) => {
         :dismissable="false"
         :modal="false"
         v-model:visible="drawerSelectionVisible"
-        :header="`Calculator`"
+        :header="`The order`"
         position="right"
         class="!w-[35rem]"
       >
@@ -825,13 +826,13 @@ const toggleHelpOP = (event) => {
                   {{ cart.totalPrice.value.toLocaleString() }}</span
                 >
               </div>
-              <div class="text-lg flex">
+              <!-- <div class="text-lg flex">
                 <span class="grow">Vat ({{ feature.laoVat.value * 100 }} %)</span>
                 <span>
                   {{ feature.currencySymbol.value }}
                   {{ (cart.totalPrice.value * feature.laoVat.value).toLocaleString() }}</span
                 >
-              </div>
+              </div> -->
               <div class="text-lg flex">
                 <span class="grow">Total</span>
                 <span>
@@ -844,7 +845,7 @@ const toggleHelpOP = (event) => {
                   }}</span
                 >
               </div>
-              <div class="text-lg flex">
+              <div class="text-lg flex text-green-500">
                 <span class="grow">Paid amount</span>
                 <span>
                   {{ feature.currencySymbol.value }}
