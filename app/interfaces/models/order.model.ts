@@ -57,6 +57,7 @@ export interface OrderItem extends DataTable {
   order: Order;
   product: ProductStock;
   order_item_extra_options: OrderItemExtraOption[];
+  total_price?: number;
 }
 
 export interface OrderItemExtraOption extends DataTable {

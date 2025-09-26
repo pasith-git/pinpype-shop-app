@@ -1,8 +1,12 @@
 <script setup lang="tsx">
 import { Icon } from "@iconify/vue";
-import dayjs from "dayjs";
+import { apiPath } from "~/constants/api.constant";
 import type { Order } from "~/interfaces/models/order.model";
+import type Response from "~/interfaces/models/response.model";
 import { useFeatureStore } from "~/store/feature";
+import { useToast } from "@/lib/toast/useToast";
+import dayjs from "@/helpers/dayjs.helper";
+import { dateStr } from "~/constants/feature.constant";
 
 type BillPaperProps = {
   data: Order;
@@ -14,21 +18,9 @@ const featureStore = useFeatureStore();
 const feature = storeToRefs(featureStore);
 const pdfGenerator = usePdfGenerator();
 
-const currentTime = ref<string>(dayjs().format("MM/DD/YYYY hh:mm A"));
+const { $shopFetch } = useNuxtApp();
 
-let intervalId: ReturnType<typeof setInterval>;
-
-const updateTime = (): void => {
-  currentTime.value = dayjs().format("MM/DD/YYYY hh:mm A");
-};
-
-onMounted(() => {
-  intervalId = setInterval(updateTime, 1000);
-});
-
-onBeforeUnmount(() => {
-  clearInterval(intervalId);
-});
+const { addToast } = useToast();
 
 const totalPriceWithoutVat = computed(() => {
   return props.data.order_items.reduce((sum, item) => {
@@ -42,12 +34,64 @@ const totalPriceWithoutVat = computed(() => {
     return sum + baseTotal + extrasTotal * item.quantity;
   }, 0);
 });
+
+async function printBill() {
+  try {
+    function handleResponse(res: any) {
+      if (res.status === 200) {
+        const contentDisposition = res.headers.get("Content-Disposition") || "";
+        const match = contentDisposition.match(/filename="?(.+)"?/);
+        const filename = match ? match[1] : "receipt.pdf";
+
+        const url = URL.createObjectURL(res._data);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } else {
+        addToast(JSON.stringify(res.errors), "error");
+      }
+    }
+
+    const res = await $shopFetch<Response<any>>(
+      apiPath.bill.prevPrint,
+      {
+        onRefresh(res: any) {
+          handleResponse(res);
+        },
+        onFailed(res: any) {
+          addToast(JSON.stringify(res._data?.errors), "error");
+        },
+        method: "POST",
+        body: {
+          currentTime: dayjs(props.data.created_at, dateStr.mariadbDateTime).format(
+            "MM/DD/YYYY hh:mm A",
+          ),
+          orderRef: props.data.order_id,
+          paidAmount: props.data.received_amount || 0,
+          totalItems: props.data.order_items.reduce((sum, item) => sum + item.quantity, 0),
+          totalPrice: props.data.total_amount,
+          data: props.data.order_items,
+        },
+      },
+      true,
+    );
+
+    handleResponse(res);
+  } catch (e) {
+    console.log(e);
+  } finally {
+  }
+}
 </script>
 <template>
   <div class="w-full flex justify-center">
     <div class="bill-paper px-4 py-3 trello-shadow w-fit relative" id="bill-paper">
       <button
-        @click="pdfGenerator.generatePdf('bill-content', 'bill-paper')"
+        @click="printBill"
         class="hover:scale-150 transition-all bg-red-500 p-2 flex trello-shadow border border-solid border-white rounded-full items-center justify-center text-white absolute left-[50%] bottom-15 -translate-x-1/2 -translate-y-1/2"
       >
         <Icon
@@ -68,7 +112,9 @@ const totalPriceWithoutVat = computed(() => {
         <div class="body mt-1">
           <div class="flex justify-between">
             <span class="font-bold">Pinpype</span>
-            <span>{{ currentTime }}</span>
+            <span>{{
+              dayjs(data.created_at, dateStr.mariadbDateTime).format("MM/DD/YYYY hh:mm A")
+            }}</span>
           </div>
           <div class="flex justify-between mt-0.5">
             <span>Tel:</span>

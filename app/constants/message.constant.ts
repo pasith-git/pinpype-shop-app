@@ -1,8 +1,8 @@
 const message: { [key: string | number | symbol]: any } = {
-  created: "Addສຳເລັດ",
-  updated: "ແກ້ໄຂຂໍ້ມູນສຳເລັດ",
-  deleted: "ລົບຂໍ້ມູນສຳເລັດ",
-  deletedForever: "ລົບຂໍ້ມູນຖາວອນສຳເລັດ",
+  created: "Added successfully",
+  updated: "Updated successfully",
+  deleted: "Deleted successfully",
+  deletedForever: "Deleted forever successfully",
   loggedIn: "Logging in",
   loggedOut: "Logging out",
   registered: "ລົງທະບຽນສຳເລັດ",

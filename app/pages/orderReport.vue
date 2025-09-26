@@ -33,6 +33,7 @@ import { dynamicFilter, dynamicMultiSort } from "~/utils/array";
 import { generateBreadcrumb } from "~/utils/feature";
 import { exportTableToExcelFromJson } from "~/utils/xlsx";
 import { Icon } from "@iconify/vue";
+import OrderItemDataTable from "~/views/data-table/OrderItemDataTable.vue";
 
 const windowSize = useWindowSize();
 
@@ -113,7 +114,7 @@ function mutateData(v: Order[]) {
       : index + 1,
     readable_total_amount: formatNumber(value.total_amount) + ` ${featureStore.currencySymbol}`,
     readable_received_amount:
-      `${featureStore.currencySymbol} ` + formatNumber(value.received_amount),
+      formatNumber(value.received_amount) + ` ${featureStore.currencySymbol}`,
     readable_vat_rate: `${value.vat_rate || 0 * 100}%`,
     readable_created_at: dayjs
       .utc(value.created_at, dateStr.mariadbDateTime)
@@ -232,12 +233,6 @@ const printBillColumn = columnHelper.accessor("print_bill", {
               }
             }
 
-            /*        context.setVariable("currentTime", inputDto.get("currentTime"));
-        context.setVariable("orderRef", inputDto.get("orderRef"));
-        context.setVariable("paidAmount", inputDto.get("paidAmount"));
-        context.setVariable("totalItems", inputDto.get("totalItems"));
-        context.setVariable("totalPrice", inputDto.get("totalPrice")); */
-            console.log(JSON.stringify(row.original.order_items));
             const res = await $shopFetch<Response<any>>(
               apiPath.bill.prevPrint,
               {
@@ -258,16 +253,7 @@ const printBillColumn = columnHelper.accessor("print_bill", {
                     (sum, item) => sum + item.quantity,
                     0,
                   ),
-                  totalPrice: row.original.order_items.reduce((sum, item) => {
-                    const extrasTotal = item.order_item_extra_options
-                      ? item.order_item_extra_options.reduce(
-                          (eSum, extra) => eSum + extra.price * extra.quantity,
-                          0,
-                        )
-                      : 0;
-
-                    return sum + item.price * item.quantity + extrasTotal;
-                  }, 0),
+                  totalPrice: row.original.total_amount,
                   data: row.original.order_items,
                 },
               },
@@ -294,7 +280,36 @@ const printBillColumn = columnHelper.accessor("print_bill", {
   footer: (props) => props.column.id,
 });
 
+const expandColumn = columnHelper.accessor("expand", {
+  enableResizing: false,
+  header: ({ table }) => {
+    return (
+      <button
+        onClick={table.getToggleAllRowsExpandedHandler()}
+        class={{ "flex items-center": true }}
+      >
+        <Icon
+          icon={"fa-solid:angle-right"}
+          class={{ "rotate-90": table.getIsAllRowsExpanded(), "flex items-center": true }}
+        />
+      </button>
+    );
+  },
+  cell: ({ row }) => {
+    return (
+      <button onClick={row.getToggleExpandedHandler()} class={{ "flex items-center": true }}>
+        <Icon
+          icon={"fa-solid:angle-right"}
+          class={{ "rotate-90": row.getIsExpanded(), "flex items-center": true }}
+        />
+      </button>
+    );
+  },
+  footer: (props) => props.column.id,
+});
+
 const mainColumns = computed(() => [
+  expandColumn,
   printBillColumn,
   selectColumn,
   columnHelper.accessor("no", {
@@ -1240,6 +1255,16 @@ const columnCount = computed(() => {
               enabled-orig-exporting
               @exportXlsxOrigTableData="handleExportXlsxTableData(originalData)"
             >
+              <template #childTable="{ index }">
+                <OrderItemDataTable
+                  :rows="data[index]?.order_items || []"
+                  :rowStatus="
+                    data[index]?.order_items && data[index].order_items.length > 0
+                      ? 'found'
+                      : 'not found'
+                  "
+                />
+              </template>
             </DataTable>
           </div>
         </div>
